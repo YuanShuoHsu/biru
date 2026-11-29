@@ -549,6 +549,7 @@ const OrderModeOrganizationSlugCheckout = ({
           coupon={coupon || null}
           couponUnresolved={isCouponUnresolved}
           defaultExpanded={false}
+          showExpectedPoints
           variant="elevation"
         />
         <Divider />

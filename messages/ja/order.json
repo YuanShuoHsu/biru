@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "メニューに戻る",
-    "expectedPoints": "この注文で約 {points} ポイント獲得予定",
+    "expectedPoints": "{points} ポイント獲得",
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
-    "signInForPoints": "ログインすると {points} ポイント獲得できます",
+    "signInForPoints": "ログインで {points} ポイント獲得",
     "title": "カート",
     "totalQuantity": "合計 {quantity} 点",
     "view": "カートを見る"

@@ -14,7 +14,7 @@
   },
   "cart": {
     "back": "Back to menu",
-    "expectedPoints": "Earn about {points} points with this order",
+    "expectedPoints": "Earn {points} points",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points} points",

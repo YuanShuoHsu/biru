@@ -33,9 +33,11 @@ import {
   ErrorOutlined,
   HourglassEmpty,
   MenuBook,
+  Stars,
   Storefront,
 } from "@mui/icons-material";
 import {
+  Box,
   Button,
   Card,
   Chip,
@@ -101,6 +103,11 @@ const InfoValueStack = styled(Stack)(({ theme }) => ({
 
 const StyledTypography = styled(Typography)({
   wordBreak: "break-all",
+});
+
+const PointsBox = styled(Box)({
+  display: "flex",
+  justifyContent: "flex-end",
 });
 
 const STATUS_ICON = {
@@ -436,14 +443,20 @@ const OrderModeOrganizationSlugComplete = ({
                 </BoldTypography>
               </TotalStack>
               {!!order.expectedPoints && (
-                <Typography color="textSecondary" variant="body2">
-                  {tOrder(
-                    isPaid
-                      ? "complete.summary.earnedPoints"
-                      : "complete.summary.expectedPoints",
-                    { points: order.expectedPoints },
-                  )}
-                </Typography>
+                <PointsBox>
+                  <Chip
+                    color={isPaid ? "success" : "primary"}
+                    icon={<Stars />}
+                    label={tOrder(
+                      isPaid
+                        ? "complete.summary.earnedPoints"
+                        : "complete.summary.expectedPoints",
+                      { points: order.expectedPoints },
+                    )}
+                    size="small"
+                    variant="outlined"
+                  />
+                </PointsBox>
               )}
             </StyledCardContent>
           </Card>

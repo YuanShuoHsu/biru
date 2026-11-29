@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "返回菜单",
-    "expectedPoints": "预估本单可得 {points} 点",
+    "expectedPoints": "可得 {points} 点",
     "next": "前往结账",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
-    "signInForPoints": "登录即可获得 {points} 点",
+    "signInForPoints": "登录可得 {points} 点",
     "title": "购物车",
     "totalQuantity": "共 {quantity} 件",
     "view": "查看购物车"

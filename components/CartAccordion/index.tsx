@@ -7,10 +7,13 @@ import useSWR from "swr";
 import CartItemList from "@/components/CartItemList";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 
+import { Link } from "@/i18n/navigation";
+
+import { Stars } from "@mui/icons-material";
 import {
   type AccordionProps,
   Box,
-  Link as MuiLink,
+  Chip,
   Stack,
   Typography,
   type TypographyProps,
@@ -37,8 +40,9 @@ const LabelTypography = styled(Typography)<TypographyProps>({
 });
 
 const PointsBox = styled(Box)(({ theme }) => ({
-  paddingBlock: theme.spacing(1),
-  paddingInline: theme.spacing(2),
+  display: "flex",
+  justifyContent: "flex-end",
+  padding: theme.spacing(1, 2),
 }));
 
 const StyledStack = styled(Stack)(({ theme }) => ({
@@ -62,11 +66,13 @@ const StyledBox = styled(Box)({
 interface CartAccordionProps extends Omit<AccordionProps, "children"> {
   coupon: ValidateCouponResponse | null;
   couponUnresolved?: boolean;
+  showExpectedPoints?: boolean;
 }
 
 const CartAccordion = ({
   coupon,
   couponUnresolved,
+  showExpectedPoints = false,
   ...props
 }: CartAccordionProps) => {
   const { cartCurrency, cartTotalAmount } = useCartTotals();
@@ -84,7 +90,7 @@ const CartAccordion = ({
   const tOrder = useTranslations("order");
 
   const { data } = useSWR<ExpectedPointsResponse>(
-    cartItemsList.length
+    showExpectedPoints && cartItemsList.length
       ? [
           `/api/organizations/${String(organizationSlug)}/orders/expected-points`,
           cartItemsList,
@@ -139,21 +145,27 @@ const CartAccordion = ({
       >
         <CartItemList compact />
       </CustomizedAccordions>
-      {!!expectedPoints && !couponUnresolved && (
+      {showExpectedPoints && !!expectedPoints && !couponUnresolved && (
         <PointsBox>
           {session ? (
-            <Typography color="textSecondary" variant="caption">
-              {tOrder("cart.expectedPoints", { points: expectedPoints })}
-            </Typography>
+            <Chip
+              color="primary"
+              icon={<Stars />}
+              label={tOrder("cart.expectedPoints", { points: expectedPoints })}
+              size="small"
+              variant="outlined"
+            />
           ) : (
-            <MuiLink
-              color="textSecondary"
+            <Chip
+              clickable
+              color="primary"
+              component={Link}
               href={navItem("/auth/sign-in").to ?? "/auth/sign-in"}
-              underline="always"
-              variant="caption"
-            >
-              {tOrder("cart.signInForPoints", { points: expectedPoints })}
-            </MuiLink>
+              icon={<Stars />}
+              label={tOrder("cart.signInForPoints", { points: expectedPoints })}
+              size="small"
+              variant="outlined"
+            />
           )}
         </PointsBox>
       )}
