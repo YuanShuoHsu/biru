@@ -2,18 +2,18 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 
-import ItemSoldOut from "./ItemSoldOut";
-
 import CardDialogContent from "@/components/CardDialogContent";
+import MenuItemIcons from "@/components/MenuItemIcons";
+import SoldOutOverlay from "@/components/SoldOutOverlay";
 
-import { SERVING_TEMPERATURE_ICONS } from "@/constants/menus";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 import { ViewDirections, ViewImageSizes } from "@/constants/view";
 
 import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
+import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
-import { AutoAwesome, RestaurantMenu, ThumbUp } from "@mui/icons-material";
+import { RestaurantMenu } from "@mui/icons-material";
 import {
   Badge,
   Box,
@@ -23,7 +23,6 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { amber } from "@mui/material/colors";
 import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
@@ -31,13 +30,15 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useViewStore } from "@/providers/view-store-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
+import type { FrequentItem } from "@/types/orders";
 import type { RouteParams } from "@/types/routeParams";
 import type { ViewDirection } from "@/types/view";
 
 import {
   getActivePromo,
+  getOfferPurchaseLimit,
   hasUnsatisfiableModifierGroup,
-  isLowStock,
+  isStockLeftShown,
 } from "@/utils/menus";
 
 const StyledCard = styled(Card)({
@@ -114,20 +115,6 @@ const TitleBox = styled(Box)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const IconBox = styled(Box)(({ theme }) => ({
-  display: "flex",
-  flexShrink: 0,
-  gap: theme.spacing(0.5),
-}));
-
-const StyledAutoAwesome = styled(AutoAwesome)(({ theme }) => ({
-  color: amber[700],
-
-  ...theme.applyStyles("dark", {
-    color: amber[300],
-  }),
-}));
-
 const wrapStyle: CSSObject = {
   overflowWrap: "anywhere",
 };
@@ -156,6 +143,7 @@ const OriginalPriceTypography = styled(Typography, {
 }));
 
 interface ActionAreaCardProps {
+  frequentItem?: FrequentItem;
   isLatest: boolean;
   isTopSold: boolean;
   menuItem: OrderMenuItem;
@@ -163,25 +151,21 @@ interface ActionAreaCardProps {
 }
 
 const ActionAreaCard = ({
+  frequentItem,
   isLatest,
   isTopSold,
   menuItem,
   priority,
 }: ActionAreaCardProps) => {
-  const {
-    availableModes,
-    description,
-    image,
-    name,
-    offers,
-    servingTemperatures,
-  } = menuItem;
+  const { availableModes, description, imageUrl, name, offers } = menuItem;
   const offer = offers[0];
   const price = Number(offer.price);
   const priceCurrency = offer.priceCurrency;
   const stock = offer.inventoryLevel?.value;
   const stockUnit = offer.inventoryLevel?.unitText;
   const availability = offer.availability;
+  const isDailyLimited = offer.dailyLimit != null;
+  const maxPurchaseQuantity = offer.eligibleQuantity?.maxValue;
 
   const promoInfo = getActivePromo(offer);
 
@@ -192,6 +176,7 @@ const ActionAreaCard = ({
     state.getCartItemTotalQuantity(menuItem.id, null),
   );
   const { setDialog } = useDialogStore((state) => state);
+  const { getPurchasedToday, isMember } = usePurchasedToday();
   const { view } = useViewStore((state) => state);
 
   const getAvailableHoursLabel = useAvailableHoursLabel();
@@ -212,7 +197,11 @@ const ActionAreaCard = ({
     availability === "SoldOut" ||
     availability === "Discontinued" ||
     hasUnsatisfiableModifierGroup(menuItem.modifierGroups, apiMode);
-  const showLowStock = !isItemOutOfStock && isLowStock(offer);
+  const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
+  const purchaseLimit = getOfferPurchaseLimit(
+    offer,
+    getPurchasedToday(menuItem.id),
+  );
   const availableHoursLabel = getAvailableHoursLabel(offer.availableHours);
 
   const soldOutLabel =
@@ -223,7 +212,9 @@ const ActionAreaCard = ({
         : isOutsideHours
           ? tOrder("menuItem.outsideAvailableHours")
           : isItemOutOfStock
-            ? tCommon("soldOut")
+            ? isDailyLimited && stock === 0
+              ? tOrder("menuItem.soldOutToday")
+              : tCommon("soldOut")
             : "";
 
   const handleDialogClick = () => {
@@ -232,7 +223,14 @@ const ActionAreaCard = ({
     setDialog({
       cancelText: tDialog("close"),
       confirmText: tDialog("addToCart"),
-      content: <CardDialogContent menuItem={menuItem} />,
+      content: (
+        <CardDialogContent
+          frequentItem={frequentItem}
+          isLatest={isLatest}
+          isTopSold={isTopSold}
+          menuItem={menuItem}
+        />
+      ),
       formId: "add-to-cart-form",
       open: true,
       title: name,
@@ -241,7 +239,7 @@ const ActionAreaCard = ({
 
   return (
     <StyledCard variant="outlined">
-      <ItemSoldOut soldOutLabel={soldOutLabel} />
+      <SoldOutOverlay active={!!soldOutLabel} message={soldOutLabel} />
       <QuantityBadge badgeContent={cartItemQuantity} color="secondary" />
       <StyledCardActionArea
         disableRipple={isItemOutOfStock}
@@ -250,14 +248,14 @@ const ActionAreaCard = ({
         viewDirection={viewDirection}
       >
         <ImageBox viewDirection={viewDirection}>
-          {image ? (
+          {imageUrl ? (
             <Image
               alt={name}
               draggable={false}
               fill
               priority={priority}
               sizes={ViewImageSizes[view]}
-              src={image}
+              src={imageUrl}
               style={{ objectFit: "cover" }}
             />
           ) : (
@@ -267,36 +265,11 @@ const ActionAreaCard = ({
         <StyledCardContent>
           <TitleBox>
             <WrapTypography variant="subtitle1">{name}</WrapTypography>
-            {(isTopSold || isLatest || servingTemperatures.length > 0) && (
-              <IconBox>
-                {isTopSold && (
-                  <ThumbUp
-                    color="primary"
-                    fontSize="small"
-                    titleAccess={tOrder("mode.storeSlug.tableNumber.topSold")}
-                  />
-                )}
-                {isLatest && (
-                  <StyledAutoAwesome
-                    fontSize="small"
-                    titleAccess={tOrder("mode.storeSlug.tableNumber.latest")}
-                  />
-                )}
-                {servingTemperatures.map((value) => {
-                  const Icon = SERVING_TEMPERATURE_ICONS[value];
-
-                  return (
-                    <Icon
-                      fontSize="small"
-                      key={value}
-                      titleAccess={tOrder(
-                        `menuItem.servingTemperatures.${value}`,
-                      )}
-                    />
-                  );
-                })}
-              </IconBox>
-            )}
+            <MenuItemIcons
+              isLatest={isLatest}
+              isTopSold={isTopSold}
+              menuItem={menuItem}
+            />
           </TitleBox>
           {description && (
             <ClampTypography color="textSecondary" variant="body2">
@@ -316,11 +289,31 @@ const ActionAreaCard = ({
                 {`${priceCurrency} ${promoInfo.price}`}
               </WrapTypography>
             )}
-            {showLowStock && (
+            {isDailyLimited && (
               <Typography color="textSecondary" variant="caption">
-                {tOrder("menuItem.stockLeft", {
-                  stock: [stock, stockUnit].filter(Boolean).join(" "),
-                })}
+                {tOrder("menuItem.dailyLimit")}
+              </Typography>
+            )}
+            {showStockLeft && (
+              <Typography color="textSecondary" variant="caption">
+                {tOrder(
+                  isDailyLimited
+                    ? "menuItem.stockLeftToday"
+                    : "menuItem.stockLeft",
+                  { stock: [stock, stockUnit].filter(Boolean).join(" ") },
+                )}
+              </Typography>
+            )}
+            {maxPurchaseQuantity != null && (
+              <Typography color="textSecondary" variant="caption">
+                {purchaseLimit === 0
+                  ? tOrder("menuItem.eligibleQuantity.reachedToday")
+                  : tOrder(
+                      isMember
+                        ? "menuItem.eligibleQuantity.member"
+                        : "menuItem.eligibleQuantity.guest",
+                      { quantity: maxPurchaseQuantity },
+                    )}
               </Typography>
             )}
             {availableHoursLabel && (

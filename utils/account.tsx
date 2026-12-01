@@ -6,22 +6,23 @@ import { useLogoutNavItem } from "@/hooks/useAuth";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { PersonAdd } from "@mui/icons-material";
-import { Divider } from "@mui/material";
 
 import type { NavItem, Slot } from "@/types/navItem";
 
-const DividerSlot: Slot = () => <Divider flexItem />;
-
-export const useAccountNavItems = (): NavItem[] => {
+export const useAccountNavItems = (divider: Slot): NavItem[] => {
   const navItem = useRoutes();
 
   const addAccountItem = useAddAccountNavItem();
   const logoutItem = useLogoutNavItem();
 
   return [
+    navItem("/auth/orders"),
+    navItem("/auth/coupons"),
+    navItem("/auth/points"),
+    { slot: divider },
     navItem("/auth/settings"),
     logoutItem,
-    { slot: DividerSlot },
+    { slot: divider },
     addAccountItem,
   ];
 };

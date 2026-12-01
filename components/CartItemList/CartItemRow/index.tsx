@@ -13,6 +13,7 @@ import { API_ORDER_MODE } from "@/constants/orderMode";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
+import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
 
 import { Delete, RestaurantMenu } from "@mui/icons-material";
@@ -40,8 +41,11 @@ import {
   findItemById,
   getCartAvailableHours,
   getChoiceNames,
+  getItemPurchaseLimit,
   getItemStock,
+  getLatestItems,
   getLimitingAddOnsCap,
+  getTopSoldItems,
   hasInvalidChoices,
 } from "@/utils/menus";
 
@@ -90,16 +94,12 @@ const StyledRestaurantMenu = styled(RestaurantMenu)(({ theme }) => ({
   fontSize: theme.spacing(4),
 }));
 
-const StyledListItemText = styled(ListItemText)(({ theme }) => ({
+const StyledListItemText = styled(ListItemText)({
   margin: 0,
   flex: 1,
   wordBreak: "break-word",
   whiteSpace: "pre-line",
-
-  "& .MuiTypography-root": {
-    transition: theme.transitions.create("color"),
-  },
-}));
+});
 
 const ControlsStack = styled(Stack, {
   shouldForwardProp: (prop) => prop !== "compact",
@@ -138,6 +138,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const isOutsideAvailableHours = useOutsideAvailableHours();
+  const { getPurchasedToday } = usePurchasedToday();
   const getServingTemperatureLabel = useServingTemperatureLabel();
 
   const tCommon = useTranslations("common");
@@ -147,7 +148,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const menuItem = findItemById(menu, menuItemId);
   const itemName = menuItem?.name || "";
   const offer = menuItem?.offers[0];
-  const image = menuItem?.image || null;
+  const imageUrl = menuItem?.imageUrl ?? null;
   const priceCurrency = offer?.priceCurrency || "";
   const amount = calcCartItemAmount(menu, item);
   const choiceNames = getChoiceNames(menu, item, {
@@ -170,16 +171,23 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
 
   const itemStock = getItemStock(menu, menuItemId, apiMode);
   const itemStockLeft = itemStock === null ? Infinity : itemStock;
+  const purchaseLimit = getItemPurchaseLimit(
+    menu,
+    menuItemId,
+    getPurchasedToday(menuItemId),
+  );
   const cartItemTotalQuantity = getCartItemTotalQuantity(menuItemId, null);
 
   const perItemCapLeft = MAX_QUANTITY - cartItemTotalQuantity;
   const itemStockCapLeft = itemStockLeft - cartItemTotalQuantity;
+  const itemLimitCapLeft = (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
 
   const { names: limitingAddOnNames, cap: addOnCapLeft } = getLimitingAddOnsCap(
     menu,
     menuItemId,
     addOns,
     (addOnId) => getCartItemTotalQuantity(addOnId, null),
+    getPurchasedToday,
   );
 
   const limitingAddOnsLabel =
@@ -190,6 +198,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const availableToAdd = Math.min(
     perItemCapLeft,
     itemStockCapLeft,
+    itemLimitCapLeft,
     addOnCapLeft,
   );
 
@@ -209,22 +218,28 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
       ? tCommon("maxQuantity", { quantity: MAX_QUANTITY })
       : itemStockCapLeft === availableToAdd
         ? tCommon("reachStockLimit", { label: "" })
-        : addOnCapLeft === availableToAdd
-          ? tCommon("reachStockLimit", { label: limitingAddOnsLabel })
-          : "";
+        : itemLimitCapLeft === availableToAdd
+          ? purchaseLimit === 0
+            ? tOrder("menuItem.eligibleQuantity.reachedToday")
+            : tOrder("menuItem.eligibleQuantity.reached")
+          : addOnCapLeft === availableToAdd
+            ? tCommon("reachStockLimit", { label: limitingAddOnsLabel })
+            : "";
 
   const canIncrease = availableToAdd > 0;
 
   const handleValueChange = (value: number | null) => {
     if (value === null) return;
 
-    if (value <= 0) {
+    const nextQuantity = Math.round(value);
+
+    if (nextQuantity <= 0) {
       deleteCartItem(item);
 
       return;
     }
 
-    const delta = value - quantity;
+    const delta = nextQuantity - quantity;
 
     if (delta) {
       addCartItem({ ...item, quantity: delta });
@@ -237,7 +252,14 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
     setDialog({
       cancelText: tDialog("close"),
       confirmText: tDialog("updateCart"),
-      content: <CardDialogContent cartItem={item} menuItem={menuItem} />,
+      content: (
+        <CardDialogContent
+          cartItem={item}
+          isLatest={getLatestItems(menu).some(({ id }) => id === menuItemId)}
+          isTopSold={getTopSoldItems(menu).some(({ id }) => id === menuItemId)}
+          menuItem={menuItem}
+        />
+      ),
       formId: "add-to-cart-form",
       open: true,
       title: itemName,
@@ -251,21 +273,23 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
         availableToAdd={availableToAdd}
         discontinued={offer?.availability === "Discontinued" || !menuItem}
         item={item}
+        itemLimitCapLeft={itemLimitCapLeft}
         itemStockCapLeft={itemStockCapLeft}
         limitingAddOnsLabel={limitingAddOnsLabel}
+        purchaseLimitReached={purchaseLimit === 0}
         unavailableLabel={unavailableLabel}
       />
       <ContentStack>
         <InfoStack direction="row">
           <StyledListItemAvatar>
             <ImageBox>
-              {image ? (
+              {imageUrl ? (
                 <Image
                   alt={itemName}
                   draggable={false}
                   fill
                   sizes={compact ? "(min-width: 600px) 280px, 50vw" : "104px"}
-                  src={image}
+                  src={imageUrl}
                   style={{ objectFit: "cover" }}
                 />
               ) : (
@@ -290,6 +314,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
             })}
             disabled={!quantity}
             error={!canIncrease}
+            format={{ maximumFractionDigits: 0 }}
             fullWidth
             helperText={!canIncrease ? formHelperText : undefined}
             max={quantity + availableToAdd}

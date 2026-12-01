@@ -13,6 +13,8 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import type { StorePhoto } from "@/types/storePhotos";
+
 const StyledContainer = styled(Container)<ContainerProps>(({ theme }) => ({
   padding: theme.spacing(5, 2),
   display: "flex",
@@ -37,7 +39,11 @@ const StatsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(5),
 }));
 
-const Hero = () => {
+interface HeroProps {
+  storePhotos: StorePhoto[];
+}
+
+const Hero = ({ storePhotos }: HeroProps) => {
   const tCompanyAboutHero = useTranslations("company.about.hero");
 
   const STATS = [
@@ -58,10 +64,10 @@ const Hero = () => {
   return (
     <StyledContainer component="header" disableGutters maxWidth="lg">
       <CenteredStack>
-        <StyledTypography color="primary" component="h2" variant="body2">
+        <StyledTypography color="primary" variant="body2">
           {tCompanyAboutHero("subtitle")}
         </StyledTypography>
-        <StyledTypography align="center" component="h2" variant="h5">
+        <StyledTypography align="center" component="h1" variant="h5">
           {tCompanyAboutHero("titleLine1")}
           <br />
           <GradientBox component="span">
@@ -72,11 +78,11 @@ const Hero = () => {
           {tCompanyAboutHero("description")}
         </Typography>
       </CenteredStack>
-      <PhotoSlider />
+      <PhotoSlider storePhotos={storePhotos} />
       <StatsStack direction="row">
         {STATS.map(({ label, value }) => (
           <CenteredStack key={label}>
-            <StyledTypography color="primary" variant="h4">
+            <StyledTypography color="primary" component="p" variant="h4">
               {value}
             </StyledTypography>
             <Typography color="textSecondary" variant="body1">

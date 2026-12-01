@@ -3,11 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 
 import type { Locale } from "@/i18n/routing";
 
-import type { OrderBoardItem } from "@/types/orders";
+import type { OrderBoardItem, PrepEstimate } from "@/types/orders";
 
+import { clientIpHeaders } from "@/utils/clientIp";
 import { fetcher, settle } from "@/utils/fetcher";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
 
@@ -36,9 +38,23 @@ export const generateMetadata = async ({
 const OrderBoardPage = async ({ params }: OrderBoardPageProps) => {
   const { organizationSlug } = await params;
 
-  const { data: organization, error } = await settle(
-    getOrganization(organizationSlug),
-  );
+  const [
+    { data: organization, error },
+    { data: items, error: itemsError },
+    prepEstimate,
+  ] = await Promise.all([
+    settle(getOrganization(organizationSlug)),
+    settle(
+      fetcher<OrderBoardItem[]>(
+        `/api/organizations/${organizationSlug}/orders/board`,
+        { headers: await clientIpHeaders() },
+      ),
+    ),
+    fetcher<PrepEstimate>(
+      `/api/organizations/${organizationSlug}/orders/prep-estimate`,
+      { headers: await clientIpHeaders() },
+    ).catch(() => null),
+  ]);
   if (error?.status === 404) notFound();
   if (error) return <ErrorAlert />;
 
@@ -48,14 +64,18 @@ const OrderBoardPage = async ({ params }: OrderBoardPageProps) => {
     (slug) => `/order-board/${slug}`,
   );
 
-  const { data: items, error: itemsError } = await settle(
-    fetcher<OrderBoardItem[]>(
-      `/api/organizations/${organizationSlug}/orders/board`,
-    ),
-  );
+  if (organization.closedAt) notFound();
   if (itemsError) return <ErrorAlert />;
 
-  return <OrderBoard items={items} organization={organization} />;
+  return (
+    <>
+      <OrderPrepEstimateChip
+        initialEstimate={prepEstimate}
+        organizationSlug={organization.slug}
+      />
+      <OrderBoard items={items} organization={organization} />
+    </>
+  );
 };
 
 export default OrderBoardPage;

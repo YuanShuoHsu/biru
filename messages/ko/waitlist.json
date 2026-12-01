@@ -1,6 +1,16 @@
 {
   "label": "현장 대기",
   "title": "{organizationName} 현장 대기",
+  "board": {
+    "label": "호출 보드",
+    "title": "{organizationName} 호출 보드",
+    "calling": "호출 중",
+    "empty": "아직 호출된 번호가 없습니다",
+    "specialDay": {
+      "closed": "오늘 휴무",
+      "hours": "오늘은 특별 영업시간입니다"
+    }
+  },
   "groups": {
     "title": "현재 대기 현황",
     "group": "{prefix} 그룹",
@@ -13,9 +23,9 @@
   "unavailable": {
     "closed": "지금은 영업시간이 아니라 대기 등록을 받지 않습니다.",
     "cutoff": "곧 영업이 종료되어 현장 대기 등록이 마감되었습니다.",
-    "disabled": "이 매장은 현장 대기를 운영하지 않습니다.",
-    "paused": "현재 대기 등록이 일시 중지되었습니다. 직원에게 문의해 주세요."
+    "disabled": "이 매장은 현장 대기를 운영하지 않습니다."
   },
+  "qrRequired": "매장 현장의 QR 코드를 스캔해 대기 번호를 받아 주세요.",
   "form": {
     "title": "대기 등록",
     "partySize": {
@@ -73,6 +83,7 @@
       "success": "{ticketNumber} 방문이 확정되었습니다"
     },
     "again": "번호 다시 받기",
+    "done": "완료",
     "store": "매장 정보"
   }
 }

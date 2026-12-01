@@ -3,7 +3,6 @@
 
 "use client";
 
-import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -21,12 +20,7 @@ import {
   APP_BAR_TOOLBAR_HEIGHT_XS_UP_LANDSCAPE,
 } from "@/constants/appBar";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
-import {
-  FEATURED_LIMIT,
-  LATEST,
-  NEW_PRODUCT_DAYS,
-  TOP_SOLD,
-} from "@/constants/tab";
+import { FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
 
 import {
   Badge,
@@ -43,6 +37,9 @@ import { useMenuStore } from "@/providers/menu-store-provider";
 import { useOrderSearchStore } from "@/providers/order-search-store-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
+import type { FrequentItem } from "@/types/orders";
+
+import { findItemById, getLatestItems, getTopSoldItems } from "@/utils/menus";
 
 const TABS_HEIGHT = 48;
 const CONTROLS_HEIGHT = 72;
@@ -54,7 +51,7 @@ const HeaderBox = styled(Box, {
   position: "sticky",
   top: trigger ? -CONTROLS_HEIGHT : APP_BAR_TOOLBAR_HEIGHT,
   backgroundColor: theme.vars.palette.background.paper,
-  transition: theme.transitions.create(["background-color", "top"]),
+  transition: theme.transitions.create("top"),
   zIndex: theme.zIndex.appBar - 1,
   borderRadius: theme.vars.shape.borderRadius,
   boxShadow: `inset 0 0 0 1px ${theme.vars.palette.divider}`,
@@ -124,7 +121,11 @@ const SectionTypography = styled(Typography)(({ theme }) => ({
   fontWeight: "bold",
 }));
 
-const OrderMenuContent = () => {
+interface OrderMenuContentProps {
+  frequentItems: FrequentItem[];
+}
+
+const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   const [selectedId, setSelectedId] = useState("");
 
   const headerRef = useRef<HTMLDivElement>(null);
@@ -150,24 +151,29 @@ const OrderMenuContent = () => {
 
   const sections = menu?.sections || [];
 
-  const allItems = sections.flatMap(({ menuItems }) => menuItems);
+  const frequentItemsById = new Map(
+    frequentItems.map((item) => [item.menuItemId, item]),
+  );
+  const frequentMenuItems = frequentItems.flatMap(
+    ({ menuItemId }) => findItemById(menu, menuItemId) ?? [],
+  );
 
-  const topSoldItems = allItems
-    .filter(({ sold }) => sold > 0)
-    .sort((a, b) => b.sold - a.sold)
-    .slice(0, FEATURED_LIMIT);
+  const topSoldItems = getTopSoldItems(menu);
   const topSoldIds = new Set(topSoldItems.map(({ id }) => id));
 
-  const latestItems = allItems
-    .filter(
-      ({ createdAt }) =>
-        dayjs().diff(dayjs(createdAt), "day") <= NEW_PRODUCT_DAYS,
-    )
-    .sort((a, b) => dayjs(b.createdAt).diff(dayjs(a.createdAt)))
-    .slice(0, FEATURED_LIMIT);
+  const latestItems = getLatestItems(menu);
   const latestIds = new Set(latestItems.map(({ id }) => id));
 
   const combinedSections = [
+    ...(frequentMenuItems.length
+      ? [
+          {
+            id: FREQUENT,
+            menuItems: frequentMenuItems,
+            name: tOrder("mode.storeSlug.tableNumber.frequent"),
+          },
+        ]
+      : []),
     ...(topSoldItems.length
       ? [
           {
@@ -190,12 +196,16 @@ const OrderMenuContent = () => {
   ];
 
   const filteredSections = combinedSections
-    .map((section) => ({
-      ...section,
-      menuItems: section.menuItems.filter(({ name }) =>
-        name.toLowerCase().includes(searchText),
-      ),
-    }))
+    .map((section) =>
+      section.name.toLowerCase().includes(searchText)
+        ? section
+        : {
+            ...section,
+            menuItems: section.menuItems.filter(({ name }) =>
+              name.toLowerCase().includes(searchText),
+            ),
+          },
+    )
     .filter(
       ({ menuItems, name }) =>
         name.toLowerCase().includes(searchText) || menuItems.length > 0,
@@ -306,7 +316,7 @@ const OrderMenuContent = () => {
             <Tab
               key={id}
               label={
-                id === TOP_SOLD || id === LATEST ? (
+                id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
                   name
                 ) : (
                   <QuantityBadge
@@ -342,8 +352,9 @@ const OrderMenuContent = () => {
           <SectionTypography color="primary" variant="subtitle1">
             {name}
           </SectionTypography>
-          {id === TOP_SOLD || id === LATEST ? (
+          {id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
             <FeaturedSlider
+              frequentItems={id === FREQUENT ? frequentItemsById : undefined}
               latestIds={latestIds}
               menuItems={menuItems}
               priority={sectionIndex === 0}

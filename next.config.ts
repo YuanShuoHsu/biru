@@ -14,6 +14,9 @@ const ORDER_QR_MODES = [
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
@@ -31,8 +34,12 @@ const nextConfig: NextConfig = {
         destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/organizations/:organizationSlug/order-qr?mode=${API_ORDER_MODE[mode]}`,
       })),
       {
-        source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/:path*`,
+        source: "/api/organizations/:organizationSlug/waitlist/qr",
+        destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/organizations/:organizationSlug/waitlist/qr`,
+      },
+      {
+        source: "/api/images/:path*",
+        destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/images/:path*`,
       },
     ];
   },
@@ -44,6 +51,15 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "picsum.photos",
       },
+      ...(process.env.NEXT_PUBLIC_IMAGE_HOST
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: process.env.NEXT_PUBLIC_IMAGE_HOST,
+              pathname: "/storage/v1/object/public/**",
+            },
+          ]
+        : []),
     ],
   },
 };

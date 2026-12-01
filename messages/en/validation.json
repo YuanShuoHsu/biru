@@ -1,4 +1,7 @@
 {
+  "backupCode": {
+    "required": "Backup code is required."
+  },
   "bio": {
     "maxLength": "Bio must not exceed 160 characters."
   },
@@ -7,6 +10,10 @@
     "maxDate": "Please select a birth date on or before today.",
     "minDate": "Please select a birth date on or after 1900-01-01.",
     "required": "Birth date is required."
+  },
+  "businessNumber": {
+    "checksum": "This business ID number fails the check digit. Make sure it is correct.",
+    "invalid": "Enter an 8-digit business ID number."
   },
   "carrierNum": {
     "certificate": {
@@ -43,8 +50,6 @@
     "required": "Company address is required."
   },
   "customerIdentifier": {
-    "invalid": "Tax ID is not valid.",
-    "notFound": "No company found for this Tax ID.",
     "required": "Tax ID is required."
   },
   "customerName": {
@@ -68,12 +73,14 @@
     "notSelected": "Please select your invoice type."
   },
   "name": {
+    "maxLength": "Name cannot exceed 50 characters.",
     "required": "Name is required."
   },
   "newPassword": {
     "differentFromCurrent": "Be different from your current password.",
     "letter": "Contain at least one letter.",
     "match": "Matches the new password.",
+    "maxLength": "Be at most 128 characters long.",
     "minLength": "Be at least 8 characters long.",
     "number": "Contain at least one number.",
     "sameAsCurrent": "New password must be different from your current password."
@@ -84,6 +91,7 @@
   "password": {
     "letter": "Contain at least one letter.",
     "match": "Matches the password.",
+    "maxLength": "Be at most 128 characters long.",
     "minLength": "Be at least 8 characters long.",
     "number": "Contain at least one number."
   },
@@ -114,5 +122,8 @@
   },
   "sweetnessLevel": {
     "notSelected": "Please select your sweetness."
+  },
+  "twoFactorCode": {
+    "invalid": "Enter the 6-digit code."
   }
 }

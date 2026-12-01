@@ -6,7 +6,9 @@ import { useSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 
-import { menuSocket } from "@/app/socket";
+import { emitMenuWithAck, menuSocket } from "@/app/socket";
+
+import Review from "./Review";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
@@ -17,6 +19,8 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOrderItemName } from "@/hooks/useOrderItemName";
+import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
+import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { useRouter } from "@/i18n/navigation";
@@ -29,9 +33,11 @@ import {
   ErrorOutlined,
   HourglassEmpty,
   MenuBook,
+  Stars,
   Storefront,
 } from "@mui/icons-material";
 import {
+  Box,
   Button,
   Card,
   Chip,
@@ -44,7 +50,7 @@ import {
 import { type CSSObject, styled } from "@mui/material/styles";
 
 import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
-import type { OrderReceiptResponse } from "@/types/orders";
+import type { OrderReceiptResponse, OrderReviewResponse } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
@@ -99,6 +105,11 @@ const StyledTypography = styled(Typography)({
   wordBreak: "break-all",
 });
 
+const PointsBox = styled(Box)({
+  display: "flex",
+  justifyContent: "flex-end",
+});
+
 const STATUS_ICON = {
   error: StyledErrorOutline,
   notFound: StyledErrorOutline,
@@ -139,11 +150,13 @@ const InfoRow = ({
 interface OrderModeOrganizationSlugCompleteProps {
   order: OrderReceiptResponse | null;
   organization: OrganizationResponse;
+  review: OrderReviewResponse | null | undefined;
 }
 
 const OrderModeOrganizationSlugComplete = ({
   order: initialOrder,
   organization,
+  review,
 }: OrderModeOrganizationSlugCompleteProps) => {
   const [isPaying, setIsPaying] = useState(false);
 
@@ -155,6 +168,7 @@ const OrderModeOrganizationSlugComplete = ({
   const locale = useLocale();
 
   const getOrderItemName = useOrderItemName();
+  const getOrderModeLabel = useOrderModeLabel();
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -178,7 +192,7 @@ const OrderModeOrganizationSlugComplete = ({
       orderId
         ? `/api/organizations/${organizationSlug}/orders/${orderId}${accessToken ? `?${new URLSearchParams({ accessToken })}` : ""}`
         : null,
-      { fallbackData: initialOrder },
+      { fallbackData: initialOrder, revalidateOnMount: false },
     );
 
   const { isConnected } = useSocketConnection(menuSocket);
@@ -190,11 +204,9 @@ const OrderModeOrganizationSlugComplete = ({
       mutate();
     };
 
-    menuSocket
-      .timeout(5000)
-      .emitWithAck("joinOrder", { accessToken, orderId })
+    emitMenuWithAck("joinOrder", { accessToken, orderId })
       .then(handleOrderUpdated)
-      .catch(() => {});
+      .catch(() => mutate());
 
     menuSocket.on("orderStatusUpdated", handleOrderUpdated);
     menuSocket.on("orderUpdated", handleOrderUpdated);
@@ -202,8 +214,19 @@ const OrderModeOrganizationSlugComplete = ({
     return () => {
       menuSocket.off("orderStatusUpdated", handleOrderUpdated);
       menuSocket.off("orderUpdated", handleOrderUpdated);
+      menuSocket.emit("leaveOrder", { accessToken, orderId });
     };
   }, [accessToken, isConnected, mutate, orderId]);
+
+  useOrderReadyAlert(
+    order
+      ? {
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          orderStatus: order.orderStatus,
+        }
+      : null,
+  );
 
   const format = useFormatter();
 
@@ -279,15 +302,25 @@ const OrderModeOrganizationSlugComplete = ({
   ]);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(orderNo);
+    try {
+      await navigator.clipboard.writeText(orderNo);
 
-    enqueueSnackbar(tOrder("complete.copied"), { variant: "success" });
+      enqueueSnackbar(tOrder("complete.copied"), { variant: "success" });
+    } catch {
+      enqueueSnackbar(tOrder("complete.copyFailed"), { variant: "error" });
+    }
   };
 
   const handleCopyInvoiceNumber = async () => {
-    await navigator.clipboard.writeText(invoice?.invoiceNumber || "");
+    try {
+      await navigator.clipboard.writeText(invoice?.invoiceNumber || "");
 
-    enqueueSnackbar(tOrder("complete.invoice.copied"), { variant: "success" });
+      enqueueSnackbar(tOrder("complete.invoice.copied"), {
+        variant: "success",
+      });
+    } catch {
+      enqueueSnackbar(tOrder("complete.copyFailed"), { variant: "error" });
+    }
   };
 
   return (
@@ -409,8 +442,32 @@ const OrderModeOrganizationSlugComplete = ({
                   {formatMoney(totalAmount, currency)}
                 </BoldTypography>
               </TotalStack>
+              {!!order.expectedPoints && (
+                <PointsBox>
+                  <Chip
+                    color={isPaid ? "success" : "primary"}
+                    icon={<Stars />}
+                    label={tOrder(
+                      isPaid
+                        ? "complete.summary.earnedPoints"
+                        : "complete.summary.expectedPoints",
+                      { points: order.expectedPoints },
+                    )}
+                    size="small"
+                    variant="outlined"
+                  />
+                </PointsBox>
+              )}
             </StyledCardContent>
           </Card>
+          {order.orderStatus === "OrderDelivered" && (
+            <Review
+              accessToken={accessToken}
+              initialReview={review}
+              order={order}
+              organizationSlug={organizationSlug}
+            />
+          )}
           <Card variant="outlined">
             <StyledCardContent>
               <BoldTypography color="textSecondary" variant="subtitle2">
@@ -446,7 +503,7 @@ const OrderModeOrganizationSlugComplete = ({
               />
               <InfoRow
                 label={tOrder("complete.transaction.mode")}
-                value={tOrder(`mode.${order.mode}.label`)}
+                value={getOrderModeLabel(order.mode, order.tableNumber)}
               />
               {order.pickupTime && (
                 <InfoRow

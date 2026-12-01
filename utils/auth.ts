@@ -8,7 +8,12 @@ import type { Session } from "@/types/auth";
 
 export const listAccountsKey = "list-accounts";
 
-export const formatUserAgent = (userAgent?: string | null): string => {
+export const listOrganizationsKey = "list-organizations";
+
+export const formatUserAgent = (
+  userAgent: string | null | undefined,
+  delimiter: string,
+): string => {
   if (!userAgent) return "";
 
   const {
@@ -16,11 +21,8 @@ export const formatUserAgent = (userAgent?: string | null): string => {
     os: { name: osName },
   } = new UAParser(userAgent).getResult();
 
-  return [browserName, osName].filter(Boolean).join(" · ");
+  return [osName, browserName].filter(Boolean).join(delimiter);
 };
-
-export const isActiveSession = ({ expiresAt }: { expiresAt: Date }) =>
-  new Date(expiresAt) > new Date();
 
 export const formatFullName = (
   locale: Locale,

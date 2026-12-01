@@ -1,4 +1,7 @@
 {
+  "backupCode": {
+    "required": "バックアップコードは必須です。"
+  },
   "bio": {
     "maxLength": "自己紹介は160文字以内で入力してください。"
   },
@@ -7,6 +10,10 @@
     "maxDate": "今日以前の生年月日を選択してください。",
     "minDate": "1900-01-01以降の生年月日を選択してください。",
     "required": "生年月日は必須です。"
+  },
+  "businessNumber": {
+    "checksum": "統一番号のチェックディジットが一致しません。番号をご確認ください。",
+    "invalid": "8 桁の統一番号を入力してください。"
   },
   "carrierNum": {
     "certificate": {
@@ -43,8 +50,6 @@
     "required": "会社住所は必須です。"
   },
   "customerIdentifier": {
-    "invalid": "統一番号が無効です。",
-    "notFound": "該当する会社が見つかりません。",
     "required": "統一番号は必須です。"
   },
   "customerName": {
@@ -68,12 +73,14 @@
     "notSelected": "インボイスの種類を選択してください。"
   },
   "name": {
+    "maxLength": "氏名は50文字以内で入力してください。",
     "required": "氏名は必須です。"
   },
   "newPassword": {
     "differentFromCurrent": "現在のパスワードと異なる。",
     "letter": "英字を1文字以上含む。",
     "match": "新しいパスワードと一致。",
+    "maxLength": "128文字以下の長さ。",
     "minLength": "8文字以上の長さ。",
     "number": "数字を1文字以上含む。",
     "sameAsCurrent": "新しいパスワードは現在のパスワードと異なる必要があります。"
@@ -84,6 +91,7 @@
   "password": {
     "letter": "英字を1文字以上含む。",
     "match": "パスワードと一致。",
+    "maxLength": "128文字以下の長さ。",
     "minLength": "8文字以上の長さ。",
     "number": "数字を1文字以上含む。"
   },
@@ -114,5 +122,8 @@
   },
   "sweetnessLevel": {
     "notSelected": "甘さを選択してください。"
+  },
+  "twoFactorCode": {
+    "invalid": "6桁の認証コードを入力してください。"
   }
 }

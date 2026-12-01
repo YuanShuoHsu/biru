@@ -5,12 +5,9 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { type TeamForm, useTeamFormSchema } from "./definitions";
 
-import ErrorAlert from "@/components/ErrorAlert";
 import GradientBox from "@/components/GradientBox";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import { useOrganizationMembers } from "@/hooks/organizations";
 
 import {
   Avatar,
@@ -27,7 +24,10 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import type { OrganizationResponse } from "@/types/organizations";
+import type {
+  OrganizationResponse,
+  OrganizationTeamMember,
+} from "@/types/organizations";
 
 import { formatFullName } from "@/utils/auth";
 
@@ -57,7 +57,7 @@ const StyledOrganizationSelect = styled(TextField)({
 const StyledGrid = styled(Grid)(({ theme }) => ({
   padding: theme.spacing(2),
   backgroundColor: theme.vars.palette.background.paper,
-  border: `1px solid ${theme.palette.divider}`,
+  border: `1px solid ${theme.vars.palette.divider}`,
   borderRadius: theme.shape.borderRadius,
   display: "flex",
   flexDirection: "column",
@@ -82,10 +82,15 @@ const MemberNameStack = styled(Stack)(({ theme }) => ({
 
 interface TeamProps {
   organizations: OrganizationResponse[];
+  organizationTeams: Record<
+    OrganizationResponse["id"],
+    OrganizationTeamMember[]
+  >;
 }
 
-const Team = ({ organizations }: TeamProps) => {
-  const defaultOrganizationId = organizations[0]?.id || "";
+const Team = ({ organizations, organizationTeams }: TeamProps) => {
+  const defaultOrganizationId =
+    organizations.find(({ id }) => organizationTeams[id]?.length)?.id || "";
 
   const teamFormSchema = useTeamFormSchema();
   const {
@@ -100,18 +105,14 @@ const Team = ({ organizations }: TeamProps) => {
 
   const locale = useLocale();
 
-  const {
-    error: organizationMembersError,
-    mutate: mutateOrganizationMembers,
-    organizationMembers,
-  } = useOrganizationMembers(selectedOrganizationId);
+  const organizationMembers = organizationTeams[selectedOrganizationId] ?? [];
 
   const tCompanyAboutTeam = useTranslations("company.about.team");
 
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
       <HeaderStack>
-        <StyledTypography color="primary" component="h2" variant="body2">
+        <StyledTypography color="primary" variant="body2">
           {tCompanyAboutTeam("label")}
         </StyledTypography>
         <StyledTypography component="h2" variant="h5">
@@ -160,15 +161,22 @@ const Team = ({ organizations }: TeamProps) => {
             </MenuItem>
           ))}
         </StyledOrganizationSelect>
-        {organizationMembersError && (
-          <ErrorAlert onRetry={() => mutateOrganizationMembers()} />
+        {selectedOrganizationId && !organizationMembers.length && (
+          <Typography color="textSecondary" variant="body2">
+            {tCompanyAboutTeam("empty")}
+          </Typography>
         )}
         <Grid container spacing={2}>
           {organizationMembers.map(
             ({ bio, firstName, id, image, lastName, role, teams }) => (
               <StyledGrid key={id} size={{ xs: 12, sm: 6, md: 3 }}>
                 <MemberHeaderStack direction="row">
-                  <MemberAvatar src={image || undefined} variant="rounded">
+                  <MemberAvatar
+                    alt=""
+                    aria-hidden
+                    src={image || undefined}
+                    variant="rounded"
+                  >
                     {firstName[0]}
                   </MemberAvatar>
                   <Chip

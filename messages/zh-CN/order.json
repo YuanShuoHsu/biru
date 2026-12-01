@@ -14,8 +14,10 @@
   },
   "cart": {
     "back": "返回菜单",
+    "expectedPoints": "可得 {points} 点",
     "next": "前往结账",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
+    "signInForPoints": "登录可得 {points} 点",
     "title": "购物车",
     "totalQuantity": "共 {quantity} 件",
     "view": "查看购物车"
@@ -28,6 +30,7 @@
       "label": "优惠码",
       "minSubtotal": "满 {amount} 可用",
       "placeholder": "请输入您的优惠码",
+      "validUntil": "有效期至 {date}",
       "wallet": "我的优惠券"
     },
     "customer": {
@@ -94,18 +97,42 @@
   "complete": {
     "backToMenu": "继续点餐",
     "copied": "已复制订单编号",
+    "copyFailed": "无法复制到剪贴板",
     "error": {
       "subtitle": "交易未完成，请重新结账。若持续发生，请联系现场工作人员协助。",
       "title": "付款失败"
     },
     "pickupLocation": "取餐地点",
     "pickupNumber": "取餐号码",
+    "review": {
+      "comment": {
+        "label": "留言",
+        "maxLength": "留言不能超过 {max} 个字符。",
+        "placeholder": "想对门店说的话"
+      },
+      "dislike": "不喜欢",
+      "editableUntil": "可于 {date} 前修改",
+      "like": "喜欢",
+      "locked": "反馈已超过可修改期限",
+      "rating": {
+        "required": "请选择评分"
+      },
+      "reply": "门店回复",
+      "sent": "已提交反馈，谢谢您！",
+      "submit": "提交反馈",
+      "subtitle": "您的评分与留言只有门店看得到，帮助我们做得更好",
+      "title": "给我们反馈",
+      "update": "更新反馈",
+      "updated": "已更新反馈"
+    },
     "success": {
       "subtitle": "已收到您的订单，餐点准备中",
       "title": "付款成功"
     },
     "summary": {
       "discount": "折扣",
+      "earnedPoints": "本单获得 {points} 点",
+      "expectedPoints": "付款完成后可得 {points} 点",
       "title": "订单明细",
       "total": "总计"
     },
@@ -150,6 +177,8 @@
     "addOn": "加购",
     "availableHours": "供应时段 {value}",
     "calories": "热量 {value} kcal",
+    "customizationChanged": "上次的定制选项有变动，请确认后再加入购物车",
+    "dailyLimit": "每日限量",
     "diet": {
       "DiabeticDiet": "糖尿病饮食",
       "GlutenFreeDiet": "无麸质",
@@ -161,7 +190,14 @@
       "LowLactoseDiet": "低乳糖",
       "LowSaltDiet": "低盐",
       "VeganDiet": "纯素",
-      "VegetarianDiet": "素食"
+      "VegetarianDiet": "蛋奶素"
+    },
+    "eligibleQuantity": {
+      "guest": "每笔订单限购 {quantity} 份",
+      "left": "限购，还可购买 {quantity} 份",
+      "member": "每人每日限购 {quantity} 份",
+      "reached": "已达限购上限",
+      "reachedToday": "今日已达限购"
     },
     "outsideAvailableHours": "非供应时间",
     "preparationTime": "预计准备约 {value} 分钟",
@@ -186,7 +222,9 @@
       "Iced": "冰",
       "label": "冰量／温度"
     },
+    "soldOutToday": "今日已售罄",
     "stockLeft": "剩余 {stock}",
+    "stockLeftToday": "今日剩余 {stock}",
     "sweetness": {
       "fixed": "甜度固定",
       "label": "甜度"
@@ -231,6 +269,7 @@
     "storeSlug": {
       "selectTable": "选择桌号",
       "tableNumber": {
+        "frequent": "你常点的",
         "latest": "新品上架",
         "new": "新品",
         "search": {
@@ -258,6 +297,15 @@
     "select": {
       "label": "选择门店",
       "placeholder": "请选择您的门店"
+    }
+  },
+  "prepEstimate": {
+    "label": "目前出餐约需 {minutes} 分钟"
+  },
+  "ready": {
+    "notify": {
+      "body": "请到取餐处取餐。",
+      "title": "{orderNumber} 号餐点好了"
     }
   }
 }

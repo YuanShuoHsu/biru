@@ -12,25 +12,43 @@ import Footer from "@/components/Footer";
 
 import { Divider } from "@mui/material";
 
-import type { OrganizationResponse } from "@/types/organizations";
+import type {
+  OrganizationResponse,
+  OrganizationTeamMember,
+} from "@/types/organizations";
+import type { StorePhoto } from "@/types/storePhotos";
 
 interface AboutProps {
   organizations: OrganizationResponse[];
+  organizationTeams: Record<
+    OrganizationResponse["id"],
+    OrganizationTeamMember[]
+  >;
+  storePhotos: StorePhoto[];
 }
 
-const About = ({ organizations }: AboutProps) => (
+const About = ({
+  organizations,
+  organizationTeams,
+  storePhotos,
+}: AboutProps) => (
   <>
-    <Hero />
+    <Hero storePhotos={storePhotos} />
     <Divider />
     <Values />
     <Divider />
-    <Team organizations={organizations} />
-    <Divider />
-    {/* <Support />
-    <Divider /> */}
+    {Object.values(organizationTeams).some((members) => members.length) && (
+      <>
+        <Team
+          organizations={organizations}
+          organizationTeams={organizationTeams}
+        />
+        <Divider />
+      </>
+    )}
     <Location organizations={organizations} />
     <Divider />
-    <JoinUs />
+    <JoinUs storePhoto={storePhotos[0]} />
     <Divider />
     <Footer />
   </>

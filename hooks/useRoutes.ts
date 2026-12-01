@@ -18,6 +18,7 @@ import { usePathname } from "@/i18n/navigation";
 import {
   AccountCircle,
   Apartment,
+  Campaign,
   ConfirmationNumber,
   DeleteForever,
   DirectionsCar,
@@ -28,17 +29,16 @@ import {
   HelpOutlined,
   Info,
   LocalMall,
-  Lock,
   LockReset,
   Login,
   Payment,
-  Person,
   PersonAdd,
   Pets,
   Policy,
   QrCodeScanner,
   ReceiptLong,
   Restaurant,
+  Security,
   Settings,
   ShoppingCart,
   Stars,
@@ -162,6 +162,12 @@ const routes: Route[] = [
     to: null,
   },
   {
+    children: [{ icon: Storefront, segment: "[organizationSlug]" }],
+    icon: Campaign,
+    label: "waitlist.board.label",
+    segment: "waitlist-board",
+  },
+  {
     children: [
       {
         icon: GroupAdd,
@@ -210,22 +216,9 @@ const routes: Route[] = [
         segment: "reset-password",
       },
       {
-        children: [
-          {
-            icon: Person,
-            label: "auth.settings.account.label",
-            segment: "account",
-          },
-          {
-            icon: Lock,
-            label: "auth.settings.security.label",
-            segment: "security",
-          },
-        ],
         icon: Settings,
         label: "auth.settings.label",
         segment: "settings",
-        to: "/auth/settings/account",
       },
       {
         icon: Login,
@@ -238,6 +231,11 @@ const routes: Route[] = [
         label: "auth.signUp.label",
         query: ["redirectTo"],
         segment: "sign-up",
+      },
+      {
+        icon: Security,
+        label: "auth.twoFactor.label",
+        segment: "two-factor",
       },
       {
         icon: Email,

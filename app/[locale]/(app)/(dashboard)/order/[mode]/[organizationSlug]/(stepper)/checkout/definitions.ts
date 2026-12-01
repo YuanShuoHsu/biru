@@ -10,6 +10,8 @@ import { ORDER_MODE } from "@/constants/orderMode";
 import { PICKUP_MINUTES_STEP } from "@/constants/pickup";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
+
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 
@@ -20,8 +22,12 @@ import {
 } from "@/types/api";
 import type { OrganizationResponse } from "@/types/organizations";
 
-import { getCartAvailableHours, getCartLeadTimeMinutes } from "@/utils/menus";
-import { getCloseTimeAt, isOpenAt } from "@/utils/openingHours";
+import {
+  BUSINESS_NUMBER_PATTERN,
+  isValidBusinessNumber,
+} from "@/utils/businessNumber";
+import { getCartAvailableHours } from "@/utils/menus";
+import { getMinutesUntilClose, isOpenAt } from "@/utils/openingHours";
 import { getPickupLeadMinutes, getPickupWindow } from "@/utils/pickup";
 
 dayjs.extend(utc);
@@ -40,6 +46,7 @@ export const useCustomerPaymentFormSchema = (
 
   const { cartItemsList } = useCartStore((state) => state);
   const { menu } = useMenuStore((state) => state);
+  const { pickupLeadMinutes } = usePickupLeadMinutes(organization);
 
   const tValidation = useTranslations("validation");
 
@@ -77,13 +84,7 @@ export const useCustomerPaymentFormSchema = (
         ]),
         carrierNum: z.string().trim(),
         customerAddr: z.string().trim(),
-        customerIdentifier: z
-          .string()
-          .trim()
-          .refine(
-            (val) => !val || /^\d{8}$/.test(val),
-            tValidation("customerIdentifier.invalid"),
-          ),
+        customerIdentifier: z.string().trim(),
         customerName: z.string().trim(),
         donateCode: z
           .string()
@@ -138,17 +139,17 @@ export const useCustomerPaymentFormSchema = (
 
       if (isPickup) {
         const pickupTime = dayjs(data.pickupTime).tz(STORE_TIMEZONE);
-        const cartLeadTimeMinutes = getCartLeadTimeMinutes(menu, cartItemsList);
         const leadMinutes = getPickupLeadMinutes(
           organization,
-          cartLeadTimeMinutes,
+          pickupLeadMinutes,
         );
         const advanceDays = organization.pickupMaxAdvanceDays;
-        const { cutoffMinutes, from, openingHours, to } = getPickupWindow(
-          organization,
-          dayjs().tz(STORE_TIMEZONE),
-          cartLeadTimeMinutes,
-        );
+        const { cutoffMinutes, from, openingHours, specialHours, to } =
+          getPickupWindow(
+            organization,
+            dayjs().tz(STORE_TIMEZONE),
+            pickupLeadMinutes,
+          );
 
         const addPickupTimeIssue = (message: string) =>
           ctx.addIssue({ code: "custom", message, path: ["pickupTime"] });
@@ -171,16 +172,22 @@ export const useCustomerPaymentFormSchema = (
               minutes: PICKUP_MINUTES_STEP,
             }),
           );
-        } else if (!isOpenAt(openingHours, pickupTime)) {
+        } else if (!isOpenAt(openingHours, pickupTime, specialHours)) {
           addPickupTimeIssue(tValidation("pickupTime.closed"));
         } else {
-          const closeTime = getCloseTimeAt(openingHours, pickupTime);
           const unavailableItem = getCartAvailableHours(
             menu,
             cartItemsList,
           ).find(({ availableHours }) => !isOpenAt(availableHours, pickupTime));
 
-          if (closeTime && closeTime.diff(pickupTime, "minute") < cutoffMinutes)
+          if (
+            getMinutesUntilClose(
+              openingHours,
+              pickupTime,
+              specialHours,
+              cutoffMinutes,
+            ) < cutoffMinutes
+          )
             addPickupTimeIssue(
               tValidation("pickupTime.beforeClosing", {
                 minutes: cutoffMinutes,
@@ -233,6 +240,20 @@ export const useCustomerPaymentFormSchema = (
             ctx.addIssue({
               code: "custom",
               message: tValidation("customerIdentifier.required"),
+              path: ["invoice", "customerIdentifier"],
+            });
+          } else if (
+            !BUSINESS_NUMBER_PATTERN.test(data.invoice.customerIdentifier)
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              message: tValidation("businessNumber.invalid"),
+              path: ["invoice", "customerIdentifier"],
+            });
+          } else if (!isValidBusinessNumber(data.invoice.customerIdentifier)) {
+            ctx.addIssue({
+              code: "custom",
+              message: tValidation("businessNumber.checksum"),
               path: ["invoice", "customerIdentifier"],
             });
           }

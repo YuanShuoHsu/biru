@@ -1,6 +1,16 @@
 {
   "label": "順番待ち",
   "title": "{organizationName} 順番待ち",
+  "board": {
+    "label": "呼び出しボード",
+    "title": "{organizationName} 呼び出しボード",
+    "calling": "呼び出し中",
+    "empty": "まだ呼び出しはありません",
+    "specialDay": {
+      "closed": "本日休業",
+      "hours": "本日は特別営業時間です"
+    }
+  },
   "groups": {
     "title": "現在の待ち状況",
     "group": "{prefix} グループ",
@@ -13,9 +23,9 @@
   "unavailable": {
     "closed": "営業時間外のため、受付を停止しています。",
     "cutoff": "まもなく閉店のため、順番待ちの受付を終了しました。",
-    "disabled": "当店では店頭の順番待ち受付を行っていません。",
-    "paused": "ただいま受付を一時停止しています。スタッフにお声がけください。"
+    "disabled": "当店では店頭の順番待ち受付を行っていません。"
   },
+  "qrRequired": "店頭の QR コードを読み取って、順番待ちの番号をお取りください。",
   "form": {
     "title": "順番待ちの受付",
     "partySize": {
@@ -73,6 +83,7 @@
       "success": "{ticketNumber} の来店を確定しました"
     },
     "again": "番号を取り直す",
+    "done": "完了",
     "store": "店舗情報"
   }
 }

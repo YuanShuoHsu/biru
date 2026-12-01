@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
 
+import { clientIpHeaders } from "./clientIp";
 import { type FetchError, fetcher } from "./fetcher";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -8,14 +9,19 @@ import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import type { OrganizationResponse } from "@/types/organizations";
 import type { OrderQrSessionResponse } from "@/types/orders";
 
-export const getOrderQrSession = cache(
+const getOrderQrSession = cache(
   async (organizationSlug: OrganizationResponse["slug"]) => {
     const cookieStore = await cookies();
 
     try {
       return await fetcher<OrderQrSessionResponse>(
         `/api/organizations/${organizationSlug}/order-qr-sessions/current`,
-        { headers: { cookie: cookieStore.toString() } },
+        {
+          headers: {
+            cookie: cookieStore.toString(),
+            ...(await clientIpHeaders()),
+          },
+        },
       );
     } catch (error) {
       if ((error as FetchError).status === 404) return null;

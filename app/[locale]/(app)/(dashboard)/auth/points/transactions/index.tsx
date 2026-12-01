@@ -14,11 +14,17 @@ import { getPageSizeOptions } from "@/constants/pagination";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
-import { LocalOffer, ShoppingBag, Stars } from "@mui/icons-material";
+import {
+  LocalOffer,
+  ShoppingBag,
+  Stars,
+  Storefront,
+} from "@mui/icons-material";
 import {
   Avatar,
   Card,
   CardHeader,
+  Link,
   List,
   ListItem,
   ListItemAvatar,
@@ -43,12 +49,17 @@ const StyledListItemText = styled(ListItemText)({
   },
 });
 
-const StyledTransactionCardHeader = styled(CardHeader)({
+const StyledExpiringLink = styled(Link)({
+  alignSelf: "flex-start",
+});
+
+const StyledTransactionCardHeader = styled(CardHeader)(({ theme }) => ({
   "& .MuiCardHeader-action": {
     margin: 0,
+    marginLeft: theme.spacing(2),
     alignSelf: "center",
   },
-});
+}));
 
 interface PointsProps {
   page: number;
@@ -132,6 +143,20 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
             />
           </ListItem>
         </List>
+        {points.expiringSoon.map((expiring) => (
+          <StyledExpiringLink
+            color="textSecondary"
+            href="/auth/points/store"
+            key={expiring.expiresAt}
+            underline="always"
+            variant="body2"
+          >
+            {tAuth("points.expiringSoon", {
+              date: format.dateTime(new Date(expiring.expiresAt), "date"),
+              points: format.number(expiring.points),
+            })}
+          </StyledExpiringLink>
+        ))}
         {transactions.length === 0 && (
           <Typography color="textSecondary" variant="body2">
             {tAuth("points.transactions.empty")}
@@ -142,9 +167,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
             <StyledTransactionCardHeader
               action={
                 <StyledTypography
-                  color={
-                    transaction.type === "earn" ? "primary" : "textSecondary"
-                  }
+                  color={transaction.points > 0 ? "primary" : "textSecondary"}
                   variant="body2"
                 >
                   {tAuth("points.points", {
@@ -156,8 +179,11 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
               }
               avatar={
                 <StyledAvatar>
-                  {transaction.type === "earn" ? (
+                  {transaction.type === "earn" ||
+                  transaction.type === "revoke" ? (
                     <ShoppingBag fontSize="small" />
+                  ) : transaction.type === "adjust" ? (
+                    <Storefront fontSize="small" />
                   ) : (
                     <LocalOffer fontSize="small" />
                   )}
@@ -168,15 +194,17 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
                 title: { variant: "subtitle2" },
               }}
               subheader={[
-                organizationCount > 1 && transaction.organizationName,
+                (organizationCount > 1 || transaction.type === "adjust") &&
+                  transaction.organizationName,
                 format.dateTime(new Date(transaction.createdAt), "short"),
-                transaction.type === "earn"
+                transaction.type === "earn" || transaction.type === "revoke"
                   ? (transaction.confirmationNumber ||
                       transaction.orderNumber) &&
                     `${tOrder("complete.transaction.orderNo")} ${transaction.confirmationNumber || transaction.orderNumber}`
                   : transaction.couponCode &&
                     `${tAuth("coupons.label")} ${transaction.couponCode}`,
-                transaction.expiresAt &&
+                transaction.points > 0 &&
+                  transaction.expiresAt &&
                   tAuth("points.validUntil", {
                     date: format.dateTime(
                       new Date(transaction.expiresAt),

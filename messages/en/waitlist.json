@@ -1,6 +1,16 @@
 {
   "label": "Waitlist",
   "title": "{organizationName} waitlist",
+  "board": {
+    "label": "Waitlist board",
+    "title": "{organizationName} waitlist board",
+    "calling": "Now calling",
+    "empty": "No numbers called yet",
+    "specialDay": {
+      "closed": "Closed today",
+      "hours": "Special opening hours today"
+    }
+  },
   "groups": {
     "title": "Current wait",
     "group": "Group {prefix}",
@@ -13,9 +23,9 @@
   "unavailable": {
     "closed": "We're closed right now, so the waitlist isn't open.",
     "cutoff": "We're close to closing time, so the waitlist is no longer taking new parties.",
-    "disabled": "This store doesn't offer a walk-in waitlist.",
-    "paused": "The waitlist is paused. Please ask a member of staff."
+    "disabled": "This store doesn't offer a walk-in waitlist."
   },
+  "qrRequired": "Please scan the QR code at the store to join the waitlist.",
   "form": {
     "title": "Join the waitlist",
     "partySize": {
@@ -73,6 +83,7 @@
       "success": "Confirmed attendance for {ticketNumber}"
     },
     "again": "Get a new number",
+    "done": "Done",
     "store": "Store info"
   }
 }

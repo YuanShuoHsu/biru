@@ -3,13 +3,14 @@ import {
   inferAdditionalFields,
   multiSessionClient,
   organizationClient,
+  twoFactorClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 import { routing } from "@/i18n/routing";
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_NEXT_URL,
+  baseURL: process.env.NEXT_PUBLIC_NEST_URL,
   fetchOptions: {
     onRequest: ({ headers }) => {
       if (typeof document !== "undefined" && !headers.has("Accept-Language"))
@@ -62,19 +63,29 @@ export const authClient = createAuthClient({
     organizationClient({
       teams: { enabled: true },
       schema: {
+        member: {
+          additionalFields: {
+            showcase: { type: "boolean", required: false, input: false },
+            joinedAsPlatformAdmin: {
+              type: "boolean",
+              required: false,
+              input: false,
+            },
+          },
+        },
         organization: {
           additionalFields: {
             // https://schema.org/PostalAddress
             addressCountry: {
               type: "string",
-              required: false,
+              required: true,
             },
-            addressLocality: { type: "string", required: false },
-            addressRegion: { type: "string", required: false },
+            addressLocality: { type: "string", required: true },
+            addressRegion: { type: "string", required: true },
             extendedAddress: { type: "string", required: false },
             postOfficeBoxNumber: { type: "string", required: false },
             postalCode: { type: "string", required: false },
-            streetAddress: { type: "string", required: false },
+            streetAddress: { type: "string", required: true },
 
             // https://schema.org/LocalBusiness
             hasMap: { type: "string", required: false },
@@ -83,10 +94,7 @@ export const authClient = createAuthClient({
 
             currency: { type: "string", required: false },
 
-            amountPerPoint: { type: "number", required: false },
-            pointsEnabledAt: { type: "date", required: false },
             closedAt: { type: "date", required: false, input: false },
-            pointsValidityYears: { type: "number", required: false },
 
             pickupLeadMinutes: { type: "number", required: false },
             pickupMaxAdvanceDays: { type: "number", required: false },
@@ -96,5 +104,6 @@ export const authClient = createAuthClient({
         },
       },
     }),
+    twoFactorClient(),
   ],
 });

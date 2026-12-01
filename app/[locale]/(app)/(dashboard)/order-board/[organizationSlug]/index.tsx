@@ -5,13 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import useSWR from "swr";
 
-import { menuSocket } from "@/app/socket";
+import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
 import { MODE_COLORS } from "@/constants/orderMode";
 import { STATUS_COLORS } from "@/constants/orders";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
+import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import {
@@ -115,19 +116,21 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
 
   const { data: items = initialItems, mutate } = useSWR<OrderBoardItem[]>(
     `/api/organizations/${organization.slug}/orders/board`,
-    { fallbackData: initialItems },
+    { fallbackData: initialItems, revalidateOnMount: false },
   );
+
+  useOrderReadyAlert(items.find((item) => item.orderId === orderId) ?? null);
 
   const { isConnected } = useSocketConnection(menuSocket);
 
   useEffect(() => {
     if (!isConnected) return;
 
-    menuSocket
-      .timeout(5000)
-      .emitWithAck("joinPublicOrdersBoard", { organizationId: organization.id })
-      .then((joined: OrderBoardItem[]) => mutate(joined, false))
-      .catch(() => {});
+    emitMenuWithAck<OrderBoardItem[]>("joinPublicOrdersBoard", {
+      organizationId: organization.id,
+    })
+      .then((joined) => mutate(joined, false))
+      .catch(() => mutate());
 
     const handleUpdate = () => {
       mutate();
@@ -137,6 +140,9 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
 
     return () => {
       menuSocket.off("orderBoardUpdated", handleUpdate);
+      menuSocket.emit("leavePublicOrdersBoard", {
+        organizationId: organization.id,
+      });
     };
   }, [isConnected, mutate, organization.id]);
 

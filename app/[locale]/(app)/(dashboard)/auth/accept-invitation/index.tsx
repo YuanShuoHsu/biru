@@ -3,22 +3,12 @@
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
 
-import {
-  type AcceptInvitationForm,
-  useAcceptInvitationFormSchema,
-} from "./definitions";
-
-import FormCard, {
-  StyledCardActions,
-  StyledCardContent,
-  StyledCardHeader,
-} from "@/components/FormCard";
+import StatusFormCard, {
+  type StatusFormCardConfig,
+} from "@/components/StatusFormCard";
 
 import { query } from "@/constants/query";
-
-import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useHref } from "@/hooks/useHref";
 
@@ -31,30 +21,11 @@ import {
   GroupAdd,
   ReportGmailerrorred,
 } from "@mui/icons-material";
-import { Avatar, Button, TextField, Typography } from "@mui/material";
-import { alpha, styled } from "@mui/material/styles";
+import { Button } from "@mui/material";
 
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
 import { getHref } from "@/utils/href";
-
-const StyledTypography = styled(Typography)({
-  fontWeight: "bold",
-});
-
-const StyledAvatar = styled(Avatar, {
-  shouldForwardProp: (prop) => prop !== "color",
-})<{ color: "error" | "primary" }>(({ color, theme }) => {
-  const mainColor = theme.palette[color].main;
-
-  return {
-    alignSelf: "center",
-    width: theme.spacing(7),
-    height: theme.spacing(7),
-    backgroundColor: alpha(mainColor, 0.2),
-    color: mainColor,
-  };
-});
 
 const ACCEPT_STATUS = {
   ACCEPTED: "accepted",
@@ -90,15 +61,6 @@ const AuthAcceptInvitation = ({
 
   const tAuth = useTranslations("auth");
   const verifyingTitle = tAuth("acceptInvitation.verifying.title");
-
-  const acceptInvitationFormSchema = useAcceptInvitationFormSchema();
-  const {
-    formState: { errors },
-    register,
-  } = useForm<AcceptInvitationForm>({
-    defaultValues: { email },
-    resolver: zodResolver(acceptInvitationFormSchema),
-  });
 
   useEffect(() => {
     const accept = async () => {
@@ -136,16 +98,7 @@ const AuthAcceptInvitation = ({
     accept();
   }, [currentHref, invitationId, router, startCountdown]);
 
-  const configs: Record<
-    AcceptStatus,
-    {
-      actions: React.ReactNode;
-      color: "error" | "primary";
-      icon: React.ElementType;
-      subtitle: string;
-      title: string;
-    }
-  > = {
+  const configs: Record<AcceptStatus, StatusFormCardConfig> = {
     [ACCEPT_STATUS.ACCEPTED]: {
       actions: (
         <Button
@@ -202,40 +155,8 @@ const AuthAcceptInvitation = ({
   };
 
   const config = configs[state.status];
-  const Icon = config.icon;
 
-  return (
-    <FormCard>
-      <StyledCardHeader
-        title={
-          <StyledTypography align="center" color={config.color} variant="h6">
-            {config.title}
-          </StyledTypography>
-        }
-      />
-      <StyledCardContent>
-        <StyledAvatar color={config.color}>
-          <Icon fontSize="large" />
-        </StyledAvatar>
-        <Typography align="center" color="textSecondary" variant="caption">
-          {config.subtitle}
-        </Typography>
-        <TextField
-          autoComplete="email"
-          error={!!errors.email}
-          fullWidth
-          helperText={errors.email?.message}
-          label={tAuth("email.label")}
-          placeholder={tAuth("email.placeholder")}
-          required
-          slotProps={{ input: { readOnly: true } }}
-          type="email"
-          {...register("email")}
-        />
-      </StyledCardContent>
-      <StyledCardActions disableSpacing>{config.actions}</StyledCardActions>
-    </FormCard>
-  );
+  return <StatusFormCard config={config} email={email} />;
 };
 
 export default AuthAcceptInvitation;

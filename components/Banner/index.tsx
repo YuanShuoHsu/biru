@@ -1,8 +1,13 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import { Autoplay, Mousewheel, Navigation } from "swiper/modules";
 
 import Carousel from "@/components/Carousel";
+
+import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 
 import { ViewCarousel } from "@mui/icons-material";
 import { Box } from "@mui/material";
@@ -25,11 +30,19 @@ const StyledBox = styled(Box)(({ theme }) => ({
   },
 }));
 
-const StyledImage = styled("img")({
+const SlideBox = styled(Box)({
+  position: "relative",
+  width: "100%",
+  height: "100%",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+});
+
+const StyledLink = styled(Link)({
   display: "block",
   width: "100%",
   height: "100%",
-  objectFit: "cover",
 });
 
 const StyledViewCarousel = styled(ViewCarousel)(({ theme }) => ({
@@ -40,29 +53,75 @@ interface BannerProps {
   banners: BannerType[];
 }
 
-const Banner = ({ banners }: BannerProps) => (
-  <StyledBox>
-    {banners.length ? (
-      <Carousel
-        autoplay={{
-          delay: 2500,
-          disableOnInteraction: false,
-        }}
-        loop={true}
-        modules={[Autoplay, Mousewheel, Navigation]}
-        mousewheel={{ forceToAxis: true }}
-        navigation={true}
-        slidesPerView={1}
-        spaceBetween={0}
-      >
-        {banners.map(({ id, image }, index) => (
-          <StyledImage alt={`Slide ${index + 1}`} key={id} src={image} />
-        ))}
-      </Carousel>
-    ) : (
-      <StyledViewCarousel color="disabled" />
-    )}
-  </StyledBox>
-);
+const Banner = ({ banners }: BannerProps) => {
+  const locale = useLocale();
+  const t = useTranslations("home");
+
+  const isSlideshow = banners.length > 1;
+
+  return (
+    <StyledBox>
+      {banners.length ? (
+        <Carousel
+          autoplay={
+            isSlideshow && {
+              delay: 2500,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }
+          }
+          loop={isSlideshow}
+          modules={[Autoplay, Mousewheel, Navigation]}
+          mousewheel={{ forceToAxis: true }}
+          navigation={isSlideshow}
+          slidesPerView={1}
+          spaceBetween={0}
+        >
+          {banners.map(({ alt, id, imageUrl, url }, index) => {
+            const slide = (
+              <SlideBox key={id}>
+                {imageUrl ? (
+                  <Image
+                    alt={
+                      alt?.[locale] ||
+                      alt?.[routing.defaultLocale] ||
+                      Object.values(alt ?? {}).find(Boolean) ||
+                      t("banner.slide", { index: index + 1 })
+                    }
+                    fetchPriority={index === 0 ? "high" : undefined}
+                    fill
+                    loading={index === 0 ? "eager" : undefined}
+                    sizes="(min-width: 1200px) 1200px, 100vw"
+                    src={imageUrl}
+                    style={{ objectFit: "cover" }}
+                  />
+                ) : (
+                  <StyledViewCarousel color="disabled" />
+                )}
+              </SlideBox>
+            );
+
+            if (!url) return slide;
+
+            return (
+              <StyledLink
+                href={url}
+                key={id}
+                {...(!url.startsWith("/") && {
+                  rel: "noopener noreferrer",
+                  target: "_blank",
+                })}
+              >
+                {slide}
+              </StyledLink>
+            );
+          })}
+        </Carousel>
+      ) : (
+        <StyledViewCarousel color="disabled" />
+      )}
+    </StyledBox>
+  );
+};
 
 export default Banner;

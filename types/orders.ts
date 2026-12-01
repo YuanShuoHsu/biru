@@ -5,8 +5,15 @@ export type CreateOrderPayment = CreateOrderDto["payment"];
 export type OrderResponse = components["schemas"]["OrderResponseDto"];
 export type CreateOrderResponse =
   components["schemas"]["CreateOrderResponseDto"];
+export type ExpectedPointsDto = components["schemas"]["ExpectedPointsDto"];
+export type ExpectedPointsResponse =
+  components["schemas"]["ExpectedPointsResponseDto"];
 export type OrderReceiptResponse =
   components["schemas"]["OrderReceiptResponseDto"];
+export type OrderReviewResponse =
+  components["schemas"]["OrderReviewResponseDto"];
+export type UpsertOrderReviewDto =
+  components["schemas"]["UpsertOrderReviewDto"];
 export type OrderPaymentMethod = OrderResponse["paymentMethod"];
 export type OrderStatus = OrderResponse["orderStatus"];
 export type UserOrderListResponse =
@@ -16,5 +23,8 @@ export type OrderItemResponse = components["schemas"]["OrderItemResponseDto"];
 export type OrderInvoiceResponse = components["schemas"]["OrderInvoiceDto"];
 export type InvoiceStatus = components["schemas"]["InvoiceStatus"];
 export type OrderBoardItem = components["schemas"]["OrderBoardItemDto"];
+export type PrepEstimate = components["schemas"]["PrepEstimateResponseDto"];
+export type PurchasedToday = components["schemas"]["PurchasedTodayDto"];
 export type OrderQrSessionResponse =
   components["schemas"]["OrderQrSessionResponseDto"];
+export type FrequentItem = components["schemas"]["FrequentItemDto"];

@@ -1,4 +1,7 @@
 {
+  "backupCode": {
+    "required": "备用码为必填。"
+  },
   "bio": {
     "maxLength": "个人简介不能超过 160 个字符。"
   },
@@ -7,6 +10,10 @@
     "maxDate": "请选择今天或之前的出生日期。",
     "minDate": "请选择 1900-01-01 或之后的出生日期。",
     "required": "出生日期为必填。"
+  },
+  "businessNumber": {
+    "checksum": "统一编号校验码不符，请确认号码是否正确。",
+    "invalid": "请输入 8 位统一编号。"
   },
   "carrierNum": {
     "certificate": {
@@ -43,8 +50,6 @@
     "required": "公司地址为必填。"
   },
   "customerIdentifier": {
-    "invalid": "统一编号格式无效。",
-    "notFound": "查无对应的公司资料。",
     "required": "统一编号为必填。"
   },
   "customerName": {
@@ -68,12 +73,14 @@
     "notSelected": "请选择您的发票类型。"
   },
   "name": {
+    "maxLength": "姓名不能超过 50 个字符。",
     "required": "姓名为必填。"
   },
   "newPassword": {
     "differentFromCurrent": "与当前密码不相同。",
     "letter": "包含至少一个英文字母。",
     "match": "与新密码一致。",
+    "maxLength": "最多 128 个字符长度。",
     "minLength": "至少 8 个字符长度。",
     "number": "包含至少一个数字。",
     "sameAsCurrent": "新密码不能与当前密码相同。"
@@ -84,6 +91,7 @@
   "password": {
     "letter": "包含至少一个英文字母。",
     "match": "与密码一致。",
+    "maxLength": "最多 128 个字符长度。",
     "minLength": "至少 8 个字符长度。",
     "number": "包含至少一个数字。"
   },
@@ -114,5 +122,8 @@
   },
   "sweetnessLevel": {
     "notSelected": "请选择您的甜度。"
+  },
+  "twoFactorCode": {
+    "invalid": "请输入 6 位验证码。"
   }
 }

@@ -1,15 +1,16 @@
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
-import { Fragment, useEffect, useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type AddToCartFormInput, useAddToCartFormSchema } from "./definitions";
 
-import CheckboxesGroup from "@/components/CheckboxesGroup";
 import FormBox from "@/components/FormBox";
+import ListCheckboxGroup from "@/components/ListCheckboxGroup";
+import ListRadioGroup from "@/components/ListRadioGroup";
+import MenuItemIcons from "@/components/MenuItemIcons";
 import NumberSpinner from "@/components/NumberSpinner";
-import RadioButtonsGroup from "@/components/RadioButtonsGroup";
 
 import { MAX_QUANTITY } from "@/constants/cart";
 import { API_ORDER_MODE } from "@/constants/orderMode";
@@ -18,6 +19,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
+import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,12 +30,12 @@ import {
   RestaurantMenu,
 } from "@mui/icons-material";
 import {
+  Alert,
   Avatar,
   Box,
   Chip,
   Collapse,
   Divider,
-  Radio,
   Stack,
   Typography,
   type TypographyProps,
@@ -56,6 +58,7 @@ import type {
   SweetnessLevel,
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
+import type { FrequentItem } from "@/types/orders";
 import type { RouteParams } from "@/types/routeParams";
 
 import {
@@ -65,10 +68,11 @@ import {
   getAddOnPrice,
   getAddOnsCap,
   getGroupsExtraCost,
+  getOfferPurchaseLimit,
   getOfferStock,
   getServingTemperatureLevels,
   hasUnsatisfiableModifierGroup,
-  isLowStock,
+  isStockLeftShown,
 } from "@/utils/menus";
 
 const ImageBox = styled(Box)(({ theme }) => ({
@@ -102,21 +106,9 @@ const MetaStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(0.5),
 }));
 
-const ChoiceLabelStack = styled(Stack)(({ theme }) => ({
-  alignItems: "baseline",
-  flexWrap: "wrap",
-  gap: theme.spacing(1),
-}));
-
 const AddOnOptionsStack = styled(Stack)(({ theme }) => ({
-  paddingLeft: theme.spacing(3),
+  padding: theme.spacing(1, 2, 2),
   gap: theme.spacing(2),
-}));
-
-const AddOnLabelStack = styled(Stack)(({ theme }) => ({
-  paddingBlock: theme.spacing(0.75),
-  alignItems: "center",
-  gap: theme.spacing(1.5),
 }));
 
 const AddOnAvatar = styled(Avatar, {
@@ -164,15 +156,24 @@ const StyledNumberSpinner = styled(NumberSpinner)(({ theme }) => ({
 
 interface CardDialogContentProps {
   cartItem?: CartItem;
+  frequentItem?: FrequentItem;
+  isLatest: boolean;
+  isTopSold: boolean;
   menuItem: OrderMenuItem;
 }
 
-const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
+const CardDialogContent = ({
+  cartItem,
+  frequentItem,
+  isLatest,
+  isTopSold,
+  menuItem,
+}: CardDialogContentProps) => {
   const {
     id,
     name,
     description,
-    image,
+    imageUrl,
     offers,
     suitableForDiet,
     nutrition,
@@ -194,10 +195,14 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
 
   const promoInfo = getActivePromo(offer);
   const price = promoInfo?.price || basePrice;
-  const showLowStock = isLowStock(offer);
+  const showStockLeft = isStockLeftShown(offer);
+  const isDailyLimited = offer?.dailyLimit != null;
+  const maxPurchaseQuantity = offer?.eligibleQuantity?.maxValue;
 
   const { addCartItem, getCartItemTotalQuantity, updateCartItem } =
     useCartStore((state) => state);
+
+  const { getPurchasedToday, isMember } = usePurchasedToday();
 
   const format = useFormatter();
 
@@ -217,6 +222,45 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
 
   const addToCartFormSchema = useAddToCartFormSchema(menuItem);
 
+  const getUnavailableLabel = (
+    availability: ItemAvailability | null | undefined,
+    availableModes: ApiOrderMode[],
+    availableHours: string | null | undefined,
+  ) =>
+    !availableModes.includes(apiMode)
+      ? tOrder(`mode.${apiMode}.unavailable`)
+      : isOutsideAvailableHours(availableHours)
+        ? tOrder("menuItem.outsideAvailableHours")
+        : availability === "SoldOut" || availability === "Discontinued"
+          ? tCommon("soldOut")
+          : "";
+
+  const soldOutLabel =
+    isDailyLimited && offer?.inventoryLevel?.value === 0
+      ? tOrder("menuItem.soldOutToday")
+      : tCommon("soldOut");
+
+  const addOnItems = useMemo(() => getAddOnItems(menuItem), [menuItem]);
+
+  const initialItem = cartItem ?? frequentItem;
+  const initialAddOns = cartItem
+    ? cartItem.addOns
+    : (frequentItem?.addOns ?? []).filter(({ menuItemId }) => {
+        const addOnItem = addOnItems.find(({ id }) => id === menuItemId);
+        return (
+          addOnItem &&
+          !getUnavailableLabel(
+            addOnItem.offers[0]?.availability,
+            addOnItem.availableModes,
+            addOnItem.offers[0]?.availableHours,
+          )
+        );
+      });
+  const customizationChanged =
+    !!frequentItem &&
+    (frequentItem.customizationChanged ||
+      initialAddOns.length !== frequentItem.addOns.length);
+
   const {
     control,
     handleSubmit,
@@ -225,35 +269,35 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
   } = useForm<AddToCartFormInput>({
     defaultValues: {
       quantity: cartItem?.quantity || 1,
-      servingTemperatureLevel: cartItem?.servingTemperatureLevel || null,
-      sweetnessLevel: cartItem?.sweetnessLevel || null,
-      choices: cartItem
+      servingTemperatureLevel: initialItem?.servingTemperatureLevel || null,
+      sweetnessLevel: initialItem?.sweetnessLevel || null,
+      choices: initialItem
         ? {
-            ...cartItem.modifiers,
-            [ADD_ON_OPTION_ID]: cartItem.addOns.map(
+            ...initialItem.modifiers,
+            [ADD_ON_OPTION_ID]: initialAddOns.map(
               ({ menuItemId }) => menuItemId,
             ),
           }
         : {},
-      addOnServingTemperatureLevels: cartItem
+      addOnServingTemperatureLevels: initialItem
         ? Object.fromEntries(
-            cartItem.addOns.map(({ menuItemId, servingTemperatureLevel }) => [
+            initialAddOns.map(({ menuItemId, servingTemperatureLevel }) => [
               menuItemId,
               servingTemperatureLevel,
             ]),
           )
         : {},
-      addOnSweetnessLevels: cartItem
+      addOnSweetnessLevels: initialItem
         ? Object.fromEntries(
-            cartItem.addOns.map(({ menuItemId, sweetnessLevel }) => [
+            initialAddOns.map(({ menuItemId, sweetnessLevel }) => [
               menuItemId,
               sweetnessLevel,
             ]),
           )
         : {},
-      addOnChoices: cartItem
+      addOnChoices: initialItem
         ? Object.fromEntries(
-            cartItem.addOns.map(({ menuItemId, modifiers }) => [
+            initialAddOns.map(({ menuItemId, modifiers }) => [
               menuItemId,
               modifiers,
             ]),
@@ -284,8 +328,6 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
     ],
   });
 
-  const addOnItems = useMemo(() => getAddOnItems(menuItem), [menuItem]);
-
   const selectedAddOnIds = choices[ADD_ON_OPTION_ID] || [];
   const selectedAddOnItems = addOnItems.filter(({ id }) =>
     selectedAddOnIds.includes(id),
@@ -309,18 +351,22 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
   const editingItem = cartItem || null;
   const cartItemTotalQuantity = getCartItemTotalQuantity(id, editingItem);
   const itemStockLeft = stock === null ? Infinity : stock;
+  const purchaseLimit = getOfferPurchaseLimit(offer, getPurchasedToday(id));
 
   const perItemCapLeft = MAX_QUANTITY - cartItemTotalQuantity;
   const itemStockCapLeft = itemStockLeft - cartItemTotalQuantity;
+  const itemLimitCapLeft = (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
 
   const { names: limitingAddOnNames, cap: addOnCapLeft } = getAddOnsCap(
     selectedAddOnItems,
     (addOnId) => getCartItemTotalQuantity(addOnId, editingItem),
+    getPurchasedToday,
   );
 
   const availableToAdd = Math.min(
     perItemCapLeft,
     itemStockCapLeft,
+    itemLimitCapLeft,
     addOnCapLeft,
   );
   const minQuantity = availableToAdd > 0 ? 1 : 0;
@@ -328,7 +374,7 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
     Math.max(Math.min(value, availableToAdd), minQuantity);
   const quantity = clampQuantity(rawQuantity);
 
-  const { closeDialog, setDialog } = useDialogStore((state) => state);
+  const { closeDialog } = useDialogStore((state) => state);
 
   const amount = (price + extraCost) * quantity;
   const displayPrice = formatMoney(amount, priceCurrency);
@@ -342,18 +388,24 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
   const formHelperText =
     perItemCapLeft === availableToAdd
       ? tCommon("maxQuantity", { quantity: MAX_QUANTITY })
-      : availableToAdd > 0
-        ? tDialog("maxStock", {
-            label: limitingLabel,
-            quantity: availableToAdd,
-          })
-        : itemStockLeft === 0
-          ? tCommon("soldOut")
-          : tCommon("reachStockLimit", { label: limitingLabel });
-
-  useEffect(() => {
-    setDialog({ confirmDisabled: quantity <= 0 });
-  }, [quantity, setDialog]);
+      : itemLimitCapLeft === availableToAdd &&
+          itemStockCapLeft > availableToAdd &&
+          addOnCapLeft > availableToAdd
+        ? availableToAdd > 0
+          ? tOrder("menuItem.eligibleQuantity.left", {
+              quantity: availableToAdd,
+            })
+          : purchaseLimit === 0
+            ? tOrder("menuItem.eligibleQuantity.reachedToday")
+            : tOrder("menuItem.eligibleQuantity.reached")
+        : availableToAdd > 0
+          ? tDialog("maxStock", {
+              label: limitingLabel,
+              quantity: availableToAdd,
+            })
+          : itemStockLeft === 0
+            ? soldOutLabel
+            : tCommon("reachStockLimit", { label: limitingLabel });
 
   const handleChoicesChange = (groupId: string, next: string[]) =>
     setValue(`choices.${groupId}`, next, { shouldValidate: isSubmitted });
@@ -420,45 +472,10 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
     },
   );
 
-  const getUnavailableLabel = (
-    availability: ItemAvailability | null | undefined,
-    availableModes: ApiOrderMode[],
-    availableHours: string | null | undefined,
-  ) =>
-    !availableModes.includes(apiMode)
-      ? tOrder(`mode.${apiMode}.unavailable`)
-      : isOutsideAvailableHours(availableHours)
-        ? tOrder("menuItem.outsideAvailableHours")
-        : availability === "SoldOut" || availability === "Discontinued"
-          ? tCommon("soldOut")
-          : "";
-
-  const renderChoiceLabel = (
-    choiceName: string,
-    choiceExtraCost: number,
-    noteLabel: string,
-    tagLabel: string,
-  ) => (
-    <ChoiceLabelStack direction="row">
-      <WrapTypography variant="body2">{choiceName}</WrapTypography>
-      {choiceExtraCost !== 0 && (
-        <Typography color="textSecondary" variant="caption">
-          {choiceExtraCost > 0 ? "+" : "-"}
-          {formatMoney(Math.abs(choiceExtraCost), priceCurrency)}
-        </Typography>
-      )}
-      {noteLabel && (
-        <Typography color="textSecondary" variant="caption">
-          {noteLabel}
-        </Typography>
-      )}
-      {tagLabel && (
-        <Typography color="error" variant="caption">
-          {tagLabel}
-        </Typography>
-      )}
-    </ChoiceLabelStack>
-  );
+  const formatPriceAdjustment = (adjustment: number) =>
+    adjustment === 0
+      ? ""
+      : `${adjustment > 0 ? "+" : "-"}${formatMoney(Math.abs(adjustment), priceCurrency)}`;
 
   const getModifierGroupHint = ({
     minSelectionCount,
@@ -483,21 +500,16 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
     onValueChange: (next: ServingTemperatureLevel) => void,
     error?: { message?: string },
   ) => (
-    <RadioButtonsGroup
+    <ListRadioGroup
       error={!!error}
-      fullWidth
       helperText={error?.message}
       label={getServingTemperatureLabel(servingTemperaturesOffered)}
       onChange={(event, next) => onValueChange(next as ServingTemperatureLevel)}
       options={getServingTemperatureLevels(servingTemperaturesOffered).map(
         (level) => ({
-          control: <Radio size="small" />,
-          label: renderChoiceLabel(
-            tOrder(`menuItem.servingTemperatureLevels.${level}`),
-            0,
-            "",
+          label: tOrder(`menuItem.servingTemperatureLevels.${level}`),
+          secondary:
             level === recommendedLevel ? tOrder("menuItem.recommended") : "",
-          ),
           value: level,
         }),
       )}
@@ -515,22 +527,14 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
     error?: { message?: string },
   ) =>
     sweetnessOffered === "Fixed" ? (
-      <RadioButtonsGroup
-        fullWidth
-        helperText={null}
+      <ListRadioGroup
         label={tOrder("menuItem.sweetness.label")}
-        onChange={undefined}
         options={
           fixedLevel
             ? [
                 {
-                  control: <Radio size="small" />,
-                  label: renderChoiceLabel(
-                    tOrder(`menuItem.sweetnessLevels.${fixedLevel}`),
-                    0,
-                    "",
-                    tOrder("menuItem.sweetness.fixed"),
-                  ),
+                  label: tOrder(`menuItem.sweetnessLevels.${fixedLevel}`),
+                  secondary: tOrder("menuItem.sweetness.fixed"),
                   value: fixedLevel,
                 },
               ]
@@ -540,20 +544,15 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
         value={fixedLevel || ""}
       />
     ) : (
-      <RadioButtonsGroup
+      <ListRadioGroup
         error={!!error}
-        fullWidth
         helperText={error?.message}
         label={tOrder("menuItem.sweetness.label")}
         onChange={(event, next) => onValueChange(next as SweetnessLevel)}
         options={sweetnessLevelValues.map((level) => ({
-          control: <Radio size="small" />,
-          label: renderChoiceLabel(
-            tOrder(`menuItem.sweetnessLevels.${level}`),
-            0,
-            "",
+          label: tOrder(`menuItem.sweetnessLevels.${level}`),
+          secondary:
             level === recommendedLevel ? tOrder("menuItem.recommended") : "",
-          ),
           value: level,
         }))}
         required
@@ -579,81 +578,63 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
 
     const atMax =
       maxSelectionCount != null && selected.length >= maxSelectionCount;
+    const isSingleChoice = minSelectionCount === 1 && maxSelectionCount === 1;
 
-    return minSelectionCount === 1 && maxSelectionCount === 1 ? (
-      <RadioButtonsGroup
+    const options = modifiers.map(
+      ({
+        availability,
+        availableModes,
+        displayName,
+        id,
+        imageUrl,
+        priceAdjustment,
+      }) => {
+        const unavailableLabel = getUnavailableLabel(
+          availability,
+          availableModes,
+          null,
+        );
+        const disabled = isSingleChoice
+          ? !!unavailableLabel
+          : !selected.includes(id) && (!!unavailableLabel || atMax);
+
+        return {
+          disabled,
+          disabledReason: unavailableLabel,
+          icon: imageUrl ? (
+            <AddOnAvatar
+              alt={displayName}
+              disabled={disabled}
+              src={imageUrl}
+              variant="rounded"
+            />
+          ) : undefined,
+          label: displayName,
+          secondary: formatPriceAdjustment(Number(priceAdjustment || 0)),
+          value: id,
+        };
+      },
+    );
+
+    return isSingleChoice ? (
+      <ListRadioGroup
         key={groupId}
         error={!!error}
-        fullWidth
         helperText={helperText}
         label={displayName}
         onChange={(event, next) => onGroupChange(groupId, [next])}
-        options={modifiers.map(
-          ({
-            availability,
-            availableModes,
-            displayName,
-            id,
-            priceAdjustment,
-          }) => {
-            const unavailableLabel = getUnavailableLabel(
-              availability,
-              availableModes,
-              null,
-            );
-
-            return {
-              control: <Radio size="small" />,
-              disabled: !!unavailableLabel,
-              label: renderChoiceLabel(
-                displayName,
-                Number(priceAdjustment || 0),
-                "",
-                unavailableLabel,
-              ),
-              value: id,
-            };
-          },
-        )}
+        options={options}
         required
         value={selected[0] || ""}
       />
     ) : (
-      <CheckboxesGroup
+      <ListCheckboxGroup
         key={groupId}
         error={!!error}
-        fullWidth
         helperText={helperText}
         label={displayName}
         onChange={(event, next) => onGroupChange(groupId, next)}
-        options={modifiers.map(
-          ({
-            availability,
-            availableModes,
-            displayName,
-            id,
-            priceAdjustment,
-          }) => {
-            const checked = selected.includes(id);
-            const unavailableLabel = getUnavailableLabel(
-              availability,
-              availableModes,
-              null,
-            );
-
-            return {
-              children: null,
-              disabled: !checked && (!!unavailableLabel || atMax),
-              label: renderChoiceLabel(
-                displayName,
-                Number(priceAdjustment || 0),
-                "",
-                unavailableLabel,
-              ),
-              value: id,
-            };
-          },
-        )}
+        options={options}
         required={minSelectionCount >= 1}
         value={selected}
       />
@@ -663,19 +644,24 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
   return (
     <FormBox id="add-to-cart-form" onSubmit={onSubmit}>
       <ImageBox>
-        {image ? (
+        {imageUrl ? (
           <Image
             alt={name}
             draggable={false}
             fill
             sizes="(min-width: 600px) 600px, 100vw"
-            src={image}
+            src={imageUrl}
             style={{ objectFit: "cover" }}
           />
         ) : (
           <StyledRestaurantMenu color="disabled" />
         )}
       </ImageBox>
+      <MenuItemIcons
+        isLatest={isLatest}
+        isTopSold={isTopSold}
+        menuItem={menuItem}
+      />
       {description && (
         <WrapTypography color="textSecondary" variant="body2">
           {description}
@@ -712,6 +698,9 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
             {tOrder("menuItem.preparationTime", { value: leadTimeMinutes })}
           </Typography>
         </MetaStack>
+      )}
+      {customizationChanged && (
+        <Alert severity="info">{tOrder("menuItem.customizationChanged")}</Alert>
       )}
       <Divider flexItem />
       {servingTemperatures.length > 0 &&
@@ -753,9 +742,8 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
       {(hasBuiltInChoices || modifierGroups.length > 0) &&
         addOnItems.length > 0 && <Divider flexItem variant="inset" />}
       {addOnItems.length > 0 && (
-        <CheckboxesGroup
+        <ListCheckboxGroup
           error={!!errors.choices?.[ADD_ON_OPTION_ID]}
-          fullWidth
           helperText={errors.choices?.[ADD_ON_OPTION_ID]?.message}
           label={tOrder("menuItem.addOn")}
           onChange={(event, next) =>
@@ -765,7 +753,7 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
             const {
               availableModes,
               id,
-              image,
+              imageUrl,
               modifierGroups,
               name,
               offers,
@@ -780,11 +768,12 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
               servingTemperatures.length > 0 ||
               addOnSweetness !== "NotApplicable";
             const checked = selectedAddOnIds.includes(id);
-            const addOnStock = getOfferStock(offers[0]);
-            const outOfStockInCart =
-              !checked &&
-              addOnStock !== null &&
-              addOnStock - getCartItemTotalQuantity(id, editingItem) <= 0;
+            const { cap: addOnCap } = getAddOnsCap(
+              [addOnItem],
+              (addOnId) => getCartItemTotalQuantity(addOnId, editingItem),
+              getPurchasedToday,
+            );
+            const outOfStockInCart = !checked && addOnCap <= 0;
             const unavailableLabel =
               getUnavailableLabel(
                 offers[0]?.availability,
@@ -797,6 +786,7 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
               (outOfStockInCart
                 ? tCommon("reachStockLimit", { label: "" })
                 : "");
+            const disabled = !checked && !!unavailableLabel;
 
             return {
               children: (addOnHasBuiltInChoices ||
@@ -842,25 +832,23 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
                   </AddOnOptionsStack>
                 </Collapse>
               ),
-              disabled: !checked && !!unavailableLabel,
-              label: (
-                <AddOnLabelStack direction="row">
-                  <AddOnAvatar
-                    alt={name}
-                    disabled={!checked && !!unavailableLabel}
-                    src={image || undefined}
-                    variant="rounded"
-                  >
-                    <RestaurantMenu color="disabled" />
-                  </AddOnAvatar>
-                  {renderChoiceLabel(
-                    name,
-                    getAddOnPrice(addOnItem),
-                    getAvailableHoursLabel(offers[0]?.availableHours),
-                    unavailableLabel,
-                  )}
-                </AddOnLabelStack>
-              ),
+              disabled,
+              disabledReason: unavailableLabel,
+              icon: imageUrl ? (
+                <AddOnAvatar
+                  alt={name}
+                  disabled={disabled}
+                  src={imageUrl}
+                  variant="rounded"
+                />
+              ) : undefined,
+              label: name,
+              secondary: [
+                formatPriceAdjustment(getAddOnPrice(addOnItem)),
+                getAvailableHoursLabel(offers[0]?.availableHours),
+              ]
+                .filter(Boolean)
+                .join(tCommon("delimiter")),
               value: id,
             };
           })}
@@ -897,22 +885,45 @@ const CardDialogContent = ({ cartItem, menuItem }: CardDialogContentProps) => {
               })}
             </Typography>
           )}
-          {showLowStock && (
+          {isDailyLimited && (
             <Typography color="textSecondary" variant="caption">
-              {tOrder("menuItem.stockLeft", {
-                stock: [stock, stockUnit].filter(Boolean).join(" "),
-              })}
+              {tOrder("menuItem.dailyLimit")}
+            </Typography>
+          )}
+          {showStockLeft && (
+            <Typography color="textSecondary" variant="caption">
+              {tOrder(
+                isDailyLimited
+                  ? "menuItem.stockLeftToday"
+                  : "menuItem.stockLeft",
+                { stock: [stock, stockUnit].filter(Boolean).join(" ") },
+              )}
+            </Typography>
+          )}
+          {maxPurchaseQuantity != null && (
+            <Typography color="textSecondary" variant="caption">
+              {purchaseLimit === 0
+                ? tOrder("menuItem.eligibleQuantity.reachedToday")
+                : tOrder(
+                    isMember
+                      ? "menuItem.eligibleQuantity.member"
+                      : "menuItem.eligibleQuantity.guest",
+                    { quantity: maxPurchaseQuantity },
+                  )}
             </Typography>
           )}
         </PriceStack>
         <StyledNumberSpinner
           disabled={!quantity}
           error={isAtLimit}
+          format={{ maximumFractionDigits: 0 }}
           fullWidth
           helperText={isAtLimit ? formHelperText : undefined}
           max={availableToAdd}
           min={minQuantity}
-          onValueChange={(value) => setValue("quantity", value || minQuantity)}
+          onValueChange={(value) =>
+            setValue("quantity", Math.round(value ?? 0) || minQuantity)
+          }
           value={quantity}
         />
       </FooterStack>

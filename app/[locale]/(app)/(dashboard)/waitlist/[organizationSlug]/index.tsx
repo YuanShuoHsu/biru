@@ -3,13 +3,10 @@
 import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import useSWR from "swr";
 
 import { type WaitlistFormValues, useWaitlistFormSchema } from "./definitions";
-
-import { menuSocket } from "@/app/socket";
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
@@ -18,12 +15,17 @@ import WaitlistStatTile from "@/components/WaitlistStatTile";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { usePublicWaitlistStatus } from "@/hooks/usePublicWaitlistStatus";
 import { useSession } from "@/hooks/useSession";
-import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { Campaign, HourglassTop, People } from "@mui/icons-material";
+import {
+  Campaign,
+  HourglassTop,
+  People,
+  QrCodeScanner,
+} from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -44,11 +46,12 @@ import type {
   WaitlistTicketResponse,
 } from "@/types/waitlist";
 
+import { enableAlerts, subscribePush } from "@/utils/alerts";
 import { formatFullName } from "@/utils/auth";
 import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import { enableCallAlerts, getWaitlistErrorCode } from "@/utils/waitlist";
+import { getWaitlistErrorCode, getWaitlistUnavailable } from "@/utils/waitlist";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   alignSelf: "center",
@@ -86,14 +89,32 @@ const PartySizeStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface WaitlistProps {
+  hasQrSession: boolean;
   organization: OrganizationResponse;
   status: WaitlistStatusResponse;
 }
 
-const Waitlist = ({ organization, status: initialStatus }: WaitlistProps) => {
+const Waitlist = ({
+  hasQrSession,
+  organization,
+  status: initialStatus,
+}: WaitlistProps) => {
   const session = useSession();
 
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [qrRejected, setQrRejected] = useState(false);
+  const [previousHasQrSession, setPreviousHasQrSession] =
+    useState(hasQrSession);
+
+  if (hasQrSession !== previousHasQrSession) {
+    setPreviousHasQrSession(hasQrSession);
+    setQrRejected(false);
+  }
+
+  const canTakeTicket = hasQrSession && !qrRejected;
+
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID(),
+  );
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -107,33 +128,10 @@ const Waitlist = ({ organization, status: initialStatus }: WaitlistProps) => {
 
   const waitlistFormSchema = useWaitlistFormSchema();
 
-  const { data: status = initialStatus, mutate } =
-    useSWR<WaitlistStatusResponse>(
-      `/api/organizations/${organization.slug}/waitlist`,
-      { fallbackData: initialStatus },
-    );
-
-  const { isConnected } = useSocketConnection(menuSocket);
-
-  useEffect(() => {
-    if (!isConnected) return;
-
-    menuSocket
-      .timeout(5000)
-      .emitWithAck("joinPublicWaitlist", { organizationId: organization.id })
-      .then((joined: WaitlistStatusResponse) => mutate(joined, false))
-      .catch(() => {});
-
-    const handleUpdate = () => {
-      mutate();
-    };
-
-    menuSocket.on("publicWaitlistUpdated", handleUpdate);
-
-    return () => {
-      menuSocket.off("publicWaitlistUpdated", handleUpdate);
-    };
-  }, [isConnected, mutate, organization.id]);
+  const { mutate, status } = usePublicWaitlistStatus(
+    organization,
+    initialStatus,
+  );
 
   const phoneDefaults = getPhoneDefaults(session?.user.phoneNumber, locale);
 
@@ -142,6 +140,7 @@ const Waitlist = ({ organization, status: initialStatus }: WaitlistProps) => {
     formState: { errors, isSubmitted, isSubmitting },
     handleSubmit,
     register,
+    reset,
     setValue,
   } = useForm<WaitlistFormValues>({
     defaultValues: {
@@ -171,15 +170,7 @@ const Waitlist = ({ organization, status: initialStatus }: WaitlistProps) => {
     ...status.groups.map(({ maxPartySize }) => maxPartySize),
   );
 
-  const unavailable = !status.enabled
-    ? "disabled"
-    : status.paused
-      ? "paused"
-      : !status.open
-        ? "closed"
-        : status.cutoff
-          ? "cutoff"
-          : null;
+  const unavailable = getWaitlistUnavailable(status);
 
   const handleFormSubmit = async ({
     countryCode,
@@ -209,9 +200,22 @@ const Waitlist = ({ organization, status: initialStatus }: WaitlistProps) => {
         },
       );
 
+      subscribePush({
+        organizationSlug: organization.slug,
+        waitlistTicketId: ticket.id,
+      });
+
+      // cacheComponents 會保留離開的頁面狀態，回到此頁時不能沿用上一位的資料與冪等鍵
+      reset();
+      setIdempotencyKey(crypto.randomUUID());
       router.push(`/waitlist/${organization.slug}/${ticket.id}`);
     } catch (error) {
       const code = getWaitlistErrorCode(error);
+
+      if (code === "waitlistQrRequired") {
+        setQrRejected(true);
+        return;
+      }
 
       if (code) mutate();
 
@@ -272,8 +276,13 @@ const Waitlist = ({ organization, status: initialStatus }: WaitlistProps) => {
           </StyledCardContent>
         </Card>
       )}
-      {!unavailable && (
-        <FormCard noValidate onSubmit={handleSubmit(handleFormSubmit)}>
+      {!unavailable && !canTakeTicket && (
+        <Alert icon={<QrCodeScanner />} severity="info">
+          {tWaitlist("qrRequired")}
+        </Alert>
+      )}
+      {!unavailable && canTakeTicket && (
+        <FormCard onSubmit={handleSubmit(handleFormSubmit)}>
           <StyledCardContent>
             <BoldTypography color="textSecondary" variant="subtitle2">
               {tWaitlist("form.title")}
@@ -378,7 +387,7 @@ const Waitlist = ({ organization, status: initialStatus }: WaitlistProps) => {
             <Button
               fullWidth
               loading={isSubmitting}
-              onClick={enableCallAlerts}
+              onClick={enableAlerts}
               size="large"
               type="submit"
               variant="contained"

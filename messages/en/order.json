@@ -1,6 +1,6 @@
 {
   "board": {
-    "count": "{count} orders",
+    "count": "{count, plural, one {# order} other {# orders}}",
     "empty": "No orders right now",
     "label": "Pickup numbers",
     "link": "View pickup numbers",
@@ -14,8 +14,10 @@
   },
   "cart": {
     "back": "Back to menu",
+    "expectedPoints": "Earn {points} points",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
+    "signInForPoints": "Sign in to earn {points} points",
     "title": "Shopping cart",
     "totalQuantity": "{quantity} items",
     "view": "View cart"
@@ -28,6 +30,7 @@
       "label": "Promo code",
       "minSubtotal": "Min. spend {amount}",
       "placeholder": "Please enter your promo code",
+      "validUntil": "Valid until {date}",
       "wallet": "My coupon"
     },
     "customer": {
@@ -94,18 +97,42 @@
   "complete": {
     "backToMenu": "Order again",
     "copied": "Order number copied",
+    "copyFailed": "Couldn't copy to the clipboard",
     "error": {
       "subtitle": "The transaction was not completed. Please try again, or ask our staff for assistance.",
       "title": "Payment failed"
     },
     "pickupLocation": "Pickup location",
     "pickupNumber": "Pickup number",
+    "review": {
+      "comment": {
+        "label": "Comment",
+        "maxLength": "Comment must be {max} characters or fewer.",
+        "placeholder": "Anything you'd like to tell the store"
+      },
+      "dislike": "Dislike",
+      "editableUntil": "You can edit this until {date}",
+      "like": "Like",
+      "locked": "This feedback can no longer be edited",
+      "rating": {
+        "required": "Please choose a rating"
+      },
+      "reply": "Reply from the store",
+      "sent": "Feedback sent. Thank you!",
+      "submit": "Send feedback",
+      "subtitle": "Only the store can see your rating and comments. They help us do better.",
+      "title": "Give us feedback",
+      "update": "Update feedback",
+      "updated": "Feedback updated"
+    },
     "success": {
       "subtitle": "We have received your order and are preparing it",
       "title": "Payment successful"
     },
     "summary": {
       "discount": "Discount",
+      "earnedPoints": "You earned {points} points with this order",
+      "expectedPoints": "You will earn {points} points once payment is complete",
       "title": "Order summary",
       "total": "Total"
     },
@@ -150,6 +177,8 @@
     "addOn": "Add-ons",
     "availableHours": "Available {value}",
     "calories": "{value} kcal",
+    "customizationChanged": "Some of your last choices have changed. Please check them before adding to cart.",
+    "dailyLimit": "Limited daily",
     "diet": {
       "DiabeticDiet": "Diabetic",
       "GlutenFreeDiet": "Gluten-free",
@@ -162,6 +191,13 @@
       "LowSaltDiet": "Low-salt",
       "VeganDiet": "Vegan",
       "VegetarianDiet": "Vegetarian"
+    },
+    "eligibleQuantity": {
+      "guest": "Limit {quantity} per order",
+      "left": "Purchase limit: {quantity} more available",
+      "member": "Limit {quantity} per person per day",
+      "reached": "Purchase limit reached",
+      "reachedToday": "Today's purchase limit reached"
     },
     "outsideAvailableHours": "Outside serving hours",
     "preparationTime": "Ready in about {value} min",
@@ -186,7 +222,9 @@
       "Iced": "Iced",
       "label": "Ice / Temperature"
     },
+    "soldOutToday": "Sold out for today",
     "stockLeft": "Only {stock} left",
+    "stockLeftToday": "{stock} left today",
     "sweetness": {
       "fixed": "Fixed sweetness",
       "label": "Sweetness"
@@ -211,7 +249,7 @@
         "select": {
           "label": "Party size",
           "placeholder": "Please select your party size",
-          "value": "{count} people"
+          "value": "{count, plural, one {# person} other {# people}}"
         }
       },
       "tableNumber": {
@@ -231,6 +269,7 @@
     "storeSlug": {
       "selectTable": "Select a table",
       "tableNumber": {
+        "frequent": "Your usuals",
         "latest": "New arrivals",
         "new": "New",
         "search": {
@@ -258,6 +297,15 @@
     "select": {
       "label": "Select a store",
       "placeholder": "Please select your store"
+    }
+  },
+  "prepEstimate": {
+    "label": "Currently ready in about {minutes} min"
+  },
+  "ready": {
+    "notify": {
+      "body": "Please collect it at the pickup point.",
+      "title": "Order {orderNumber} is ready"
     }
   }
 }

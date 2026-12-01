@@ -10,7 +10,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useCallback, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
+import useSWRImmutable from "swr/immutable";
 import useSWRMutation from "swr/mutation";
 
 import {
@@ -36,6 +37,8 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
+import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
+import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useSession } from "@/hooks/useSession";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -76,6 +79,7 @@ import type {
   CheckoutEcpayDto,
   CheckoutEcpayResponse,
 } from "@/types/ecpay";
+import type { BusinessInfoResponse } from "@/types/gcis";
 import type {
   CreateOrderDto,
   CreateOrderPayment,
@@ -84,19 +88,23 @@ import type {
 import type { OrganizationResponse } from "@/types/organizations";
 import type { RouteParams } from "@/types/routeParams";
 
+import { enableAlerts } from "@/utils/alerts";
 import { formatFullName } from "@/utils/auth";
+import {
+  BUSINESS_NUMBER_PATTERN,
+  isValidBusinessNumber,
+} from "@/utils/businessNumber";
 import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
-import { getCartAvailableHours, getCartLeadTimeMinutes } from "@/utils/menus";
-import { isOpenAt } from "@/utils/openingHours";
+import { getCartAvailableHours } from "@/utils/menus";
 import {
   getPickupWindow,
   hasPickupTimeInHour,
   hasPickupTimeInWindow,
   hasPickupTimeOnDate,
-  isStorePickupTime,
+  isPickupTime,
 } from "@/utils/pickup";
 
 dayjs.extend(utc);
@@ -155,6 +163,8 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const hasInvalidItems = useCartHasInvalidItems();
 
+  const { refreshPurchasedToday } = usePurchasedToday();
+
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   const { enqueueSnackbar } = useSnackbar();
@@ -211,7 +221,9 @@ const OrderModeOrganizationSlugCheckout = ({
     email,
     telephone,
     carrierType,
+    customerAddr,
     customerIdentifier,
+    customerName,
     donateCode,
     invoiceType,
     payment,
@@ -224,7 +236,9 @@ const OrderModeOrganizationSlugCheckout = ({
       "customer.email",
       "customer.telephone",
       "invoice.carrierType",
+      "invoice.customerAddr",
       "invoice.customerIdentifier",
+      "invoice.customerName",
       "invoice.donateCode",
       "invoice.type",
       "payment",
@@ -243,61 +257,55 @@ const OrderModeOrganizationSlugCheckout = ({
   const query = search ? `?${search}` : "";
 
   const cartAvailableHours = useMemo(
-    () => getCartAvailableHours(menu, cartItemsList),
+    () =>
+      getCartAvailableHours(menu, cartItemsList).map(
+        ({ availableHours }) => availableHours,
+      ),
     [cartItemsList, menu],
   );
 
   // 每次 render 重算會讓下方的區間掃描永遠無法快取，只在有機會過期的時機推進
   const [now, setNow] = useState(() => dayjs().tz(STORE_TIMEZONE));
-  const handleRefreshNow = () => setNow(dayjs().tz(STORE_TIMEZONE));
-
-  const cartLeadTimeMinutes = useMemo(
-    () => getCartLeadTimeMinutes(menu, cartItemsList),
-    [cartItemsList, menu],
-  );
+  const { pickupLeadMinutes, refreshPickupLeadMinutes } =
+    usePickupLeadMinutes(organization);
+  const handleRefreshNow = () => {
+    setNow(dayjs().tz(STORE_TIMEZONE));
+    refreshPickupLeadMinutes();
+  };
 
   const pickupWindow = useMemo(
-    () => getPickupWindow(organization, now, cartLeadTimeMinutes),
-    [cartLeadTimeMinutes, now, organization],
+    () => getPickupWindow(organization, now, pickupLeadMinutes),
+    [now, organization, pickupLeadMinutes],
   );
 
   // MUI 以 callback 的 identity 當快取鍵，每次 render 換新的會讓整個月曆重掃
   const isPickupTimeAllowed = useCallback(
-    (at: Dayjs) =>
-      isStorePickupTime(pickupWindow, at) &&
-      cartAvailableHours.every(({ availableHours }) =>
-        isOpenAt(availableHours, at),
-      ),
+    (at: Dayjs) => isPickupTime(pickupWindow, cartAvailableHours, at),
     [cartAvailableHours, pickupWindow],
   );
 
   const pickupUnavailableReason = useMemo(() => {
     if (!isPickup) return null;
 
-    if (
-      !hasPickupTimeInWindow(pickupWindow, (at) =>
-        isStorePickupTime(pickupWindow, at),
-      )
-    )
-      return "storeUnavailable";
+    if (!hasPickupTimeInWindow(pickupWindow, [])) return "storeUnavailable";
 
-    return hasPickupTimeInWindow(pickupWindow, isPickupTimeAllowed)
+    return hasPickupTimeInWindow(pickupWindow, cartAvailableHours)
       ? null
       : "itemsConflict";
-  }, [isPickup, isPickupTimeAllowed, pickupWindow]);
+  }, [cartAvailableHours, isPickup, pickupWindow]);
 
   const handleDisableDate = useCallback(
     (date: Dayjs) =>
-      !hasPickupTimeOnDate(pickupWindow, date, isPickupTimeAllowed),
-    [isPickupTimeAllowed, pickupWindow],
+      !hasPickupTimeOnDate(pickupWindow, cartAvailableHours, date),
+    [cartAvailableHours, pickupWindow],
   );
 
   const handleDisableTime = useCallback(
     (value: Dayjs, view: TimeView) =>
       view === "hours"
-        ? !hasPickupTimeInHour(value, isPickupTimeAllowed)
+        ? !hasPickupTimeInHour(pickupWindow, cartAvailableHours, value)
         : !isPickupTimeAllowed(value),
-    [isPickupTimeAllowed],
+    [cartAvailableHours, isPickupTimeAllowed, pickupWindow],
   );
 
   const router = useRouter();
@@ -320,7 +328,7 @@ const OrderModeOrganizationSlugCheckout = ({
   );
 
   const shouldFetch =
-    invoiceType === "company" && /^\d{8}$/.test(customerIdentifier);
+    invoiceType === "company" && isValidBusinessNumber(customerIdentifier);
 
   const isEmailRequired = !!invoiceType && !telephone;
   const isTelephoneRequired = isPickup || (!!invoiceType && !email);
@@ -329,61 +337,69 @@ const OrderModeOrganizationSlugCheckout = ({
   const tOrder = useTranslations("order");
   const tValidation = useTranslations("validation");
 
-  const { data: businessInfo, error: businessInfoError } = useSWR<{
-    address: string;
-    name: string;
-  }>(shouldFetch ? `/api/gcis/${customerIdentifier}` : null, {
+  const fillBusinessInfo = (
+    { address, name }: Pick<BusinessInfoResponse, "address" | "name">,
+    options: { shouldValidate: boolean },
+  ) => {
+    setValue("invoice.customerAddr", address, options);
+    setValue("invoice.customerName", name, options);
+  };
+
+  const [businessInfoIdentifier, setBusinessInfoIdentifier] = useState("");
+
+  // https://swr.vercel.app/docs/advanced/cache#access-current-cache-provider
+  const { cache } = useSWRConfig();
+
+  // https://swr.vercel.app/docs/revalidation#disable-automatic-revalidations
+  const { error: businessInfoError } = useSWRImmutable<
+    BusinessInfoResponse,
+    FetchError
+  >(shouldFetch ? `/api/gcis/${customerIdentifier}` : null, {
     onError: () => {
-      setError("invoice.customerIdentifier", {
-        message: tValidation("customerIdentifier.notFound"),
-      });
-      setValue("invoice.customerAddr", "", {
-        shouldValidate: isSubmitted,
-      });
-      setValue("invoice.customerName", "", {
-        shouldValidate: isSubmitted,
-      });
+      if (isSubmitted)
+        void triggerValidation([
+          "invoice.customerAddr",
+          "invoice.customerName",
+        ]);
     },
-    onSuccess: (data) => {
-      setValue("invoice.customerAddr", data.address, {
-        shouldValidate: isSubmitted,
-      });
-      setValue("invoice.customerName", data.name, {
-        shouldValidate: isSubmitted,
-      });
-    },
-    revalidateOnFocus: false,
+    onSuccess: (data) =>
+      fillBusinessInfo(data, { shouldValidate: isSubmitted }),
     shouldRetryOnError: false,
   });
 
-  const { data: coupon, isLoading: isValidatingCoupon } =
-    useSWR<ValidateCouponResponse>(
-      couponCode && cartItemsList.length
-        ? [
-            `/api/organizations/${String(organizationSlug)}/coupons/validate`,
-            couponCode,
-            cartItemsList,
-            API_ORDER_MODE[mode],
-          ]
-        : null,
-      ([url, code, items, mode]: [
-        string,
-        string,
-        ValidateCouponDto["items"],
-        ValidateCouponDto["mode"],
-      ]) =>
-        sendRequest<ValidateCouponResponse, ValidateCouponDto>()(url, {
-          arg: { code, items, mode },
-        }),
-      {
-        onError: (error) => {
-          setError("coupon", { message: getErrorMessage(error) });
-        },
-        onSuccess: () => {
-          clearErrors("coupon");
-        },
-      },
-    );
+  const businessInfoErrorMessage =
+    !!businessInfoError &&
+    !customerName.trim() &&
+    getErrorMessage(businessInfoError);
+  const isBusinessInfoNotFound =
+    !!businessInfoErrorMessage && businessInfoError?.status === 404;
+
+  const {
+    data: coupon,
+    error: couponError,
+    isLoading: isValidatingCoupon,
+  } = useSWR<ValidateCouponResponse>(
+    couponCode && cartItemsList.length
+      ? [
+          `/api/organizations/${String(organizationSlug)}/coupons/validate`,
+          couponCode,
+          cartItemsList,
+          API_ORDER_MODE[mode],
+        ]
+      : null,
+    ([url, code, items, mode]: [
+      string,
+      string,
+      ValidateCouponDto["items"],
+      ValidateCouponDto["mode"],
+    ]) =>
+      sendRequest<ValidateCouponResponse, ValidateCouponDto>()(url, {
+        arg: { code, items, mode },
+      }),
+    { onError: () => {}, shouldRetryOnError: false },
+  );
+
+  const isCouponUnresolved = !!couponCode && (!coupon || !!couponError);
 
   const cashUnavailableReason = isPickup
     ? tOrder("checkout.payment.pickupUnavailable")
@@ -435,6 +451,7 @@ const OrderModeOrganizationSlugCheckout = ({
     if (!payment || !invoice.type) return;
 
     const carrier = invoice.type === "personal" ? invoice.carrierType : "";
+    const company = invoice.type === "company" ? invoice : null;
 
     if (carrier === "mobile") {
       const barcode = await triggerCheckBarcode({
@@ -472,10 +489,11 @@ const OrderModeOrganizationSlugCheckout = ({
             carrier === "mobile" || carrier === "certificate"
               ? invoice.carrierNum
               : undefined,
-          customerAddr: invoice.customerAddr || undefined,
-          customerIdentifier: invoice.customerIdentifier || undefined,
-          customerName: invoice.customerName || undefined,
-          donateCode: invoice.donateCode || undefined,
+          customerAddr: company?.customerAddr || undefined,
+          customerIdentifier: company?.customerIdentifier || undefined,
+          customerName: company?.customerName || undefined,
+          donateCode:
+            invoice.type === "donate" ? invoice.donateCode : undefined,
           type: invoice.type,
         },
         items: cartItemsList,
@@ -487,6 +505,7 @@ const OrderModeOrganizationSlugCheckout = ({
       });
 
       setLastOrderId(order.id);
+      refreshPurchasedToday();
 
       const completeSearchParams = new URLSearchParams(search);
       completeSearchParams.set("orderId", order.id);
@@ -515,6 +534,8 @@ const OrderModeOrganizationSlugCheckout = ({
       submitEcpayCheckout(await triggerEcpay(dto));
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      handleRefreshNow();
+      refreshPurchasedToday();
 
       if (completePath) router.replace(completePath);
       else if ((error as FetchError).status === 409) renewCheckoutKey();
@@ -526,7 +547,9 @@ const OrderModeOrganizationSlugCheckout = ({
       <Card variant="outlined">
         <CartAccordion
           coupon={coupon || null}
+          couponUnresolved={isCouponUnresolved}
           defaultExpanded={false}
+          showExpectedPoints
           variant="elevation"
         />
         <Divider />
@@ -547,13 +570,13 @@ const OrderModeOrganizationSlugCheckout = ({
             {...register("customer.remark")}
           />
           <CouponAutocomplete
-            error={!!errors.coupon}
-            helperText={errors.coupon?.message}
+            error={!!couponError}
+            helperText={couponError && getErrorMessage(couponError)}
             label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
             loading={isValidatingCoupon}
             placeholder={tOrder("checkout.coupon.placeholder")}
             value={couponCode}
-            {...register("coupon", { onChange: () => clearErrors("coupon") })}
+            {...register("coupon")}
           />
         </StyledCardContent>
       </Card>
@@ -770,21 +793,54 @@ const OrderModeOrganizationSlugCheckout = ({
           {invoiceType === "company" && (
             <>
               <TextField
-                error={!!errors.invoice?.customerIdentifier}
+                error={
+                  !!errors.invoice?.customerIdentifier || isBusinessInfoNotFound
+                }
                 fullWidth
-                helperText={errors.invoice?.customerIdentifier?.message}
+                helperText={
+                  errors.invoice?.customerIdentifier?.message ||
+                  businessInfoErrorMessage
+                }
                 label={tOrder("checkout.invoice.customerIdentifier")}
                 required
                 slotProps={{
                   input: {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     inputComponent: TextMaskCustom as any,
-                    inputProps: { mask: "00000000", placeholder: "12345678" },
+                    inputProps: { mask: "00000000", placeholder: "12345675" },
                   },
                 }}
                 {...register("invoice.customerIdentifier", {
-                  onChange: () =>
-                    triggerValidation("invoice.customerIdentifier"),
+                  onChange: (event) => {
+                    const nextIdentifier = event.target.value;
+                    if (
+                      isSubmitted ||
+                      BUSINESS_NUMBER_PATTERN.test(nextIdentifier)
+                    )
+                      void triggerValidation("invoice.customerIdentifier");
+                    else clearErrors("invoice.customerIdentifier");
+                    if (
+                      !isValidBusinessNumber(nextIdentifier) ||
+                      nextIdentifier === businessInfoIdentifier
+                    )
+                      return;
+                    setBusinessInfoIdentifier(nextIdentifier);
+                    const nextBusinessInfo: BusinessInfoResponse | undefined =
+                      cache.get(`/api/gcis/${nextIdentifier}`)?.data;
+                    if (nextBusinessInfo)
+                      return fillBusinessInfo(nextBusinessInfo, {
+                        shouldValidate: isSubmitted,
+                      });
+                    // 查詢結果回來前不驗證，否則送出過後會先閃出必填錯誤
+                    fillBusinessInfo(
+                      { address: "", name: "" },
+                      { shouldValidate: false },
+                    );
+                    clearErrors([
+                      "invoice.customerAddr",
+                      "invoice.customerName",
+                    ]);
+                  },
                 })}
               />
               {shouldFetch && (
@@ -797,7 +853,8 @@ const OrderModeOrganizationSlugCheckout = ({
                     required
                     slotProps={{
                       input: { readOnly: !businessInfoError },
-                      inputLabel: { shrink: !!businessInfo || undefined },
+                      // https://mui.com/material-ui/react-text-field/#shrink
+                      inputLabel: { shrink: !!customerName || undefined },
                     }}
                     {...register("invoice.customerName")}
                   />
@@ -809,7 +866,7 @@ const OrderModeOrganizationSlugCheckout = ({
                     required
                     slotProps={{
                       input: { readOnly: !businessInfoError },
-                      inputLabel: { shrink: !!businessInfo || undefined },
+                      inputLabel: { shrink: !!customerAddr || undefined },
                     }}
                     {...register("invoice.customerAddr")}
                   />
@@ -865,10 +922,11 @@ const OrderModeOrganizationSlugCheckout = ({
         </Button>
         {/* 不能因 pickupUnavailableReason 而 disable：now 只在送出被擋時推進，擋住送出等於讓過期的區間再也回不來 */}
         <Button
-          disabled={isCartEmpty || hasInvalidItems || isValidatingCoupon}
+          disabled={isCartEmpty || hasInvalidItems || isCouponUnresolved}
           endIcon={<TaskAlt />}
           loading={isSubmitting || isRedirecting}
           loadingPosition="end"
+          onClick={enableAlerts}
           type="submit"
           variant="contained"
         >

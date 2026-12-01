@@ -3,7 +3,6 @@ import { createStore } from "zustand/vanilla";
 import type { OrderMenu } from "@/types/menus";
 
 type MenuState = {
-  isLoading: boolean;
   menu: OrderMenu | null;
 };
 
@@ -13,8 +12,7 @@ type MenuActions = {
 
 export type MenuStore = MenuState & MenuActions;
 
-export const defaultInitState: MenuState = {
-  isLoading: true,
+const defaultInitState: MenuState = {
   menu: null,
 };
 

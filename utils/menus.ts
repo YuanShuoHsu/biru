@@ -1,7 +1,13 @@
+import dayjs from "dayjs";
+import timezonePlugin from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+
 import {
   LOW_STOCK_THRESHOLD,
   SERVING_TEMPERATURE_OF_LEVEL,
 } from "@/constants/menus";
+import { FEATURED_LIMIT, NEW_PRODUCT_DAYS } from "@/constants/tab";
+import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import type { CartAddOn, CartItem } from "@/stores/cart-store";
 
@@ -20,35 +26,49 @@ import type {
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
-export const isLowStock = (offer?: OrderMenuOffer): boolean => {
+dayjs.extend(utc);
+dayjs.extend(timezonePlugin);
+
+export const isStockLeftShown = (offer?: OrderMenuOffer): boolean => {
   const stock = offer?.inventoryLevel?.value;
   if (stock == null || stock <= 0) return false;
   if (offer?.availability === "SoldOut") return false;
 
-  return stock <= LOW_STOCK_THRESHOLD;
+  return offer?.dailyLimit != null || stock <= LOW_STOCK_THRESHOLD;
 };
 
-export interface PromoInfo {
+interface PromoInfo {
   price: number;
   validThrough: Date | null;
 }
+
+// API 計價用同一個格式判斷促銷期間，改這裡要一起改
+const PROMO_DATE_PATTERN =
+  /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$/;
+
+const storeDateOf = (value: string): string | null => {
+  if (!PROMO_DATE_PATTERN.test(value)) return null;
+  const date = dayjs.utc(value);
+  return date.isValid() ? date.tz(STORE_TIMEZONE).format("YYYY-MM-DD") : null;
+};
 
 export const getActivePromo = (offer?: OrderMenuOffer): PromoInfo | null => {
   const priceSpecification = offer?.priceSpecification;
   if (!priceSpecification) return null;
 
-  const now = new Date();
-  const validFrom = priceSpecification.validFrom
-    ? new Date(priceSpecification.validFrom)
-    : null;
-  const validThrough = priceSpecification.validThrough
-    ? new Date(priceSpecification.validThrough)
-    : null;
+  const { validFrom, validThrough } = priceSpecification;
+  const firstDay = validFrom ? storeDateOf(validFrom) : undefined;
+  const lastDay = validThrough ? storeDateOf(validThrough) : undefined;
+  const today = dayjs().tz(STORE_TIMEZONE).format("YYYY-MM-DD");
 
-  if (validFrom && now < validFrom) return null;
-  if (validThrough && now > validThrough) return null;
+  if (firstDay === null || lastDay === null) return null;
+  if (firstDay && today < firstDay) return null;
+  if (lastDay && today > lastDay) return null;
 
-  return { price: Number(priceSpecification.price), validThrough };
+  return {
+    price: Number(priceSpecification.price),
+    validThrough: lastDay ? new Date(lastDay) : null,
+  };
 };
 
 export const getServingTemperatureLevels = (
@@ -57,6 +77,50 @@ export const getServingTemperatureLevels = (
   servingTemperatureLevelValues.filter((level) =>
     servingTemperatures.includes(SERVING_TEMPERATURE_OF_LEVEL[level]),
   );
+
+const isModifierGroupOfferedIn = (
+  { modifiers }: OrderMenuModifierGroup,
+  mode: ApiOrderMode,
+) => {
+  const listed = modifiers.filter(
+    ({ availability }) => availability !== "Discontinued",
+  );
+
+  return (
+    listed.length === 0 ||
+    listed.some(({ availableModes }) => availableModes.includes(mode))
+  );
+};
+
+export const scopeMenuToMode = (
+  menu: OrderMenu,
+  mode: ApiOrderMode,
+): OrderMenu => {
+  const scopeModifierGroups = <
+    T extends { modifierGroups: OrderMenuModifierGroup[] },
+  >(
+    item: T,
+  ): T => ({
+    ...item,
+    modifierGroups: item.modifierGroups.filter((group) =>
+      isModifierGroupOfferedIn(group, mode),
+    ),
+  });
+
+  return {
+    ...menu,
+    sections: menu.sections.map((section) => ({
+      ...section,
+      menuItems: section.menuItems.map((item) => ({
+        ...scopeModifierGroups(item),
+        addOns: item.addOns.map((addOn) => ({
+          ...addOn,
+          menuItems: addOn.menuItems.map(scopeModifierGroups),
+        })),
+      })),
+    })),
+  };
+};
 
 export const hasUnsatisfiableModifierGroup = (
   modifierGroups: OrderMenuModifierGroup[],
@@ -86,7 +150,7 @@ export const getAddOnItems = (item: OrderMenuItem): OrderMenuAddOnItem[] => {
     });
 };
 
-export const getItemPrice = (offer?: OrderMenuOffer): number => {
+const getItemPrice = (offer?: OrderMenuOffer): number => {
   const promo = getActivePromo(offer);
 
   return promo !== null ? promo.price : Number(offer?.price || 0);
@@ -114,7 +178,7 @@ export const getGroupsExtraCost = (
     );
   }, 0);
 
-export const calcCartItemExtraCost = (
+const calcCartItemExtraCost = (
   menu: OrderMenu | null,
   menuItemId: string,
   modifiers: Record<string, string[]>,
@@ -254,6 +318,23 @@ export const findItemById = (
     ?.flatMap(({ menuItems }) => menuItems)
     .find(({ id }) => id === itemId);
 
+export const getTopSoldItems = (menu: OrderMenu | null): OrderMenuItem[] =>
+  (menu?.sections || [])
+    .flatMap(({ menuItems }) => menuItems)
+    .filter(({ sold }) => sold > 0)
+    .sort((a, b) => b.sold - a.sold)
+    .slice(0, FEATURED_LIMIT);
+
+export const getLatestItems = (menu: OrderMenu | null): OrderMenuItem[] =>
+  (menu?.sections || [])
+    .flatMap(({ menuItems }) => menuItems)
+    .filter(
+      ({ createdAt }) =>
+        dayjs().diff(dayjs(createdAt), "day") <= NEW_PRODUCT_DAYS,
+    )
+    .sort((a, b) => dayjs(b.createdAt).diff(dayjs(a.createdAt)))
+    .slice(0, FEATURED_LIMIT);
+
 export const getOfferStock = (offer?: OrderMenuOffer): number | null => {
   if (
     offer?.availability === "SoldOut" ||
@@ -264,6 +345,32 @@ export const getOfferStock = (offer?: OrderMenuOffer): number | null => {
   // || 把 0 當 null，null 代表無追蹤，缺貨變無限制
   return offer?.inventoryLevel?.value ?? null;
 };
+
+export const getOfferPurchaseLimit = (
+  offer: OrderMenuOffer | undefined,
+  purchasedToday: number,
+): number | null => {
+  const maxValue = offer?.eligibleQuantity?.maxValue;
+
+  return maxValue == null ? null : Math.max(0, maxValue - purchasedToday);
+};
+
+const getOfferCap = (
+  offer: OrderMenuOffer | undefined,
+  purchasedToday: number,
+): number => {
+  const stock = getOfferStock(offer);
+  const limit = getOfferPurchaseLimit(offer, purchasedToday);
+
+  return Math.min(stock ?? Infinity, limit ?? Infinity);
+};
+
+export const getItemPurchaseLimit = (
+  menu: OrderMenu | null,
+  itemId: string,
+  purchasedToday: number,
+): number | null =>
+  getOfferPurchaseLimit(findItemById(menu, itemId)?.offers[0], purchasedToday);
 
 export const getItemStock = (
   menu: OrderMenu | null,
@@ -294,8 +401,7 @@ const isInvalidSweetnessLevel = (
   sweetnessLevel: SweetnessLevel | null,
 ): boolean => sweetness === "Adjustable" && !sweetnessLevel;
 
-// 可調為客人所選、固定為品項當下的設定
-export const getDisplaySweetnessLevel = (
+const getDisplaySweetnessLevel = (
   { fixedSweetnessLevel, sweetness }: OrderMenuItem | OrderMenuAddOnItem,
   sweetnessLevel: SweetnessLevel | null,
 ): SweetnessLevel | null =>
@@ -378,11 +484,12 @@ type AddOnLimitResult = { cap: number; names: string[] };
 export const getAddOnsCap = (
   selectedAddOnItems: OrderMenuAddOnItem[],
   getUsedQuantity: (addOnId: string) => number,
+  getPurchasedToday: (addOnId: string) => number,
 ): AddOnLimitResult =>
   selectedAddOnItems.reduce<AddOnLimitResult>(
     (acc, { id, name, offers }) => {
-      const stock = getOfferStock(offers[0]);
-      const available = stock === null ? Infinity : stock - getUsedQuantity(id);
+      const available =
+        getOfferCap(offers[0], getPurchasedToday(id)) - getUsedQuantity(id);
 
       if (available < acc.cap) return { cap: available, names: [name] };
       if (
@@ -402,6 +509,7 @@ export const getLimitingAddOnsCap = (
   menuItemId: string,
   addOns: CartAddOn[],
   getUsedQuantity: (addOnId: string) => number,
+  getPurchasedToday: (addOnId: string) => number,
 ): AddOnLimitResult => {
   const item = findItemById(menu, menuItemId);
   if (!item) return { cap: Infinity, names: [] };
@@ -410,7 +518,7 @@ export const getLimitingAddOnsCap = (
     addOns.some((addOn) => addOn.menuItemId === id),
   );
 
-  return getAddOnsCap(selectedAddOnItems, getUsedQuantity);
+  return getAddOnsCap(selectedAddOnItems, getUsedQuantity, getPurchasedToday);
 };
 
 interface ChoiceNameOptions {

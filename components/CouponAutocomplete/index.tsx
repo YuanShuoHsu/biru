@@ -125,6 +125,8 @@ const CouponAutocomplete = ({
 
   const hint = useRef("");
 
+  const inputValue = couponCode || code;
+
   const { cartItemsList } = useCartStore((state) => state);
 
   const { cartCurrency } = useCartTotals();
@@ -135,6 +137,7 @@ const CouponAutocomplete = ({
 
   const { organizationSlug } = useParams();
 
+  const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
   const {
@@ -146,7 +149,10 @@ const CouponAutocomplete = ({
   );
 
   const value =
-    availableCoupons.find((available) => available.code === couponCode) || null;
+    availableCoupons.find(
+      (available) =>
+        available.code.toLowerCase() === couponCode.trim().toLowerCase(),
+    ) || null;
 
   return (
     <>
@@ -170,7 +176,7 @@ const CouponAutocomplete = ({
             : tOrder("checkout.coupon.available")
         }
         id="coupon-autocomplete"
-        inputValue={couponCode || code}
+        inputValue={inputValue}
         isOptionEqualToValue={(option, selected) =>
           option.code === getOptionLabel(selected)
         }
@@ -191,6 +197,8 @@ const CouponAutocomplete = ({
         onInputChange={(_, newInputValue, reason) => {
           setCode(newInputValue);
 
+          if (reason === "clear") hint.current = "";
+
           if (couponCode && (reason === "clear" || reason === "input")) {
             onChange?.({ target: { name: name || "", value: "" } });
           }
@@ -200,6 +208,7 @@ const CouponAutocomplete = ({
             event.preventDefault();
 
             setCode(hint.current);
+            hint.current = "";
           }
         }}
         options={availableCoupons}
@@ -211,14 +220,22 @@ const CouponAutocomplete = ({
         )}
         renderInput={(params) => (
           <InputBox>
-            <HintTypography>{hint.current}</HintTypography>
+            <HintTypography>
+              {hint.current &&
+                inputValue + hint.current.slice(inputValue.length)}
+            </HintTypography>
             <TextField
               {...params}
               {...textFieldProps}
               onChange={({ target: { value: newValue } }) => {
-                const matchingOption = availableCoupons.find((option) =>
-                  getOptionLabel(option).startsWith(newValue),
-                );
+                const matchingOption = availableCoupons.find((option) => {
+                  const label = getOptionLabel(option);
+
+                  return (
+                    label.length > newValue.length &&
+                    label.toLowerCase().startsWith(newValue.toLowerCase())
+                  );
+                });
 
                 hint.current =
                   newValue && matchingOption
@@ -267,7 +284,8 @@ const CouponAutocomplete = ({
           { inputValue },
           ownerState,
         ) => {
-          const { discountType, discountValue, minSubtotal } = option;
+          const { discountType, discountValue, minSubtotal, validThrough } =
+            option;
           const optionLabelText = ownerState.getOptionLabel(option);
           const searchValue = inputValue === couponCode ? "" : inputValue;
           const matches = match(optionLabelText, searchValue, {
@@ -296,12 +314,18 @@ const CouponAutocomplete = ({
                     ))}
                   </Typography>
                 }
-                secondary={
-                  minSubtotal &&
-                  tOrder("checkout.coupon.minSubtotal", {
-                    amount: formatMoney(Number(minSubtotal), cartCurrency),
-                  })
-                }
+                secondary={[
+                  Number(minSubtotal) > 0 &&
+                    tOrder("checkout.coupon.minSubtotal", {
+                      amount: formatMoney(Number(minSubtotal), cartCurrency),
+                    }),
+                  validThrough &&
+                    tOrder("checkout.coupon.validUntil", {
+                      date: format.dateTime(new Date(validThrough), "short"),
+                    }),
+                ]
+                  .filter(Boolean)
+                  .join(tCommon("middleDot"))}
               />
               <Typography color="primary" variant="subtitle2">
                 {discountType === "percentage"

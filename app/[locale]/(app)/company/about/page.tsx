@@ -9,7 +9,8 @@ import type { Locale } from "@/i18n/routing";
 
 import { settle } from "@/utils/fetcher";
 import { buildMetadata } from "@/utils/metadata";
-import { getOrganizations } from "@/utils/organizations";
+import { getOrganizations, getOrganizationTeam } from "@/utils/organizations";
+import { getStorePhotos } from "@/utils/storePhotos";
 
 interface AboutPageProps {
   params: Promise<{ locale: Locale }>;
@@ -30,11 +31,34 @@ export const generateMetadata = async ({
   });
 };
 
-const AboutPage = async () => {
-  const { data: organizations, error } = await settle(getOrganizations());
+const AboutPage = async ({ params }: AboutPageProps) => {
+  const { locale } = await params;
+  const [{ data: organizations, error }, { data: storePhotos = [] }] =
+    await Promise.all([
+      settle(getOrganizations()),
+      settle(getStorePhotos(locale)),
+    ]);
   if (error) return <ErrorAlert />;
 
-  return <About organizations={organizations} />;
+  const teamResults = await Promise.all(
+    organizations.map(
+      async ({ id, slug }) =>
+        [id, await settle(getOrganizationTeam(slug))] as const,
+    ),
+  );
+  if (teamResults.some(([, result]) => result.error)) return <ErrorAlert />;
+
+  const organizationTeams = Object.fromEntries(
+    teamResults.map(([id, { data = [] }]) => [id, data]),
+  );
+
+  return (
+    <About
+      organizations={organizations}
+      organizationTeams={organizationTeams}
+      storePhotos={storePhotos}
+    />
+  );
 };
 
 export default AboutPage;

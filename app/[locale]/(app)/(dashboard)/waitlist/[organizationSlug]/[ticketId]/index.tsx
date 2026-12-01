@@ -8,7 +8,7 @@ import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
-import { menuSocket } from "@/app/socket";
+import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
@@ -27,6 +27,7 @@ import {
   AccessTime,
   Campaign,
   CheckCircleOutlined,
+  Done,
   HelpOutlined,
   HourglassTop,
   People,
@@ -51,14 +52,14 @@ import type {
   WaitlistTicketStatus,
 } from "@/types/waitlist";
 
+import { alertUser, enableAlertSound } from "@/utils/alerts";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import { enableCallAlertSound, playCallChime } from "@/utils/waitlist";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-const ALERT_VIBRATION = [400, 200, 400, 200, 400];
+const POLL_INTERVAL_MS = 15_000;
 
 const STEPS = ["taken", "called", "seated"] as const;
 
@@ -129,9 +130,13 @@ const WaitlistTicket = ({
 
   const ticketUrl = `/api/organizations/${organization.slug}/waitlist/tickets/${initialTicket.id}`;
 
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: ticket = initialTicket, mutate } =
     useSWR<WaitlistTicketDetailResponse>(ticketUrl, {
       fallbackData: initialTicket,
+      revalidateOnMount: false,
+      refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
     });
 
   const previousCalledAtRef = useRef(ticket.calledAt);
@@ -139,7 +144,7 @@ const WaitlistTicket = ({
 
   useEffect(() => {
     const handleFirstInteraction = () => {
-      enableCallAlertSound();
+      enableAlertSound();
     };
 
     window.addEventListener("click", handleFirstInteraction, { once: true });
@@ -149,8 +154,6 @@ const WaitlistTicket = ({
     };
   }, []);
 
-  const { isConnected } = useSocketConnection(menuSocket);
-
   useEffect(() => {
     if (!isConnected) return;
 
@@ -158,16 +161,17 @@ const WaitlistTicket = ({
       mutate();
     };
 
-    menuSocket
-      .timeout(5000)
-      .emitWithAck("joinPublicWaitlist", { organizationId: organization.id })
+    emitMenuWithAck("joinPublicWaitlist", { organizationId: organization.id })
       .then(handleUpdate)
-      .catch(() => {});
+      .catch(handleUpdate);
 
     menuSocket.on("publicWaitlistUpdated", handleUpdate);
 
     return () => {
       menuSocket.off("publicWaitlistUpdated", handleUpdate);
+      menuSocket.emit("leavePublicWaitlist", {
+        organizationId: organization.id,
+      });
     };
   }, [isConnected, mutate, organization.id]);
 
@@ -185,25 +189,14 @@ const WaitlistTicket = ({
     )
       return;
 
-    navigator.vibrate?.(ALERT_VIBRATION);
-
-    playCallChime();
-
-    if (
-      document.hidden &&
-      "Notification" in window &&
-      Notification.permission === "granted"
-    ) {
-      try {
-        new Notification(
-          tWaitlist("ticket.notify.title", {
-            organizationName: organization.name,
-            ticketNumber: ticket.ticketNumber,
-          }),
-          { body: tWaitlist("ticket.notify.body"), tag: ticket.id },
-        );
-      } catch {}
-    }
+    alertUser({
+      body: tWaitlist("ticket.notify.body"),
+      tag: ticket.id,
+      title: tWaitlist("ticket.notify.title", {
+        organizationName: organization.name,
+        ticketNumber: ticket.ticketNumber,
+      }),
+    });
   }, [
     organization.name,
     tWaitlist,
@@ -374,6 +367,13 @@ const WaitlistTicket = ({
                   {tWaitlist("ticket.confirm.label")}
                 </Button>
               )}
+              <Button
+                onClick={() => router.push(`/waitlist/${organization.slug}`)}
+                startIcon={<Done />}
+                variant="outlined"
+              >
+                {tWaitlist("ticket.done")}
+              </Button>
               <Button
                 color="error"
                 onClick={handleCancelDialog}

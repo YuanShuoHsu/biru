@@ -1,9 +1,11 @@
 // https://mui.com/material-ui/react-list/#NestedList.tsx
+// https://mui.com/material-ui/react-list/#PinnedSubheaderList.tsx
 
 "use client";
 
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
+import { Fragment } from "react";
 
 import DividerSlot from "./DividerSlot";
 import OrderModeMenuItem from "./OrderModeMenuItem";
@@ -17,15 +19,16 @@ import { useRoutes } from "@/hooks/useRoutes";
 import { Home } from "@mui/icons-material";
 import { List, ListSubheader, Toolbar } from "@mui/material";
 
-import type { NavItem } from "@/types/navItem";
+import type { NavGroup, NavItem } from "@/types/navItem";
 import type { RouteParams } from "@/types/routeParams";
 
-const useNavItems = (): NavItem[] => {
+const useNavGroups = (): NavGroup[] => {
   const { mode, organizationSlug } = useParams<Partial<RouteParams>>();
 
-  const navChildren = useNavChildren();
+  const navChildren = useNavChildren(DividerSlot);
   const navItem = useRoutes();
 
+  const tAppBar = useTranslations("appBar");
   const tHome = useTranslations("home");
 
   const isInStoreOrder =
@@ -40,38 +43,58 @@ const useNavItems = (): NavItem[] => {
   ];
 
   return [
-    { icon: Home, label: tHome("label"), to: "/" },
+    { items: [{ icon: Home, label: tHome("label"), to: "/" }] },
     {
-      ...navItem("/order"),
-      children: orderChildren,
+      items: [
+        {
+          ...navItem("/order"),
+          children: orderChildren,
+        },
+        navItem("/order-board"),
+        navItem("/waitlist-board"),
+      ],
+      label: tAppBar("navGroup.ordering"),
     },
-    navItem("/order-board"),
-    { slot: DividerSlot },
     {
-      ...navItem("/auth"),
-      children: navChildren["/auth"],
-    },
-    {
-      ...navItem("/company"),
-      children: navChildren["/company"],
+      items: [
+        {
+          ...navItem("/auth"),
+          children: navChildren["/auth"],
+        },
+        {
+          ...navItem("/company"),
+          children: navChildren["/company"],
+        },
+      ],
+      label: tAppBar("navGroup.more"),
     },
   ];
 };
 
 const NestedList = () => {
-  const navItems = useNavItems();
+  const navGroups = useNavGroups();
 
   return (
     <List
       aria-labelledby="nested-list-subheader"
       subheader={
-        <ListSubheader component="div" id="nested-list-subheader">
+        <ListSubheader component="div" disableSticky id="nested-list-subheader">
           <Toolbar />
         </ListSubheader>
       }
     >
-      {navItems.map((item, index) => (
-        <SelectedListItem item={item} key={item.path || index} />
+      {navGroups.map(({ items, label }, groupIndex) => (
+        <Fragment key={label || items[0]?.path || groupIndex}>
+          {groupIndex > 0 && <DividerSlot level={0} />}
+          <li>
+            <List disablePadding>
+              {label && <ListSubheader color="primary">{label}</ListSubheader>}
+              {items.map((item, index) => (
+                <SelectedListItem item={item} key={item.path || index} />
+              ))}
+            </List>
+          </li>
+        </Fragment>
       ))}
     </List>
   );

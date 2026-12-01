@@ -47,15 +47,20 @@ const NameTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-const WrapTypography = styled(Typography)(wrapStyle);
+const WrapTypography = styled(Typography)({
+  ...wrapStyle,
+  whiteSpace: "pre-line",
+});
 
 const MenuCard = () => {
   const { menu } = useMenuStore((state) => state);
 
   return (
     <StyledCard variant="outlined">
-      <StyledCardMedia image={menu?.image || undefined}>
-        {!menu?.image && <RestaurantMenu color="disabled" fontSize="large" />}
+      <StyledCardMedia image={menu?.imageUrl ?? undefined}>
+        {!menu?.imageUrl && (
+          <RestaurantMenu color="disabled" fontSize="large" />
+        )}
       </StyledCardMedia>
       <StyledCardContent>
         <NameTypography variant="subtitle1">{menu?.name}</NameTypography>

@@ -14,8 +14,10 @@
   },
   "cart": {
     "back": "メニューに戻る",
+    "expectedPoints": "{points} ポイント獲得",
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
+    "signInForPoints": "ログインで {points} ポイント獲得",
     "title": "カート",
     "totalQuantity": "合計 {quantity} 点",
     "view": "カートを見る"
@@ -28,6 +30,7 @@
       "label": "クーポンコード",
       "minSubtotal": "{amount} 以上で利用可能",
       "placeholder": "あなたのクーポンコードを入力してください",
+      "validUntil": "{date} まで有効",
       "wallet": "マイクーポン"
     },
     "customer": {
@@ -94,18 +97,42 @@
   "complete": {
     "backToMenu": "続けて注文する",
     "copied": "注文番号をコピーしました",
+    "copyFailed": "クリップボードにコピーできませんでした",
     "error": {
       "subtitle": "決済が完了しませんでした。もう一度お試しいただくか、スタッフにお声がけください。",
       "title": "決済に失敗しました"
     },
     "pickupLocation": "受け取り場所",
     "pickupNumber": "受け取り番号",
+    "review": {
+      "comment": {
+        "label": "コメント",
+        "maxLength": "コメントは {max} 文字以内で入力してください。",
+        "placeholder": "店舗へのメッセージ"
+      },
+      "dislike": "良くない",
+      "editableUntil": "{date} まで編集できます",
+      "like": "良い",
+      "locked": "編集できる期間を過ぎました",
+      "rating": {
+        "required": "評価を選択してください"
+      },
+      "reply": "店舗からの返信",
+      "sent": "ご意見を送信しました。ありがとうございます！",
+      "submit": "送信する",
+      "subtitle": "評価とコメントは店舗のみが閲覧でき、サービス向上に役立てます",
+      "title": "ご意見をお聞かせください",
+      "update": "更新する",
+      "updated": "ご意見を更新しました"
+    },
     "success": {
       "subtitle": "ご注文を承りました。お料理を準備しています",
       "title": "決済が完了しました"
     },
     "summary": {
       "discount": "割引",
+      "earnedPoints": "この注文で {points} ポイント獲得しました",
+      "expectedPoints": "お支払い完了後に {points} ポイント獲得できます",
       "title": "注文明細",
       "total": "合計"
     },
@@ -150,6 +177,8 @@
     "addOn": "追加",
     "availableHours": "提供時間 {value}",
     "calories": "{value} kcal",
+    "customizationChanged": "前回のカスタマイズ内容が変更されています。ご確認のうえカートに追加してください。",
+    "dailyLimit": "1日数量限定",
     "diet": {
       "DiabeticDiet": "糖尿病食",
       "GlutenFreeDiet": "グルテンフリー",
@@ -162,6 +191,13 @@
       "LowSaltDiet": "低塩",
       "VeganDiet": "ビーガン",
       "VegetarianDiet": "ベジタリアン"
+    },
+    "eligibleQuantity": {
+      "guest": "1回のご注文につき {quantity} 点まで",
+      "left": "購入制限：あと {quantity} 点購入できます",
+      "member": "お一人様1日 {quantity} 点まで",
+      "reached": "購入上限に達しました",
+      "reachedToday": "本日の購入上限に達しました"
     },
     "outsideAvailableHours": "提供時間外",
     "preparationTime": "提供まで約{value}分",
@@ -186,7 +222,9 @@
       "Iced": "アイス",
       "label": "氷の量／温度"
     },
+    "soldOutToday": "本日完売",
     "stockLeft": "残り {stock}",
+    "stockLeftToday": "本日残り {stock}",
     "sweetness": {
       "fixed": "甘さ固定",
       "label": "甘さ"
@@ -231,6 +269,7 @@
     "storeSlug": {
       "selectTable": "テーブルを選択",
       "tableNumber": {
+        "frequent": "いつもの注文",
         "latest": "新着商品",
         "new": "新着",
         "search": {
@@ -258,6 +297,15 @@
     "select": {
       "label": "店舗を選択",
       "placeholder": "あなたの店舗を選択してください"
+    }
+  },
+  "prepEstimate": {
+    "label": "現在、提供まで約{minutes}分"
+  },
+  "ready": {
+    "notify": {
+      "body": "受け取り口でお受け取りください。",
+      "title": "{orderNumber} 番のご注文ができました"
     }
   }
 }
