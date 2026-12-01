@@ -23,7 +23,7 @@ const fetchSharedCart = (url: string) =>
     throw error;
   });
 
-// 裝置時鐘比伺服器快時，到期後第一次重抓仍拿到同一個到期時間，effect 不會重排
+// 裝置時鐘比伺服器快時，裝置看來已過期的鎖或請求在伺服器仍有效，要持續重抓到它消失
 const EXPIRY_RETRY_MS = 5000;
 
 export const useSharedCart = (organizationId: string) => {
@@ -85,7 +85,8 @@ export const useSharedCart = (organizationId: string) => {
         );
       }, delay);
     };
-    refetchAfter(Math.max(nextExpiry - Date.now(), 0) + 1000);
+    const untilExpiry = nextExpiry - Date.now();
+    refetchAfter(untilExpiry > 0 ? untilExpiry + 1000 : EXPIRY_RETRY_MS);
 
     return () => {
       active = false;
