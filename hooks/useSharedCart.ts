@@ -23,6 +23,9 @@ const fetchSharedCart = (url: string) =>
     throw error;
   });
 
+// 裝置時鐘比伺服器快時，到期後第一次重抓仍拿到同一個到期時間，effect 不會重排
+const EXPIRY_RETRY_MS = 5000;
+
 export const useSharedCart = (organizationId: string) => {
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
 
@@ -70,12 +73,24 @@ export const useSharedCart = (organizationId: string) => {
   );
 
   useEffect(() => {
-    const delay = nextExpiry - Date.now();
-    if (delay < 0 || delay === Infinity) return;
+    if (nextExpiry === Infinity) return;
 
-    const timeout = setTimeout(() => mutate(), delay + 1000);
+    let timeout: ReturnType<typeof setTimeout>;
+    let active = true;
+    const refetchAfter = (delay: number) => {
+      timeout = setTimeout(() => {
+        mutate().then(
+          () => active && refetchAfter(EXPIRY_RETRY_MS),
+          () => undefined,
+        );
+      }, delay);
+    };
+    refetchAfter(Math.max(nextExpiry - Date.now(), 0) + 1000);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
   }, [mutate, nextExpiry]);
 
   return { mutate, sharedCart };

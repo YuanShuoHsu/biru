@@ -153,9 +153,10 @@ const SharedCartForm = ({ join }: SharedCartFormProps) => {
         <FormLabel>{tOrder("sharedCart.avatar.label")}</FormLabel>
         <StyledToggleButtonGroup
           exclusive
-          onChange={(_, next: SharedCartForm["avatar"] | null) =>
-            setValue("avatar", next ?? "", { shouldDirty: true })
-          }
+          onChange={(_, next: SharedCartForm["avatar"] | null) => {
+            if (next || !session)
+              setValue("avatar", next ?? "", { shouldDirty: true });
+          }}
           value={avatar}
         >
           {avatarOptions.map((option) => {
