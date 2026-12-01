@@ -131,7 +131,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
       confirmPassword: "",
       // country: defaultCountry,
       // phoneNumber: "",
-      emailSubscribed: true,
+      emailSubscribed: false,
     },
     resolver: zodResolver(signUpFormSchema),
   });
