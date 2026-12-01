@@ -307,5 +307,41 @@
       "body": "请到取餐处取餐。",
       "title": "{orderNumber} 号餐点好了"
     }
+  },
+  "sharedCart": {
+    "avatar": {
+      "hint": "未选择时随机挑选动物头像",
+      "label": "头像",
+      "member": "会员头像"
+    },
+    "avatars": {
+      "cat": "猫咪",
+      "dog": "狗狗",
+      "rabbit": "兔兔",
+      "bear": "熊熊",
+      "fox": "狐狸",
+      "panda": "熊猫",
+      "penguin": "企鹅",
+      "koala": "考拉"
+    },
+    "code": {
+      "hint": "请向单内的人索取 4 位单号",
+      "label": "单号"
+    },
+    "create": {
+      "confirm": "发起",
+      "success": "已发起共享点餐，单号 {code}",
+      "title": "发起共享点餐"
+    },
+    "join": {
+      "confirm": "发送加入请求",
+      "success": "已发送加入请求，请等待单内的人允许",
+      "title": "加入共享点餐"
+    },
+    "nickname": {
+      "anonymousHint": "未填写时为“匿名＋动物”",
+      "label": "昵称",
+      "memberHint": "未填写时使用会员名字"
+    }
   }
 }

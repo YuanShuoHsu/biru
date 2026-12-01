@@ -307,5 +307,41 @@
       "body": "픽업 장소에서 받아 가세요.",
       "title": "{orderNumber}번 주문이 준비되었습니다"
     }
+  },
+  "sharedCart": {
+    "avatar": {
+      "hint": "선택하지 않으면 동물 이미지가 무작위로 정해집니다",
+      "label": "프로필 이미지",
+      "member": "회원 프로필 사진"
+    },
+    "avatars": {
+      "cat": "고양이",
+      "dog": "강아지",
+      "rabbit": "토끼",
+      "bear": "곰",
+      "fox": "여우",
+      "panda": "판다",
+      "penguin": "펭귄",
+      "koala": "코알라"
+    },
+    "code": {
+      "hint": "그룹에 있는 사람에게 4자리 번호를 물어보세요",
+      "label": "주문 번호"
+    },
+    "create": {
+      "confirm": "시작",
+      "success": "함께 주문을 시작했습니다. 번호: {code}",
+      "title": "함께 주문 시작"
+    },
+    "join": {
+      "confirm": "참여 요청",
+      "success": "참여를 요청했습니다. 그룹에 있는 사람이 수락할 때까지 기다려 주세요",
+      "title": "함께 주문 참여"
+    },
+    "nickname": {
+      "anonymousHint": "입력하지 않으면 '익명 + 동물'로 표시됩니다",
+      "label": "닉네임",
+      "memberHint": "입력하지 않으면 회원 이름을 사용합니다"
+    }
   }
 }

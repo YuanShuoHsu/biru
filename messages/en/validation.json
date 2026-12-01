@@ -85,6 +85,10 @@
     "number": "Contain at least one number.",
     "sameAsCurrent": "New password must be different from your current password."
   },
+  "nickname": {
+    "maxLength": "Nickname must be {max} characters or fewer.",
+    "printable": "Nickname can't contain line breaks or invisible characters."
+  },
   "remark": {
     "maxLength": "Notes must not exceed 160 characters."
   },
@@ -120,6 +124,7 @@
   "servingTemperatureLevel": {
     "notSelected": "Please select your {label}."
   },
+  "sharedCartCode": "Enter the 4-digit code.",
   "sweetnessLevel": {
     "notSelected": "Please select your sweetness."
   },

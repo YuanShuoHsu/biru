@@ -307,5 +307,41 @@
       "body": "Please collect it at the pickup point.",
       "title": "Order {orderNumber} is ready"
     }
+  },
+  "sharedCart": {
+    "avatar": {
+      "hint": "If you don't pick one, a random animal is chosen",
+      "label": "Avatar",
+      "member": "Member photo"
+    },
+    "avatars": {
+      "cat": "Cat",
+      "dog": "Dog",
+      "rabbit": "Rabbit",
+      "bear": "Bear",
+      "fox": "Fox",
+      "panda": "Panda",
+      "penguin": "Penguin",
+      "koala": "Koala"
+    },
+    "code": {
+      "hint": "Ask someone in the group for the 4-digit code",
+      "label": "Group order code"
+    },
+    "create": {
+      "confirm": "Start",
+      "success": "Group order started. Code: {code}",
+      "title": "Start a group order"
+    },
+    "join": {
+      "confirm": "Send request",
+      "success": "Request sent. Wait for someone in the group to let you in",
+      "title": "Join a group order"
+    },
+    "nickname": {
+      "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
+      "label": "Nickname",
+      "memberHint": "Leave blank to use your member name"
+    }
   }
 }

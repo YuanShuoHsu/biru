@@ -85,6 +85,10 @@
     "number": "숫자를 최소 1개 포함.",
     "sameAsCurrent": "새 비밀번호는 현재 비밀번호와 달라야 합니다."
   },
+  "nickname": {
+    "maxLength": "닉네임은 {max}자 이하로 입력해 주세요.",
+    "printable": "닉네임에 줄바꿈이나 보이지 않는 문자는 사용할 수 없습니다."
+  },
   "remark": {
     "maxLength": "메모는 160자를 초과할 수 없습니다."
   },
@@ -120,6 +124,7 @@
   "servingTemperatureLevel": {
     "notSelected": "{label} 항목을 선택해 주세요."
   },
+  "sharedCartCode": "4자리 숫자 번호를 입력해 주세요.",
   "sweetnessLevel": {
     "notSelected": "당도 항목을 선택해 주세요."
   },
