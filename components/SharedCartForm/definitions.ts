@@ -5,6 +5,12 @@ import type { SharedCartAvatar } from "@/types/sharedCarts";
 
 const NICKNAME_MAX_LENGTH = 20;
 
+// https://github.com/validatorjs/validator.js/blob/13.15.35/src/lib/isLength.js
+const nicknameLength = (nickname: string) =>
+  nickname.length -
+  (nickname.match(/[^\uFE0F\uFE0E][\uFE0F\uFE0E]/g)?.length ?? 0) -
+  (nickname.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)?.length ?? 0);
+
 export const useSharedCartFormSchema = (join: boolean) => {
   const tValidation = useTranslations("validation");
 
@@ -13,7 +19,7 @@ export const useSharedCartFormSchema = (join: boolean) => {
     nickname: z
       .string()
       .trim()
-      .refine((nickname) => [...nickname].length <= NICKNAME_MAX_LENGTH, {
+      .refine((nickname) => nicknameLength(nickname) <= NICKNAME_MAX_LENGTH, {
         error: tValidation("nickname.maxLength", {
           max: NICKNAME_MAX_LENGTH,
         }),
