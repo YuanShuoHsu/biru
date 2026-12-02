@@ -4,6 +4,7 @@ import {
   type components,
 } from "@/types/api";
 
+export type MyMemberTier = components["schemas"]["MyMemberTierDto"];
 export type MyPoints = components["schemas"]["MyPointsDto"];
 export type OrganizationPointTransaction =
   components["schemas"]["OrganizationPointTransactionDto"];

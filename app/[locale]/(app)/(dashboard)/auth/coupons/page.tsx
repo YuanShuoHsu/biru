@@ -12,6 +12,7 @@ import { routing } from "@/i18n/routing";
 
 import type { MyClaimableCoupon, MyCoupon } from "@/types/coupons";
 
+import { clientIpHeaders } from "@/utils/clientIp";
 import { fetcher, settle } from "@/utils/fetcher";
 
 export const generateMetadata = async ({
@@ -27,18 +28,21 @@ export const generateMetadata = async ({
 
 const AuthCouponsPage = async () => {
   const reqHeaders = await headers();
-  const cookie = reqHeaders.get("cookie") || "";
+  const requestHeaders = {
+    cookie: reqHeaders.get("cookie") || "",
+    ...(await clientIpHeaders()),
+  };
   const [
     { data: claimableCoupons, error: claimableError },
     { data: coupons, error },
   ] = await Promise.all([
     settle(
       fetcher<MyClaimableCoupon[]>("/api/users/me/coupons/claimable", {
-        headers: { cookie },
+        headers: requestHeaders,
       }),
     ),
     settle(
-      fetcher<MyCoupon[]>("/api/users/me/coupons", { headers: { cookie } }),
+      fetcher<MyCoupon[]>("/api/users/me/coupons", { headers: requestHeaders }),
     ),
   ]);
   if (claimableError || error) return <ErrorAlert />;
