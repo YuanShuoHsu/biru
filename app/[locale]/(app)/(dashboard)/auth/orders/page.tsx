@@ -16,6 +16,7 @@ import { routing } from "@/i18n/routing";
 
 import type { UserOrderListResponse } from "@/types/orders";
 
+import { clientIpHeaders } from "@/utils/clientIp";
 import { fetcher, settle } from "@/utils/fetcher";
 
 export const generateMetadata = async ({
@@ -55,7 +56,10 @@ const AuthOrdersPage = async ({
   const reqHeaders = await headers();
   const { data: orders, error } = await settle(
     fetcher<UserOrderListResponse>(getOrdersKey(page, pageSize), {
-      headers: { cookie: reqHeaders.get("cookie") || "" },
+      headers: {
+        cookie: reqHeaders.get("cookie") || "",
+        ...(await clientIpHeaders()),
+      },
     }),
   );
   if (error) return <ErrorAlert />;

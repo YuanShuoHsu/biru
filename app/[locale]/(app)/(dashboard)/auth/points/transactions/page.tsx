@@ -59,10 +59,7 @@ const AuthPointsPage = async ({
     cookie: reqHeaders.get("cookie") || "",
     ...(await clientIpHeaders()),
   };
-  const [
-    { data: points, error },
-    { data: memberTier, error: memberTierError },
-  ] = await Promise.all([
+  const [{ data: points, error }, { data: memberTier }] = await Promise.all([
     settle(
       fetcher<MyPoints>(getPointsKey(page, pageSize), {
         headers: requestHeaders,
@@ -74,11 +71,11 @@ const AuthPointsPage = async ({
       }),
     ),
   ]);
-  if (error || memberTierError) return <ErrorAlert />;
+  if (error) return <ErrorAlert />;
 
   return (
     <>
-      <MemberTier memberTier={memberTier} />
+      {memberTier && <MemberTier memberTier={memberTier} />}
       <Points page={page} pageSize={pageSize} points={points} />
     </>
   );

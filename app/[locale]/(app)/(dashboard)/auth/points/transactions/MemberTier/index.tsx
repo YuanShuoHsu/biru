@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { useId } from "react";
 
 import FormCard, {
   StyledCardContent,
@@ -52,6 +53,8 @@ interface MemberTierProps {
 const MemberTier = ({ memberTier }: MemberTierProps) => {
   const format = useFormatter();
 
+  const qualifyingPointsId = useId();
+
   const tAuth = useTranslations("auth");
 
   const {
@@ -62,11 +65,6 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
     pointsToRetain,
     qualifyingPoints,
   } = memberTier;
-
-  const progress =
-    pointsToNextTier === null
-      ? 100
-      : (qualifyingPoints / (qualifyingPoints + pointsToNextTier)) * 100;
 
   return (
     <FormCard>
@@ -98,20 +96,33 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
           </ListItem>
         </List>
         <StyledProgressStack>
-          <Typography variant="body2">
+          <Typography id={qualifyingPointsId} variant="body2">
             {tAuth("points.tier.qualifyingPoints", {
               points: format.number(qualifyingPoints),
             })}
           </Typography>
-          <StyledLinearProgress value={progress} variant="determinate" />
-          <Typography color="textSecondary" variant="body2">
-            {pointsToNextTier === null
-              ? tAuth("points.tier.highest")
-              : tAuth("points.tier.toNextTier", {
+          {pointsToNextTier === null ? (
+            <Typography color="textSecondary" variant="body2">
+              {tAuth("points.tier.highest")}
+            </Typography>
+          ) : (
+            <>
+              <StyledLinearProgress
+                aria-labelledby={qualifyingPointsId}
+                value={
+                  (qualifyingPoints / (qualifyingPoints + pointsToNextTier)) *
+                  100
+                }
+                variant="determinate"
+              />
+              <Typography color="textSecondary" variant="body2">
+                {tAuth("points.tier.toNextTier", {
                   points: format.number(pointsToNextTier),
                   tier: nextTierName ?? "",
                 })}
-          </Typography>
+              </Typography>
+            </>
+          )}
         </StyledProgressStack>
         {pointsToRetain !== null && (
           <Typography variant="body2">
