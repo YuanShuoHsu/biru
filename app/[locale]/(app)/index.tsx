@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import FAQ from "./FAQ";
 import Hero from "./Hero";
 import Highlights from "./Highlights";
+import InstallPrompt from "./InstallPrompt";
 import Stores from "./Stores";
 
 import Banner from "@/components/Banner";
@@ -25,6 +26,7 @@ interface HomeProps {
 const Home = ({ banners, organizations }: HomeProps) => (
   <>
     <Banner banners={banners} />
+    <InstallPrompt />
     <Hero />
     <Divider />
     <Highlights />

@@ -82,6 +82,9 @@
     "titleHighlight": "easier",
     "titlePrefix": "Making every visit "
   },
+  "installPrompt": {
+    "ios": "Add Biru Coffee to your Home Screen to open it like an app: tap <share></share> Share, then \"Add to Home Screen\" <add></add>."
+  },
   "label": "Home",
   "stores": {
     "closed": "Closed",
