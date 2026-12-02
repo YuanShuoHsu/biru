@@ -204,7 +204,6 @@ const EditProfile = () => {
             error={!!errors.countryCode}
             helperText={errors.countryCode?.message}
             label={tAuth("countryCode.label")}
-            mode="country"
             placeholder={tAuth("countryCode.placeholder")}
             required
             value={countryCode}
