@@ -85,6 +85,10 @@
     "number": "包含至少一个数字。",
     "sameAsCurrent": "新密码不能与当前密码相同。"
   },
+  "nickname": {
+    "maxLength": "昵称不能超过 {max} 个字。",
+    "printable": "昵称不能包含换行或看不见的字符。"
+  },
   "remark": {
     "maxLength": "备注不能超过 160 个字符。"
   },
@@ -120,6 +124,7 @@
   "servingTemperatureLevel": {
     "notSelected": "请选择您的{label}。"
   },
+  "sharedCartCode": "请输入 4 位数字单号。",
   "sweetnessLevel": {
     "notSelected": "请选择您的甜度。"
   },

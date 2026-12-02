@@ -1,0 +1,211 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
+import { useSnackbar } from "notistack";
+import { useForm, useWatch } from "react-hook-form";
+import { useSWRConfig } from "swr";
+
+import { type SharedCartForm, useSharedCartFormSchema } from "./definitions";
+
+import FormBox from "@/components/FormBox";
+import SharedCartAvatar from "@/components/SharedCartAvatar";
+
+import { API_ORDER_MODE } from "@/constants/orderMode";
+import { SHARED_CART_ANIMAL_EMOJI } from "@/constants/sharedCarts";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { sharedCartKey } from "@/hooks/useSharedCart";
+import { useSession } from "@/hooks/useSession";
+
+import {
+  FormControl,
+  FormHelperText,
+  FormLabel,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import type { RouteParams } from "@/types/routeParams";
+import type {
+  CreateSharedCartDto,
+  JoinSharedCartDto,
+  SharedCartAvatar as SharedCartAvatarValue,
+  SharedCartResponse,
+} from "@/types/sharedCarts";
+
+import { getDisplayName } from "@/utils/auth";
+import { getErrorMessage } from "@/utils/errors";
+import { type FetchError, sendRequest } from "@/utils/fetcher";
+
+const StyledFormControl = styled(FormControl)(({ theme }) => ({
+  gap: theme.spacing(1),
+}));
+
+const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
+  flexWrap: "wrap",
+});
+
+export const sharedCartFormId = (join: boolean) =>
+  join ? "join-shared-cart-form" : "create-shared-cart-form";
+
+interface SharedCartFormProps {
+  join: boolean;
+}
+
+const SharedCartForm = ({ join }: SharedCartFormProps) => {
+  const session = useSession();
+  const { closeDialog, setDialog } = useDialogStore((state) => state);
+
+  const { mode, organizationSlug } =
+    useParams<RouteParams<"mode" | "organizationSlug">>();
+
+  const { mutate } = useSWRConfig();
+
+  const { enqueueSnackbar } = useSnackbar();
+
+  const tOrder = useTranslations("order");
+
+  const sharedCartFormSchema = useSharedCartFormSchema(join);
+
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    register,
+    setError,
+    setValue,
+  } = useForm<SharedCartForm>({
+    defaultValues: {
+      avatar: session ? "member" : "",
+      nickname: "",
+      code: "",
+    },
+    resolver: zodResolver(sharedCartFormSchema),
+  });
+
+  const avatar = useWatch({ control, name: "avatar" });
+
+  const onSubmit = handleSubmit(async ({ avatar, nickname, code }) => {
+    const body: CreateSharedCartDto = {
+      ...(avatar && { avatar }),
+      ...(nickname && { nickname }),
+      mode: API_ORDER_MODE[mode],
+    };
+
+    setDialog({ confirmLoading: true });
+
+    try {
+      const sharedCart = await sendRequest<
+        SharedCartResponse,
+        CreateSharedCartDto | JoinSharedCartDto
+      >()(
+        `/api/organizations/${organizationSlug}/shared-carts${join ? "/join" : ""}`,
+        { arg: join ? { ...body, code } : body },
+      );
+
+      await mutate(sharedCartKey(organizationSlug), sharedCart, {
+        revalidate: false,
+      });
+
+      closeDialog();
+
+      enqueueSnackbar(
+        join
+          ? tOrder(
+              sharedCart.me.status === "active" && sharedCart.code === code
+                ? "sharedCart.join.joined"
+                : "sharedCart.join.success",
+            )
+          : tOrder("sharedCart.create.success", {
+              code: sharedCart.code ?? "",
+            }),
+        { variant: "success" },
+      );
+    } catch (error) {
+      if ((error as FetchError).info?.code === "sharedCartCodeNotFound")
+        setError("code", { message: getErrorMessage(error) });
+      else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      setDialog({ confirmLoading: false });
+    }
+  });
+
+  const avatarOptions: SharedCartAvatarValue[] = [
+    ...(session ? (["member"] as const) : []),
+    ...(Object.keys(SHARED_CART_ANIMAL_EMOJI) as SharedCartAvatarValue[]),
+  ];
+
+  return (
+    <FormBox id={sharedCartFormId(join)} onSubmit={onSubmit}>
+      {join && (
+        <TextField
+          error={!!errors.code}
+          helperText={errors.code?.message || tOrder("sharedCart.code.hint")}
+          label={tOrder("sharedCart.code.label")}
+          required
+          slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 4 } }}
+          {...register("code")}
+        />
+      )}
+      <StyledFormControl>
+        <FormLabel>{tOrder("sharedCart.avatar.label")}</FormLabel>
+        <StyledToggleButtonGroup
+          exclusive
+          onChange={(_, next: SharedCartForm["avatar"] | null) => {
+            if (next || !session)
+              setValue("avatar", next ?? "", { shouldDirty: true });
+          }}
+          value={avatar}
+        >
+          {avatarOptions.map((option) => {
+            const label =
+              option === "member"
+                ? tOrder("sharedCart.avatar.member")
+                : tOrder(`sharedCart.avatars.${option}`);
+
+            return (
+              <ToggleButton
+                aria-label={label}
+                key={option}
+                size="small"
+                value={option}
+              >
+                <SharedCartAvatar
+                  avatar={option}
+                  image={session?.user.image}
+                  nickname={
+                    option === "member" ? getDisplayName(session?.user) : label
+                  }
+                />
+              </ToggleButton>
+            );
+          })}
+        </StyledToggleButtonGroup>
+        {!session && (
+          <FormHelperText>{tOrder("sharedCart.avatar.hint")}</FormHelperText>
+        )}
+      </StyledFormControl>
+      <TextField
+        error={!!errors.nickname}
+        helperText={
+          errors.nickname?.message ||
+          tOrder(
+            session
+              ? "sharedCart.nickname.memberHint"
+              : "sharedCart.nickname.anonymousHint",
+          )
+        }
+        label={tOrder("sharedCart.nickname.label")}
+        {...register("nickname")}
+      />
+    </FormBox>
+  );
+};
+
+export default SharedCartForm;

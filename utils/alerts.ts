@@ -23,7 +23,10 @@ const requestAlertPermission = async () => {
 const registerAlertWorker = async () => {
   if ("serviceWorker" in navigator)
     await navigator.serviceWorker
-      .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .register(new URL("../lib/service-worker.js", import.meta.url), {
+        scope: "/",
+        updateViaCache: "none",
+      })
       .catch(() => undefined);
 };
 
@@ -42,9 +45,14 @@ export const enableAlerts = () => {
 const urlBase64ToUint8Array = (base64String: string) => {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
 
-  return Uint8Array.from(rawData, (char) => char.charCodeAt(0));
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
 };
 
 export const subscribePush = async (
@@ -71,17 +79,18 @@ export const subscribePush = async (
     await registerAlertWorker();
 
     const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.subscribe({
+    const sub = await registration.pushManager.subscribe({
       applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
       userVisibleOnly: true,
     });
+    const serializedSub = JSON.parse(JSON.stringify(sub));
 
     await fetcher("/api/push/subscriptions", {
       body: JSON.stringify({
         ...target,
         app: "storefront",
-        endpoint: subscription.endpoint,
-        keys: subscription.toJSON().keys as CreatePushSubscriptionDto["keys"],
+        endpoint: serializedSub.endpoint,
+        keys: serializedSub.keys,
       } satisfies CreatePushSubscriptionDto),
       headers: { "Content-Type": "application/json" },
       method: "POST",

@@ -12,6 +12,7 @@ import { routing } from "@/i18n/routing";
 
 import type { MyPoints } from "@/types/points";
 
+import { clientIpHeaders } from "@/utils/clientIp";
 import { fetcher, settle } from "@/utils/fetcher";
 
 export const generateMetadata = async ({
@@ -27,9 +28,12 @@ export const generateMetadata = async ({
 
 const AuthPointsStorePage = async () => {
   const reqHeaders = await headers();
-  const cookie = reqHeaders.get("cookie") || "";
+  const requestHeaders = {
+    cookie: reqHeaders.get("cookie") || "",
+    ...(await clientIpHeaders()),
+  };
   const { data: points, error } = await settle(
-    fetcher<MyPoints>("/api/users/me/points", { headers: { cookie } }),
+    fetcher<MyPoints>("/api/users/me/points", { headers: requestHeaders }),
   );
   if (error) return <ErrorAlert />;
 

@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "Back to menu",
-    "expectedPoints": "Earn {points} points",
+    "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
-    "signInForPoints": "Sign in to earn {points} points",
+    "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "title": "Shopping cart",
     "totalQuantity": "{quantity} items",
     "view": "View cart"
@@ -131,8 +131,8 @@
     },
     "summary": {
       "discount": "Discount",
-      "earnedPoints": "You earned {points} points with this order",
-      "expectedPoints": "You will earn {points} points once payment is complete",
+      "earnedPoints": "You earned {points, plural, one {# Cat Treat} other {# Cat Treats}} with this order",
+      "expectedPoints": "You will earn {points, plural, one {# Cat Treat} other {# Cat Treats}} once payment is complete",
       "title": "Order summary",
       "total": "Total"
     },
@@ -306,6 +306,43 @@
     "notify": {
       "body": "Please collect it at the pickup point.",
       "title": "Order {orderNumber} is ready"
+    }
+  },
+  "sharedCart": {
+    "avatar": {
+      "hint": "If you don't pick one, a random animal is chosen",
+      "label": "Avatar",
+      "member": "Member photo"
+    },
+    "avatars": {
+      "cat": "Cat",
+      "dog": "Dog",
+      "rabbit": "Rabbit",
+      "bear": "Bear",
+      "fox": "Fox",
+      "panda": "Panda",
+      "penguin": "Penguin",
+      "koala": "Koala"
+    },
+    "code": {
+      "hint": "Ask someone in the group for the 4-digit code",
+      "label": "Group order code"
+    },
+    "create": {
+      "confirm": "Start",
+      "success": "Group order started. Code: {code}",
+      "title": "Start a group order"
+    },
+    "join": {
+      "confirm": "Send request",
+      "joined": "You're in the group order",
+      "success": "Request sent. Wait for someone in the group to let you in",
+      "title": "Join a group order"
+    },
+    "nickname": {
+      "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
+      "label": "Nickname",
+      "memberHint": "Leave blank to use your member name"
     }
   }
 }

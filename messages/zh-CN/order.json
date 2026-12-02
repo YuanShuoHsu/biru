@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "返回菜单",
-    "expectedPoints": "可得 {points} 点",
+    "expectedPoints": "可得 {points} 个猫罐头",
     "next": "前往结账",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
-    "signInForPoints": "登录可得 {points} 点",
+    "signInForPoints": "登录可得 {points} 个猫罐头",
     "title": "购物车",
     "totalQuantity": "共 {quantity} 件",
     "view": "查看购物车"
@@ -131,8 +131,8 @@
     },
     "summary": {
       "discount": "折扣",
-      "earnedPoints": "本单获得 {points} 点",
-      "expectedPoints": "付款完成后可得 {points} 点",
+      "earnedPoints": "本单获得 {points} 个猫罐头",
+      "expectedPoints": "付款完成后可得 {points} 个猫罐头",
       "title": "订单明细",
       "total": "总计"
     },
@@ -306,6 +306,43 @@
     "notify": {
       "body": "请到取餐处取餐。",
       "title": "{orderNumber} 号餐点好了"
+    }
+  },
+  "sharedCart": {
+    "avatar": {
+      "hint": "未选择时随机挑选动物头像",
+      "label": "头像",
+      "member": "会员头像"
+    },
+    "avatars": {
+      "cat": "猫咪",
+      "dog": "狗狗",
+      "rabbit": "兔兔",
+      "bear": "熊熊",
+      "fox": "狐狸",
+      "panda": "熊猫",
+      "penguin": "企鹅",
+      "koala": "考拉"
+    },
+    "code": {
+      "hint": "请向单内的人索取 4 位单号",
+      "label": "单号"
+    },
+    "create": {
+      "confirm": "发起",
+      "success": "已发起共享点餐，单号 {code}",
+      "title": "发起共享点餐"
+    },
+    "join": {
+      "confirm": "发送加入请求",
+      "joined": "已加入共享点餐",
+      "success": "已发送加入请求，请等待单内的人允许",
+      "title": "加入共享点餐"
+    },
+    "nickname": {
+      "anonymousHint": "未填写时为“匿名＋动物”",
+      "label": "昵称",
+      "memberHint": "未填写时使用会员名字"
     }
   }
 }

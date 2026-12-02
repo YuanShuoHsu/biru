@@ -73,7 +73,7 @@ const EditProfile = () => {
       bio: session?.user.bio || "",
       birthDate: toBirthDateValue(session?.user.birthDate),
       ...getPhoneDefaults(session?.user.phoneNumber, locale),
-      emailSubscribed: session?.user.emailSubscribed ?? true,
+      emailSubscribed: session?.user.emailSubscribed ?? false,
     },
     resolver: zodResolver(profileFormSchema),
   });
@@ -204,7 +204,6 @@ const EditProfile = () => {
             error={!!errors.countryCode}
             helperText={errors.countryCode?.message}
             label={tAuth("countryCode.label")}
-            mode="country"
             placeholder={tAuth("countryCode.placeholder")}
             required
             value={countryCode}

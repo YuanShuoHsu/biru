@@ -85,6 +85,10 @@
     "number": "数字を1文字以上含む。",
     "sameAsCurrent": "新しいパスワードは現在のパスワードと異なる必要があります。"
   },
+  "nickname": {
+    "maxLength": "ニックネームは {max} 文字以内で入力してください。",
+    "printable": "ニックネームに改行や見えない文字は使えません。"
+  },
   "remark": {
     "maxLength": "備考は160文字以内で入力してください。"
   },
@@ -120,6 +124,7 @@
   "servingTemperatureLevel": {
     "notSelected": "{label}を選択してください。"
   },
+  "sharedCartCode": "4 桁の番号を入力してください。",
   "sweetnessLevel": {
     "notSelected": "甘さを選択してください。"
   },

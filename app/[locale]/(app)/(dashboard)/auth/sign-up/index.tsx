@@ -131,7 +131,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
       confirmPassword: "",
       // country: defaultCountry,
       // phoneNumber: "",
-      emailSubscribed: true,
+      emailSubscribed: false,
     },
     resolver: zodResolver(signUpFormSchema),
   });
@@ -441,7 +441,6 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
                 <CountryAutocomplete
                   error={!!error}
                   helperText={error?.message}
-                  mode="country"
                   onChange={onChange}
                   value={value}
                 />

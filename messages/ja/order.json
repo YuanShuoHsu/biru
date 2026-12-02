@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "メニューに戻る",
-    "expectedPoints": "{points} ポイント獲得",
+    "expectedPoints": "ねこ缶 {points} 個獲得",
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
-    "signInForPoints": "ログインで {points} ポイント獲得",
+    "signInForPoints": "ログインでねこ缶 {points} 個獲得",
     "title": "カート",
     "totalQuantity": "合計 {quantity} 点",
     "view": "カートを見る"
@@ -131,8 +131,8 @@
     },
     "summary": {
       "discount": "割引",
-      "earnedPoints": "この注文で {points} ポイント獲得しました",
-      "expectedPoints": "お支払い完了後に {points} ポイント獲得できます",
+      "earnedPoints": "この注文でねこ缶を {points} 個獲得しました",
+      "expectedPoints": "お支払い完了後にねこ缶を {points} 個獲得できます",
       "title": "注文明細",
       "total": "合計"
     },
@@ -306,6 +306,43 @@
     "notify": {
       "body": "受け取り口でお受け取りください。",
       "title": "{orderNumber} 番のご注文ができました"
+    }
+  },
+  "sharedCart": {
+    "avatar": {
+      "hint": "選ばない場合は動物アイコンがランダムで選ばれます",
+      "label": "アイコン",
+      "member": "会員アイコン"
+    },
+    "avatars": {
+      "cat": "ネコ",
+      "dog": "イヌ",
+      "rabbit": "ウサギ",
+      "bear": "クマ",
+      "fox": "キツネ",
+      "panda": "パンダ",
+      "penguin": "ペンギン",
+      "koala": "コアラ"
+    },
+    "code": {
+      "hint": "グループの人に 4 桁の番号を聞いてください",
+      "label": "注文番号"
+    },
+    "create": {
+      "confirm": "始める",
+      "success": "みんなで注文を始めました。番号：{code}",
+      "title": "みんなで注文を始める"
+    },
+    "join": {
+      "confirm": "参加をリクエスト",
+      "joined": "みんなで注文に参加しました",
+      "success": "参加をリクエストしました。グループの人の許可をお待ちください",
+      "title": "みんなで注文に参加"
+    },
+    "nickname": {
+      "anonymousHint": "未入力の場合は「匿名＋動物」になります",
+      "label": "ニックネーム",
+      "memberHint": "未入力の場合は会員名を使います"
     }
   }
 }
