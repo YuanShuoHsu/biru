@@ -335,6 +335,7 @@
     },
     "join": {
       "confirm": "Send request",
+      "joined": "You're in the group order",
       "success": "Request sent. Wait for someone in the group to let you in",
       "title": "Join a group order"
     },
