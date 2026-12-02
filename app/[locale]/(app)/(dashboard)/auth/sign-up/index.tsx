@@ -441,7 +441,6 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
                 <CountryAutocomplete
                   error={!!error}
                   helperText={error?.message}
-                  mode="country"
                   onChange={onChange}
                   value={value}
                 />

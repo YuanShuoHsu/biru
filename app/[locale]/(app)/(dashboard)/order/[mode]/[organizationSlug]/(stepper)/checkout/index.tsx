@@ -601,7 +601,6 @@ const OrderModeOrganizationSlugCheckout = ({
                 error={!!errors.customer?.countryCode}
                 helperText={errors.customer?.countryCode?.message}
                 label={tOrder("checkout.customer.countryCode.label")}
-                mode="country"
                 placeholder={tOrder(
                   "checkout.customer.countryCode.placeholder",
                 )}
