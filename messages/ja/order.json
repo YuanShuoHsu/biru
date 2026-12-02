@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "メニューに戻る",
-    "expectedPoints": "{points} ポイント獲得",
+    "expectedPoints": "ねこ缶 {points} 個獲得",
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
-    "signInForPoints": "ログインで {points} ポイント獲得",
+    "signInForPoints": "ログインでねこ缶 {points} 個獲得",
     "title": "カート",
     "totalQuantity": "合計 {quantity} 点",
     "view": "カートを見る"
@@ -131,8 +131,8 @@
     },
     "summary": {
       "discount": "割引",
-      "earnedPoints": "この注文で {points} ポイント獲得しました",
-      "expectedPoints": "お支払い完了後に {points} ポイント獲得できます",
+      "earnedPoints": "この注文でねこ缶を {points} 個獲得しました",
+      "expectedPoints": "お支払い完了後にねこ缶を {points} 個獲得できます",
       "title": "注文明細",
       "total": "合計"
     },

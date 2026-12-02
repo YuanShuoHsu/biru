@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "返回菜單",
-    "expectedPoints": "可得 {points} 點",
+    "expectedPoints": "可得 {points} 個貓罐頭",
     "next": "前往結帳",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
-    "signInForPoints": "登入可得 {points} 點",
+    "signInForPoints": "登入可得 {points} 個貓罐頭",
     "title": "購物車",
     "totalQuantity": "共 {quantity} 件",
     "view": "查看購物車"
@@ -131,8 +131,8 @@
     },
     "summary": {
       "discount": "折扣",
-      "earnedPoints": "本單獲得 {points} 點",
-      "expectedPoints": "付款完成後可得 {points} 點",
+      "earnedPoints": "本單獲得 {points} 個貓罐頭",
+      "expectedPoints": "付款完成後可得 {points} 個貓罐頭",
       "title": "訂單明細",
       "total": "總計"
     },
