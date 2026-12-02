@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import useSWR from "swr";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import FormCard, {
   StyledCardHeader,
   StyledListItemText,
@@ -44,7 +45,11 @@ const StyledAvatar = styled(Avatar)(({ theme }) => ({
 const Organizations = () => {
   const session = useSession();
 
-  const { data: organizations = [] } = useSWR(
+  const {
+    data: organizations = [],
+    error,
+    mutate,
+  } = useSWR(
     session ? [listOrganizationsKey, session.user.id] : null,
     async () => {
       const { data, error } = await authClient.organization.list();
@@ -56,7 +61,9 @@ const Organizations = () => {
 
   const tAuth = useTranslations("auth");
 
-  if (!organizations.length) return null;
+  const loadFailed = !organizations.length && !!error;
+
+  if (!organizations.length && !loadFailed) return null;
 
   return (
     <FormCard>
@@ -70,6 +77,7 @@ const Organizations = () => {
         }
       />
       <StyledCardContent>
+        {loadFailed && <ErrorAlert onRetry={() => mutate()} />}
         {organizations.map(({ id, logo, name }) => (
           <StyledOutlinedListItem key={id}>
             <ListItemIcon>
@@ -84,16 +92,18 @@ const Organizations = () => {
             <StyledListItemText primary={name} />
           </StyledOutlinedListItem>
         ))}
-        <Button
-          endIcon={<OpenInNew />}
-          href={process.env.NEXT_PUBLIC_ADMIN_URL!}
-          rel="noopener noreferrer"
-          size="small"
-          target="_blank"
-          variant="outlined"
-        >
-          {tAuth("settings.organizations.manage")}
-        </Button>
+        {!loadFailed && (
+          <Button
+            endIcon={<OpenInNew />}
+            href={process.env.NEXT_PUBLIC_ADMIN_URL!}
+            rel="noopener noreferrer"
+            size="small"
+            target="_blank"
+            variant="outlined"
+          >
+            {tAuth("settings.organizations.manage")}
+          </Button>
+        )}
       </StyledCardContent>
     </FormCard>
   );
