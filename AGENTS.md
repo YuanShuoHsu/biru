@@ -27,7 +27,7 @@ pnpm codegen      # 從 NestJS OpenAPI spec 重新產生 types/api.ts（需要 b
 
 目前沒有設定測試。
 
-開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 或 `master` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions（`.github/workflows/ci.yml`）跑 `format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret。build 會預先產生頁面並呼叫 API（`"use cache"` 裡的錯誤不會被 `settle` 接住，連不到 API 就失敗），所以 CI 在 3001 起一個對所有請求都回 `[]` 的空 API；build 時新增要呼叫的端點若不接受空陣列，要一起調整這個 step。
+開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 或 `master` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions（`.github/workflows/ci.yml`）跑 `format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret。build 預先產生頁面時會呼叫 API（頁面裡 `"use cache"` 函式丟出的錯誤，即使被 `settle` 接住，prerender 仍會失敗），所以 CI 在 3001 起一個對所有請求都回 `[]` 的空 API；build 時新增要呼叫的端點若不接受空陣列，要一起調整這個 step。
 
 pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`、`pnpm lint` 與 `prettier --write`。不要用 `--no-verify` 跳過。
 
