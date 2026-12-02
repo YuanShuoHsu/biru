@@ -47,7 +47,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - `NEXT_PUBLIC_NEST_URL` – NestJS 後端 URL（例如 `http://localhost:3001`）
 - `NEXT_PUBLIC_MAINTENANCE` – 維護模式旗標
 - `NEXT_PUBLIC_ADMIN_URL` – biru-admin 的 URL（接受組織邀請後的導向目標）
-- `NEXT_PUBLIC_IMAGE_HOST` – 圖片儲存公開 URL 的 host（biru-api 的 `S3_PUBLIC_URL`，例如 `<project_ref>.supabase.co`）；`next/image` 只載入其 `/storage/v1/object/public/` 路徑下的遠端圖片。未設定則一律不允許
+- `S3_PUBLIC_URL` – 與 biru-api 相同的值（圖片 bucket 的公開 URL 前綴）；`next/image` 只載入這個前綴底下的遠端圖片，未設定則一律不允許。只在 `next.config.ts` 用，不加 `NEXT_PUBLIC_`
 - `CLIENT_IP_FORWARD_SECRET` – 與 biru-api 相同的值；只在伺服器端用，絕不加 `NEXT_PUBLIC_`。伺服器端的 API 呼叫會連同訪客 IP 一起送出它（`utils/clientIp.ts`），讓 API 依每位訪客限流，而不是依 Next 伺服器。每個沒有快取的伺服器端呼叫都要帶 `clientIpHeaders()`；`"use cache"` 函式讀不到 request header，就不帶
 - `NEXT_PUBLIC_SENTRY_DSN` – Sentry 專案 DSN；有設定時才回報瀏覽器與伺服器錯誤（`instrumentation.ts`、`instrumentation-client.ts`）
 - `NEXT_PUBLIC_SENTRY_ENVIRONMENT` – Sentry 的 `environment` 標籤（例如 `production`、`stage`）
