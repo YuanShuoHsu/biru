@@ -21,7 +21,7 @@
         "question": "How does pickup work?"
       },
       "points": {
-        "answer": "Once signed in, every purchase earns Cat Treats automatically. Cat Treats can be redeemed for coupons to use at checkout, and are valid for one year from the day they are earned. We'll email you 30 days before any treats expire.",
+        "answer": "Once signed in, every purchase earns Cat Treats automatically. Cat Treats can be redeemed for coupons to use at checkout, and are valid for one year from the day they are earned. We'll email you 30 days before any Cat Treats expire.",
         "question": "How do I earn and use Cat Treats?"
       },
       "refund": {
@@ -43,7 +43,7 @@
     "tagline": "Coffee, crafted for your day."
   },
   "hero": {
-    "description": "Online ordering, in-store QR ordering, waitlist and member Cat Treats—everything for your Biru Coffee visit in one place.",
+    "description": "Online ordering, in-store QR ordering, waitlist and Cat Treats—everything for your Biru Coffee visit in one place.",
     "orderBoard": "View pickup numbers",
     "pickup": "Order for pickup",
     "subtitle": "Biru Coffee",

@@ -43,7 +43,7 @@
     "tagline": "为你的每一天，冲一杯好咖啡。"
   },
   "hero": {
-    "description": "在线点餐、到店扫码、现场候位与会员猫罐头，一个平台完成您在 Biru Coffee 的每一次体验。",
+    "description": "在线点餐、到店扫码、现场候位与累积猫罐头，一个平台完成您在 Biru Coffee 的每一次体验。",
     "orderBoard": "查看取餐号码",
     "pickup": "立即外带自取",
     "subtitle": "Biru Coffee",
@@ -67,7 +67,7 @@
       },
       "points": {
         "description": "登录会员即可在每次消费累积猫罐头，兑换优惠券在结账时使用。",
-        "title": "会员猫罐头"
+        "title": "猫罐头"
       },
       "qrOrder": {
         "description": "堂食、柜台与得来速扫描门店二维码即可点餐支付，不必排队。",

@@ -14,10 +14,10 @@
   },
   "cart": {
     "back": "Back to menu",
-    "expectedPoints": "Earn {points} treats",
+    "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
-    "signInForPoints": "Sign in to earn {points} treats",
+    "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "title": "Shopping cart",
     "totalQuantity": "{quantity} items",
     "view": "View cart"
@@ -131,8 +131,8 @@
     },
     "summary": {
       "discount": "Discount",
-      "earnedPoints": "You earned {points} treats with this order",
-      "expectedPoints": "You will earn {points} treats once payment is complete",
+      "earnedPoints": "You earned {points, plural, one {# Cat Treat} other {# Cat Treats}} with this order",
+      "expectedPoints": "You will earn {points, plural, one {# Cat Treat} other {# Cat Treats}} once payment is complete",
       "title": "Order summary",
       "total": "Total"
     },
