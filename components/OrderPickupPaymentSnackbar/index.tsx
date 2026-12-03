@@ -4,17 +4,24 @@ import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
 import { useEffect } from "react";
 
-const SHOWN_KEY = "pickupPaymentNoticeShown";
+import type { Organization } from "@/types/organizations";
 
-const OrderPickupPaymentSnackbar = () => {
+interface OrderPickupPaymentSnackbarProps {
+  organizationSlug: Organization["slug"];
+}
+
+const OrderPickupPaymentSnackbar = ({
+  organizationSlug,
+}: OrderPickupPaymentSnackbarProps) => {
   const tOrder = useTranslations("order");
 
   useEffect(() => {
-    if (sessionStorage.getItem(SHOWN_KEY) !== null) return;
-    sessionStorage.setItem(SHOWN_KEY, "true");
+    const shownKey = `pickupPaymentNoticeShown:${organizationSlug}`;
+    if (sessionStorage.getItem(shownKey) !== null) return;
+    sessionStorage.setItem(shownKey, "true");
 
     enqueueSnackbar(tOrder("pickupPaymentNotice"), { variant: "info" });
-  }, [tOrder]);
+  }, [organizationSlug, tOrder]);
 
   return null;
 };
