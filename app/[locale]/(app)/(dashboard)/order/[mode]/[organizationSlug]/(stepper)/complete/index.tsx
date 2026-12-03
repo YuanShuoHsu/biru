@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
@@ -33,6 +33,7 @@ import {
   ErrorOutlined,
   HourglassEmpty,
   MenuBook,
+  NotificationsActive,
   Stars,
   Storefront,
 } from "@mui/icons-material";
@@ -53,7 +54,12 @@ import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
 import type { OrderReceiptResponse, OrderReviewResponse } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
-import { subscribePush } from "@/utils/alerts";
+import {
+  enableAlerts,
+  getNotificationPermission,
+  subscribeNotificationPermission,
+  subscribePush,
+} from "@/utils/alerts";
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -292,21 +298,12 @@ const OrderModeOrganizationSlugComplete = ({
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;
 
-    if (status === "success") {
-      clearCart();
-
-      // 推播訂閱以 endpoint 整份覆蓋綁定，只在剛下單時訂閱，打開舊訂單才不會把進行中的候位改綁走
-      if (PUSH_ORDER_STATUSES.includes(order.orderStatus))
-        subscribePush({
-          accessToken: accessToken ?? undefined,
-          orderId: order.id,
-        });
-    } else if (status === "error") renewCheckoutKey();
+    if (status === "success") clearCart();
+    else if (status === "error") renewCheckoutKey();
     else return;
 
     setLastOrderId(null);
   }, [
-    accessToken,
     cartKey,
     clearCart,
     lastOrderId,
@@ -315,6 +312,23 @@ const OrderModeOrganizationSlugComplete = ({
     setLastOrderId,
     status,
   ]);
+
+  const notificationPermission = useSyncExternalStore(
+    subscribeNotificationPermission,
+    getNotificationPermission,
+    () => "unsupported",
+  );
+  const pushOrderId =
+    order && PUSH_ORDER_STATUSES.includes(order.orderStatus) ? order.id : null;
+
+  useEffect(() => {
+    if (!pushOrderId || notificationPermission !== "granted") return;
+
+    subscribePush({
+      accessToken: accessToken ?? undefined,
+      orderId: pushOrderId,
+    });
+  }, [accessToken, notificationPermission, pushOrderId]);
 
   const handleCopy = async () => {
     try {
@@ -395,6 +409,15 @@ const OrderModeOrganizationSlugComplete = ({
               >
                 {tOrder("board.link")}
               </Button>
+              {pushOrderId && notificationPermission === "default" && (
+                <Button
+                  onClick={enableAlerts}
+                  startIcon={<NotificationsActive />}
+                  variant="outlined"
+                >
+                  {tOrder("ready.enable")}
+                </Button>
+              )}
             </StyledCardContent>
           </Card>
           {showPickupInfo && (

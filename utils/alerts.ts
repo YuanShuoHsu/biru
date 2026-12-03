@@ -14,9 +14,30 @@ export const enableAlertSound = () => {
   return alertAudio.resume();
 };
 
+const permissionListeners = new Set<() => void>();
+
+export const subscribeNotificationPermission = (listener: () => void) => {
+  permissionListeners.add(listener);
+
+  return () => {
+    permissionListeners.delete(listener);
+  };
+};
+
+const canPush = () =>
+  !!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY &&
+  "serviceWorker" in navigator &&
+  "PushManager" in window &&
+  "Notification" in window;
+
+export const getNotificationPermission = () =>
+  canPush() ? Notification.permission : "unsupported";
+
 const requestAlertPermission = async () => {
-  if ("Notification" in window && Notification.permission === "default")
+  if ("Notification" in window && Notification.permission === "default") {
     await Notification.requestPermission();
+    permissionListeners.forEach((listener) => listener());
+  }
 };
 
 // https://nextjs.org/docs/app/guides/progressive-web-apps#2-implementing-web-push-notifications
@@ -63,13 +84,7 @@ export const subscribePush = async (
 ) => {
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
-  if (
-    !vapidPublicKey ||
-    !("serviceWorker" in navigator) ||
-    !("PushManager" in window) ||
-    !("Notification" in window)
-  )
-    return;
+  if (!vapidPublicKey || !canPush()) return;
 
   try {
     await alertPermission;

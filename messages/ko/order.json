@@ -303,6 +303,7 @@
     "label": "현재 준비 시간 약 {minutes}분"
   },
   "ready": {
+    "enable": "준비되면 알림 받기",
     "notify": {
       "body": "픽업 장소에서 받아 가세요.",
       "title": "{orderNumber}번 주문이 준비되었습니다"
