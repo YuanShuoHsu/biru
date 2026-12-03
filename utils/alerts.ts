@@ -15,8 +15,8 @@ export const enableAlertSound = () => {
 };
 
 const permissionListeners = new Set<() => void>();
-let isRequestingPermission = false;
-let permissionStatus: Promise<unknown> | null = null;
+let permissionRequest: Promise<void> | null = null;
+let permissionStatus: Promise<PermissionStatus | undefined> | null = null;
 
 const notifyPermissionListeners = () =>
   permissionListeners.forEach((listener) => listener());
@@ -26,11 +26,13 @@ const watchPermissionStatus = () =>
   "permissions" in navigator
     ? navigator.permissions
         .query({ name: "notifications" })
-        .then((status) =>
-          status.addEventListener("change", notifyPermissionListeners),
-        )
+        .then((status) => {
+          status.addEventListener("change", notifyPermissionListeners);
+
+          return status;
+        })
         .catch(() => undefined)
-    : Promise.resolve();
+    : Promise.resolve(undefined);
 
 export const subscribeNotificationPermission = (listener: () => void) => {
   permissionStatus ??= watchPermissionStatus();
@@ -50,25 +52,25 @@ const canPush = () =>
 export const getNotificationPermission = () =>
   !canPush()
     ? "unsupported"
-    : isRequestingPermission
+    : permissionRequest
       ? "requesting"
       : Notification.permission;
 
 export const getServerNotificationPermission = () => "unsupported";
 
-const requestAlertPermission = async () => {
+const requestAlertPermission = () => {
   if (!("Notification" in window) || Notification.permission !== "default")
-    return;
+    return Promise.resolve();
 
-  isRequestingPermission = true;
+  permissionRequest ??= Notification.requestPermission()
+    .then(() => undefined)
+    .finally(() => {
+      permissionRequest = null;
+      notifyPermissionListeners();
+    });
   notifyPermissionListeners();
 
-  try {
-    await Notification.requestPermission();
-  } finally {
-    isRequestingPermission = false;
-    notifyPermissionListeners();
-  }
+  return permissionRequest;
 };
 
 // https://nextjs.org/docs/app/guides/progressive-web-apps#2-implementing-web-push-notifications
