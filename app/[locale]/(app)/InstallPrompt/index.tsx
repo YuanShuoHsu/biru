@@ -3,28 +3,43 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useSnackbar } from "notistack";
-import { useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
-import { AddBoxOutlined, Close, IosShare } from "@mui/icons-material";
-import { IconButton } from "@mui/material";
+import { AddBoxOutlined, IosShare } from "@mui/icons-material";
+import { Alert, type AlertProps, Snackbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const DISMISSED_KEY = "installPromptDismissed";
+
+const listeners = new Set<() => void>();
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+
+  return () => {
+    listeners.delete(listener);
+  };
+};
 
 // iPadOS 的 Safari 預設送出 Mac 的 user agent，只能靠觸控點數分辨
 const isIOS = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
-const shouldPrompt = () =>
+const getSnapshot = () =>
   isIOS() &&
   !window.matchMedia("(display-mode: standalone)").matches &&
   localStorage.getItem(DISMISSED_KEY) === null;
 
-// notistack 的訊息容器是 flex，包一層讓文字與圖示照行內排版換行
-const Message = styled("span")({
-  display: "block",
+const getServerSnapshot = () => false;
+
+const dismiss = () => {
+  localStorage.setItem(DISMISSED_KEY, "true");
+  listeners.forEach((listener) => listener());
+};
+
+const StyledAlert = styled(Alert)<AlertProps>({
+  width: "100%",
 });
 
 const InlineIcon = styled("span")({
@@ -35,13 +50,19 @@ const InlineIcon = styled("span")({
 const InstallPrompt = () => {
   const tHomeInstallPrompt = useTranslations("home.installPrompt");
 
-  const { closeSnackbar, enqueueSnackbar } = useSnackbar();
+  const visible = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
-  useEffect(() => {
-    if (!shouldPrompt()) return;
-
-    const snackbarId = enqueueSnackbar(
-      <Message>
+  // https://mui.com/material-ui/react-snackbar/#use-with-alerts
+  return (
+    <Snackbar
+      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      open={visible}
+    >
+      <StyledAlert onClose={dismiss} severity="info" variant="filled">
         {tHomeInstallPrompt.rich("ios", {
           add: () => (
             <InlineIcon>
@@ -54,32 +75,9 @@ const InstallPrompt = () => {
             </InlineIcon>
           ),
         })}
-      </Message>,
-      {
-        // 只在使用者按關閉時記住；cleanup 的 closeSnackbar 也會觸發 onClose，所以不能寫在 onClose
-        action: (id) => (
-          <IconButton
-            aria-label="close"
-            color="inherit"
-            onClick={() => {
-              localStorage.setItem(DISMISSED_KEY, "true");
-              closeSnackbar(id);
-            }}
-            size="small"
-          >
-            <Close fontSize="small" />
-          </IconButton>
-        ),
-        anchorOrigin: { vertical: "bottom", horizontal: "center" },
-        persist: true,
-        variant: "info",
-      },
-    );
-
-    return () => closeSnackbar(snackbarId);
-  }, [closeSnackbar, enqueueSnackbar, tHomeInstallPrompt]);
-
-  return null;
+      </StyledAlert>
+    </Snackbar>
+  );
 };
 
 export default InstallPrompt;
