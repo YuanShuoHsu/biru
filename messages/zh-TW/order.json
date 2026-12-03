@@ -299,6 +299,7 @@
       "placeholder": "請選擇您的門市"
     }
   },
+  "pickupPaymentNotice": "線上自取僅支援線上付款，不收現金",
   "prepEstimate": {
     "label": "目前出餐約需 {minutes} 分鐘"
   },

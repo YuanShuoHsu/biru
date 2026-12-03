@@ -10,6 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import LocationDetails from "@/components/LocationDetails";
 import OrderMenuContent from "@/components/OrderMenuContent";
 import OrderPartySizeTextField from "@/components/OrderPartySizeTextField";
+import OrderPickupPaymentAlert from "@/components/OrderPickupPaymentAlert";
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
 
@@ -140,6 +141,7 @@ const OrderModeOrganizationSlugPage = async ({
           <>
             <JsonLd data={buildCafeOrCoffeeShop(organization, locale)} />
             <LocationDetails organization={organization} showMap={false} />
+            <OrderPickupPaymentAlert />
           </>
         )}
         {prepEstimateChip}

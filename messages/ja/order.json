@@ -299,6 +299,7 @@
       "placeholder": "あなたの店舗を選択してください"
     }
   },
+  "pickupPaymentNotice": "オンライン受取はオンライン決済のみで、現金はご利用いただけません。",
   "prepEstimate": {
     "label": "現在、提供まで約{minutes}分"
   },

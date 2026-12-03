@@ -5,21 +5,15 @@
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
+import { useDismissed } from "@/hooks/useDismissed";
+
 import { AddBoxOutlined, IosShare } from "@mui/icons-material";
 import { Alert, type AlertProps, Snackbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const DISMISSED_KEY = "installPromptDismissed";
 
-const listeners = new Set<() => void>();
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-
-  return () => {
-    listeners.delete(listener);
-  };
-};
+const subscribe = () => () => {};
 
 // iPadOS 的 Safari 預設送出 Mac 的 user agent，只能靠觸控點數分辨
 const isIOS = () =>
@@ -27,16 +21,9 @@ const isIOS = () =>
   (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
 const getSnapshot = () =>
-  isIOS() &&
-  !window.matchMedia("(display-mode: standalone)").matches &&
-  localStorage.getItem(DISMISSED_KEY) === null;
+  isIOS() && !window.matchMedia("(display-mode: standalone)").matches;
 
 const getServerSnapshot = () => false;
-
-const dismiss = () => {
-  localStorage.setItem(DISMISSED_KEY, "true");
-  listeners.forEach((listener) => listener());
-};
 
 const StyledAlert = styled(Alert)<AlertProps>({
   width: "100%",
@@ -50,17 +37,18 @@ const InlineIcon = styled("span")({
 const InstallPrompt = () => {
   const tHomeInstallPrompt = useTranslations("home.installPrompt");
 
-  const visible = useSyncExternalStore(
+  const installable = useSyncExternalStore(
     subscribe,
     getSnapshot,
     getServerSnapshot,
   );
+  const { dismissed, dismiss } = useDismissed(DISMISSED_KEY);
 
   // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
     <Snackbar
-      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      open={visible}
+      anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      open={installable && !dismissed}
     >
       <StyledAlert onClose={dismiss} severity="info" variant="filled">
         {tHomeInstallPrompt.rich("ios", {
