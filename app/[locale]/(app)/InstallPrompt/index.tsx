@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
 import { AddBoxOutlined, IosShare } from "@mui/icons-material";
-import { Alert, Container, type ContainerProps } from "@mui/material";
+import { Alert, type AlertProps, Snackbar } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const DISMISSED_KEY = "installPromptDismissed";
@@ -38,9 +38,9 @@ const dismiss = () => {
   listeners.forEach((listener) => listener());
 };
 
-const StyledContainer = styled(Container)<ContainerProps>(({ theme }) => ({
-  padding: theme.spacing(2, 2, 0),
-}));
+const StyledAlert = styled(Alert)<AlertProps>({
+  width: "100%",
+});
 
 const InlineIcon = styled("span")({
   display: "inline-flex",
@@ -56,11 +56,13 @@ const InstallPrompt = () => {
     getServerSnapshot,
   );
 
-  if (!visible) return null;
-
+  // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
-    <StyledContainer component="section" disableGutters maxWidth="lg">
-      <Alert onClose={dismiss} severity="info">
+    <Snackbar
+      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      open={visible}
+    >
+      <StyledAlert onClose={dismiss} severity="info" variant="filled">
         {tHomeInstallPrompt.rich("ios", {
           add: () => (
             <InlineIcon>
@@ -73,8 +75,8 @@ const InstallPrompt = () => {
             </InlineIcon>
           ),
         })}
-      </Alert>
-    </StyledContainer>
+      </StyledAlert>
+    </Snackbar>
   );
 };
 
