@@ -303,6 +303,7 @@
     "label": "目前出餐约需 {minutes} 分钟"
   },
   "ready": {
+    "enable": "开启取餐通知",
     "notify": {
       "body": "请到取餐处取餐。",
       "title": "{orderNumber} 号餐点好了"

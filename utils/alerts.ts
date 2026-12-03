@@ -14,9 +14,63 @@ export const enableAlertSound = () => {
   return alertAudio.resume();
 };
 
-const requestAlertPermission = async () => {
-  if ("Notification" in window && Notification.permission === "default")
-    await Notification.requestPermission();
+const permissionListeners = new Set<() => void>();
+let permissionRequest: Promise<void> | null = null;
+let permissionStatus: Promise<PermissionStatus | undefined> | null = null;
+
+const notifyPermissionListeners = () =>
+  permissionListeners.forEach((listener) => listener());
+
+// https://developer.mozilla.org/en-US/docs/Web/API/PermissionStatus/change_event
+const watchPermissionStatus = () =>
+  "permissions" in navigator
+    ? navigator.permissions
+        .query({ name: "notifications" })
+        .then((status) => {
+          status.addEventListener("change", notifyPermissionListeners);
+
+          return status;
+        })
+        .catch(() => undefined)
+    : Promise.resolve(undefined);
+
+export const subscribeNotificationPermission = (listener: () => void) => {
+  permissionStatus ??= watchPermissionStatus();
+  permissionListeners.add(listener);
+
+  return () => {
+    permissionListeners.delete(listener);
+  };
+};
+
+const canPush = () =>
+  !!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY &&
+  "serviceWorker" in navigator &&
+  "PushManager" in window &&
+  "Notification" in window;
+
+export const getNotificationPermission = () =>
+  !canPush()
+    ? "unsupported"
+    : permissionRequest
+      ? "requesting"
+      : Notification.permission;
+
+export const getServerNotificationPermission = () => "unsupported";
+
+const requestAlertPermission = () => {
+  if (!("Notification" in window) || Notification.permission !== "default")
+    return Promise.resolve();
+
+  permissionRequest ??= Promise.resolve(Notification.requestPermission())
+    .then(() => undefined)
+    .finally(() => {
+      permissionRequest = null;
+      notifyPermissionListeners();
+    });
+  notifyPermissionListeners();
+
+  return permissionRequest;
 };
 
 // https://nextjs.org/docs/app/guides/progressive-web-apps#2-implementing-web-push-notifications
@@ -63,13 +117,7 @@ export const subscribePush = async (
 ) => {
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
-  if (
-    !vapidPublicKey ||
-    !("serviceWorker" in navigator) ||
-    !("PushManager" in window) ||
-    !("Notification" in window)
-  )
-    return;
+  if (!vapidPublicKey || !canPush()) return;
 
   try {
     await alertPermission;

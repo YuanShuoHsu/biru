@@ -191,7 +191,7 @@ const WaitlistTicket = ({
 
     alertUser({
       body: tWaitlist("ticket.notify.body"),
-      tag: ticket.id,
+      tag: `${ticket.id}:${ticket.calledAt}`,
       title: tWaitlist("ticket.notify.title", {
         organizationName: organization.name,
         ticketNumber: ticket.ticketNumber,

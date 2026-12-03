@@ -303,6 +303,7 @@
     "label": "Currently ready in about {minutes} min"
   },
   "ready": {
+    "enable": "Notify me when it's ready",
     "notify": {
       "body": "Please collect it at the pickup point.",
       "title": "Order {orderNumber} is ready"
