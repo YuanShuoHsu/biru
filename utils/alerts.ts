@@ -62,7 +62,7 @@ const requestAlertPermission = () => {
   if (!("Notification" in window) || Notification.permission !== "default")
     return Promise.resolve();
 
-  permissionRequest ??= Notification.requestPermission()
+  permissionRequest ??= Promise.resolve(Notification.requestPermission())
     .then(() => undefined)
     .finally(() => {
       permissionRequest = null;
