@@ -299,6 +299,7 @@
       "placeholder": "Please select your store"
     }
   },
+  "pickupPaymentNotice": "Online pickup orders must be paid online; cash is not accepted.",
   "prepEstimate": {
     "label": "Currently ready in about {minutes} min"
   },
