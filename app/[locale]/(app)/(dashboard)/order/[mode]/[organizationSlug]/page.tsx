@@ -141,7 +141,7 @@ const OrderModeOrganizationSlugPage = async ({
           <>
             <JsonLd data={buildCafeOrCoffeeShop(organization, locale)} />
             <LocationDetails organization={organization} showMap={false} />
-            <OrderPickupPaymentSnackbar />
+            <OrderPickupPaymentSnackbar organizationSlug={organization.slug} />
           </>
         )}
         {prepEstimateChip}
