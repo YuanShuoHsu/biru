@@ -144,7 +144,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 - 表單照這個模式：Zod schema → React Hook Form（用 `register`，非原生 input 則用 `useWatch` + `setValue` + `formState.errors`；避免 `Controller`）→ MUI input，格式化欄位用 `components/TextMaskCustom`（react-imask）。只為表單服務的非同步工作（例如先建立上層資料）放在它的 submit handler，由 `isSubmitting` 或對話框的 `confirmLoading` 涵蓋，不另加 loading state。對話框的確認按鈕永遠不 disable：無效或不完整的輸入在送出時由 schema 擋下，顯示為欄位錯誤。新密碼欄位透過 `hooks/usePasswordValidation.ts` 的規則清單顯示錯誤，而不是 schema 的訊息，所以在它們的 schema 加規則時也要加到那裡。
 - 淺色／深色切換：`ThemeSwitcher` 用 `document.startViewTransition` + `flushSync` 讓整頁淡入淡出，`ThemeProvider` 保留 `disableTransitionOnChange`，`theme.ts` 在 view transition 進行時關掉 CSS transition。不要為主題切換加 `color`／`background-color`／`border-color`／`fill`／`box-shadow` 的 transition；transition 只用在互動狀態（hover、open、expanded、active step）。React 的 `<ViewTransition>` 取代不了這個做法：它會取消根層的淡入淡出，讓 body 與 portal 出去的 Dialog、Menu、Drawer 瞬間切換。若導覽改用 Next.js `viewTransition` 或 React `<ViewTransition>`，要把主題淡入淡出移到 React 底下，因為兩個 view transition 會互相中斷。
 - 電話驗證用 `libphonenumber-js`
-- Snackbar／toast 通知用 `notistack`（`useSnackbar`）；SWR 錯誤已由 `SWRProvider` 全域 toast
+- 事件觸發的 Snackbar／toast 通知用 `notistack`（`useSnackbar`），SWR 錯誤已由 `SWRProvider` 全域 toast；顯示與否完全由狀態決定的常駐提示用 MUI `Snackbar` + `Alert`，不在 effect 裡 `enqueueSnackbar`
 - 建立在 better-auth 上的身分驗證與帳號 UI（登入、註冊、雙重驗證、帳號與安全設定），流程與版面取自 better-auth 自己的 demo（better-auth repo 的 `demo/nextjs`），demo 沒有的再參考 Better Auth UI：功能放在哪張卡片、有哪些步驟與狀態。用本 repo 的 MUI 元件與上述慣例實作（`FormCard`、dialog store、React Hook Form + Zod、next-intl）；絕不安裝 Better Auth UI，也不複製它的 markup 或翻譯。
 
 ## biru-admin 同步（biru-admin Sync）
