@@ -3,44 +3,29 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { closeSnackbar, enqueueSnackbar } from "notistack";
+import { useEffect } from "react";
 
-import { AddBoxOutlined, IosShare } from "@mui/icons-material";
-import { Alert, Container, type ContainerProps } from "@mui/material";
+import { AddBoxOutlined, Close, IosShare } from "@mui/icons-material";
+import { IconButton } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const DISMISSED_KEY = "installPromptDismissed";
-
-const listeners = new Set<() => void>();
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-
-  return () => {
-    listeners.delete(listener);
-  };
-};
 
 // iPadOS 的 Safari 預設送出 Mac 的 user agent，只能靠觸控點數分辨
 const isIOS = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
-const getSnapshot = () =>
+const shouldPrompt = () =>
   isIOS() &&
   !window.matchMedia("(display-mode: standalone)").matches &&
   localStorage.getItem(DISMISSED_KEY) === null;
 
-const getServerSnapshot = () => false;
-
-const dismiss = () => {
-  localStorage.setItem(DISMISSED_KEY, "true");
-  listeners.forEach((listener) => listener());
-};
-
-const StyledContainer = styled(Container)<ContainerProps>(({ theme }) => ({
-  padding: theme.spacing(2, 2, 0),
-}));
+// notistack 的訊息容器是 flex，包一層讓文字與圖示照行內排版換行
+const Message = styled("span")({
+  display: "block",
+});
 
 const InlineIcon = styled("span")({
   display: "inline-flex",
@@ -50,17 +35,12 @@ const InlineIcon = styled("span")({
 const InstallPrompt = () => {
   const tHomeInstallPrompt = useTranslations("home.installPrompt");
 
-  const visible = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
+  // 浮在畫面上的 snackbar 不佔版面，hydration 後才顯示也不會推動首頁內容
+  useEffect(() => {
+    if (!shouldPrompt()) return;
 
-  if (!visible) return null;
-
-  return (
-    <StyledContainer component="section" disableGutters maxWidth="lg">
-      <Alert onClose={dismiss} severity="info">
+    const snackbarId = enqueueSnackbar(
+      <Message>
         {tHomeInstallPrompt.rich("ios", {
           add: () => (
             <InlineIcon>
@@ -73,9 +53,33 @@ const InstallPrompt = () => {
             </InlineIcon>
           ),
         })}
-      </Alert>
-    </StyledContainer>
-  );
+      </Message>,
+      {
+        // 只有使用者按關閉才記住，離開首頁時收起的不算
+        action: (id) => (
+          <IconButton
+            aria-label="close"
+            color="inherit"
+            onClick={() => {
+              localStorage.setItem(DISMISSED_KEY, "true");
+              closeSnackbar(id);
+            }}
+            size="small"
+          >
+            <Close fontSize="small" />
+          </IconButton>
+        ),
+        // iPhone Safari 的分享按鈕在畫面底部，也避開右上角會自動消失的通知
+        anchorOrigin: { vertical: "bottom", horizontal: "center" },
+        persist: true,
+        variant: "info",
+      },
+    );
+
+    return () => closeSnackbar(snackbarId);
+  }, [tHomeInstallPrompt]);
+
+  return null;
 };
 
 export default InstallPrompt;
