@@ -57,6 +57,7 @@ import type { OrganizationResponse } from "@/types/organizations";
 import {
   enableAlerts,
   getNotificationPermission,
+  getServerNotificationPermission,
   subscribeNotificationPermission,
   subscribePush,
 } from "@/utils/alerts";
@@ -316,7 +317,7 @@ const OrderModeOrganizationSlugComplete = ({
   const notificationPermission = useSyncExternalStore(
     subscribeNotificationPermission,
     getNotificationPermission,
-    () => "unsupported",
+    getServerNotificationPermission,
   );
   const pushOrderId =
     order && PUSH_ORDER_STATUSES.includes(order.orderStatus) ? order.id : null;

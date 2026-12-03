@@ -303,7 +303,7 @@
     "label": "現在、提供まで約{minutes}分"
   },
   "ready": {
-    "enable": "できあがりを通知する",
+    "enable": "できあがったら通知する",
     "notify": {
       "body": "受け取り口でお受け取りください。",
       "title": "{orderNumber} 番のご注文ができました"

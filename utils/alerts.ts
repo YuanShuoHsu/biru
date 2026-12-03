@@ -15,8 +15,25 @@ export const enableAlertSound = () => {
 };
 
 const permissionListeners = new Set<() => void>();
+let isRequestingPermission = false;
+let permissionStatus: Promise<unknown> | null = null;
+
+const notifyPermissionListeners = () =>
+  permissionListeners.forEach((listener) => listener());
+
+// https://developer.mozilla.org/en-US/docs/Web/API/PermissionStatus/change_event
+const watchPermissionStatus = () =>
+  "permissions" in navigator
+    ? navigator.permissions
+        .query({ name: "notifications" })
+        .then((status) =>
+          status.addEventListener("change", notifyPermissionListeners),
+        )
+        .catch(() => undefined)
+    : Promise.resolve();
 
 export const subscribeNotificationPermission = (listener: () => void) => {
+  permissionStatus ??= watchPermissionStatus();
   permissionListeners.add(listener);
 
   return () => {
@@ -31,12 +48,26 @@ const canPush = () =>
   "Notification" in window;
 
 export const getNotificationPermission = () =>
-  canPush() ? Notification.permission : "unsupported";
+  !canPush()
+    ? "unsupported"
+    : isRequestingPermission
+      ? "requesting"
+      : Notification.permission;
+
+export const getServerNotificationPermission = () => "unsupported";
 
 const requestAlertPermission = async () => {
-  if ("Notification" in window && Notification.permission === "default") {
+  if (!("Notification" in window) || Notification.permission !== "default")
+    return;
+
+  isRequestingPermission = true;
+  notifyPermissionListeners();
+
+  try {
     await Notification.requestPermission();
-    permissionListeners.forEach((listener) => listener());
+  } finally {
+    isRequestingPermission = false;
+    notifyPermissionListeners();
   }
 };
 
