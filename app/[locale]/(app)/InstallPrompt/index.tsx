@@ -3,7 +3,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { closeSnackbar, enqueueSnackbar } from "notistack";
+import { useSnackbar } from "notistack";
 import { useEffect } from "react";
 
 import { AddBoxOutlined, Close, IosShare } from "@mui/icons-material";
@@ -35,7 +35,8 @@ const InlineIcon = styled("span")({
 const InstallPrompt = () => {
   const tHomeInstallPrompt = useTranslations("home.installPrompt");
 
-  // 浮在畫面上的 snackbar 不佔版面，hydration 後才顯示也不會推動首頁內容
+  const { closeSnackbar, enqueueSnackbar } = useSnackbar();
+
   useEffect(() => {
     if (!shouldPrompt()) return;
 
@@ -55,7 +56,7 @@ const InstallPrompt = () => {
         })}
       </Message>,
       {
-        // 只有使用者按關閉才記住，離開首頁時收起的不算
+        // 只在使用者按關閉時記住；cleanup 的 closeSnackbar 也會觸發 onClose，所以不能寫在 onClose
         action: (id) => (
           <IconButton
             aria-label="close"
@@ -69,7 +70,6 @@ const InstallPrompt = () => {
             <Close fontSize="small" />
           </IconButton>
         ),
-        // iPhone Safari 的分享按鈕在畫面底部，也避開右上角會自動消失的通知
         anchorOrigin: { vertical: "bottom", horizontal: "center" },
         persist: true,
         variant: "info",
@@ -77,7 +77,7 @@ const InstallPrompt = () => {
     );
 
     return () => closeSnackbar(snackbarId);
-  }, [tHomeInstallPrompt]);
+  }, [closeSnackbar, enqueueSnackbar, tHomeInstallPrompt]);
 
   return null;
 };
