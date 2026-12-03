@@ -58,7 +58,7 @@ const urlBase64ToUint8Array = (base64String: string) => {
 export const subscribePush = async (
   target: Pick<
     CreatePushSubscriptionDto,
-    "organizationSlug" | "waitlistTicketId"
+    "accessToken" | "orderId" | "organizationSlug" | "waitlistTicketId"
   >,
 ) => {
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;

@@ -53,6 +53,7 @@ import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
 import type { OrderReceiptResponse, OrderReviewResponse } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
+import { subscribePush } from "@/utils/alerts";
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -120,6 +121,11 @@ const STATUS_ICON = {
 const SUCCESS_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderDelivered",
   "OrderPickupAvailable",
+  "OrderProcessing",
+];
+
+const PUSH_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
+  "OrderPaymentDue",
   "OrderProcessing",
 ];
 
@@ -286,12 +292,21 @@ const OrderModeOrganizationSlugComplete = ({
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;
 
-    if (status === "success") clearCart();
-    else if (status === "error") renewCheckoutKey();
+    if (status === "success") {
+      clearCart();
+
+      // 推播訂閱以 endpoint 整份覆蓋綁定，只在剛下單時訂閱，打開舊訂單才不會把進行中的候位改綁走
+      if (PUSH_ORDER_STATUSES.includes(order.orderStatus))
+        subscribePush({
+          accessToken: accessToken ?? undefined,
+          orderId: order.id,
+        });
+    } else if (status === "error") renewCheckoutKey();
     else return;
 
     setLastOrderId(null);
   }, [
+    accessToken,
     cartKey,
     clearCart,
     lastOrderId,
