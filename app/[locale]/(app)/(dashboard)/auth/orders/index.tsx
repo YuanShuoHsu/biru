@@ -194,12 +194,6 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
           const currency = order.items[0]?.priceCurrency;
           const discount = Number(order.discount || 0);
           const isExpanded = expanded === order.id;
-          const totalAmount =
-            order.items.reduce(
-              (sum, { orderQuantity, unitPrice }) =>
-                sum + Number(unitPrice) * orderQuantity,
-              0,
-            ) - discount;
 
           return (
             <CustomizedAccordions
@@ -227,7 +221,7 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                     </Typography>
                     <StyledTypography color="primary" variant="subtitle2">
                       {tOrder("complete.summary.total")}{" "}
-                      {formatMoney(totalAmount, currency)}
+                      {formatMoney(Number(order.total), currency)}
                     </StyledTypography>
                   </SummaryRowStack>
                 </SummaryStack>
