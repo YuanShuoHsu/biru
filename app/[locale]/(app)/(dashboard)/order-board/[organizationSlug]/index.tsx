@@ -98,6 +98,14 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   columnGap: theme.spacing(1),
 }));
 
+const scrollIntoCenter = (node: HTMLLIElement) => {
+  const frame = requestAnimationFrame(() =>
+    node.scrollIntoView({ behavior: "smooth", block: "center" }),
+  );
+
+  return () => cancelAnimationFrame(frame);
+};
+
 interface OrderBoardProps {
   items: OrderBoardItem[];
   organization: OrganizationResponse;
@@ -172,6 +180,9 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
                       divider={index < columnItems.length - 1}
                       key={item.orderId}
                       mine={item.orderId === orderId}
+                      ref={
+                        item.orderId === orderId ? scrollIntoCenter : undefined
+                      }
                     >
                       <ListItemText
                         primary={
