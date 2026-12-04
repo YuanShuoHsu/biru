@@ -64,6 +64,17 @@ const AuthOrdersPage = async ({
   );
   if (error) return <ErrorAlert />;
 
+  const lastPage = Math.max(1, Math.ceil(orders.total / pageSize));
+  if (page > lastPage) {
+    redirect({
+      href: `/auth/orders?${new URLSearchParams({
+        page: String(lastPage),
+        pageSize: String(pageSize),
+      })}`,
+      locale,
+    });
+  }
+
   return <Orders orders={orders} page={page} pageSize={pageSize} />;
 };
 
