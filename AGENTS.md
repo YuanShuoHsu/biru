@@ -112,7 +112,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 ### 資料抓取（Data Fetching）
 
-- SWR 搭配 `utils/fetcher.ts` 的自訂 `fetcher`，同時處理 JSON 與文字回應
+- SWR 搭配 `utils/fetcher.ts` 的自訂 `fetcher`，同時處理 JSON 與文字回應；`onSuccess` 只在實際發出請求的 hook 觸發（同 key 的其他 hook 在 `dedupingInterval` 內會合併到它的請求），所以依賴 `onSuccess` 的 hook 不和其他元件共用 key
 - 資料只在切換頁面時才會變的頁面，直接用 SSR props，不用 SWR；SWR（搭配伺服器預抓的 `fallback`）只用在會一直開著等即時更新的頁面
 - `providers/SWRProvider.tsx` 設定全域 SWR 選項，並透過 notistack 處理錯誤
 
