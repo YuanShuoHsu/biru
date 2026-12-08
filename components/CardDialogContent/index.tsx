@@ -638,6 +638,8 @@ const CardDialogContent = ({
     const atMax =
       maxSelectionCount != null && selected.length >= maxSelectionCount;
     const isSingleChoice = minSelectionCount === 1 && maxSelectionCount === 1;
+    const required =
+      getRequiredSelectionCount(group, apiMode, servingTemperatureLevel) >= 1;
 
     const options = modifiers.map((modifier) => {
       const {
@@ -682,7 +684,7 @@ const CardDialogContent = ({
         label={displayName}
         onChange={(event, next) => onGroupChange(groupId, [next])}
         options={options}
-        required
+        required={required}
         value={selected[0] || ""}
       />
     ) : (
@@ -693,10 +695,7 @@ const CardDialogContent = ({
         label={displayName}
         onChange={(event, next) => onGroupChange(groupId, next)}
         options={options}
-        required={
-          getRequiredSelectionCount(group, apiMode, servingTemperatureLevel) >=
-          1
-        }
+        required={required}
         value={selected}
       />
     );
