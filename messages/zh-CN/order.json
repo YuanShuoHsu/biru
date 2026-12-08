@@ -352,7 +352,14 @@
     },
     "participants": {
       "empty": "尚未点餐",
-      "me": "你"
+      "me": "你",
+      "remove": "移除参与者",
+      "removeConfirm": "要将 {nickname} 移出共享点餐吗？TA 点的品项会一并删除，单号也会换成新的。"
+    },
+    "requests": {
+      "approve": "允许",
+      "reject": "拒绝",
+      "title": "加入请求"
     }
   }
 }

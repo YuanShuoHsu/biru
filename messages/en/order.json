@@ -352,7 +352,14 @@
     },
     "participants": {
       "empty": "Nothing ordered yet",
-      "me": "You"
+      "me": "You",
+      "remove": "Remove participant",
+      "removeConfirm": "Remove {nickname} from the group order? Their items will be deleted and the code will change."
+    },
+    "requests": {
+      "approve": "Allow",
+      "reject": "Decline",
+      "title": "Join requests"
     }
   }
 }

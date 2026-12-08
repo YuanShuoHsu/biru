@@ -352,7 +352,14 @@
     },
     "participants": {
       "empty": "아직 주문한 메뉴가 없습니다",
-      "me": "나"
+      "me": "나",
+      "remove": "참여자 내보내기",
+      "removeConfirm": "{nickname} 님을 함께 주문에서 내보낼까요? 그 사람이 담은 메뉴는 삭제되고 번호도 새로 바뀝니다."
+    },
+    "requests": {
+      "approve": "수락",
+      "reject": "거절",
+      "title": "참여 요청"
     }
   }
 }

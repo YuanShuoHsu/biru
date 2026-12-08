@@ -352,7 +352,14 @@
     },
     "participants": {
       "empty": "まだ注文がありません",
-      "me": "あなた"
+      "me": "あなた",
+      "remove": "参加者を外す",
+      "removeConfirm": "{nickname} さんをみんなで注文から外しますか？その人の注文は削除され、番号も新しくなります。"
+    },
+    "requests": {
+      "approve": "許可",
+      "reject": "拒否",
+      "title": "参加リクエスト"
     }
   }
 }

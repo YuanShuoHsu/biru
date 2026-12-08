@@ -4,6 +4,10 @@ export type CreateSharedCartDto = components["schemas"]["CreateSharedCartDto"];
 export type JoinSharedCartDto = components["schemas"]["JoinSharedCartDto"];
 export type SharedCartAvatar = components["schemas"]["SharedCartAvatar"];
 export type SharedCartItem = components["schemas"]["SharedCartItemResponseDto"];
+export type SharedCartParticipant =
+  components["schemas"]["SharedCartParticipantResponseDto"];
+export type SharedCartRequest =
+  components["schemas"]["SharedCartRequestResponseDto"];
 export type SharedCartResponse = components["schemas"]["SharedCartResponseDto"];
 export type UpdateSharedCartItemDto =
   components["schemas"]["CreateOrderItemDto"];

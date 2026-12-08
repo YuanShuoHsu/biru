@@ -352,7 +352,14 @@
     },
     "participants": {
       "empty": "尚未點餐",
-      "me": "你"
+      "me": "你",
+      "remove": "移除參與者",
+      "removeConfirm": "要將 {nickname} 移出共享點餐嗎？他點的品項會一併刪除，單號也會換成新的。"
+    },
+    "requests": {
+      "approve": "允許",
+      "reject": "拒絕",
+      "title": "加入請求"
     }
   }
 }
