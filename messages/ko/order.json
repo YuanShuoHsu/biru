@@ -199,6 +199,7 @@
       "reached": "구매 한도에 도달했어요",
       "reachedToday": "오늘 구매 한도에 도달했어요"
     },
+    "modifiersDeselected": "이 온도에서는 선택할 수 없어 {names} 선택을 해제했습니다",
     "outsideAvailableHours": "제공 시간 외",
     "preparationTime": "준비 시간 약 {value}분",
     "promoUntil": "{date}까지",
@@ -217,6 +218,7 @@
       "RegularIce": "얼음 보통",
       "Warm": "따뜻하게"
     },
+    "servingTemperatureOnly": "{temperature} 전용",
     "servingTemperatures": {
       "Hot": "핫",
       "Iced": "아이스",
