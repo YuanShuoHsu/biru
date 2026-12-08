@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { Fragment, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -63,6 +64,7 @@ import type { RouteParams } from "@/types/routeParams";
 
 import {
   ADD_ON_OPTION_ID,
+  allowsServingTemperatureLevel,
   getActivePromo,
   getAddOnItems,
   getAddOnPrice,
@@ -70,6 +72,7 @@ import {
   getGroupsExtraCost,
   getOfferPurchaseLimit,
   getOfferStock,
+  getRequiredSelectionCount,
   getServingTemperatureLevels,
   hasUnsatisfiableModifierGroup,
   isStockLeftShown,
@@ -220,7 +223,7 @@ const CardDialogContent = ({
   const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
 
-  const addToCartFormSchema = useAddToCartFormSchema(menuItem);
+  const addToCartFormSchema = useAddToCartFormSchema(menuItem, apiMode);
 
   const getUnavailableLabel = (
     availability: ItemAvailability | null | undefined,
@@ -265,6 +268,7 @@ const CardDialogContent = ({
     control,
     handleSubmit,
     setValue,
+    trigger,
     formState: { errors, isSubmitted },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
@@ -416,14 +420,57 @@ const CardDialogContent = ({
         shouldValidate: isSubmitted,
       });
 
-  const handleServingTemperatureLevelChange = (next: ServingTemperatureLevel) =>
+  const keepAllowedChoices = (
+    groups: OrderMenuModifierGroup[],
+    selections: Record<string, string[]>,
+    level: ServingTemperatureLevel,
+    onGroupChange: (groupId: string, next: string[]) => void,
+  ) => {
+    const removedNames: string[] = [];
+
+    groups.forEach(({ id: groupId, modifiers }) => {
+      const selected = selections[groupId] || [];
+      const kept = selected.filter((modifierId) => {
+        const modifier = modifiers.find(({ id }) => id === modifierId);
+        if (!modifier || allowsServingTemperatureLevel(modifier, level))
+          return true;
+        removedNames.push(modifier.displayName);
+        return false;
+      });
+
+      if (kept.length < selected.length) onGroupChange(groupId, kept);
+    });
+
+    if (removedNames.length > 0)
+      enqueueSnackbar(
+        tOrder("menuItem.modifiersDeselected", {
+          names: removedNames.join(tCommon("delimiter")),
+        }),
+        { variant: "info" },
+      );
+  };
+
+  const handleServingTemperatureLevelChange = (
+    next: ServingTemperatureLevel,
+  ) => {
     setValue("servingTemperatureLevel", next, { shouldValidate: isSubmitted });
+    keepAllowedChoices(modifierGroups, choices, next, handleChoicesChange);
+    if (isSubmitted) trigger("choices");
+  };
 
   const handleAddOnServingTemperatureLevelChange =
-    (addOnId: string) => (next: ServingTemperatureLevel) =>
+    (addOnId: string) => (next: ServingTemperatureLevel) => {
       setValue(`addOnServingTemperatureLevels.${addOnId}`, next, {
         shouldValidate: isSubmitted,
       });
+      keepAllowedChoices(
+        addOnItems.find(({ id }) => id === addOnId)?.modifierGroups ?? [],
+        addOnChoices[addOnId] || {},
+        next,
+        handleAddOnChoicesChange(addOnId),
+      );
+      if (isSubmitted) trigger(`addOnChoices.${addOnId}`);
+    };
 
   const handleSweetnessLevelChange = (next: SweetnessLevel) =>
     setValue("sweetnessLevel", next, { shouldValidate: isSubmitted });
@@ -560,9 +607,21 @@ const CardDialogContent = ({
       />
     );
 
+  const getServingTemperatureOnlyLabel = (
+    modifierServingTemperatures: ServingTemperature[] | null,
+  ) =>
+    tOrder("menuItem.servingTemperatureOnly", {
+      temperature: (modifierServingTemperatures ?? [])
+        .map((temperature) =>
+          tOrder(`menuItem.servingTemperatures.${temperature}`),
+        )
+        .join(tCommon("delimiter")),
+    });
+
   const renderModifierGroup = (
     group: OrderMenuModifierGroup,
     selections: Record<string, string[]>,
+    servingTemperatureLevel: ServingTemperatureLevel | null,
     onGroupChange: (groupId: string, next: string[]) => void,
     error?: { message?: string },
   ) => {
@@ -580,41 +639,40 @@ const CardDialogContent = ({
       maxSelectionCount != null && selected.length >= maxSelectionCount;
     const isSingleChoice = minSelectionCount === 1 && maxSelectionCount === 1;
 
-    const options = modifiers.map(
-      ({
+    const options = modifiers.map((modifier) => {
+      const {
         availability,
         availableModes,
         displayName,
         id,
         imageUrl,
         priceAdjustment,
-      }) => {
-        const unavailableLabel = getUnavailableLabel(
-          availability,
-          availableModes,
-          null,
-        );
-        const disabled = isSingleChoice
-          ? !!unavailableLabel
-          : !selected.includes(id) && (!!unavailableLabel || atMax);
+      } = modifier;
+      const unavailableLabel =
+        getUnavailableLabel(availability, availableModes, null) ||
+        (allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
+          ? ""
+          : getServingTemperatureOnlyLabel(modifier.servingTemperatures));
+      const disabled = isSingleChoice
+        ? !!unavailableLabel
+        : !selected.includes(id) && (!!unavailableLabel || atMax);
 
-        return {
-          disabled,
-          disabledReason: unavailableLabel,
-          icon: imageUrl ? (
-            <AddOnAvatar
-              alt={displayName}
-              disabled={disabled}
-              src={imageUrl}
-              variant="rounded"
-            />
-          ) : undefined,
-          label: displayName,
-          secondary: formatPriceAdjustment(Number(priceAdjustment || 0)),
-          value: id,
-        };
-      },
-    );
+      return {
+        disabled,
+        disabledReason: unavailableLabel,
+        icon: imageUrl ? (
+          <AddOnAvatar
+            alt={displayName}
+            disabled={disabled}
+            src={imageUrl}
+            variant="rounded"
+          />
+        ) : undefined,
+        label: displayName,
+        secondary: formatPriceAdjustment(Number(priceAdjustment || 0)),
+        value: id,
+      };
+    });
 
     return isSingleChoice ? (
       <ListRadioGroup
@@ -635,7 +693,10 @@ const CardDialogContent = ({
         label={displayName}
         onChange={(event, next) => onGroupChange(groupId, next)}
         options={options}
-        required={minSelectionCount >= 1}
+        required={
+          getRequiredSelectionCount(group, apiMode, servingTemperatureLevel) >=
+          1
+        }
         value={selected}
       />
     );
@@ -734,6 +795,7 @@ const CardDialogContent = ({
           {renderModifierGroup(
             group,
             choices,
+            servingTemperatureLevel,
             handleChoicesChange,
             errors.choices?.[group.id],
           )}
@@ -824,6 +886,7 @@ const CardDialogContent = ({
                         {renderModifierGroup(
                           group,
                           addOnChoices[id] || {},
+                          addOnServingTemperatureLevels[id] || null,
                           handleAddOnChoicesChange(id),
                           errors.addOnChoices?.[id]?.[group.id],
                         )}

@@ -199,6 +199,7 @@
       "reached": "已达限购上限",
       "reachedToday": "今日已达限购"
     },
+    "modifiersDeselected": "{names}不适用所选的冰量／温度，已取消选择",
     "outsideAvailableHours": "非供应时间",
     "preparationTime": "预计准备约 {value} 分钟",
     "promoUntil": "优惠至 {date}",
@@ -217,6 +218,7 @@
       "RegularIce": "正常冰",
       "Warm": "温"
     },
+    "servingTemperatureOnly": "仅限{temperature}饮",
     "servingTemperatures": {
       "Hot": "热",
       "Iced": "冰",

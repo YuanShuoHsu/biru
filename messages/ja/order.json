@@ -199,6 +199,7 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
+    "modifiersDeselected": "この温度では選べないため、{names}の選択を解除しました",
     "outsideAvailableHours": "提供時間外",
     "preparationTime": "提供まで約{value}分",
     "promoUntil": "{date}まで",
@@ -217,6 +218,7 @@
       "RegularIce": "氷普通",
       "Warm": "ぬるめ"
     },
+    "servingTemperatureOnly": "{temperature}のみ",
     "servingTemperatures": {
       "Hot": "ホット",
       "Iced": "アイス",

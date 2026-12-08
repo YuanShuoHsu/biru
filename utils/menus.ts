@@ -17,6 +17,7 @@ import type {
   OrderMenu,
   OrderMenuAddOnItem,
   OrderMenuItem,
+  OrderMenuModifier,
   OrderMenuModifierGroup,
   OrderMenuOffer,
   ServingTemperature,
@@ -78,9 +79,20 @@ export const getServingTemperatureLevels = (
     servingTemperatures.includes(SERVING_TEMPERATURE_OF_LEVEL[level]),
   );
 
+export const allowsServingTemperatureLevel = (
+  { servingTemperatures }: OrderMenuModifier,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): boolean =>
+  !servingTemperatureLevel ||
+  !servingTemperatures ||
+  servingTemperatures.includes(
+    SERVING_TEMPERATURE_OF_LEVEL[servingTemperatureLevel],
+  );
+
 const isModifierGroupOfferedIn = (
   { modifiers }: OrderMenuModifierGroup,
   mode: ApiOrderMode,
+  servingTemperatureLevel: ServingTemperatureLevel | null = null,
 ) => {
   const listed = modifiers.filter(
     ({ availability }) => availability !== "Discontinued",
@@ -88,9 +100,22 @@ const isModifierGroupOfferedIn = (
 
   return (
     listed.length === 0 ||
-    listed.some(({ availableModes }) => availableModes.includes(mode))
+    listed.some(
+      (modifier) =>
+        modifier.availableModes.includes(mode) &&
+        allowsServingTemperatureLevel(modifier, servingTemperatureLevel),
+    )
   );
 };
+
+export const getRequiredSelectionCount = (
+  group: OrderMenuModifierGroup,
+  mode: ApiOrderMode,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): number =>
+  isModifierGroupOfferedIn(group, mode, servingTemperatureLevel)
+    ? group.minSelectionCount
+    : 0;
 
 export const scopeMenuToMode = (
   menu: OrderMenu,
@@ -422,6 +447,7 @@ export const hasInvalidChoices = (
   const hasInvalidSelections = (
     modifierGroups: OrderMenuModifierGroup[],
     selections: Record<string, string[]>,
+    servingTemperatureLevel: ServingTemperatureLevel | null,
   ) => {
     const modifiers = modifierGroups.flatMap(({ modifiers }) => modifiers);
 
@@ -435,15 +461,18 @@ export const hasInvalidChoices = (
             !modifier ||
             !modifier.availableModes.includes(mode) ||
             modifier.availability === "SoldOut" ||
-            modifier.availability === "Discontinued"
+            modifier.availability === "Discontinued" ||
+            !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
           );
         }) ||
-      modifierGroups.some(({ id, maxSelectionCount, minSelectionCount }) => {
-        const selected = selections[id] || [];
+      modifierGroups.some((group) => {
+        const selected = selections[group.id] || [];
 
         return (
-          selected.length < minSelectionCount ||
-          (maxSelectionCount != null && selected.length > maxSelectionCount)
+          selected.length <
+            getRequiredSelectionCount(group, mode, servingTemperatureLevel) ||
+          (group.maxSelectionCount != null &&
+            selected.length > group.maxSelectionCount)
         );
       })
     );
@@ -455,7 +484,11 @@ export const hasInvalidChoices = (
       item.servingTemperatureLevel,
     ) ||
     isInvalidSweetnessLevel(menuItem.sweetness, item.sweetnessLevel) ||
-    hasInvalidSelections(menuItem.modifierGroups, item.modifiers)
+    hasInvalidSelections(
+      menuItem.modifierGroups,
+      item.modifiers,
+      item.servingTemperatureLevel,
+    )
   )
     return true;
 
@@ -473,7 +506,11 @@ export const hasInvalidChoices = (
           servingTemperatureLevel,
         ) ||
         isInvalidSweetnessLevel(addOnItem.sweetness, sweetnessLevel) ||
-        hasInvalidSelections(addOnItem.modifierGroups, modifiers)
+        hasInvalidSelections(
+          addOnItem.modifierGroups,
+          modifiers,
+          servingTemperatureLevel,
+        )
       );
     },
   );
