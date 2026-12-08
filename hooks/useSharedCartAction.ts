@@ -15,6 +15,12 @@ import type {
 import { getErrorMessage } from "@/utils/errors";
 import { sendRequest } from "@/utils/fetcher";
 
+type SharedCartActionArgs = [
+  method: "DELETE" | "POST" | "PUT",
+  path: string,
+  arg?: UpdateSharedCartItemDto,
+];
+
 export const useSharedCartAction = () => {
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
 
@@ -22,11 +28,7 @@ export const useSharedCartAction = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
-  return async (
-    method: "DELETE" | "POST" | "PUT",
-    path: string,
-    arg?: UpdateSharedCartItemDto,
-  ) => {
+  const sendAction = async (...[method, path, arg]: SharedCartActionArgs) => {
     const key = sharedCartKey(organizationSlug);
 
     try {
@@ -37,9 +39,16 @@ export const useSharedCartAction = () => {
 
       await mutate(key, sharedCart, { revalidate: false });
     } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      void mutate(key);
 
-      await mutate(key);
+      throw error;
     }
   };
+
+  const runAction = (...args: SharedCartActionArgs) =>
+    sendAction(...args).catch((error: unknown) => {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    });
+
+  return { runAction, sendAction };
 };

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import NumberSpinner from "@/components/NumberSpinner";
 
@@ -99,8 +99,9 @@ const SharedCartItemRow = ({ item }: SharedCartItemRowProps) => {
 
   const formatMoney = useFormatMoney();
   const getItemChoiceNames = useChoiceNames();
-  const runAction = useSharedCartAction();
+  const { runAction } = useSharedCartAction();
 
+  const [draft, setDraft] = useState<number | null>();
   const [isPending, startTransition] = useTransition();
 
   const tCommon = useTranslations("common");
@@ -110,20 +111,25 @@ const SharedCartItemRow = ({ item }: SharedCartItemRowProps) => {
   const itemName = menuItem?.name || "";
   const imageUrl = menuItem?.imageUrl ?? null;
 
-  const handleValueChange = (value: number | null) => {
-    if (value === null) return;
+  const value = draft === undefined ? quantity : draft;
 
-    const nextQuantity = Math.round(value);
-    if (nextQuantity === quantity) return;
+  const handleValueCommitted = (committed: number | null) => {
+    const nextQuantity = committed === null ? quantity : Math.round(committed);
+    if (nextQuantity === quantity) {
+      setDraft(undefined);
+      return;
+    }
 
-    startTransition(() =>
-      nextQuantity <= 0
+    startTransition(async () => {
+      await (nextQuantity <= 0
         ? runAction("DELETE", `items/${id}`)
         : runAction("PUT", `items/${id}`, {
             ...cartItem,
             quantity: nextQuantity,
-          }),
-    );
+          }));
+
+      startTransition(() => setDraft(undefined));
+    });
   };
 
   return (
@@ -156,22 +162,24 @@ const SharedCartItemRow = ({ item }: SharedCartItemRowProps) => {
             {formatMoney(calcCartItemAmount(menu, cartItem), menu?.currency)}
           </StyledTypography>
           <StyledNumberSpinner
-            {...(quantity <= 1 && {
-              slotProps: {
-                decrement: {
-                  "aria-label": tCommon("delete"),
-                  children: <Delete fontSize="small" />,
+            {...(value !== null &&
+              value <= 1 && {
+                slotProps: {
+                  decrement: {
+                    "aria-label": tCommon("delete"),
+                    children: <Delete fontSize="small" />,
+                  },
                 },
-              },
-            })}
+              })}
             disabled={isPending}
             format={{ maximumFractionDigits: 0 }}
             fullWidth
             max={MAX_QUANTITY}
             min={0}
-            onValueChange={handleValueChange}
+            onValueChange={setDraft}
+            onValueCommitted={handleValueCommitted}
             size="small"
-            value={quantity}
+            value={value}
           />
         </ControlsStack>
       </ContentStack>

@@ -71,10 +71,11 @@ const SharedCartList = ({
   const { setDialog } = useDialogStore((state) => state);
 
   const formatMoney = useFormatMoney();
-  const runAction = useSharedCartAction();
+  const { sendAction } = useSharedCartAction();
 
-  const [noticedCode, setNoticedCode] = useState(code);
-  if (code && !noticedCode) setNoticedCode(code);
+  const [noticed, setNoticed] = useState({ code, meId: me.id });
+  if (noticed.meId !== me.id || (code && !noticed.code))
+    setNoticed({ code, meId: me.id });
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
@@ -94,7 +95,7 @@ const SharedCartList = ({
         contentText: tOrder("sharedCart.participants.removeConfirm", {
           nickname,
         }),
-        onConfirm: () => runAction("DELETE", `participants/${id}`),
+        onConfirm: () => sendAction("DELETE", `participants/${id}`),
         open: true,
         title: tOrder("sharedCart.participants.remove"),
       });
@@ -104,8 +105,11 @@ const SharedCartList = ({
       <Typography variant="h6">
         {tOrder("sharedCart.code.current", { code: code ?? "" })}
       </Typography>
-      {noticedCode !== code && (
-        <Alert onClose={() => setNoticedCode(code)} severity="info">
+      {noticed.meId === me.id && noticed.code !== code && (
+        <Alert
+          onClose={() => setNoticed({ code, meId: me.id })}
+          severity="info"
+        >
           {tOrder("sharedCart.codeChanged", { code: code ?? "" })}
         </Alert>
       )}
@@ -180,9 +184,7 @@ const SharedCartList = ({
                 ) : (
                   participantItems.map((item, itemIndex) => (
                     <Fragment key={item.id}>
-                      {itemIndex > 0 && (
-                        <Divider component="li" variant="inset" />
-                      )}
+                      {itemIndex > 0 && <Divider component="li" />}
                       <SharedCartItemRow item={item} />
                     </Fragment>
                   ))
