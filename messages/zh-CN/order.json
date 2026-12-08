@@ -329,9 +329,11 @@
       "koala": "考拉"
     },
     "code": {
+      "current": "单号 {code}",
       "hint": "请向单内的人索取 4 位单号",
       "label": "单号"
     },
+    "codeChanged": "单号已换成 {code}，旧单号已失效，请用新单号邀请其他人",
     "create": {
       "confirm": "发起",
       "success": "已发起共享点餐，单号 {code}",
@@ -347,6 +349,10 @@
       "anonymousHint": "未填写时为“匿名＋动物”",
       "label": "昵称",
       "memberHint": "未填写时使用会员名字"
+    },
+    "participants": {
+      "empty": "尚未点餐",
+      "me": "你"
     }
   }
 }

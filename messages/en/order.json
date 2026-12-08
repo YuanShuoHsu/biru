@@ -329,9 +329,11 @@
       "koala": "Koala"
     },
     "code": {
+      "current": "Code: {code}",
       "hint": "Ask someone in the group for the 4-digit code",
       "label": "Group order code"
     },
+    "codeChanged": "The code is now {code}. The old code no longer works, so use the new one to invite others",
     "create": {
       "confirm": "Start",
       "success": "Group order started. Code: {code}",
@@ -347,6 +349,10 @@
       "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
       "label": "Nickname",
       "memberHint": "Leave blank to use your member name"
+    },
+    "participants": {
+      "empty": "Nothing ordered yet",
+      "me": "You"
     }
   }
 }

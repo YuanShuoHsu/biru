@@ -1,0 +1,150 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { Fragment, useState } from "react";
+
+import SharedCartItemRow from "./SharedCartItemRow";
+
+import CustomizedAccordions from "@/components/CustomizedAccordions";
+import SharedCartAvatar from "@/components/SharedCartAvatar";
+
+import { useFormatMoney } from "@/hooks/useFormatMoney";
+
+import {
+  Alert,
+  Box,
+  Divider,
+  List,
+  ListItem,
+  ListItemAvatar,
+  ListItemText,
+  Stack,
+  Typography,
+  type TypographyProps,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+import { useMenuStore } from "@/providers/menu-store-provider";
+
+import type { SharedCartResponse } from "@/types/sharedCarts";
+
+import { calcCartItemAmount } from "@/utils/menus";
+import { toCartItem } from "@/utils/sharedCarts";
+
+const StyledStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(2),
+}));
+
+const LabelTypography = styled(Typography)<TypographyProps>({
+  flex: 1,
+});
+
+const AmountTypography = styled(Typography)<TypographyProps>({
+  fontWeight: "bold",
+});
+
+const StyledBox = styled(Box)({
+  flex: 1,
+});
+
+const StyledTypography = styled(Typography)<TypographyProps>(({ theme }) => ({
+  padding: theme.spacing(0, 2, 2),
+}));
+
+interface SharedCartListProps {
+  sharedCart: SharedCartResponse;
+}
+
+const SharedCartList = ({
+  sharedCart: { code, items, me, participants },
+}: SharedCartListProps) => {
+  const { menu } = useMenuStore((state) => state);
+
+  const formatMoney = useFormatMoney();
+
+  const [noticedCode, setNoticedCode] = useState(code);
+  if (code && !noticedCode) setNoticedCode(code);
+
+  const tCommon = useTranslations("common");
+  const tOrder = useTranslations("order");
+
+  if (me.status === "pending")
+    return <Alert severity="info">{tOrder("sharedCart.join.success")}</Alert>;
+
+  const subtotal = items.reduce(
+    (sum, item) => sum + calcCartItemAmount(menu, toCartItem(item)),
+    0,
+  );
+
+  return (
+    <StyledStack>
+      <Typography variant="h6">
+        {tOrder("sharedCart.code.current", { code: code ?? "" })}
+      </Typography>
+      {noticedCode !== code && (
+        <Alert onClose={() => setNoticedCode(code)} severity="info">
+          {tOrder("sharedCart.codeChanged", { code: code ?? "" })}
+        </Alert>
+      )}
+      <CustomizedAccordions
+        defaultExpanded
+        elevation={0}
+        summary={
+          <>
+            <LabelTypography component="span" variant="subtitle1">
+              {tCommon("subtotal")}
+            </LabelTypography>
+            <AmountTypography color="primary" component="span" variant="h6">
+              {formatMoney(subtotal, menu?.currency)}
+            </AmountTypography>
+            <StyledBox />
+          </>
+        }
+      >
+        <List disablePadding>
+          {participants.map((participant, index) => {
+            const { avatar, id, image, isMe, nickname } = participant;
+            const participantItems = items.filter(
+              ({ participantId }) => participantId === id,
+            );
+
+            return (
+              <Fragment key={id}>
+                {index > 0 && <Divider component="li" />}
+                <ListItem>
+                  <ListItemAvatar>
+                    <SharedCartAvatar
+                      avatar={avatar}
+                      image={image}
+                      nickname={nickname}
+                    />
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={nickname}
+                    secondary={isMe && tOrder("sharedCart.participants.me")}
+                  />
+                </ListItem>
+                {participantItems.length === 0 ? (
+                  <StyledTypography color="textSecondary" component="li">
+                    {tOrder("sharedCart.participants.empty")}
+                  </StyledTypography>
+                ) : (
+                  participantItems.map((item, itemIndex) => (
+                    <Fragment key={item.id}>
+                      {itemIndex > 0 && (
+                        <Divider component="li" variant="inset" />
+                      )}
+                      <SharedCartItemRow item={item} />
+                    </Fragment>
+                  ))
+                )}
+              </Fragment>
+            );
+          })}
+        </List>
+      </CustomizedAccordions>
+    </StyledStack>
+  );
+};
+
+export default SharedCartList;
