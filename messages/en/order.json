@@ -199,7 +199,11 @@
       "reached": "Purchase limit reached",
       "reachedToday": "Today's purchase limit reached"
     },
+    "modifierExcludes": "Can't be chosen with {names}",
+    "modifierNotOnItem": "Not available for this item",
+    "modifierRequires": "{count, plural, one {Choose {names} first} other {Choose one of {names} first}}",
     "modifiersDeselected": "Removed options not available at this temperature: {names}",
+    "modifiersDeselectedByRules": "The conditions for {names} no longer hold, so they were removed",
     "outsideAvailableHours": "Outside serving hours",
     "preparationTime": "Ready in about {value} min",
     "promoUntil": "Offer ends {date}",

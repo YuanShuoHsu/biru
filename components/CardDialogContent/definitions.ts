@@ -35,12 +35,14 @@ export const useAddToCartFormSchema = (
 
   const getGroupMessage = (
     group: OrderMenuModifierGroup,
+    item: Pick<OrderMenuItem, "excludedModifierIds" | "modifierGroups">,
     selected: string[],
     servingTemperatureLevel: ServingTemperatureLevel | null,
   ) => {
     const requiredCount = getRequiredSelectionCount(
       group,
       mode,
+      item,
       servingTemperatureLevel,
     );
 
@@ -130,6 +132,7 @@ export const useAddToCartFormSchema = (
         menuItem.modifierGroups.forEach((group) => {
           const message = getGroupMessage(
             group,
+            menuItem,
             choices[group.id] ?? [],
             servingTemperatureLevel,
           );
@@ -148,6 +151,7 @@ export const useAddToCartFormSchema = (
           .filter(({ id }) => selectedAddOnIds.includes(id))
           .forEach(
             ({
+              excludedModifierIds,
               id: addOnId,
               modifierGroups,
               servingTemperatures,
@@ -168,6 +172,7 @@ export const useAddToCartFormSchema = (
               modifierGroups.forEach((group) => {
                 const message = getGroupMessage(
                   group,
+                  { excludedModifierIds, modifierGroups },
                   addOnChoices[addOnId]?.[group.id] ?? [],
                   addOnServingTemperatureLevels[addOnId] || null,
                 );

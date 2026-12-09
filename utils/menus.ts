@@ -89,10 +89,110 @@ export const allowsServingTemperatureLevel = (
     SERVING_TEMPERATURE_OF_LEVEL[servingTemperatureLevel],
   );
 
+type ModifierRuleItem = Pick<
+  OrderMenuItem,
+  "excludedModifierIds" | "modifierGroups"
+>;
+
+const findModifier = (
+  { modifierGroups }: ModifierRuleItem,
+  modifierId: string,
+): OrderMenuModifier | undefined =>
+  modifierGroups
+    .flatMap(({ modifiers }) => modifiers)
+    .find(({ id }) => id === modifierId);
+
+export const isModifierOnItem = (
+  modifier: OrderMenuModifier,
+  item: ModifierRuleItem,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): boolean => {
+  if (
+    item.excludedModifierIds.includes(modifier.id) ||
+    modifier.requiredModifiersMissing ||
+    !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
+  )
+    return false;
+
+  return (
+    modifier.requiresModifierIds.length === 0 ||
+    modifier.requiresModifierIds.some((requiredId) => {
+      const required = findModifier(item, requiredId);
+
+      return (
+        !!required &&
+        allowsServingTemperatureLevel(required, servingTemperatureLevel)
+      );
+    })
+  );
+};
+
+export const getMissingRequiredModifiers = (
+  { requiresModifierIds }: OrderMenuModifier,
+  item: ModifierRuleItem,
+  selectedIds: string[],
+): OrderMenuModifier[] =>
+  requiresModifierIds.some((id) => selectedIds.includes(id))
+    ? []
+    : requiresModifierIds.flatMap((id) => findModifier(item, id) ?? []);
+
+export const getConflictingModifiers = (
+  { excludesModifierIds }: OrderMenuModifier,
+  item: ModifierRuleItem,
+  selectedIds: string[],
+): OrderMenuModifier[] =>
+  excludesModifierIds
+    .filter((id) => selectedIds.includes(id))
+    .flatMap((id) => findModifier(item, id) ?? []);
+
+export const getSelectedModifierIds = (
+  { modifierGroups }: ModifierRuleItem,
+  selections: Record<string, string[]>,
+): string[] => modifierGroups.flatMap(({ id }) => selections[id] || []);
+
+export const pruneModifierSelections = (
+  item: ModifierRuleItem,
+  selections: Record<string, string[]>,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): { selections: Record<string, string[]>; removed: OrderMenuModifier[] } => {
+  const removed: OrderMenuModifier[] = [];
+  let current = selections;
+
+  for (;;) {
+    const selectedIds = getSelectedModifierIds(item, current);
+    const kept: string[] = [];
+
+    const next = Object.fromEntries(
+      item.modifierGroups.map(({ id: groupId }) => [
+        groupId,
+        (current[groupId] || []).filter((modifierId) => {
+          const modifier = findModifier(item, modifierId);
+          const allowed =
+            !modifier ||
+            (isModifierOnItem(modifier, item, servingTemperatureLevel) &&
+              getMissingRequiredModifiers(modifier, item, selectedIds)
+                .length === 0 &&
+              getConflictingModifiers(modifier, item, kept).length === 0);
+
+          if (allowed) kept.push(modifierId);
+          else if (modifier) removed.push(modifier);
+
+          return allowed;
+        }),
+      ]),
+    );
+
+    if (kept.length === selectedIds.length)
+      return { selections: { ...current, ...next }, removed };
+
+    current = { ...current, ...next };
+  }
+};
+
 const isModifierGroupOfferedIn = (
   { modifiers }: OrderMenuModifierGroup,
   mode: ApiOrderMode,
-  servingTemperatureLevel: ServingTemperatureLevel | null = null,
+  isOnItem: (modifier: OrderMenuModifier) => boolean = () => true,
 ) => {
   const listed = modifiers.filter(
     ({ availability }) => availability !== "Discontinued",
@@ -102,8 +202,7 @@ const isModifierGroupOfferedIn = (
     listed.length === 0 ||
     listed.some(
       (modifier) =>
-        modifier.availableModes.includes(mode) &&
-        allowsServingTemperatureLevel(modifier, servingTemperatureLevel),
+        modifier.availableModes.includes(mode) && isOnItem(modifier),
     )
   );
 };
@@ -111,9 +210,12 @@ const isModifierGroupOfferedIn = (
 export const getRequiredSelectionCount = (
   group: OrderMenuModifierGroup,
   mode: ApiOrderMode,
+  item: ModifierRuleItem,
   servingTemperatureLevel: ServingTemperatureLevel | null,
 ): number =>
-  isModifierGroupOfferedIn(group, mode, servingTemperatureLevel)
+  isModifierGroupOfferedIn(group, mode, (modifier) =>
+    isModifierOnItem(modifier, item, servingTemperatureLevel),
+  )
     ? group.minSelectionCount
     : 0;
 
@@ -445,32 +547,38 @@ export const hasInvalidChoices = (
   if (!menuItem) return false;
 
   const hasInvalidSelections = (
-    modifierGroups: OrderMenuModifierGroup[],
+    ruleItem: ModifierRuleItem,
     selections: Record<string, string[]>,
     servingTemperatureLevel: ServingTemperatureLevel | null,
   ) => {
-    const modifiers = modifierGroups.flatMap(({ modifiers }) => modifiers);
+    const selectedIds = Object.values(selections).flat();
 
     return (
-      Object.values(selections)
-        .flat()
-        .some((selectedId) => {
-          const modifier = modifiers.find(({ id }) => id === selectedId);
+      selectedIds.some((selectedId) => {
+        const modifier = findModifier(ruleItem, selectedId);
 
-          return (
-            !modifier ||
-            !modifier.availableModes.includes(mode) ||
-            modifier.availability === "SoldOut" ||
-            modifier.availability === "Discontinued" ||
-            !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
-          );
-        }) ||
-      modifierGroups.some((group) => {
+        return (
+          !modifier ||
+          !modifier.availableModes.includes(mode) ||
+          modifier.availability === "SoldOut" ||
+          modifier.availability === "Discontinued" ||
+          !isModifierOnItem(modifier, ruleItem, servingTemperatureLevel) ||
+          getMissingRequiredModifiers(modifier, ruleItem, selectedIds).length >
+            0 ||
+          getConflictingModifiers(modifier, ruleItem, selectedIds).length > 0
+        );
+      }) ||
+      ruleItem.modifierGroups.some((group) => {
         const selected = selections[group.id] || [];
 
         return (
           selected.length <
-            getRequiredSelectionCount(group, mode, servingTemperatureLevel) ||
+            getRequiredSelectionCount(
+              group,
+              mode,
+              ruleItem,
+              servingTemperatureLevel,
+            ) ||
           (group.maxSelectionCount != null &&
             selected.length > group.maxSelectionCount)
         );
@@ -484,11 +592,7 @@ export const hasInvalidChoices = (
       item.servingTemperatureLevel,
     ) ||
     isInvalidSweetnessLevel(menuItem.sweetness, item.sweetnessLevel) ||
-    hasInvalidSelections(
-      menuItem.modifierGroups,
-      item.modifiers,
-      item.servingTemperatureLevel,
-    )
+    hasInvalidSelections(menuItem, item.modifiers, item.servingTemperatureLevel)
   )
     return true;
 
@@ -506,11 +610,7 @@ export const hasInvalidChoices = (
           servingTemperatureLevel,
         ) ||
         isInvalidSweetnessLevel(addOnItem.sweetness, sweetnessLevel) ||
-        hasInvalidSelections(
-          addOnItem.modifierGroups,
-          modifiers,
-          servingTemperatureLevel,
-        )
+        hasInvalidSelections(addOnItem, modifiers, servingTemperatureLevel)
       );
     },
   );
