@@ -61,7 +61,15 @@ interface SharedCartListProps {
 }
 
 const SharedCartList = ({
-  sharedCart: { code, currency, items, me, participants, requests, subtotal },
+  sharedCart: {
+    code,
+    items,
+    me,
+    participants,
+    priceCurrency,
+    requests,
+    subtotal,
+  },
 }: SharedCartListProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
@@ -126,7 +134,7 @@ const SharedCartList = ({
               {tCommon("subtotal")}
             </LabelTypography>
             <AmountTypography color="primary" component="span" variant="h6">
-              {formatMoney(Number(subtotal), currency)}
+              {formatMoney(Number(subtotal), priceCurrency)}
             </AmountTypography>
             <StyledBox />
           </>
@@ -175,7 +183,10 @@ const SharedCartList = ({
                   participantItems.map((item, itemIndex) => (
                     <Fragment key={item.id}>
                       {itemIndex > 0 && <Divider component="li" />}
-                      <SharedCartItemRow currency={currency} item={item} />
+                      <SharedCartItemRow
+                        item={item}
+                        priceCurrency={priceCurrency}
+                      />
                     </Fragment>
                   ))
                 )}
