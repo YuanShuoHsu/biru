@@ -30,15 +30,11 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
-import { useMenuStore } from "@/providers/menu-store-provider";
 
 import type {
   SharedCartParticipant,
   SharedCartResponse,
 } from "@/types/sharedCarts";
-
-import { calcCartItemAmount } from "@/utils/menus";
-import { toCartItem } from "@/utils/sharedCarts";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
@@ -65,9 +61,8 @@ interface SharedCartListProps {
 }
 
 const SharedCartList = ({
-  sharedCart: { code, items, me, participants, requests },
+  sharedCart: { code, currency, items, me, participants, requests, subtotal },
 }: SharedCartListProps) => {
-  const { menu } = useMenuStore((state) => state);
   const { setDialog } = useDialogStore((state) => state);
 
   const formatMoney = useFormatMoney();
@@ -82,11 +77,6 @@ const SharedCartList = ({
 
   if (me.status === "pending")
     return <Alert severity="info">{tOrder("sharedCart.join.success")}</Alert>;
-
-  const subtotal = items.reduce(
-    (sum, item) => sum + calcCartItemAmount(menu, toCartItem(item)),
-    0,
-  );
 
   const handleRemove =
     ({ id, nickname }: SharedCartParticipant) =>
@@ -136,7 +126,7 @@ const SharedCartList = ({
               {tCommon("subtotal")}
             </LabelTypography>
             <AmountTypography color="primary" component="span" variant="h6">
-              {formatMoney(subtotal, menu?.currency)}
+              {formatMoney(Number(subtotal), currency)}
             </AmountTypography>
             <StyledBox />
           </>
@@ -185,7 +175,7 @@ const SharedCartList = ({
                   participantItems.map((item, itemIndex) => (
                     <Fragment key={item.id}>
                       {itemIndex > 0 && <Divider component="li" />}
-                      <SharedCartItemRow item={item} />
+                      <SharedCartItemRow currency={currency} item={item} />
                     </Fragment>
                   ))
                 )}
