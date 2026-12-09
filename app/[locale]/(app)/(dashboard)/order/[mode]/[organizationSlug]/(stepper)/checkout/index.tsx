@@ -806,7 +806,11 @@ const OrderModeOrganizationSlugCheckout = ({
                   input: {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     inputComponent: TextMaskCustom as any,
-                    inputProps: { mask: "00000000", placeholder: "12345675" },
+                    inputProps: {
+                      inputMode: "numeric",
+                      mask: "00000000",
+                      placeholder: "12345675",
+                    },
                   },
                 }}
                 {...register("invoice.customerIdentifier", {
