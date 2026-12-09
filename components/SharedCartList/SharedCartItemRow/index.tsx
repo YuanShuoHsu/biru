@@ -105,11 +105,11 @@ const StyledNumberSpinner = styled(NumberSpinner)({
 });
 
 interface SharedCartItemRowProps {
-  currency: string;
   item: SharedCartItem;
+  priceCurrency: string;
 }
 
-const SharedCartItemRow = ({ currency, item }: SharedCartItemRowProps) => {
+const SharedCartItemRow = ({ item, priceCurrency }: SharedCartItemRowProps) => {
   const { amount, id, menuItemId, quantity } = item;
 
   const { menu } = useMenuStore((state) => state);
@@ -125,7 +125,7 @@ const SharedCartItemRow = ({ currency, item }: SharedCartItemRowProps) => {
 
   const cartItem = toCartItem(item);
   const menuItem = findItemById(menu, menuItemId);
-  const itemName = menuItem?.name || tCommon("discontinued");
+  const itemName = menuItem?.name || "";
   const imageUrl = menuItem?.imageUrl ?? null;
 
   const value = draft === undefined ? quantity : draft;
@@ -149,10 +149,13 @@ const SharedCartItemRow = ({ currency, item }: SharedCartItemRowProps) => {
     });
   };
 
-  const handleDelete = () =>
+  const handleDelete = () => {
+    if (isPending) return;
+
     startTransition(async () => {
       await runAction("DELETE", `items/${id}`);
     });
+  };
 
   return (
     <StyledListItem disablePadding>
@@ -191,7 +194,7 @@ const SharedCartItemRow = ({ currency, item }: SharedCartItemRowProps) => {
         </InfoStack>
         <ControlsStack direction="row">
           <StyledTypography color="primary" component="span" variant="body2">
-            {amount !== null && formatMoney(Number(amount), currency)}
+            {amount !== null && formatMoney(Number(amount), priceCurrency)}
           </StyledTypography>
           <StyledNumberSpinner
             {...(value !== null &&
