@@ -6,6 +6,7 @@
     "title": "{organizationName} waitlist board",
     "calling": "Now calling",
     "empty": "No numbers called yet",
+    "disabledWithQueue": "No new tickets are being taken. If you already have a ticket, please watch for your number.",
     "specialDay": {
       "closed": "Closed today",
       "hours": "Special opening hours today"

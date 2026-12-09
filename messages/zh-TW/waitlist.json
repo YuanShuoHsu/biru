@@ -6,6 +6,7 @@
     "title": "{organizationName} 叫號看板",
     "calling": "叫號中",
     "empty": "尚未叫號",
+    "disabledWithQueue": "已停止取號，已取號的顧客請留意叫號。",
     "specialDay": {
       "closed": "本日公休",
       "hours": "本日為特殊營業時間"
