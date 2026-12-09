@@ -329,9 +329,11 @@
       "koala": "無尾熊"
     },
     "code": {
+      "current": "單號 {code}",
       "hint": "請向單內的人索取 4 碼單號",
       "label": "單號"
     },
+    "codeChanged": "單號已換成 {code}，舊單號已失效，請用新單號邀請其他人",
     "create": {
       "confirm": "發起",
       "success": "已發起共享點餐，單號 {code}",
@@ -347,6 +349,17 @@
       "anonymousHint": "未填寫時為「匿名＋動物」",
       "label": "暱稱",
       "memberHint": "未填寫時使用會員名字"
+    },
+    "participants": {
+      "empty": "尚未點餐",
+      "me": "你",
+      "remove": "移除參與者",
+      "removeConfirm": "要將 {nickname} 移出共享點餐嗎？他點的品項會一併刪除，單號也會換成新的。"
+    },
+    "requests": {
+      "approve": "允許",
+      "reject": "拒絕",
+      "title": "加入請求"
     }
   }
 }

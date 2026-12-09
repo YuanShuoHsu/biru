@@ -1,0 +1,54 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { useSnackbar } from "notistack";
+import { useSWRConfig } from "swr";
+
+import { sharedCartKey } from "@/hooks/useSharedCart";
+
+import type { RouteParams } from "@/types/routeParams";
+import type {
+  SharedCartResponse,
+  UpdateSharedCartItemDto,
+} from "@/types/sharedCarts";
+
+import { getErrorMessage } from "@/utils/errors";
+import { sendRequest } from "@/utils/fetcher";
+
+type SharedCartActionArgs = [
+  method: "DELETE" | "POST" | "PUT",
+  path: string,
+  arg?: UpdateSharedCartItemDto,
+];
+
+export const useSharedCartAction = () => {
+  const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
+
+  const { mutate } = useSWRConfig();
+
+  const { enqueueSnackbar } = useSnackbar();
+
+  const sendAction = async (...[method, path, arg]: SharedCartActionArgs) => {
+    const key = sharedCartKey(organizationSlug);
+
+    try {
+      const sharedCart = await sendRequest<
+        SharedCartResponse,
+        UpdateSharedCartItemDto
+      >({ method })(`${key}/${path}`, { arg });
+
+      await mutate(key, sharedCart, { revalidate: false });
+    } catch (error) {
+      void mutate(key);
+
+      throw error;
+    }
+  };
+
+  const runAction = (...args: SharedCartActionArgs) =>
+    sendAction(...args).catch((error: unknown) => {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    });
+
+  return { runAction, sendAction };
+};
