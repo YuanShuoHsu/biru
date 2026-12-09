@@ -6,6 +6,7 @@
     "title": "{organizationName} 呼び出しボード",
     "calling": "呼び出し中",
     "empty": "まだ呼び出しはありません",
+    "disabledWithQueue": "新しい受付は終了しました。順番待ち番号をお持ちの方は呼び出しをお待ちください。",
     "specialDay": {
       "closed": "本日休業",
       "hours": "本日は特別営業時間です"

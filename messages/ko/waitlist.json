@@ -6,6 +6,7 @@
     "title": "{organizationName} 호출 보드",
     "calling": "호출 중",
     "empty": "아직 호출된 번호가 없습니다",
+    "disabledWithQueue": "새 대기 접수를 마감했습니다. 이미 대기 번호를 받으신 분은 호출을 확인해 주세요.",
     "specialDay": {
       "closed": "오늘 휴무",
       "hours": "오늘은 특별 영업시간입니다"
