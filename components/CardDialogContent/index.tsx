@@ -80,6 +80,7 @@ import {
   getSelectedModifierIds,
   getServingTemperatureLevels,
   hasUnsatisfiableModifierGroup,
+  isModifierOnItem,
   isStockLeftShown,
   pruneModifierSelections,
 } from "@/utils/menus";
@@ -664,6 +665,8 @@ const CardDialogContent = ({
       modifier,
       ruleItem,
       selectedIds,
+    ).filter((required) =>
+      allowsServingTemperatureLevel(required, servingTemperatureLevel),
     );
     const conflicting = getConflictingModifiers(
       modifier,
@@ -677,8 +680,7 @@ const CardDialogContent = ({
 
     return !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
       ? getServingTemperatureOnlyLabel(modifier.servingTemperatures)
-      : ruleItem.excludedModifierIds.includes(modifier.id) ||
-          modifier.requiredModifiersMissing
+      : !isModifierOnItem(modifier, ruleItem, servingTemperatureLevel)
         ? tOrder("menuItem.modifierNotOnItem")
         : missing.length > 0
           ? tOrder("menuItem.modifierRequires", {
