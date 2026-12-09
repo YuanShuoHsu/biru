@@ -51,7 +51,9 @@ import type { CartItem } from "@/stores/cart-store";
 import { sweetnessLevelValues } from "@/types/api";
 import type {
   ItemAvailability,
+  OrderMenuAddOnItem,
   OrderMenuItem,
+  OrderMenuModifier,
   OrderMenuModifierGroup,
   ServingTemperature,
   ServingTemperatureLevel,
@@ -72,10 +74,15 @@ import {
   getGroupsExtraCost,
   getOfferPurchaseLimit,
   getOfferStock,
+  getConflictingModifiers,
+  getMissingRequiredModifiers,
   getRequiredSelectionCount,
+  getSelectedModifierIds,
   getServingTemperatureLevels,
   hasUnsatisfiableModifierGroup,
+  isModifierOnItem,
   isStockLeftShown,
+  pruneModifierSelections,
 } from "@/utils/menus";
 
 const ImageBox = styled(Box)(({ theme }) => ({
@@ -411,65 +418,95 @@ const CardDialogContent = ({
             ? soldOutLabel
             : tCommon("reachStockLimit", { label: limitingLabel });
 
-  const handleChoicesChange = (groupId: string, next: string[]) =>
+  const setChoices = (groupId: string, next: string[]) =>
     setValue(`choices.${groupId}`, next, { shouldValidate: isSubmitted });
 
-  const handleAddOnChoicesChange =
+  const setAddOnChoices =
     (addOnId: string) => (groupId: string, next: string[]) =>
       setValue(`addOnChoices.${addOnId}.${groupId}`, next, {
         shouldValidate: isSubmitted,
       });
 
-  const keepAllowedChoices = (
-    groups: OrderMenuModifierGroup[],
-    selections: Record<string, string[]>,
-    level: ServingTemperatureLevel,
+  const updateModifierSelections = (
+    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
+    current: Record<string, string[]>,
+    changed: Record<string, string[]>,
+    level: ServingTemperatureLevel | null,
     onGroupChange: (groupId: string, next: string[]) => void,
+    deselectedMessage: "modifiersDeselected" | "modifiersDeselectedByRules",
   ) => {
-    const removedNames: string[] = [];
+    const { selections, removed } = pruneModifierSelections(
+      ruleItem,
+      { ...current, ...changed },
+      level,
+    );
 
-    groups.forEach(({ id: groupId, modifiers }) => {
-      const selected = selections[groupId] || [];
-      const kept = selected.filter((modifierId) => {
-        const modifier = modifiers.find(({ id }) => id === modifierId);
-        if (!modifier || allowsServingTemperatureLevel(modifier, level))
-          return true;
-        removedNames.push(modifier.displayName);
-        return false;
-      });
-
-      if (kept.length < selected.length) onGroupChange(groupId, kept);
+    ruleItem.modifierGroups.forEach(({ id }) => {
+      if (id in changed || selections[id].length !== (current[id] || []).length)
+        onGroupChange(id, selections[id]);
     });
 
-    if (removedNames.length > 0)
+    if (removed.length > 0)
       enqueueSnackbar(
-        tOrder("menuItem.modifiersDeselected", {
-          names: removedNames.join(tCommon("delimiter")),
+        tOrder(`menuItem.${deselectedMessage}`, {
+          names: removed
+            .map(({ displayName }) => displayName)
+            .join(tCommon("delimiter")),
         }),
         { variant: "info" },
       );
   };
 
+  const handleChoicesChange = (groupId: string, next: string[]) =>
+    updateModifierSelections(
+      menuItem,
+      choices,
+      { [groupId]: next },
+      servingTemperatureLevel,
+      setChoices,
+      "modifiersDeselectedByRules",
+    );
+
+  const handleAddOnChoicesChange =
+    (addOnItem: OrderMenuAddOnItem) => (groupId: string, next: string[]) =>
+      updateModifierSelections(
+        addOnItem,
+        addOnChoices[addOnItem.id] || {},
+        { [groupId]: next },
+        addOnServingTemperatureLevels[addOnItem.id] || null,
+        setAddOnChoices(addOnItem.id),
+        "modifiersDeselectedByRules",
+      );
+
   const handleServingTemperatureLevelChange = (
     next: ServingTemperatureLevel,
   ) => {
     setValue("servingTemperatureLevel", next, { shouldValidate: isSubmitted });
-    keepAllowedChoices(modifierGroups, choices, next, handleChoicesChange);
+    updateModifierSelections(
+      menuItem,
+      choices,
+      {},
+      next,
+      setChoices,
+      "modifiersDeselected",
+    );
     if (isSubmitted) trigger("choices");
   };
 
   const handleAddOnServingTemperatureLevelChange =
-    (addOnId: string) => (next: ServingTemperatureLevel) => {
-      setValue(`addOnServingTemperatureLevels.${addOnId}`, next, {
+    (addOnItem: OrderMenuAddOnItem) => (next: ServingTemperatureLevel) => {
+      setValue(`addOnServingTemperatureLevels.${addOnItem.id}`, next, {
         shouldValidate: isSubmitted,
       });
-      keepAllowedChoices(
-        addOnItems.find(({ id }) => id === addOnId)?.modifierGroups ?? [],
-        addOnChoices[addOnId] || {},
+      updateModifierSelections(
+        addOnItem,
+        addOnChoices[addOnItem.id] || {},
+        {},
         next,
-        handleAddOnChoicesChange(addOnId),
+        setAddOnChoices(addOnItem.id),
+        "modifiersDeselected",
       );
-      if (isSubmitted) trigger(`addOnChoices.${addOnId}`);
+      if (isSubmitted) trigger(`addOnChoices.${addOnItem.id}`);
     };
 
   const handleSweetnessLevelChange = (next: SweetnessLevel) =>
@@ -618,8 +655,48 @@ const CardDialogContent = ({
         .join(tCommon("delimiter")),
     });
 
+  const getModifierRuleLabel = (
+    modifier: OrderMenuModifier,
+    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
+    selectedIds: string[],
+    servingTemperatureLevel: ServingTemperatureLevel | null,
+  ) => {
+    const missing = getMissingRequiredModifiers(
+      modifier,
+      ruleItem,
+      selectedIds,
+    ).filter((required) =>
+      allowsServingTemperatureLevel(required, servingTemperatureLevel),
+    );
+    const conflicting = getConflictingModifiers(
+      modifier,
+      ruleItem,
+      selectedIds,
+    );
+    const joinNames = (modifiers: OrderMenuModifier[]) =>
+      modifiers
+        .map(({ displayName }) => displayName)
+        .join(tCommon("delimiter"));
+
+    return !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
+      ? getServingTemperatureOnlyLabel(modifier.servingTemperatures)
+      : !isModifierOnItem(modifier, ruleItem, servingTemperatureLevel)
+        ? tOrder("menuItem.modifierNotOnItem")
+        : missing.length > 0
+          ? tOrder("menuItem.modifierRequires", {
+              count: missing.length,
+              names: joinNames(missing),
+            })
+          : conflicting.length > 0
+            ? tOrder("menuItem.modifierExcludes", {
+                names: joinNames(conflicting),
+              })
+            : "";
+  };
+
   const renderModifierGroup = (
     group: OrderMenuModifierGroup,
+    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
     selections: Record<string, string[]>,
     servingTemperatureLevel: ServingTemperatureLevel | null,
     onGroupChange: (groupId: string, next: string[]) => void,
@@ -639,7 +716,13 @@ const CardDialogContent = ({
       maxSelectionCount != null && selected.length >= maxSelectionCount;
     const isSingleChoice = minSelectionCount === 1 && maxSelectionCount === 1;
     const required =
-      getRequiredSelectionCount(group, apiMode, servingTemperatureLevel) >= 1;
+      getRequiredSelectionCount(
+        group,
+        apiMode,
+        ruleItem,
+        servingTemperatureLevel,
+      ) >= 1;
+    const selectedIds = getSelectedModifierIds(ruleItem, selections);
 
     const options = modifiers.map((modifier) => {
       const {
@@ -652,9 +735,12 @@ const CardDialogContent = ({
       } = modifier;
       const unavailableLabel =
         getUnavailableLabel(availability, availableModes, null) ||
-        (allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
-          ? ""
-          : getServingTemperatureOnlyLabel(modifier.servingTemperatures));
+        getModifierRuleLabel(
+          modifier,
+          ruleItem,
+          selectedIds,
+          servingTemperatureLevel,
+        );
       const disabled = isSingleChoice
         ? !!unavailableLabel
         : !selected.includes(id) && (!!unavailableLabel || atMax);
@@ -793,6 +879,7 @@ const CardDialogContent = ({
           )}
           {renderModifierGroup(
             group,
+            menuItem,
             choices,
             servingTemperatureLevel,
             handleChoicesChange,
@@ -859,7 +946,7 @@ const CardDialogContent = ({
                         servingTemperatures,
                         addOnRecommendedServingTemperatureLevel || null,
                         addOnServingTemperatureLevels[id] || null,
-                        handleAddOnServingTemperatureLevelChange(id),
+                        handleAddOnServingTemperatureLevelChange(addOnItem),
                         errors.addOnServingTemperatureLevels?.[id],
                       )}
                     {addOnSweetness !== "NotApplicable" && (
@@ -884,9 +971,10 @@ const CardDialogContent = ({
                         )}
                         {renderModifierGroup(
                           group,
+                          addOnItem,
                           addOnChoices[id] || {},
                           addOnServingTemperatureLevels[id] || null,
-                          handleAddOnChoicesChange(id),
+                          handleAddOnChoicesChange(addOnItem),
                           errors.addOnChoices?.[id]?.[group.id],
                         )}
                       </Fragment>

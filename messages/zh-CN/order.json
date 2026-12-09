@@ -199,7 +199,11 @@
       "reached": "已达限购上限",
       "reachedToday": "今日已达限购"
     },
+    "modifierExcludes": "不能和{names}一起选",
+    "modifierNotOnItem": "此品项不提供",
+    "modifierRequires": "{count, plural, =1 {需先选择{names}} other {需先选择其中一项：{names}}}",
     "modifiersDeselected": "{names}不适用所选的冰量／温度，已取消选择",
+    "modifiersDeselectedByRules": "{names}的搭配条件已不成立，已取消选择",
     "outsideAvailableHours": "非供应时间",
     "preparationTime": "预计准备约 {value} 分钟",
     "promoUntil": "优惠至 {date}",

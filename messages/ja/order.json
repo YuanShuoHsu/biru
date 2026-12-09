@@ -199,7 +199,11 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
+    "modifierExcludes": "{names}と一緒には選べません",
+    "modifierNotOnItem": "この商品では選べません",
+    "modifierRequires": "{count, plural, =1 {先に{names}を選んでください} other {先に{names}のいずれかを選んでください}}",
     "modifiersDeselected": "この温度では選べないため、{names}の選択を解除しました",
+    "modifiersDeselectedByRules": "条件を満たさなくなったため、{names}の選択を解除しました",
     "outsideAvailableHours": "提供時間外",
     "preparationTime": "提供まで約{value}分",
     "promoUntil": "{date}まで",

@@ -199,7 +199,11 @@
       "reached": "구매 한도에 도달했어요",
       "reachedToday": "오늘 구매 한도에 도달했어요"
     },
+    "modifierExcludes": "{names}와(과) 함께 선택할 수 없습니다",
+    "modifierNotOnItem": "이 상품에서는 선택할 수 없습니다",
+    "modifierRequires": "{count, plural, =1 {먼저 {names}을(를) 선택하세요} other {먼저 {names} 중 하나를 선택하세요}}",
     "modifiersDeselected": "이 온도에서는 선택할 수 없어 {names} 선택을 해제했습니다",
+    "modifiersDeselectedByRules": "조건을 더 이상 충족하지 않아 {names} 선택을 해제했습니다",
     "outsideAvailableHours": "제공 시간 외",
     "preparationTime": "준비 시간 약 {value}분",
     "promoUntil": "{date}까지",
