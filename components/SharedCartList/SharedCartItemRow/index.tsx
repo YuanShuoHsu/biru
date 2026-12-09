@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState, useTransition } from "react";
 
 import NumberSpinner from "@/components/NumberSpinner";
+import SoldOutOverlay from "@/components/SoldOutOverlay";
 
 import { MAX_QUANTITY } from "@/constants/cart";
 
@@ -26,13 +27,28 @@ import { useMenuStore } from "@/providers/menu-store-provider";
 
 import type { SharedCartItem } from "@/types/sharedCarts";
 
-import { calcCartItemAmount, findItemById } from "@/utils/menus";
+import { findItemById } from "@/utils/menus";
 import { toCartItem } from "@/utils/sharedCarts";
 
 const StyledListItem = styled(ListItem)(({ theme }) => ({
+  position: "relative",
   padding: theme.spacing(2),
   display: "flex",
   gap: theme.spacing(2),
+}));
+
+const DeleteBox = styled(Box)(({ theme }) => ({
+  position: "absolute",
+  top: theme.spacing(1),
+  right: theme.spacing(1),
+  width: theme.spacing(4),
+  height: theme.spacing(4),
+  backgroundColor: `rgba(${theme.vars.palette.background.paperChannel} / 0.8)`,
+  border: `1px solid ${theme.vars.palette.error.main}`,
+  borderRadius: "50%",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
 }));
 
 const ContentStack = styled(Stack)(({ theme }) => ({
@@ -90,10 +106,11 @@ const StyledNumberSpinner = styled(NumberSpinner)({
 
 interface SharedCartItemRowProps {
   item: SharedCartItem;
+  priceCurrency: string;
 }
 
-const SharedCartItemRow = ({ item }: SharedCartItemRowProps) => {
-  const { id, menuItemId, quantity } = item;
+const SharedCartItemRow = ({ item, priceCurrency }: SharedCartItemRowProps) => {
+  const { amount, id, menuItemId, quantity } = item;
 
   const { menu } = useMenuStore((state) => state);
 
@@ -132,8 +149,26 @@ const SharedCartItemRow = ({ item }: SharedCartItemRowProps) => {
     });
   };
 
+  const handleDelete = () => {
+    if (isPending) return;
+
+    startTransition(async () => {
+      await runAction("DELETE", `items/${id}`);
+    });
+  };
+
   return (
     <StyledListItem disablePadding>
+      <SoldOutOverlay
+        active={amount === null}
+        message={tCommon(menuItem ? "unavailable" : "discontinued")}
+        onClick={handleDelete}
+        square
+      >
+        <DeleteBox>
+          <Delete fontSize="small" />
+        </DeleteBox>
+      </SoldOutOverlay>
       <ContentStack>
         <InfoStack direction="row">
           <StyledListItemAvatar>
@@ -159,7 +194,7 @@ const SharedCartItemRow = ({ item }: SharedCartItemRowProps) => {
         </InfoStack>
         <ControlsStack direction="row">
           <StyledTypography color="primary" component="span" variant="body2">
-            {formatMoney(calcCartItemAmount(menu, cartItem), menu?.currency)}
+            {amount !== null && formatMoney(Number(amount), priceCurrency)}
           </StyledTypography>
           <StyledNumberSpinner
             {...(value !== null &&
