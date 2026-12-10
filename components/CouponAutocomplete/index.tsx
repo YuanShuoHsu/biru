@@ -40,6 +40,8 @@ import { useCartStore } from "@/providers/cart-store-provider";
 
 import type { AvailableCoupon } from "@/types/coupons";
 
+import { couponValidUntil } from "@/utils/couponValidity";
+
 const StyledAutocomplete = styled(Autocomplete)({
   "& .MuiAutocomplete-clearIndicator": {
     visibility: "visible",
@@ -284,8 +286,11 @@ const CouponAutocomplete = ({
           { inputValue },
           ownerState,
         ) => {
-          const { discountType, discountValue, minSubtotal, validThrough } =
-            option;
+          const { discountType, discountValue, minSubtotal } = option;
+          const validUntil = couponValidUntil(
+            option.validThrough,
+            option.expiresAt,
+          );
           const optionLabelText = ownerState.getOptionLabel(option);
           const searchValue = inputValue === couponCode ? "" : inputValue;
           const matches = match(optionLabelText, searchValue, {
@@ -319,9 +324,9 @@ const CouponAutocomplete = ({
                     tOrder("checkout.coupon.minSubtotal", {
                       amount: formatMoney(Number(minSubtotal), cartCurrency),
                     }),
-                  validThrough &&
+                  validUntil &&
                     tOrder("checkout.coupon.validUntil", {
-                      date: format.dateTime(new Date(validThrough), "dateTime"),
+                      date: format.dateTime(validUntil, "dateTime"),
                     }),
                 ]
                   .filter(Boolean)
