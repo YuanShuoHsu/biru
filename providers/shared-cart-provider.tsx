@@ -1,8 +1,8 @@
 "use client";
 
-import { type ReactNode, createContext, useContext } from "react";
+import { type ReactNode, createContext, useContext, useMemo } from "react";
 
-import { useSharedCart } from "@/hooks/useSharedCart";
+import { joinedSharedCartOf, useSharedCart } from "@/hooks/useSharedCart";
 
 type SharedCartContextValue = ReturnType<typeof useSharedCart>;
 
@@ -19,7 +19,8 @@ export const SharedCartProvider = ({
   children,
   organizationId,
 }: SharedCartProviderProps) => {
-  const value = useSharedCart(organizationId);
+  const { mutate, sharedCart } = useSharedCart(organizationId);
+  const value = useMemo(() => ({ mutate, sharedCart }), [mutate, sharedCart]);
 
   return (
     <SharedCartContext.Provider value={value}>
@@ -38,3 +39,6 @@ export const useSharedCartContext = () => {
 
   return sharedCartContext;
 };
+
+export const useJoinedSharedCart = () =>
+  joinedSharedCartOf(useSharedCartContext().sharedCart);

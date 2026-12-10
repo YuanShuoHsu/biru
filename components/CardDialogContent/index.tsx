@@ -22,6 +22,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
+import { joinedSharedCartOf, useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -86,6 +87,7 @@ import {
   isStockLeftShown,
   pruneModifierSelections,
 } from "@/utils/menus";
+import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
 
 const ImageBox = styled(Box)(({ theme }) => ({
   position: "relative",
@@ -167,7 +169,6 @@ const StyledNumberSpinner = styled(NumberSpinner)(({ theme }) => ({
 }));
 
 interface CardDialogContentProps {
-  addToSharedCart?: boolean;
   cartItem?: CartItem;
   frequentItem?: FrequentItem;
   isLatest: boolean;
@@ -176,7 +177,6 @@ interface CardDialogContentProps {
 }
 
 const CardDialogContent = ({
-  addToSharedCart = false,
   cartItem,
   frequentItem,
   isLatest,
@@ -217,6 +217,7 @@ const CardDialogContent = ({
     useCartStore((state) => state);
 
   const { getPurchasedToday, isMember } = usePurchasedToday();
+  const { data: sharedCart } = useSharedCartData({ revalidateOnMount: false });
 
   const format = useFormatter();
 
@@ -364,7 +365,12 @@ const CardDialogContent = ({
   const extraCost = modifierExtraCost + addOnExtraCost;
 
   const editingItem = cartItem || null;
-  const cartItemTotalQuantity = getCartItemTotalQuantity(id, editingItem);
+  const joinedSharedCart = editingItem ? null : joinedSharedCartOf(sharedCart);
+  const getUsedQuantity = (menuItemId: string) =>
+    joinedSharedCart
+      ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItemId)
+      : getCartItemTotalQuantity(menuItemId, editingItem);
+  const cartItemTotalQuantity = getUsedQuantity(id);
   const itemStockLeft = stock === null ? Infinity : stock;
   const purchaseLimit = getOfferPurchaseLimit(offer, getPurchasedToday(id));
 
@@ -374,7 +380,7 @@ const CardDialogContent = ({
 
   const { names: limitingAddOnNames, cap: addOnCapLeft } = getAddOnsCap(
     selectedAddOnItems,
-    (addOnId) => getCartItemTotalQuantity(addOnId, editingItem),
+    getUsedQuantity,
     getPurchasedToday,
   );
 
@@ -557,12 +563,15 @@ const CardDialogContent = ({
         sweetnessLevel: sweetness === "Adjustable" ? sweetnessLevel : null,
       };
 
-      if (addToSharedCart) {
+      if (joinedSharedCart) {
         setDialog({ confirmLoading: true });
 
         try {
           await sendAction("POST", "items", { items: [newItem] });
           closeDialog();
+          enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
+            variant: "success",
+          });
         } catch (error) {
           enqueueSnackbar(getErrorMessage(error), { variant: "error" });
         } finally {
@@ -944,7 +953,7 @@ const CardDialogContent = ({
             const checked = selectedAddOnIds.includes(id);
             const { cap: addOnCap } = getAddOnsCap(
               [addOnItem],
-              (addOnId) => getCartItemTotalQuantity(addOnId, editingItem),
+              getUsedQuantity,
               getPurchasedToday,
             );
             const outOfStockInCart = !checked && addOnCap <= 0;

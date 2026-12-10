@@ -13,11 +13,11 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useRouter } from "@/i18n/navigation";
 
 import { MenuBook, ShoppingCartCheckout } from "@mui/icons-material";
-import { Button, Stack } from "@mui/material";
+import { Alert, Button, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
-import { useSharedCartContext } from "@/providers/shared-cart-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 const StyledStack = styled(Stack)({
   justifyContent: "space-between",
@@ -28,9 +28,7 @@ const OrderModeOrganizationSlugCart = () => {
 
   const { isCartEmpty } = useCartStore((state) => state);
 
-  const { sharedCart } = useSharedCartContext();
-  const joinedSharedCart =
-    sharedCart?.me.status === "active" ? sharedCart : null;
+  const joinedSharedCart = useJoinedSharedCart();
 
   const { mode, organizationSlug } = useParams<{
     mode: string;
@@ -52,7 +50,12 @@ const OrderModeOrganizationSlugCart = () => {
     <>
       <SharedCartActions />
       {joinedSharedCart ? (
-        <SharedCartList sharedCart={joinedSharedCart} />
+        <>
+          <SharedCartList sharedCart={joinedSharedCart} />
+          <Alert severity="info">
+            {tOrder("sharedCart.checkoutUnavailable")}
+          </Alert>
+        </>
       ) : (
         <CartAccordion coupon={null} defaultExpanded />
       )}

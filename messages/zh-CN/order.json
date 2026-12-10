@@ -337,6 +337,7 @@
       "koala": "考拉"
     },
     "cancelRequest": "取消加入请求",
+    "checkoutUnavailable": "共享点餐的结账即将开放；要用个人购物车结账，请先离开共享点餐",
     "code": {
       "current": "单号 {code}",
       "hint": "请向单内的人索取 4 位单号",
@@ -348,6 +349,7 @@
       "success": "已发起共享点餐，单号 {code}",
       "title": "发起共享点餐"
     },
+    "itemAdded": "已将品项加入共享点餐",
     "join": {
       "confirm": "发送加入请求",
       "joined": "已加入共享点餐",

@@ -26,6 +26,7 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDrawerStore } from "@/providers/drawer-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartTotals from "@/hooks/useCartTotals";
@@ -73,6 +74,7 @@ const CartAnchorTemporaryDrawer = () => {
   const { isCartEmpty } = useCartStore((state) => state);
   const { cartCurrency, cartTotalAmount } = useCartTotals();
   const hasInvalidItems = useCartHasInvalidItems();
+  const joinedSharedCart = useJoinedSharedCart();
   const { drawer } = useDrawerStore((state) => state);
   const open = drawer.cart;
   const toggleDrawer = useToggleDrawer();
@@ -136,7 +138,12 @@ const CartAnchorTemporaryDrawer = () => {
         )}
         {!isCartPage && (
           <Button
-            disabled={!isCheckoutPage && isCartEmpty}
+            disabled={
+              !isCheckoutPage &&
+              (joinedSharedCart
+                ? joinedSharedCart.items.length === 0
+                : isCartEmpty)
+            }
             endIcon={isCheckoutPage ? undefined : <ShoppingCart />}
             fullWidth
             href={cartHref}
@@ -149,7 +156,7 @@ const CartAnchorTemporaryDrawer = () => {
         )}
         {!isCheckoutPage && (
           <Button
-            disabled={isCartEmpty || hasInvalidItems}
+            disabled={!!joinedSharedCart || isCartEmpty || hasInvalidItems}
             endIcon={<ShoppingCartCheckout />}
             fullWidth
             href={checkoutHref}
