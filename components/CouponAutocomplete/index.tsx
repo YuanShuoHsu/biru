@@ -321,7 +321,7 @@ const CouponAutocomplete = ({
                     }),
                   validThrough &&
                     tOrder("checkout.coupon.validUntil", {
-                      date: format.dateTime(new Date(validThrough), "short"),
+                      date: format.dateTime(new Date(validThrough), "dateTime"),
                     }),
                 ]
                   .filter(Boolean)
