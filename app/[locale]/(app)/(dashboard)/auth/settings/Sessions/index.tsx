@@ -39,7 +39,10 @@ const StyledAlert = styled(Alert)({
   },
 });
 
-export const sessionsKey = "sessions";
+const sessionsKey = "sessions";
+
+export const isSessionsKey = (key: unknown) =>
+  Array.isArray(key) && key[0] === sessionsKey;
 
 export type UserSession = NonNullable<
   Awaited<ReturnType<typeof authClient.listSessions>>["data"]
@@ -53,7 +56,7 @@ const Sessions = () => {
     error,
     mutate,
   } = useSWR<UserSession[], FetchError>(
-    session ? sessionsKey : null,
+    session ? [sessionsKey, session.user.id] : null,
     async () => {
       const { data, error } = await authClient.listSessions();
       if (error) throw toFetchError(error);
