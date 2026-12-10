@@ -78,7 +78,13 @@ const ItemRowStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+const AmountTypography = styled(Typography)({
+  flexShrink: 0,
+});
+
 const ActionsStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  justifyContent: "flex-end",
   gap: theme.spacing(1),
 }));
 
@@ -252,12 +258,12 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                       {getOrderItemName(item)} {tCommon("multiply")}{" "}
                       {item.orderQuantity}
                     </Typography>
-                    <Typography variant="body2">
+                    <AmountTypography variant="body2">
                       {formatMoney(
                         Number(item.unitPrice) * item.orderQuantity,
                         currency,
                       )}
-                    </Typography>
+                    </AmountTypography>
                   </ItemRowStack>
                 ))}
                 {discount > 0 && (
@@ -268,9 +274,9 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                         ? `${tCommon("parenthesisOpen")}${order.discountCode}${tCommon("parenthesisClose")}`
                         : ""}
                     </Typography>
-                    <Typography color="primary" variant="body2">
+                    <AmountTypography color="primary" variant="body2">
                       -{formatMoney(discount, currency)}
-                    </Typography>
+                    </AmountTypography>
                   </ItemRowStack>
                 )}
                 {order.invoice?.invoiceNumber && (

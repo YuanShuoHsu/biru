@@ -123,8 +123,9 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                         subheader={[
                           item.applicableOrganizationNames?.length &&
                             tAuth("coupons.limitedToStores", {
-                              stores: item.applicableOrganizationNames.join(
-                                tCommon("delimiter"),
+                              stores: format.list(
+                                item.applicableOrganizationNames,
+                                { type: "unit" },
                               ),
                             }),
                           "source" in item &&
@@ -138,13 +139,13 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             }),
                           upcomingFrom &&
                             tAuth("coupons.validFrom", {
-                              date: format.dateTime(upcomingFrom, "short"),
+                              date: format.dateTime(upcomingFrom, "dateTime"),
                             }),
                           coupon.validThrough &&
                             tAuth("coupons.validUntil", {
                               date: format.dateTime(
                                 new Date(coupon.validThrough),
-                                "short",
+                                "dateTime",
                               ),
                             }),
                         ]

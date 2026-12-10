@@ -203,7 +203,7 @@ const Store = ({ points }: StoreProps) => {
                   tAuth("points.validUntil", {
                     date: format.dateTime(
                       new Date(coupon.validThrough),
-                      "date",
+                      "dateTime",
                     ),
                   }),
               ]
