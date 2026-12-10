@@ -112,6 +112,10 @@
       },
       "dislike": "良くない",
       "editableUntil": "{date} まで編集できます",
+      "google": {
+        "action": "Google でレビューを書く",
+        "description": "Google でもご感想をお聞かせいただけるとうれしいです"
+      },
       "like": "良い",
       "locked": "編集できる期間を過ぎました",
       "rating": {

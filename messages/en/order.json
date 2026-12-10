@@ -112,6 +112,10 @@
       },
       "dislike": "Dislike",
       "editableUntil": "You can edit this until {date}",
+      "google": {
+        "action": "Leave a review on Google",
+        "description": "You're also welcome to share your experience on Google so more people can find us"
+      },
       "like": "Like",
       "locked": "This feedback can no longer be edited",
       "rating": {

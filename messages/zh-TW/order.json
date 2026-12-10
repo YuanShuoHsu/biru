@@ -112,6 +112,10 @@
       },
       "dislike": "不喜歡",
       "editableUntil": "可於 {date} 前修改",
+      "google": {
+        "action": "到 Google 留下評論",
+        "description": "也歡迎到 Google 分享您的體驗，讓更多人認識我們"
+      },
       "like": "喜歡",
       "locked": "回饋已超過可修改期限",
       "rating": {
