@@ -8,6 +8,7 @@ import { sharedCartKey } from "@/hooks/useSharedCart";
 
 import type { RouteParams } from "@/types/routeParams";
 import type {
+  AddSharedCartItemsDto,
   SharedCartResponse,
   UpdateSharedCartItemDto,
 } from "@/types/sharedCarts";
@@ -18,7 +19,7 @@ import { sendRequest } from "@/utils/fetcher";
 type SharedCartActionArgs = [
   method: "DELETE" | "POST" | "PUT",
   path: string,
-  arg?: UpdateSharedCartItemDto,
+  arg?: AddSharedCartItemsDto | UpdateSharedCartItemDto,
 ];
 
 export const useSharedCartAction = () => {
@@ -33,11 +34,13 @@ export const useSharedCartAction = () => {
 
     try {
       const sharedCart = await sendRequest<
-        SharedCartResponse,
-        UpdateSharedCartItemDto
+        SharedCartResponse | null,
+        AddSharedCartItemsDto | UpdateSharedCartItemDto
       >({ method })(`${key}/${path}`, { arg });
 
-      await mutate(key, sharedCart, { revalidate: false });
+      await (sharedCart
+        ? mutate(key, sharedCart, { revalidate: false })
+        : mutate(key));
     } catch (error) {
       void mutate(key);
 

@@ -23,6 +23,7 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 const StyledContainer = styled(Container)(({ theme }) => ({
   position: "sticky",
@@ -71,6 +72,9 @@ const OrderBottomBar = () => {
   const { cartCurrency, cartTotalAmount } = useCartTotals();
   const hasInvalidItems = useCartHasInvalidItems();
 
+  const joinedSharedCart = useJoinedSharedCart();
+  const canCheckout = !joinedSharedCart && !hasInvalidItems;
+
   const formatMoney = useFormatMoney();
 
   const pathname = usePathname();
@@ -84,15 +88,30 @@ const OrderBottomBar = () => {
   const tOrder = useTranslations("order");
 
   return (
-    <Fade in={!isCartEmpty} unmountOnExit>
+    <Fade in={!!joinedSharedCart || !isCartEmpty} unmountOnExit>
       <StyledContainer disableGutters maxWidth="sm">
         <StyledButton href={cartHref} variant="outlined">
           <StyledStack direction="row">
-            <Badge badgeContent={cartTotalQuantity} color="secondary">
+            <Badge
+              badgeContent={
+                joinedSharedCart
+                  ? joinedSharedCart.items.reduce(
+                      (sum, { quantity }) => sum + quantity,
+                      0,
+                    )
+                  : cartTotalQuantity
+              }
+              color="secondary"
+            >
               <ShoppingCart />
             </Badge>
             <StyledTypography variant="subtitle1">
-              {formatMoney(cartTotalAmount, cartCurrency)}
+              {joinedSharedCart
+                ? formatMoney(
+                    Number(joinedSharedCart.subtotal),
+                    joinedSharedCart.priceCurrency,
+                  )
+                : formatMoney(cartTotalAmount, cartCurrency)}
             </StyledTypography>
           </StyledStack>
           <Chip
@@ -102,8 +121,8 @@ const OrderBottomBar = () => {
           />
         </StyledButton>
         <StyledButton
-          disabled={hasInvalidItems}
-          href={hasInvalidItems ? undefined : checkoutHref}
+          disabled={!canCheckout}
+          href={canCheckout ? checkoutHref : undefined}
           variant="contained"
         >
           <StyledChip label={tOrder("cart.next")} variant="outlined" />

@@ -13,3 +13,5 @@ export const SHARED_CART_ANIMAL_EMOJI: Record<
   penguin: "🐧",
   koala: "🐨",
 };
+
+export const SHARED_CART_ENTRY_ENABLED = false;
