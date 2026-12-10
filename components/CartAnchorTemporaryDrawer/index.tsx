@@ -138,12 +138,7 @@ const CartAnchorTemporaryDrawer = () => {
         )}
         {!isCartPage && (
           <Button
-            disabled={
-              !isCheckoutPage &&
-              (joinedSharedCart
-                ? joinedSharedCart.items.length === 0
-                : isCartEmpty)
-            }
+            disabled={!isCheckoutPage && !joinedSharedCart && isCartEmpty}
             endIcon={isCheckoutPage ? undefined : <ShoppingCart />}
             fullWidth
             href={cartHref}

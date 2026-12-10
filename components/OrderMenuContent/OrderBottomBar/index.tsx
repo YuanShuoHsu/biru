@@ -88,10 +88,7 @@ const OrderBottomBar = () => {
   const tOrder = useTranslations("order");
 
   return (
-    <Fade
-      in={joinedSharedCart ? joinedSharedCart.items.length > 0 : !isCartEmpty}
-      unmountOnExit
-    >
+    <Fade in={!!joinedSharedCart || !isCartEmpty} unmountOnExit>
       <StyledContainer disableGutters maxWidth="sm">
         <StyledButton href={cartHref} variant="outlined">
           <StyledStack direction="row">
