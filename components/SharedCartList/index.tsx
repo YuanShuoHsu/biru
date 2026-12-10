@@ -52,6 +52,10 @@ const StyledBox = styled(Box)({
   flex: 1,
 });
 
+const StyledListItemText = styled(ListItemText)({
+  wordBreak: "break-word",
+});
+
 const StyledTypography = styled(Typography)<TypographyProps>(({ theme }) => ({
   padding: theme.spacing(0, 2, 2),
 }));
@@ -170,7 +174,7 @@ const SharedCartList = ({
                       nickname={nickname}
                     />
                   </ListItemAvatar>
-                  <ListItemText
+                  <StyledListItemText
                     primary={nickname}
                     secondary={isMe && tOrder("sharedCart.participants.me")}
                   />
