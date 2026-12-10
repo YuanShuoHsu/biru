@@ -336,6 +336,7 @@
       "penguin": "企鹅",
       "koala": "考拉"
     },
+    "cancelRequest": "取消加入请求",
     "code": {
       "current": "单号 {code}",
       "hint": "请向单内的人索取 4 位单号",
@@ -353,11 +354,16 @@
       "success": "已发送加入请求，请等待单内的人允许",
       "title": "加入共享点餐"
     },
+    "leave": {
+      "confirm": "要离开共享点餐吗？你点的品项会一并删除。",
+      "title": "离开共享点餐"
+    },
     "nickname": {
       "anonymousHint": "未填写时为“匿名＋动物”",
       "label": "昵称",
       "memberHint": "未填写时使用会员名字"
     },
+    "outgoingRequest": "已发送另一张共享点餐的加入请求，对方允许后会离开当前这张",
     "participants": {
       "empty": "尚未点餐",
       "me": "你",

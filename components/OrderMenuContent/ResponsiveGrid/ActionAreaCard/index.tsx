@@ -27,6 +27,7 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useSharedCartContext } from "@/providers/shared-cart-provider";
 import { useViewStore } from "@/providers/view-store-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
@@ -176,6 +177,7 @@ const ActionAreaCard = ({
     state.getCartItemTotalQuantity(menuItem.id, null),
   );
   const { setDialog } = useDialogStore((state) => state);
+  const { sharedCart } = useSharedCartContext();
   const { getPurchasedToday, isMember } = usePurchasedToday();
   const { view } = useViewStore((state) => state);
 
@@ -225,6 +227,7 @@ const ActionAreaCard = ({
       confirmText: tDialog("addToCart"),
       content: (
         <CardDialogContent
+          addToSharedCart={sharedCart?.me.status === "active"}
           frequentItem={frequentItem}
           isLatest={isLatest}
           isTopSold={isTopSold}

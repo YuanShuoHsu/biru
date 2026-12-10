@@ -336,6 +336,7 @@
       "penguin": "Penguin",
       "koala": "Koala"
     },
+    "cancelRequest": "Cancel request",
     "code": {
       "current": "Code: {code}",
       "hint": "Ask someone in the group for the 4-digit code",
@@ -353,11 +354,16 @@
       "success": "Request sent. Wait for someone in the group to let you in",
       "title": "Join a group order"
     },
+    "leave": {
+      "confirm": "Leave the group order? Your items will be deleted.",
+      "title": "Leave group order"
+    },
     "nickname": {
       "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
       "label": "Nickname",
       "memberHint": "Leave blank to use your member name"
     },
+    "outgoingRequest": "You asked to join another group order. You'll leave this one once they let you in",
     "participants": {
       "empty": "Nothing ordered yet",
       "me": "You",
