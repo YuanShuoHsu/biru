@@ -110,7 +110,7 @@ interface SharedCartItemRowProps {
 }
 
 const SharedCartItemRow = ({ item, priceCurrency }: SharedCartItemRowProps) => {
-  const { amount, id, menuItemId, quantity } = item;
+  const { amount, id, menuItemId, quantity, unavailable } = item;
 
   const { menu } = useMenuStore((state) => state);
 
@@ -161,7 +161,10 @@ const SharedCartItemRow = ({ item, priceCurrency }: SharedCartItemRowProps) => {
     <StyledListItem disablePadding>
       <SoldOutOverlay
         active={amount === null}
-        message={tCommon(menuItem ? "unavailable" : "discontinued")}
+        message={
+          unavailable?.message ??
+          tCommon(menuItem ? "unavailable" : "discontinued")
+        }
         onClick={handleDelete}
         square
       >
