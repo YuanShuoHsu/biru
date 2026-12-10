@@ -502,6 +502,7 @@ const OrderModeOrganizationSlugComplete = ({
           {order.orderStatus === "OrderDelivered" && (
             <Review
               accessToken={accessToken}
+              googleReviewUrl={organization.googleReviewUrl}
               initialReview={review}
               order={order}
               organizationSlug={organizationSlug}
