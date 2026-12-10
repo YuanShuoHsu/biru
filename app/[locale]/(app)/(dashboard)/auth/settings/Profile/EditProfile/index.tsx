@@ -120,7 +120,7 @@ const EditProfile = () => {
         firstName,
         name,
         bio,
-        ...(birthDateValue && { birthDate: new Date(birthDateValue) }),
+        birthDate: birthDateValue ? new Date(birthDateValue) : null,
         phoneNumber: telephoneValue
           ? parsePhoneNumberWithError(
               telephoneValue,

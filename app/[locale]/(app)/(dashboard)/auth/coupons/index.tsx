@@ -21,6 +21,7 @@ import { styled } from "@mui/material/styles";
 
 import type { MyClaimableCoupon, MyCoupon } from "@/types/coupons";
 
+import { couponValidUntil } from "@/utils/couponValidity";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -103,6 +104,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                 )}
                 {items.map((item) => {
                   const coupon = "coupon" in item ? item.coupon : item;
+                  const validUntil = couponValidUntil(
+                    coupon.validThrough,
+                    "expiresAt" in item ? item.expiresAt : null,
+                  );
                   const upcomingFrom =
                     coupon.validFrom && new Date(coupon.validFrom) > new Date()
                       ? new Date(coupon.validFrom)
@@ -141,12 +146,9 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             tAuth("coupons.validFrom", {
                               date: format.dateTime(upcomingFrom, "dateTime"),
                             }),
-                          coupon.validThrough &&
+                          validUntil &&
                             tAuth("coupons.validUntil", {
-                              date: format.dateTime(
-                                new Date(coupon.validThrough),
-                                "dateTime",
-                              ),
+                              date: format.dateTime(validUntil, "dateTime"),
                             }),
                         ]
                           .filter(Boolean)

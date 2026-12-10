@@ -5,16 +5,19 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
 import CartAccordion from "@/components/CartAccordion";
+import SharedCartActions from "@/components/SharedCartActions";
+import SharedCartList from "@/components/SharedCartList";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 
 import { useRouter } from "@/i18n/navigation";
 
 import { MenuBook, ShoppingCartCheckout } from "@mui/icons-material";
-import { Button, Stack } from "@mui/material";
+import { Alert, Button, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 const StyledStack = styled(Stack)({
   justifyContent: "space-between",
@@ -24,6 +27,8 @@ const OrderModeOrganizationSlugCart = () => {
   const hasInvalidItems = useCartHasInvalidItems();
 
   const { isCartEmpty } = useCartStore((state) => state);
+
+  const joinedSharedCart = useJoinedSharedCart();
 
   const { mode, organizationSlug } = useParams<{
     mode: string;
@@ -43,7 +48,17 @@ const OrderModeOrganizationSlugCart = () => {
 
   return (
     <>
-      <CartAccordion coupon={null} defaultExpanded />
+      <SharedCartActions />
+      {joinedSharedCart ? (
+        <>
+          <SharedCartList sharedCart={joinedSharedCart} />
+          <Alert severity="info">
+            {tOrder("sharedCart.checkoutUnavailable")}
+          </Alert>
+        </>
+      ) : (
+        <CartAccordion coupon={null} defaultExpanded />
+      )}
       <StyledStack direction="row">
         <Button
           loading={isBackPending}
@@ -59,7 +74,7 @@ const OrderModeOrganizationSlugCart = () => {
           {tOrder("cart.back")}
         </Button>
         <Button
-          disabled={isCartEmpty || hasInvalidItems}
+          disabled={!!joinedSharedCart || isCartEmpty || hasInvalidItems}
           endIcon={<ShoppingCartCheckout />}
           loading={isNextPending}
           loadingPosition="end"
