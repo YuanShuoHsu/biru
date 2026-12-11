@@ -231,6 +231,19 @@ const OrderModeOrganizationSlugComplete = ({
     };
   }, [accessToken, isConnected, mutate, orderId]);
 
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+
+      setIsPaying(false);
+      mutate();
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, [mutate]);
+
   useOrderReadyAlert(
     order
       ? {
