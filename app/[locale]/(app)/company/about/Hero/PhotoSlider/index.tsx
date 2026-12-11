@@ -74,7 +74,11 @@ const PhotoSlider = ({ storePhotos }: PhotoSliderProps) => {
   return (
     <MaskBox>
       <Carousel
-        autoplay={{ delay: 0, disableOnInteraction: false }}
+        autoplay={{
+          delay: 0,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
         breakpoints={{
           0: { slidesPerView: 1, spaceBetween: 8 },
           600: { slidesPerView: 2, spaceBetween: 12 },
