@@ -64,7 +64,8 @@ const Carousel = ({
 
   return (
     <StyledSwiper
-      autoplay={prefersReducedMotion ? false : autoplay}
+      autoplay={!prefersReducedMotion && autoplay}
+      key={String(prefersReducedMotion)}
       freeMode={{
         sticky: true,
       }}
