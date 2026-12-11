@@ -30,10 +30,12 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface SharedCartRequestRowProps {
+  locked: boolean;
   request: SharedCartRequest;
 }
 
 const SharedCartRequestRow = ({
+  locked,
   request: { avatar, id, image, nickname },
 }: SharedCartRequestRowProps) => {
   const { runAction } = useSharedCartAction();
@@ -59,7 +61,7 @@ const SharedCartRequestRow = ({
           {tOrder("sharedCart.requests.reject")}
         </Button>
         <Button
-          disabled={isPending}
+          disabled={isPending || locked}
           onClick={() =>
             startTransition(() => runAction("POST", `requests/${id}/approve`))
           }

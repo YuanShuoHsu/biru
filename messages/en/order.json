@@ -337,7 +337,7 @@
       "koala": "Koala"
     },
     "cancelRequest": "Cancel request",
-    "checkoutUnavailable": "Group order checkout is coming soon. To check out with your own cart, leave the group order first",
+    "checkoutLocked": "{nickname} is checking out. Items can't be changed and no one else can check out until they finish or go back to the cart",
     "code": {
       "current": "Code: {code}",
       "hint": "Ask someone in the group for the 4-digit code",

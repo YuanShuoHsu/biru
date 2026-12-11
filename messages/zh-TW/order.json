@@ -337,7 +337,7 @@
       "koala": "無尾熊"
     },
     "cancelRequest": "取消加入請求",
-    "checkoutUnavailable": "共享點餐的結帳即將開放；要用個人購物車結帳，請先離開共享點餐",
+    "checkoutLocked": "{nickname} 正在結帳，結帳完成或返回購物車前不能修改品項或前往結帳",
     "code": {
       "current": "單號 {code}",
       "hint": "請向單內的人索取 4 碼單號",

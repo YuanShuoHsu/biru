@@ -31,10 +31,13 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import type { ValidateCouponResponse } from "@/types/coupons";
 import type {
   SharedCartParticipant,
   SharedCartResponse,
 } from "@/types/sharedCarts";
+
+import { getCheckoutHolder } from "@/utils/sharedCarts";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
@@ -42,6 +45,16 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 
 const LabelTypography = styled(Typography)<TypographyProps>({
   flex: 1,
+});
+
+const AmountStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const OriginalPriceTypography = styled(Typography)({
+  fontWeight: "bold",
+  textDecoration: "line-through",
 });
 
 const AmountTypography = styled(Typography)<TypographyProps>({
@@ -61,20 +74,14 @@ const StyledTypography = styled(Typography)<TypographyProps>(({ theme }) => ({
 }));
 
 interface SharedCartListProps {
+  coupon?: ValidateCouponResponse | null;
   sharedCart: SharedCartResponse;
 }
 
-const SharedCartList = ({
-  sharedCart: {
-    code,
-    items,
-    me,
-    participants,
-    priceCurrency,
-    requests,
-    subtotal,
-  },
-}: SharedCartListProps) => {
+const SharedCartList = ({ coupon, sharedCart }: SharedCartListProps) => {
+  const { code, items, me, participants, priceCurrency, requests, subtotal } =
+    sharedCart;
+
   const { setDialog } = useDialogStore((state) => state);
 
   const formatMoney = useFormatMoney();
@@ -86,6 +93,9 @@ const SharedCartList = ({
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
+
+  const checkoutHolder = getCheckoutHolder(sharedCart);
+  const isLocked = !!checkoutHolder && !checkoutHolder.isMe;
 
   if (me.status === "pending")
     return <Alert severity="info">{tOrder("sharedCart.join.success")}</Alert>;
@@ -115,6 +125,13 @@ const SharedCartList = ({
           {tOrder("sharedCart.codeChanged", { code: code ?? "" })}
         </Alert>
       )}
+      {isLocked && (
+        <Alert severity="warning">
+          {tOrder("sharedCart.checkoutLocked", {
+            nickname: checkoutHolder.nickname,
+          })}
+        </Alert>
+      )}
       {requests.length > 0 && (
         <List
           disablePadding
@@ -125,7 +142,11 @@ const SharedCartList = ({
           }
         >
           {requests.map((request) => (
-            <SharedCartRequestRow key={request.id} request={request} />
+            <SharedCartRequestRow
+              key={request.id}
+              locked={isLocked}
+              request={request}
+            />
           ))}
         </List>
       )}
@@ -135,11 +156,18 @@ const SharedCartList = ({
         summary={
           <>
             <LabelTypography component="span" variant="subtitle1">
-              {tCommon("subtotal")}
+              {tCommon(coupon ? "total" : "subtotal")}
             </LabelTypography>
-            <AmountTypography color="primary" component="span" variant="h6">
-              {formatMoney(Number(subtotal), priceCurrency)}
-            </AmountTypography>
+            <AmountStack direction="row">
+              {coupon && (
+                <OriginalPriceTypography color="textDisabled" variant="caption">
+                  {formatMoney(Number(subtotal), priceCurrency)}
+                </OriginalPriceTypography>
+              )}
+              <AmountTypography color="primary" component="span" variant="h6">
+                {formatMoney(Number(coupon?.total ?? subtotal), priceCurrency)}
+              </AmountTypography>
+            </AmountStack>
             <StyledBox />
           </>
         }
@@ -159,6 +187,7 @@ const SharedCartList = ({
                     !isMe && (
                       <IconButton
                         aria-label={tOrder("sharedCart.participants.remove")}
+                        disabled={isLocked}
                         edge="end"
                         onClick={handleRemove(participant)}
                       >
@@ -189,6 +218,7 @@ const SharedCartList = ({
                       {itemIndex > 0 && <Divider component="li" />}
                       <SharedCartItemRow
                         item={item}
+                        locked={isLocked}
                         priceCurrency={priceCurrency}
                       />
                     </Fragment>

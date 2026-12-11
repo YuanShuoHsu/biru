@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
+import { useSnackbar } from "notistack";
 import { useTransition } from "react";
 
 import CartAccordion from "@/components/CartAccordion";
@@ -9,15 +10,19 @@ import SharedCartActions from "@/components/SharedCartActions";
 import SharedCartList from "@/components/SharedCartList";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
+import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { useRouter } from "@/i18n/navigation";
 
 import { MenuBook, ShoppingCartCheckout } from "@mui/icons-material";
-import { Alert, Button, Stack } from "@mui/material";
+import { Button, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
+
+import { getErrorMessage } from "@/utils/errors";
+import { canCheckOutSharedCart } from "@/utils/sharedCarts";
 
 const StyledStack = styled(Stack)({
   justifyContent: "space-between",
@@ -29,6 +34,10 @@ const OrderModeOrganizationSlugCart = () => {
   const { isCartEmpty } = useCartStore((state) => state);
 
   const joinedSharedCart = useJoinedSharedCart();
+
+  const { sendAction } = useSharedCartAction();
+
+  const { enqueueSnackbar } = useSnackbar();
 
   const { mode, organizationSlug } = useParams<{
     mode: string;
@@ -50,12 +59,7 @@ const OrderModeOrganizationSlugCart = () => {
     <>
       <SharedCartActions />
       {joinedSharedCart ? (
-        <>
-          <SharedCartList sharedCart={joinedSharedCart} />
-          <Alert severity="info">
-            {tOrder("sharedCart.checkoutUnavailable")}
-          </Alert>
-        </>
+        <SharedCartList sharedCart={joinedSharedCart} />
       ) : (
         <CartAccordion coupon={null} defaultExpanded />
       )}
@@ -74,16 +78,32 @@ const OrderModeOrganizationSlugCart = () => {
           {tOrder("cart.back")}
         </Button>
         <Button
-          disabled={!!joinedSharedCart || isCartEmpty || hasInvalidItems}
+          disabled={
+            joinedSharedCart
+              ? !canCheckOutSharedCart(joinedSharedCart)
+              : isCartEmpty || hasInvalidItems
+          }
           endIcon={<ShoppingCartCheckout />}
           loading={isNextPending}
           loadingPosition="end"
           onClick={() =>
-            startNextTransition(() =>
-              router.push(
-                `/order/${mode}/${organizationSlug}/checkout${query}`,
-              ),
-            )
+            startNextTransition(async () => {
+              if (joinedSharedCart) {
+                try {
+                  await sendAction("POST", "checkout");
+                } catch (error) {
+                  enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+                  return;
+                }
+              }
+
+              startNextTransition(() =>
+                router.push(
+                  `/order/${mode}/${organizationSlug}/checkout${query}`,
+                ),
+              );
+            })
           }
           variant="contained"
         >
