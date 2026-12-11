@@ -34,6 +34,8 @@ import { orderBoardStatusValues } from "@/types/api";
 import type { OrderBoardItem } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
+const POLL_INTERVAL_MS = 15_000;
+
 const StyledContainerGrid = styled(Grid)(({ theme }) => ({
   flex: 1,
   minHeight: 0,
@@ -122,14 +124,18 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
 
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: items = initialItems, mutate } = useSWR<OrderBoardItem[]>(
     `/api/organizations/${organization.slug}/orders/board`,
-    { fallbackData: initialItems, revalidateOnMount: false },
+    {
+      fallbackData: initialItems,
+      revalidateOnMount: false,
+      refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+    },
   );
 
   useOrderReadyAlert(items.find((item) => item.orderId === orderId) ?? null);
-
-  const { isConnected } = useSocketConnection(menuSocket);
 
   useEffect(() => {
     if (!isConnected) return;

@@ -125,6 +125,8 @@ const STATUS_ICON = {
   success: StyledCheckCircleOutline,
 } as const;
 
+const POLL_INTERVAL_MS = 15_000;
+
 const SUCCESS_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderDelivered",
   "OrderPickupAvailable",
@@ -200,15 +202,19 @@ const OrderModeOrganizationSlugComplete = ({
   menuSearchParams.delete("accessToken");
   const menuQuery = menuSearchParams.size ? `?${menuSearchParams}` : "";
 
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: order = initialOrder, mutate } =
     useSWR<OrderReceiptResponse | null>(
       orderId
         ? `/api/organizations/${organizationSlug}/orders/${orderId}${accessToken ? `?${new URLSearchParams({ accessToken })}` : ""}`
         : null,
-      { fallbackData: initialOrder, revalidateOnMount: false },
+      {
+        fallbackData: initialOrder,
+        revalidateOnMount: false,
+        refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+      },
     );
-
-  const { isConnected } = useSocketConnection(menuSocket);
 
   useEffect(() => {
     if (!isConnected || !orderId) return;
