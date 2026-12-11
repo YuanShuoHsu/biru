@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 
@@ -40,15 +40,13 @@ const Danger = () => {
 
   const { handleLogoutDialog } = useLogout();
 
-  const locale = useLocale();
-
   const { enqueueSnackbar } = useSnackbar();
 
   const tAuth = useTranslations("auth");
 
   const handleDeleteConfirm = async () => {
     await authClient.deleteUser({
-      callbackURL: `${process.env.NEXT_PUBLIC_NEXT_URL}/${locale}/auth/sign-in`,
+      callbackURL: "/auth/sign-in",
       fetchOptions: {
         onRequest: () => setLoading(true),
         onError: ({ error: { message } }) => {
