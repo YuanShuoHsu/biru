@@ -337,6 +337,7 @@
       "koala": "考拉"
     },
     "cancelRequest": "取消加入请求",
+    "checkoutExpired": "结账锁定已失效，请回到购物车重新前往结账",
     "checkoutLocked": "{nickname} 正在结账，结账完成或返回购物车前不能修改品项或前往结账",
     "code": {
       "current": "单号 {code}",

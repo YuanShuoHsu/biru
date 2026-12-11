@@ -56,6 +56,7 @@ import {
   VolunteerActivism,
 } from "@mui/icons-material";
 import {
+  Alert,
   Button,
   Card,
   Divider,
@@ -110,7 +111,11 @@ import {
   hasPickupTimeOnDate,
   isPickupTime,
 } from "@/utils/pickup";
-import { canCheckOutSharedCart, toCartItem } from "@/utils/sharedCarts";
+import {
+  canCheckOutSharedCart,
+  getCheckoutHolder,
+  toCartItem,
+} from "@/utils/sharedCarts";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -187,11 +192,17 @@ const OrderModeOrganizationSlugCheckout = ({
   const orderKey = joinedSharedCart ? sharedCartOrderKey : checkoutKey;
 
   const { sendAction } = useSharedCartAction();
-  useSharedCartCheckoutLock(!!joinedSharedCart && !isRedirecting);
+  const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
+    joinedSharedCart,
+    !isRedirecting,
+  );
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const customerPaymentFormSchema = useCustomerPaymentFormSchema(organization);
+  const customerPaymentFormSchema = useCustomerPaymentFormSchema(
+    organization,
+    orderItems,
+  );
 
   const locale = useLocale();
 
@@ -287,8 +298,10 @@ const OrderModeOrganizationSlugCheckout = ({
 
   // 每次 render 重算會讓下方的區間掃描永遠無法快取，只在有機會過期的時機推進
   const [now, setNow] = useState(() => dayjs().tz(STORE_TIMEZONE));
-  const { pickupLeadMinutes, refreshPickupLeadMinutes } =
-    usePickupLeadMinutes(organization);
+  const { pickupLeadMinutes, refreshPickupLeadMinutes } = usePickupLeadMinutes(
+    organization,
+    orderItems,
+  );
   const handleRefreshNow = () => {
     setNow(dayjs().tz(STORE_TIMEZONE));
     refreshPickupLeadMinutes();
@@ -572,6 +585,13 @@ const OrderModeOrganizationSlugCheckout = ({
       <Card variant="outlined">
         {joinedSharedCart ? (
           <StyledCardContent>
+            {!isRedirecting &&
+              !isSharedCartCheckoutHolder &&
+              !getCheckoutHolder(joinedSharedCart) && (
+                <Alert severity="warning">
+                  {tOrder("sharedCart.checkoutExpired")}
+                </Alert>
+              )}
             <SharedCartList
               coupon={coupon || null}
               sharedCart={joinedSharedCart}
@@ -961,7 +981,8 @@ const OrderModeOrganizationSlugCheckout = ({
         <Button
           disabled={
             (joinedSharedCart
-              ? !canCheckOutSharedCart(joinedSharedCart)
+              ? !isSharedCartCheckoutHolder ||
+                !canCheckOutSharedCart(joinedSharedCart)
               : isCartEmpty || hasInvalidItems) || isCouponUnresolved
           }
           endIcon={<TaskAlt />}

@@ -337,6 +337,7 @@
       "koala": "코알라"
     },
     "cancelRequest": "요청 취소",
+    "checkoutExpired": "결제 잠금이 만료되었습니다. 장바구니로 돌아가 다시 결제를 진행해 주세요",
     "checkoutLocked": "{nickname} 님이 결제 중입니다. 결제를 마치거나 장바구니로 돌아갈 때까지 메뉴를 변경하거나 결제할 수 없습니다",
     "code": {
       "current": "번호: {code}",

@@ -337,6 +337,7 @@
       "koala": "無尾熊"
     },
     "cancelRequest": "取消加入請求",
+    "checkoutExpired": "結帳鎖定已失效，請回到購物車重新前往結帳",
     "checkoutLocked": "{nickname} 正在結帳，結帳完成或返回購物車前不能修改品項或前往結帳",
     "code": {
       "current": "單號 {code}",
