@@ -120,7 +120,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 - `lib/auth-client.ts` 設定 better-auth client 與自訂的使用者欄位
 - auth 狀態在伺服器端透過 `AuthStoreProvider` 的 `initialSession` 初始化
-- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,orders,points,settings}`）的登入檢查
+- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,orders,points,settings}`）的登入檢查
 
 ### 主要工具位置（Key Utility Locations）
 
