@@ -41,7 +41,7 @@ import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useSession } from "@/hooks/useSession";
 
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import {
   Business,
@@ -251,7 +251,6 @@ const OrderModeOrganizationSlugCheckout = ({
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
   const isPickup = mode === ORDER_MODE.Pickup;
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const query = search ? `?${search}` : "";
@@ -510,7 +509,7 @@ const OrderModeOrganizationSlugCheckout = ({
       const completeSearchParams = new URLSearchParams(search);
       completeSearchParams.set("orderId", order.id);
       completeSearchParams.set("accessToken", order.accessToken);
-      completePath = `${pathname.replace("/checkout", "/complete")}?${completeSearchParams}`;
+      completePath = `/order/${mode}/${organizationSlug}/complete?${completeSearchParams}`;
 
       setIsRedirecting(true);
 
@@ -916,7 +915,7 @@ const OrderModeOrganizationSlugCheckout = ({
         <Button
           disabled={isSubmitting || isRedirecting}
           onClick={() =>
-            router.push(`${pathname.replace("/checkout", "/cart")}${query}`)
+            router.push(`/order/${mode}/${organizationSlug}/cart${query}`)
           }
           startIcon={<ShoppingCart />}
           variant="outlined"

@@ -1,11 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import {
+  useParams,
+  useSearchParams,
+  useSelectedLayoutSegments,
+} from "next/navigation";
 
 import CartItemList from "@/components/CartItemList";
-
-import { usePathname } from "@/i18n/navigation";
 
 import {
   MenuBook,
@@ -31,6 +33,8 @@ import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartTotals from "@/hooks/useCartTotals";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+
+import type { RouteParams } from "@/types/routeParams";
 
 import { useToggleDrawer } from "@/utils/drawer";
 
@@ -82,7 +86,9 @@ const CartAnchorTemporaryDrawer = () => {
 
   const formatMoney = useFormatMoney();
 
-  const pathname = usePathname();
+  const { mode, organizationSlug } =
+    useParams<RouteParams<"mode" | "organizationSlug">>();
+  const step = useSelectedLayoutSegments().at(-1);
 
   const searchParams = useSearchParams();
   const orderSearchParams = new URLSearchParams(searchParams);
@@ -93,17 +99,10 @@ const CartAnchorTemporaryDrawer = () => {
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
-  const isCheckoutPage = pathname.endsWith("/checkout");
-  const isCartPage = pathname.endsWith("/cart");
-  const isCompletePage = pathname.endsWith("/complete");
+  const isCheckoutPage = step === "checkout";
+  const isCartPage = step === "cart";
 
-  const basePath = isCheckoutPage
-    ? pathname.slice(0, -"/checkout".length)
-    : isCartPage
-      ? pathname.slice(0, -"/cart".length)
-      : isCompletePage
-        ? pathname.slice(0, -"/complete".length)
-        : pathname;
+  const basePath = `/order/${mode}/${organizationSlug}`;
   const menuHref = `${basePath}${query}`;
   const cartHref = `${basePath}/cart${query}`;
   const checkoutHref = `${basePath}/checkout${query}`;
