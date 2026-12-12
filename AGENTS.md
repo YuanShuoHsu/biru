@@ -53,7 +53,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - `NEXT_PUBLIC_SENTRY_ENVIRONMENT` – Sentry 的 `environment` 標籤（例如 `production`、`stage`）
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` – Web Push 的 VAPID 公鑰，與 biru-api 同名變數相同；未設定代表瀏覽器永遠不會訂閱推播（`utils/alerts.ts`）
 
-瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過這兩者的瀏覽器請求必須做同樣的事。session 與 site cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它們設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite 點餐 QR URL、候位 QR `/api/organizations/:organizationSlug/waitlist/qr`（印出來的 QR code，其相對導向必須落在本 app）與 `/api/images/*`（API 回傳的相對圖片 URL）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成本 app 的 `redirectTo` query 時（註冊、驗證與重設密碼信）才傳相對路徑。
+瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過這兩者的瀏覽器請求必須做同樣的事。session 與 site cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它們設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite 點餐 QR URL、候位 QR `/api/organizations/:organizationSlug/waitlist/qr`（印出來的 QR code，其相對導向必須落在本 app）與 `/api/images/*`（API 回傳的相對圖片 URL）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成本 app 的 `redirectTo` query 時（註冊、驗證、重設密碼與刪除帳號信）才傳相對路徑。
 
 ## 架構（Architecture）
 
