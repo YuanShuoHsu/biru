@@ -5,6 +5,7 @@ import { Swiper, SwiperSlide, type SwiperProps } from "swiper/react";
 import NavigationButton from "./NavigationButton";
 
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
+import { useMediaQuery } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import "swiper/css";
@@ -49,42 +50,53 @@ const StyledSwiperSlide = styled(SwiperSlide)({
 });
 
 const Carousel = ({
+  autoplay,
   children,
   modules = [],
   navigation = false,
   ...props
-}: SwiperProps) => (
-  <StyledSwiper
-    freeMode={{
-      sticky: true,
-    }}
-    grabCursor={true}
-    keyboard={{
-      enabled: true,
-    }}
-    modules={[FreeMode, Keyboard, Pagination, ...modules]}
-    navigation={
-      navigation && {
-        nextEl: ".custom-swiper-button-next",
-        prevEl: ".custom-swiper-button-prev",
+}: SwiperProps) => {
+  // https://mui.com/material-ui/react-use-media-query/#client-side-only-rendering
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    { noSsr: true },
+  );
+
+  return (
+    <StyledSwiper
+      autoplay={!prefersReducedMotion && autoplay}
+      key={String(prefersReducedMotion)}
+      freeMode={{
+        sticky: true,
+      }}
+      grabCursor={true}
+      keyboard={{
+        enabled: true,
+      }}
+      modules={[FreeMode, Keyboard, Pagination, ...modules]}
+      navigation={
+        navigation && {
+          nextEl: ".custom-swiper-button-next",
+          prevEl: ".custom-swiper-button-prev",
+        }
       }
-    }
-    pagination={{
-      clickable: true,
-    }}
-    touchEventsTarget="container"
-    {...props}
-  >
-    {Children.map(children, (child) => (
-      <StyledSwiperSlide>{child}</StyledSwiperSlide>
-    ))}
-    {navigation && (
-      <>
-        <NavigationButton direction="next" icon={ChevronRight} />
-        <NavigationButton direction="prev" icon={ChevronLeft} />
-      </>
-    )}
-  </StyledSwiper>
-);
+      pagination={{
+        clickable: true,
+      }}
+      touchEventsTarget="container"
+      {...props}
+    >
+      {Children.map(children, (child) => (
+        <StyledSwiperSlide>{child}</StyledSwiperSlide>
+      ))}
+      {navigation && (
+        <>
+          <NavigationButton direction="next" icon={ChevronRight} />
+          <NavigationButton direction="prev" icon={ChevronLeft} />
+        </>
+      )}
+    </StyledSwiper>
+  );
+};
 
 export default Carousel;
