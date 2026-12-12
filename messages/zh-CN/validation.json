@@ -89,6 +89,9 @@
     "maxLength": "昵称不能超过 {max} 个字。",
     "printable": "昵称不能包含换行或看不见的字符。"
   },
+  "passkeyName": {
+    "required": "通行密钥名称为必填。"
+  },
   "remark": {
     "maxLength": "备注不能超过 160 个字符。"
   },

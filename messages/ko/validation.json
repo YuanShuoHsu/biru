@@ -89,6 +89,9 @@
     "maxLength": "닉네임은 {max}자 이하로 입력해 주세요.",
     "printable": "닉네임에 줄바꿈이나 보이지 않는 문자는 사용할 수 없습니다."
   },
+  "passkeyName": {
+    "required": "패스키 이름은 필수입니다."
+  },
   "remark": {
     "maxLength": "메모는 160자를 초과할 수 없습니다."
   },
