@@ -1,9 +1,6 @@
 "use client";
 
-import dayjs from "dayjs";
-import timezonePlugin from "dayjs/plugin/timezone";
-import utc from "dayjs/plugin/utc";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
@@ -55,9 +52,6 @@ import type {
 import { alertUser, enableAlertSound } from "@/utils/alerts";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-
-dayjs.extend(utc);
-dayjs.extend(timezonePlugin);
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -126,6 +120,7 @@ const WaitlistTicket = ({
 
   const router = useRouter();
 
+  const format = useFormatter();
   const tWaitlist = useTranslations("waitlist");
 
   const ticketUrl = `/api/organizations/${organization.slug}/waitlist/tickets/${initialTicket.id}`;
@@ -315,9 +310,9 @@ const WaitlistTicket = ({
               <WaitlistStatTile
                 icon={AccessTime}
                 label={tWaitlist("ticket.stats.deadline")}
-                value={dayjs(ticket.holdUntil)
-                  .tz(STORE_TIMEZONE)
-                  .format("HH:mm")}
+                value={format.dateTime(new Date(ticket.holdUntil), "time", {
+                  timeZone: STORE_TIMEZONE,
+                })}
               />
               <WaitlistStatTile
                 icon={ticket.confirmedAt ? CheckCircleOutlined : HelpOutlined}
