@@ -76,7 +76,10 @@ const Passkeys = () => {
     code?: string;
     message?: string;
   }) => {
-    if (code === "ERROR_CEREMONY_ABORTED")
+    if (
+      code === "ERROR_CEREMONY_ABORTED" ||
+      code === "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY"
+    )
       return tAuth("settings.passkeys.addErrors.cancelled");
     if (code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED")
       return tAuth("settings.passkeys.addErrors.previouslyRegistered");

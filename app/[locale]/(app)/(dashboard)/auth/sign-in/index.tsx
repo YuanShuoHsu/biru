@@ -28,7 +28,7 @@ import { useRouter } from "@/i18n/navigation";
 
 import { authClient } from "@/lib/auth-client";
 
-import { Visibility, VisibilityOff } from "@mui/icons-material";
+import { Key, Visibility, VisibilityOff } from "@mui/icons-material";
 import {
   Button,
   Checkbox,
@@ -77,6 +77,7 @@ interface AuthSignInProps {
 
 const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
   const [showPassword, setShowPassword] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
 
   const forgotPasswordHref = getHref("/auth/forgot-password", {
     [query.redirectTo]: redirectTo,
@@ -118,6 +119,59 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
       Cookies.set(REMEMBER_ME, String(checked), { expires: 365 });
       onChange(checked);
     };
+
+  const completeSignIn = async (email: string) => {
+    const { data: session } = await authClient.getSession();
+    setSession(session);
+
+    enqueueSnackbar(tAuth("signIn.success", { email }), {
+      variant: "success",
+    });
+
+    router.replace(redirectTo || "/");
+  };
+
+  const passkeyErrorMessage = ({
+    code,
+    message,
+  }: {
+    code?: string;
+    message?: string;
+  }) => {
+    if (
+      code === "ERROR_CEREMONY_ABORTED" ||
+      code === "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY"
+    )
+      return tAuth("signIn.passkeyErrors.cancelled");
+    // 瀏覽器端的 WebAuthn 錯誤沒有經過後端翻譯
+    if (
+      !code ||
+      !message ||
+      code.startsWith("ERROR_") ||
+      code === "AUTH_CANCELLED" ||
+      code === "UNKNOWN_ERROR"
+    )
+      return tAuth("signIn.passkeyErrors.failed");
+
+    return message;
+  };
+
+  // https://better-auth.com/docs/plugins/passkey
+  const handlePasskeySignIn = async () => {
+    setPasskeyLoading(true);
+
+    const { data, error } = await authClient.signIn.passkey();
+
+    if (error) {
+      setPasskeyLoading(false);
+
+      enqueueSnackbar(passkeyErrorMessage(error), { variant: "error" });
+
+      return;
+    }
+
+    await completeSignIn(data.user.email);
+  };
 
   const onSubmit = handleSubmit(async (data: SignInForm) => {
     await authClient.signIn.email(
@@ -167,14 +221,7 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
             return;
           }
 
-          const { data: session } = await authClient.getSession();
-          setSession(session);
-
-          enqueueSnackbar(tAuth("signIn.success", { email: data.email }), {
-            variant: "success",
-          });
-
-          router.replace(redirectTo || "/");
+          await completeSignIn(data.email);
         },
       },
     );
@@ -191,6 +238,17 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
       />
       <StyledCardContent>
         <GoogleButton action="signIn" redirectTo={redirectTo} />
+        <Button
+          fullWidth
+          loading={passkeyLoading}
+          loadingPosition="end"
+          onClick={handlePasskeySignIn}
+          size="large"
+          startIcon={<Key />}
+          variant="outlined"
+        >
+          {tAuth("signIn.passkey")}
+        </Button>
         <Divider flexItem>{tAuth("or")}</Divider>
         <TextField
           autoComplete="email"
