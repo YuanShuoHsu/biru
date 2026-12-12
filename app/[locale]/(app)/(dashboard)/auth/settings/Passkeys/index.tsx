@@ -69,23 +69,53 @@ const Passkeys = () => {
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
 
+  const addErrorMessage = ({
+    code,
+    message,
+  }: {
+    code?: string;
+    message?: string;
+  }) => {
+    if (code === "ERROR_CEREMONY_ABORTED")
+      return tAuth("settings.passkeys.addErrors.cancelled");
+    if (code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED")
+      return tAuth("settings.passkeys.addErrors.previouslyRegistered");
+    // 瀏覽器端的 WebAuthn 錯誤沒有經過後端翻譯
+    if (
+      !code ||
+      !message ||
+      code.startsWith("ERROR_") ||
+      code === "UNKNOWN_ERROR"
+    )
+      return tAuth("settings.passkeys.addErrors.failed");
+
+    return message;
+  };
+
   const handleAdd = async () => {
     setAdding(true);
 
-    const { error } = await authClient.passkey.addPasskey({
-      name:
-        formatUserAgent(navigator.userAgent, tCommon("delimiter")) || undefined,
-    });
-
-    setAdding(false);
+    // name 會成為驗證器裡顯示的帳號名稱，所以建立時不帶，建立後再寫入裝置名稱
+    const { data, error } = await authClient.passkey.addPasskey();
 
     if (error) {
-      enqueueSnackbar(error.message, { variant: "error" });
+      setAdding(false);
+
+      enqueueSnackbar(addErrorMessage(error), { variant: "error" });
 
       return;
     }
 
+    const deviceName = formatUserAgent(
+      navigator.userAgent,
+      tCommon("delimiter"),
+    );
+    if (deviceName)
+      await authClient.passkey.updatePasskey({ id: data.id, name: deviceName });
+
     await mutate();
+
+    setAdding(false);
 
     enqueueSnackbar(tAuth("settings.passkeys.addSuccess"), {
       variant: "success",

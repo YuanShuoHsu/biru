@@ -90,7 +90,7 @@
     "printable": "暱稱不能包含換行或看不見的字元。"
   },
   "passkeyName": {
-    "required": "Passkey 名稱為必填。"
+    "required": "通行金鑰名稱為必填。"
   },
   "remark": {
     "maxLength": "備註不能超過 160 個字元。"
