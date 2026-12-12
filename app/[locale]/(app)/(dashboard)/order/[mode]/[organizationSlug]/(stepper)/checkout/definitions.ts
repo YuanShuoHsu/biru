@@ -34,6 +34,10 @@ import { getPickupLeadMinutes, getPickupWindow } from "@/utils/pickup";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
+// 綠界 B2B 發票的買受人名稱與地址上限，與 biru-api CreateOrderInvoiceDto 一致
+export const CUSTOMER_NAME_MAX_LENGTH = 60;
+export const CUSTOMER_ADDR_MAX_LENGTH = 100;
+
 export type InvoiceType = (typeof createOrderInvoiceDtoTypeValues)[number];
 export type CarrierType =
   | (typeof createOrderInvoiceDtoCarrierTypeValues)[number]
@@ -235,6 +239,16 @@ export const useCustomerPaymentFormSchema = (
               message: tValidation("customerAddr.required"),
               path: ["invoice", "customerAddr"],
             });
+          } else if (
+            data.invoice.customerAddr.length > CUSTOMER_ADDR_MAX_LENGTH
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              message: tValidation("customerAddr.maxLength", {
+                max: CUSTOMER_ADDR_MAX_LENGTH,
+              }),
+              path: ["invoice", "customerAddr"],
+            });
           }
           if (!data.invoice.customerIdentifier) {
             ctx.addIssue({
@@ -261,6 +275,16 @@ export const useCustomerPaymentFormSchema = (
             ctx.addIssue({
               code: "custom",
               message: tValidation("customerName.required"),
+              path: ["invoice", "customerName"],
+            });
+          } else if (
+            data.invoice.customerName.length > CUSTOMER_NAME_MAX_LENGTH
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              message: tValidation("customerName.maxLength", {
+                max: CUSTOMER_NAME_MAX_LENGTH,
+              }),
               path: ["invoice", "customerName"],
             });
           }

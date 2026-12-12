@@ -47,13 +47,15 @@
     "required": "現在のパスワードは必須です。"
   },
   "customerAddr": {
-    "required": "会社住所は必須です。"
+    "required": "会社住所は必須です。",
+    "maxLength": "会社住所は {max} 文字以内で入力してください。"
   },
   "customerIdentifier": {
     "required": "統一番号は必須です。"
   },
   "customerName": {
-    "required": "会社名は必須です。"
+    "required": "会社名は必須です。",
+    "maxLength": "会社名は {max} 文字以内で入力してください。"
   },
   "donateCode": {
     "invalid": "寄付コードが無効です。",

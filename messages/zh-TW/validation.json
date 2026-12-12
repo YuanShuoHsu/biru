@@ -47,13 +47,15 @@
     "required": "目前密碼為必填。"
   },
   "customerAddr": {
-    "required": "公司地址為必填。"
+    "required": "公司地址為必填。",
+    "maxLength": "公司地址不能超過 {max} 個字。"
   },
   "customerIdentifier": {
     "required": "統一編號為必填。"
   },
   "customerName": {
-    "required": "公司名稱為必填。"
+    "required": "公司名稱為必填。",
+    "maxLength": "公司名稱不能超過 {max} 個字。"
   },
   "donateCode": {
     "invalid": "捐贈碼格式無效。",
