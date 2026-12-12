@@ -78,8 +78,6 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
       return;
     }
 
-    await refreshSession();
-
     setDialog({
       confirmLoading: false,
       confirmText: tAuth("settings.twoFactor.backupCodes.done"),
@@ -92,6 +90,8 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
     enqueueSnackbar(tAuth("settings.twoFactor.enable.success"), {
       variant: "success",
     });
+
+    await refreshSession();
   });
 
   return (
@@ -100,11 +100,11 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
         {tAuth("settings.twoFactor.enable.scanDescription")}
       </DialogContentText>
       <SetupStack>
-        {/* https://github.com/zpao/qrcode.react#qrcodesvg */}
+        {/* https://github.com/zpao/qrcode.react/tree/v4.2.0#qrcodesvg */}
         <QRCodeSVG
           bgColor={theme.palette.common.white}
           fgColor={theme.palette.common.black}
-          marginSize={2}
+          marginSize={4}
           size={QR_CODE_SIZE}
           title={tAuth("settings.twoFactor.enable.qrCodeTitle")}
           value={totpURI}
