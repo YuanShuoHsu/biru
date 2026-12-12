@@ -5,12 +5,19 @@ import { useParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { QRCodeSVG } from "qrcode.react";
 
+import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
 import { joinedSharedCartOf, useSharedCartData } from "@/hooks/useSharedCart";
 
 import { ContentCopy } from "@mui/icons-material";
-import { Button, DialogContentText, Stack, TextField } from "@mui/material";
+import {
+  Button,
+  DialogContentText,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { styled, useTheme } from "@mui/material/styles";
 
 import type { RouteParams } from "@/types/routeParams";
@@ -26,8 +33,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 }));
 
 const SharedCartShare = () => {
-  const { mode, organizationSlug } =
-    useParams<RouteParams<"mode" | "organizationSlug">>();
+  const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
 
   const { data } = useSharedCartData();
 
@@ -37,11 +43,28 @@ const SharedCartShare = () => {
 
   const tOrder = useTranslations("order");
 
-  const code = joinedSharedCartOf(data)?.code;
-  if (!code) return null;
+  const sharedCart = joinedSharedCartOf(data);
+  if (!sharedCart?.code) return null;
+
+  const { code } = sharedCart;
+  const codeHeading = (
+    <Typography variant="h5">
+      {tOrder("sharedCart.code.current", { code })}
+    </Typography>
+  );
+
+  if (sharedCart.mode !== API_ORDER_MODE[ORDER_MODE.Pickup])
+    return (
+      <StyledStack>
+        {codeHeading}
+        <DialogContentText>
+          {tOrder("sharedCart.share.qrRequired")}
+        </DialogContentText>
+      </StyledStack>
+    );
 
   const link = getHref(
-    `${getSiteMeta().siteUrl}/order/${mode}/${organizationSlug}`,
+    `${getSiteMeta().siteUrl}/order/${ORDER_MODE.Pickup}/${organizationSlug}`,
     { [SHARED_CART_CODE_PARAM]: code },
   );
 
@@ -59,8 +82,9 @@ const SharedCartShare = () => {
 
   return (
     <StyledStack>
+      {codeHeading}
       <DialogContentText>
-        {tOrder("sharedCart.share.description", { code })}
+        {tOrder("sharedCart.share.description")}
       </DialogContentText>
       {/* https://github.com/zpao/qrcode.react/tree/v4.2.0#qrcodesvg */}
       <QRCodeSVG

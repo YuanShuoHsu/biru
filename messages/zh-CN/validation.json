@@ -87,7 +87,8 @@
   },
   "nickname": {
     "maxLength": "昵称不能超过 {max} 个字。",
-    "printable": "昵称不能包含换行或看不见的字符。"
+    "printable": "昵称不能包含换行或看不见的字符。",
+    "required": "请输入昵称。"
   },
   "remark": {
     "maxLength": "备注不能超过 160 个字符。"
@@ -124,6 +125,7 @@
   "servingTemperatureLevel": {
     "notSelected": "请选择您的{label}。"
   },
+  "sharedCartAvatar": "请选择头像。",
   "sharedCartCode": "请输入 4 位数字单号。",
   "sweetnessLevel": {
     "notSelected": "请选择您的甜度。"

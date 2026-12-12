@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useEffect, useRef, useTransition } from "react";
 
 import SharedCartShare from "@/components/SharedCartShare";
 
@@ -39,6 +39,8 @@ const SharedCartActions = () => {
 
   const [isCancelPending, startCancelTransition] = useTransition();
 
+  const linkHandled = useRef(false);
+
   const { data: loadedSharedCart } = useSharedCartData();
   const linkedCode = useSearchParams().get(SHARED_CART_CODE_PARAM);
 
@@ -46,7 +48,13 @@ const SharedCartActions = () => {
   const tOrder = useTranslations("order");
 
   useEffect(() => {
-    if (linkedCode === null || loadedSharedCart === undefined) return;
+    if (
+      linkedCode === null ||
+      loadedSharedCart === undefined ||
+      linkHandled.current
+    )
+      return;
+    linkHandled.current = true;
 
     const params = new URLSearchParams(window.location.search);
     params.delete(SHARED_CART_CODE_PARAM);

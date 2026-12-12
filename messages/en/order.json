@@ -386,9 +386,10 @@
     "share": {
       "copied": "Link copied",
       "copy": "Copy link",
-      "description": "Have friends scan the QR code or open the link to join with code {code}",
+      "description": "Have friends scan the QR code or open the link to join",
       "link": "Share link",
       "qrCodeTitle": "QR code for the group order link",
+      "qrRequired": "Have friends first scan the ordering QR code at the store or on the table, then enter this code to join",
       "title": "Share"
     }
   }

@@ -87,7 +87,8 @@
   },
   "nickname": {
     "maxLength": "Nickname must be {max} characters or fewer.",
-    "printable": "Nickname can't contain line breaks or invisible characters."
+    "printable": "Nickname can't contain line breaks or invisible characters.",
+    "required": "Enter a nickname."
   },
   "remark": {
     "maxLength": "Notes must not exceed 160 characters."
@@ -124,6 +125,7 @@
   "servingTemperatureLevel": {
     "notSelected": "Please select your {label}."
   },
+  "sharedCartAvatar": "Choose an avatar.",
   "sharedCartCode": "Enter the 4-digit code.",
   "sweetnessLevel": {
     "notSelected": "Please select your sweetness."

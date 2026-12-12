@@ -386,9 +386,10 @@
     "share": {
       "copied": "已复制分享链接",
       "copy": "复制链接",
-      "description": "请朋友扫描 QR 码或打开链接，用单号 {code} 加入",
+      "description": "请朋友扫描 QR 码或打开链接加入",
       "link": "分享链接",
       "qrCodeTitle": "共享点餐链接的 QR 码",
+      "qrRequired": "请朋友先扫描门店或桌上的点餐 QR 码，再输入这组单号加入",
       "title": "分享"
     }
   }

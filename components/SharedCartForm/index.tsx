@@ -66,6 +66,7 @@ interface SharedCartFormProps {
 
 const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
   const join = action === "join";
+  const profile = action === "profile";
 
   const session = useSession();
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -79,7 +80,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
 
   const tOrder = useTranslations("order");
 
-  const sharedCartFormSchema = useSharedCartFormSchema(join);
+  const sharedCartFormSchema = useSharedCartFormSchema(action);
 
   const {
     control,
@@ -114,7 +115,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
 
     try {
       const key = sharedCartKey(organizationSlug);
-      const sharedCart = await (action === "profile"
+      const sharedCart = await (profile
         ? sendRequest<SharedCartResponse, SharedCartProfileDto>({
             method: "PATCH",
           })(`${key}/me`, { arg: profile })
@@ -131,7 +132,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
       closeDialog();
 
       enqueueSnackbar(
-        action === "profile"
+        profile
           ? tOrder("sharedCart.profile.success")
           : join
             ? tOrder(
@@ -145,6 +146,8 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
         { variant: "success" },
       );
     } catch (error) {
+      if (profile) void mutate(sharedCartKey(organizationSlug));
+
       if ((error as FetchError).info?.code === "sharedCartCodeNotFound")
         setError("code", { message: getErrorMessage(error) });
       else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
@@ -170,7 +173,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
           {...register("code")}
         />
       )}
-      <StyledFormControl>
+      <StyledFormControl error={!!errors.avatar}>
         <FormLabel>{tOrder("sharedCart.avatar.label")}</FormLabel>
         <StyledToggleButtonGroup
           exclusive
@@ -204,21 +207,28 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
             );
           })}
         </StyledToggleButtonGroup>
-        {!session && (
-          <FormHelperText>{tOrder("sharedCart.avatar.hint")}</FormHelperText>
+        {errors.avatar ? (
+          <FormHelperText>{errors.avatar.message}</FormHelperText>
+        ) : (
+          !session &&
+          !profile && (
+            <FormHelperText>{tOrder("sharedCart.avatar.hint")}</FormHelperText>
+          )
         )}
       </StyledFormControl>
       <TextField
         error={!!errors.nickname}
         helperText={
           errors.nickname?.message ||
-          tOrder(
-            session
-              ? "sharedCart.nickname.memberHint"
-              : "sharedCart.nickname.anonymousHint",
-          )
+          (!profile &&
+            tOrder(
+              session
+                ? "sharedCart.nickname.memberHint"
+                : "sharedCart.nickname.anonymousHint",
+            ))
         }
         label={tOrder("sharedCart.nickname.label")}
+        required={profile}
         {...register("nickname")}
       />
     </FormBox>
