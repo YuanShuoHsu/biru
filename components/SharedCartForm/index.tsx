@@ -66,7 +66,7 @@ interface SharedCartFormProps {
 
 const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
   const join = action === "join";
-  const profile = action === "profile";
+  const isProfile = action === "profile";
 
   const session = useSession();
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -115,7 +115,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
 
     try {
       const key = sharedCartKey(organizationSlug);
-      const sharedCart = await (profile
+      const sharedCart = await (isProfile
         ? sendRequest<SharedCartResponse, SharedCartProfileDto>({
             method: "PATCH",
           })(`${key}/me`, { arg: profile })
@@ -132,7 +132,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
       closeDialog();
 
       enqueueSnackbar(
-        profile
+        isProfile
           ? tOrder("sharedCart.profile.success")
           : join
             ? tOrder(
@@ -146,7 +146,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
         { variant: "success" },
       );
     } catch (error) {
-      if (profile) void mutate(sharedCartKey(organizationSlug));
+      if (isProfile) void mutate(sharedCartKey(organizationSlug));
 
       if ((error as FetchError).info?.code === "sharedCartCodeNotFound")
         setError("code", { message: getErrorMessage(error) });
@@ -211,7 +211,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
           <FormHelperText>{errors.avatar.message}</FormHelperText>
         ) : (
           !session &&
-          !profile && (
+          !isProfile && (
             <FormHelperText>{tOrder("sharedCart.avatar.hint")}</FormHelperText>
           )
         )}
@@ -220,7 +220,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
         error={!!errors.nickname}
         helperText={
           errors.nickname?.message ||
-          (!profile &&
+          (!isProfile &&
             tOrder(
               session
                 ? "sharedCart.nickname.memberHint"
@@ -228,7 +228,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
             ))
         }
         label={tOrder("sharedCart.nickname.label")}
-        required={profile}
+        required={isProfile}
         {...register("nickname")}
       />
     </FormBox>
