@@ -6,12 +6,14 @@ import Password from "./Password";
 import Privacy from "./Privacy";
 import Profile from "./Profile";
 import Sessions from "./Sessions";
+import TwoFactor from "./TwoFactor";
 
 const Settings = () => (
   <>
     <Profile />
     <Accounts />
     <Organizations />
+    <TwoFactor />
     <LinkedAccounts />
     <Password />
     <Sessions />
