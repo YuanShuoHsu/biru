@@ -108,6 +108,7 @@ const Team = ({ organizations, organizationTeams }: TeamProps) => {
   const organizationMembers = organizationTeams[selectedOrganizationId] ?? [];
 
   const tCompanyAboutTeam = useTranslations("company.about.team");
+  const tCommon = useTranslations("common");
 
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
@@ -189,7 +190,7 @@ const Team = ({ organizations, organizationTeams }: TeamProps) => {
                     {formatFullName(locale, firstName, lastName)}
                   </StyledTypography>
                   <Typography color="textSecondary" variant="caption">
-                    {teams.map(({ name }) => name).join(" · ")}
+                    {teams.map(({ name }) => name).join(tCommon("middleDot"))}
                   </Typography>
                 </MemberNameStack>
                 <Divider />
