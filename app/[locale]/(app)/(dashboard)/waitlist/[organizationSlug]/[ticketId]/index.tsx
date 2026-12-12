@@ -24,12 +24,12 @@ import {
   AccessTime,
   Campaign,
   CheckCircleOutlined,
-  ContentCopy,
   Done,
   HelpOutlined,
   HourglassTop,
   People,
   Replay,
+  Share,
 } from "@mui/icons-material";
 import {
   Button,
@@ -251,10 +251,18 @@ const WaitlistTicket = ({
   };
 
   const handleShare = async () => {
+    const url = `${getSiteMeta().siteUrl}/waitlist/${organization.slug}/${ticket.id}`;
+
+    // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
     try {
-      await navigator.clipboard.writeText(
-        `${getSiteMeta().siteUrl}/waitlist/${organization.slug}/${ticket.id}`,
-      );
+      if (navigator.share)
+        return await navigator.share({ title: tWaitlist("ticket.label"), url });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
 
       enqueueSnackbar(tWaitlist("ticket.share.copied"), { variant: "success" });
     } catch {
@@ -404,7 +412,7 @@ const WaitlistTicket = ({
               </Button>
               <Button
                 onClick={handleShare}
-                startIcon={<ContentCopy />}
+                startIcon={<Share />}
                 variant="text"
               >
                 {tWaitlist("ticket.share.label")}

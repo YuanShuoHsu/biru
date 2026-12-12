@@ -86,7 +86,7 @@
     "share": {
       "label": "Share ticket",
       "copied": "Ticket link copied. Your party can open it to follow along, keep your place or leave the waitlist",
-      "copyFailed": "Couldn't copy the link. Please try again later"
+      "copyFailed": "Couldn't copy to the clipboard"
     },
     "again": "Get a new number",
     "done": "Done",
