@@ -87,7 +87,8 @@
   },
   "nickname": {
     "maxLength": "닉네임은 {max}자 이하로 입력해 주세요.",
-    "printable": "닉네임에 줄바꿈이나 보이지 않는 문자는 사용할 수 없습니다."
+    "printable": "닉네임에 줄바꿈이나 보이지 않는 문자는 사용할 수 없습니다.",
+    "required": "닉네임을 입력해 주세요."
   },
   "passkeyName": {
     "required": "패스키 이름은 필수입니다."
@@ -127,6 +128,7 @@
   "servingTemperatureLevel": {
     "notSelected": "{label} 항목을 선택해 주세요."
   },
+  "sharedCartAvatar": "프로필 사진을 선택해 주세요.",
   "sharedCartCode": "4자리 숫자 번호를 입력해 주세요.",
   "sweetnessLevel": {
     "notSelected": "당도 항목을 선택해 주세요."

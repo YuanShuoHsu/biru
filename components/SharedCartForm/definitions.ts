@@ -11,14 +11,25 @@ const nicknameLength = (nickname: string) =>
   (nickname.match(/[^\uFE0F\uFE0E][\uFE0F\uFE0E]/g)?.length ?? 0) -
   (nickname.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)?.length ?? 0);
 
-export const useSharedCartFormSchema = (join: boolean) => {
+export type SharedCartFormAction = "create" | "join" | "profile";
+
+export const useSharedCartFormSchema = (action: SharedCartFormAction) => {
   const tValidation = useTranslations("validation");
 
+  const profile = action === "profile";
+
   return z.object({
-    avatar: z.custom<SharedCartAvatar | "">(),
+    avatar: z
+      .custom<SharedCartAvatar | "">()
+      .refine((avatar) => !profile || avatar, {
+        error: tValidation("sharedCartAvatar"),
+      }),
     nickname: z
       .string()
       .trim()
+      .refine((nickname) => !profile || nickname, {
+        error: tValidation("nickname.required"),
+      })
       .refine((nickname) => nicknameLength(nickname) <= NICKNAME_MAX_LENGTH, {
         error: tValidation("nickname.maxLength", {
           max: NICKNAME_MAX_LENGTH,
@@ -30,9 +41,10 @@ export const useSharedCartFormSchema = (join: boolean) => {
           error: tValidation("nickname.printable"),
         },
       ),
-    code: join
-      ? z.string().regex(/^\d{4}$/, { error: tValidation("sharedCartCode") })
-      : z.string(),
+    code:
+      action === "join"
+        ? z.string().regex(/^\d{4}$/, { error: tValidation("sharedCartCode") })
+        : z.string(),
   });
 };
 

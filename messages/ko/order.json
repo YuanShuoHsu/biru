@@ -373,10 +373,24 @@
       "remove": "참여자 내보내기",
       "removeConfirm": "{nickname} 님을 함께 주문에서 내보낼까요? 그 사람이 담은 메뉴는 삭제되고 번호도 새로 바뀝니다."
     },
+    "profile": {
+      "confirm": "저장",
+      "success": "프로필 사진과 닉네임을 변경했습니다",
+      "title": "프로필 사진과 닉네임 변경"
+    },
     "requests": {
       "approve": "수락",
       "reject": "거절",
       "title": "참여 요청"
+    },
+    "share": {
+      "copied": "링크를 복사했습니다",
+      "copy": "링크 복사",
+      "description": "친구가 QR 코드를 스캔하거나 링크를 열면 참여할 수 있습니다",
+      "link": "공유 링크",
+      "qrCodeTitle": "함께 주문 링크 QR 코드",
+      "qrRequired": "친구가 먼저 매장이나 테이블의 주문 QR 코드를 스캔한 뒤 이 번호를 입력해 참여하도록 해 주세요",
+      "title": "공유"
     }
   }
 }

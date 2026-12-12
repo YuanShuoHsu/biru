@@ -87,7 +87,8 @@
   },
   "nickname": {
     "maxLength": "ニックネームは {max} 文字以内で入力してください。",
-    "printable": "ニックネームに改行や見えない文字は使えません。"
+    "printable": "ニックネームに改行や見えない文字は使えません。",
+    "required": "ニックネームを入力してください。"
   },
   "passkeyName": {
     "required": "パスキー名は必須です。"
@@ -127,6 +128,7 @@
   "servingTemperatureLevel": {
     "notSelected": "{label}を選択してください。"
   },
+  "sharedCartAvatar": "アイコンを選択してください。",
   "sharedCartCode": "4 桁の番号を入力してください。",
   "sweetnessLevel": {
     "notSelected": "甘さを選択してください。"

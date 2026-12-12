@@ -6,7 +6,11 @@ import { useSnackbar } from "notistack";
 import { useForm, useWatch } from "react-hook-form";
 import { useSWRConfig } from "swr";
 
-import { type SharedCartForm, useSharedCartFormSchema } from "./definitions";
+import {
+  type SharedCartForm,
+  type SharedCartFormAction,
+  useSharedCartFormSchema,
+} from "./definitions";
 
 import FormBox from "@/components/FormBox";
 import SharedCartAvatar from "@/components/SharedCartAvatar";
@@ -36,6 +40,7 @@ import type {
   CreateSharedCartDto,
   JoinSharedCartDto,
   SharedCartAvatar as SharedCartAvatarValue,
+  SharedCartProfileDto,
   SharedCartResponse,
 } from "@/types/sharedCarts";
 
@@ -51,14 +56,18 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
   flexWrap: "wrap",
 });
 
-export const sharedCartFormId = (join: boolean) =>
-  join ? "join-shared-cart-form" : "create-shared-cart-form";
+export const sharedCartFormId = (action: SharedCartFormAction) =>
+  `${action}-shared-cart-form`;
 
 interface SharedCartFormProps {
-  join: boolean;
+  action: SharedCartFormAction;
+  defaultValues?: Partial<SharedCartForm>;
 }
 
-const SharedCartForm = ({ join }: SharedCartFormProps) => {
+const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
+  const join = action === "join";
+  const isProfile = action === "profile";
+
   const session = useSession();
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -71,7 +80,7 @@ const SharedCartForm = ({ join }: SharedCartFormProps) => {
 
   const tOrder = useTranslations("order");
 
-  const sharedCartFormSchema = useSharedCartFormSchema(join);
+  const sharedCartFormSchema = useSharedCartFormSchema(action);
 
   const {
     control,
@@ -85,6 +94,7 @@ const SharedCartForm = ({ join }: SharedCartFormProps) => {
       avatar: session ? "member" : "",
       nickname: "",
       code: "",
+      ...defaultValues,
     },
     resolver: zodResolver(sharedCartFormSchema),
   });
@@ -92,42 +102,52 @@ const SharedCartForm = ({ join }: SharedCartFormProps) => {
   const avatar = useWatch({ control, name: "avatar" });
 
   const onSubmit = handleSubmit(async ({ avatar, nickname, code }) => {
-    const body: CreateSharedCartDto = {
+    const profile: SharedCartProfileDto = {
       ...(avatar && { avatar }),
       ...(nickname && { nickname }),
+    };
+    const body: CreateSharedCartDto = {
+      ...profile,
       mode: API_ORDER_MODE[mode],
     };
 
     setDialog({ confirmLoading: true });
 
     try {
-      const sharedCart = await sendRequest<
-        SharedCartResponse,
-        CreateSharedCartDto | JoinSharedCartDto
-      >()(
-        `/api/organizations/${organizationSlug}/shared-carts${join ? "/join" : ""}`,
-        { arg: join ? { ...body, code } : body },
-      );
+      const key = sharedCartKey(organizationSlug);
+      const sharedCart = await (isProfile
+        ? sendRequest<SharedCartResponse, SharedCartProfileDto>({
+            method: "PATCH",
+          })(`${key}/me`, { arg: profile })
+        : sendRequest<
+            SharedCartResponse,
+            CreateSharedCartDto | JoinSharedCartDto
+          >()(
+            `/api/organizations/${organizationSlug}/shared-carts${join ? "/join" : ""}`,
+            { arg: join ? { ...body, code } : body },
+          ));
 
-      await mutate(sharedCartKey(organizationSlug), sharedCart, {
-        revalidate: false,
-      });
+      await mutate(key, sharedCart, { revalidate: false });
 
       closeDialog();
 
       enqueueSnackbar(
-        join
-          ? tOrder(
-              sharedCart.me.status === "active" && sharedCart.code === code
-                ? "sharedCart.join.joined"
-                : "sharedCart.join.success",
-            )
-          : tOrder("sharedCart.create.success", {
-              code: sharedCart.code ?? "",
-            }),
+        isProfile
+          ? tOrder("sharedCart.profile.success")
+          : join
+            ? tOrder(
+                sharedCart.me.status === "active" && sharedCart.code === code
+                  ? "sharedCart.join.joined"
+                  : "sharedCart.join.success",
+              )
+            : tOrder("sharedCart.create.success", {
+                code: sharedCart.code ?? "",
+              }),
         { variant: "success" },
       );
     } catch (error) {
+      if (isProfile) void mutate(sharedCartKey(organizationSlug));
+
       if ((error as FetchError).info?.code === "sharedCartCodeNotFound")
         setError("code", { message: getErrorMessage(error) });
       else enqueueSnackbar(getErrorMessage(error), { variant: "error" });
@@ -142,7 +162,7 @@ const SharedCartForm = ({ join }: SharedCartFormProps) => {
   ];
 
   return (
-    <FormBox id={sharedCartFormId(join)} onSubmit={onSubmit}>
+    <FormBox id={sharedCartFormId(action)} onSubmit={onSubmit}>
       {join && (
         <TextField
           error={!!errors.code}
@@ -153,7 +173,7 @@ const SharedCartForm = ({ join }: SharedCartFormProps) => {
           {...register("code")}
         />
       )}
-      <StyledFormControl>
+      <StyledFormControl error={!!errors.avatar}>
         <FormLabel>{tOrder("sharedCart.avatar.label")}</FormLabel>
         <StyledToggleButtonGroup
           exclusive
@@ -187,21 +207,28 @@ const SharedCartForm = ({ join }: SharedCartFormProps) => {
             );
           })}
         </StyledToggleButtonGroup>
-        {!session && (
-          <FormHelperText>{tOrder("sharedCart.avatar.hint")}</FormHelperText>
+        {errors.avatar ? (
+          <FormHelperText>{errors.avatar.message}</FormHelperText>
+        ) : (
+          !session &&
+          !isProfile && (
+            <FormHelperText>{tOrder("sharedCart.avatar.hint")}</FormHelperText>
+          )
         )}
       </StyledFormControl>
       <TextField
         error={!!errors.nickname}
         helperText={
           errors.nickname?.message ||
-          tOrder(
-            session
-              ? "sharedCart.nickname.memberHint"
-              : "sharedCart.nickname.anonymousHint",
-          )
+          (!isProfile &&
+            tOrder(
+              session
+                ? "sharedCart.nickname.memberHint"
+                : "sharedCart.nickname.anonymousHint",
+            ))
         }
         label={tOrder("sharedCart.nickname.label")}
+        required={isProfile}
         {...register("nickname")}
       />
     </FormBox>

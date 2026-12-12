@@ -373,10 +373,24 @@
       "remove": "Remove participant",
       "removeConfirm": "Remove {nickname} from the group order? Their items will be deleted and the code will change."
     },
+    "profile": {
+      "confirm": "Save",
+      "success": "Profile updated",
+      "title": "Edit profile"
+    },
     "requests": {
       "approve": "Allow",
       "reject": "Decline",
       "title": "Join requests"
+    },
+    "share": {
+      "copied": "Link copied",
+      "copy": "Copy link",
+      "description": "Have friends scan the QR code or open the link to join",
+      "link": "Share link",
+      "qrCodeTitle": "QR code for the group order link",
+      "qrRequired": "Have friends first scan the ordering QR code at the store or on the table, then enter this code to join",
+      "title": "Share"
     }
   }
 }

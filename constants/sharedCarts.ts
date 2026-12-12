@@ -15,3 +15,5 @@ export const SHARED_CART_ANIMAL_EMOJI: Record<
 };
 
 export const SHARED_CART_ENTRY_ENABLED = false;
+
+export const SHARED_CART_CODE_PARAM = "sharedCartCode";
