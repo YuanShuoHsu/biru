@@ -47,15 +47,15 @@
     "required": "Current password is required."
   },
   "customerAddr": {
-    "required": "Company address is required.",
-    "maxLength": "Company address must be {max} characters or fewer."
+    "maxLength": "Company address must be {max} characters or fewer.",
+    "required": "Company address is required."
   },
   "customerIdentifier": {
     "required": "Tax ID is required."
   },
   "customerName": {
-    "required": "Company name is required.",
-    "maxLength": "Company name must be {max} characters or fewer."
+    "maxLength": "Company name must be {max} characters or fewer.",
+    "required": "Company name is required."
   },
   "donateCode": {
     "invalid": "Donation code is not valid.",

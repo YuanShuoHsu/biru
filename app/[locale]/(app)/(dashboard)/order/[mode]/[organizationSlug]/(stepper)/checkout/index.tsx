@@ -397,7 +397,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { cache } = useSWRConfig();
 
   // https://swr.vercel.app/docs/revalidation#disable-automatic-revalidations
-  const { error: businessInfoError } = useSWRImmutable<
+  const { data: businessInfo, error: businessInfoError } = useSWRImmutable<
     BusinessInfoResponse,
     FetchError
   >(shouldFetch ? `/api/gcis/${customerIdentifier}` : null, {
@@ -921,10 +921,11 @@ const OrderModeOrganizationSlugCheckout = ({
                     label={tOrder("checkout.invoice.customerName")}
                     required
                     slotProps={{
+                      htmlInput: { maxLength: CUSTOMER_NAME_MAX_LENGTH },
                       input: {
                         readOnly:
                           !businessInfoError &&
-                          customerName.trim().length <=
+                          (businessInfo?.name.trim().length ?? 0) <=
                             CUSTOMER_NAME_MAX_LENGTH,
                       },
                       // https://mui.com/material-ui/react-text-field/#shrink
@@ -939,10 +940,11 @@ const OrderModeOrganizationSlugCheckout = ({
                     label={tOrder("checkout.invoice.customerAddr")}
                     required
                     slotProps={{
+                      htmlInput: { maxLength: CUSTOMER_ADDR_MAX_LENGTH },
                       input: {
                         readOnly:
                           !businessInfoError &&
-                          customerAddr.trim().length <=
+                          (businessInfo?.address.trim().length ?? 0) <=
                             CUSTOMER_ADDR_MAX_LENGTH,
                       },
                       inputLabel: { shrink: !!customerAddr || undefined },

@@ -34,7 +34,6 @@ import { getPickupLeadMinutes, getPickupWindow } from "@/utils/pickup";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-// 綠界 B2B 發票的買受人名稱與地址上限，與 biru-api CreateOrderInvoiceDto 一致
 export const CUSTOMER_NAME_MAX_LENGTH = 60;
 export const CUSTOMER_ADDR_MAX_LENGTH = 100;
 
