@@ -36,6 +36,8 @@ export const useSharedCartFormSchema = (join: boolean) => {
   });
 };
 
+export type SharedCartFormAction = "create" | "join" | "profile";
+
 export type SharedCartForm = z.infer<
   ReturnType<typeof useSharedCartFormSchema>
 >;

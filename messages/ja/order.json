@@ -373,10 +373,23 @@
       "remove": "参加者を外す",
       "removeConfirm": "{nickname} さんをみんなで注文から外しますか？その人の注文は削除され、番号も新しくなります。"
     },
+    "profile": {
+      "confirm": "保存",
+      "success": "アイコンとニックネームを更新しました",
+      "title": "アイコンとニックネームを変更"
+    },
     "requests": {
       "approve": "許可",
       "reject": "拒否",
       "title": "参加リクエスト"
+    },
+    "share": {
+      "copied": "リンクをコピーしました",
+      "copy": "リンクをコピー",
+      "description": "友だちに QR コードを読み取るかリンクを開いてもらうと、番号 {code} で参加できます",
+      "link": "共有リンク",
+      "qrCodeTitle": "みんなで注文のリンクの QR コード",
+      "title": "共有"
     }
   }
 }

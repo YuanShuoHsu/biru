@@ -373,10 +373,23 @@
       "remove": "移除参与者",
       "removeConfirm": "要将 {nickname} 移出共享点餐吗？TA 点的品项会一并删除，单号也会换成新的。"
     },
+    "profile": {
+      "confirm": "保存",
+      "success": "已更新头像与昵称",
+      "title": "修改头像与昵称"
+    },
     "requests": {
       "approve": "允许",
       "reject": "拒绝",
       "title": "加入请求"
+    },
+    "share": {
+      "copied": "已复制分享链接",
+      "copy": "复制链接",
+      "description": "请朋友扫描 QR 码或打开链接，用单号 {code} 加入",
+      "link": "分享链接",
+      "qrCodeTitle": "共享点餐链接的 QR 码",
+      "title": "分享"
     }
   }
 }
