@@ -33,12 +33,9 @@ export const generateMetadata = async ({
 };
 
 const HomePage = async ({ params }: HomePageProps) => {
-  const [{ locale }, { data: banners = [] }, { data: organizations = [] }] =
-    await Promise.all([
-      params,
-      settle(getBanners()),
-      settle(getOrganizations()),
-    ]);
+  const { locale } = await params;
+  const [{ data: banners = [] }, { data: organizations = [] }] =
+    await Promise.all([settle(getBanners(locale)), settle(getOrganizations())]);
 
   return (
     <>

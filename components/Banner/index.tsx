@@ -1,13 +1,12 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Autoplay, Mousewheel, Navigation } from "swiper/modules";
 
 import Carousel from "@/components/Carousel";
 
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
 
 import { ViewCarousel } from "@mui/icons-material";
 import { Box } from "@mui/material";
@@ -54,7 +53,6 @@ interface BannerProps {
 }
 
 const Banner = ({ banners }: BannerProps) => {
-  const locale = useLocale();
   const t = useTranslations("home");
 
   const isSlideshow = banners.length > 1;
@@ -82,12 +80,7 @@ const Banner = ({ banners }: BannerProps) => {
               <SlideBox key={id}>
                 {imageUrl ? (
                   <Image
-                    alt={
-                      alt?.[locale] ||
-                      alt?.[routing.defaultLocale] ||
-                      Object.values(alt ?? {}).find(Boolean) ||
-                      t("banner.slide", { index: index + 1 })
-                    }
+                    alt={alt || t("banner.slide", { index: index + 1 })}
                     fetchPriority={index === 0 ? "high" : undefined}
                     fill
                     loading={index === 0 ? "eager" : undefined}
