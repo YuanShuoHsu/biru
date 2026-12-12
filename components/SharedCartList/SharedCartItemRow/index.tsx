@@ -106,10 +106,15 @@ const StyledNumberSpinner = styled(NumberSpinner)({
 
 interface SharedCartItemRowProps {
   item: SharedCartItem;
+  locked: boolean;
   priceCurrency: string;
 }
 
-const SharedCartItemRow = ({ item, priceCurrency }: SharedCartItemRowProps) => {
+const SharedCartItemRow = ({
+  item,
+  locked,
+  priceCurrency,
+}: SharedCartItemRowProps) => {
   const { amount, id, menuItemId, quantity, unavailable } = item;
 
   const { menu } = useMenuStore((state) => state);
@@ -150,7 +155,7 @@ const SharedCartItemRow = ({ item, priceCurrency }: SharedCartItemRowProps) => {
   };
 
   const handleDelete = () => {
-    if (isPending) return;
+    if (isPending || locked) return;
 
     startTransition(async () => {
       await runAction("DELETE", `items/${id}`);
@@ -209,7 +214,7 @@ const SharedCartItemRow = ({ item, priceCurrency }: SharedCartItemRowProps) => {
                   },
                 },
               })}
-            disabled={isPending}
+            disabled={isPending || locked}
             format={{ maximumFractionDigits: 0 }}
             fullWidth
             max={MAX_QUANTITY}

@@ -12,8 +12,9 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 
-import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
+
+import type { CartItem } from "@/stores/cart-store";
 
 import {
   createOrderDtoPaymentValues,
@@ -40,13 +41,13 @@ export type CarrierType =
 
 export const useCustomerPaymentFormSchema = (
   organization: OrganizationResponse,
+  items: CartItem[],
 ) => {
   const { mode } = useParams();
   const isPickup = mode === ORDER_MODE.Pickup;
 
-  const { cartItemsList } = useCartStore((state) => state);
   const { menu } = useMenuStore((state) => state);
-  const { pickupLeadMinutes } = usePickupLeadMinutes(organization);
+  const { pickupLeadMinutes } = usePickupLeadMinutes(organization, items);
 
   const tValidation = useTranslations("validation");
 
@@ -175,10 +176,9 @@ export const useCustomerPaymentFormSchema = (
         } else if (!isOpenAt(openingHours, pickupTime, specialHours)) {
           addPickupTimeIssue(tValidation("pickupTime.closed"));
         } else {
-          const unavailableItem = getCartAvailableHours(
-            menu,
-            cartItemsList,
-          ).find(({ availableHours }) => !isOpenAt(availableHours, pickupTime));
+          const unavailableItem = getCartAvailableHours(menu, items).find(
+            ({ availableHours }) => !isOpenAt(availableHours, pickupTime),
+          );
 
           if (
             getMinutesUntilClose(

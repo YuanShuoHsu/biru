@@ -1,6 +1,6 @@
 import type { CartItem } from "@/stores/cart-store";
 
-import type { SharedCartItem } from "@/types/sharedCarts";
+import type { SharedCartItem, SharedCartResponse } from "@/types/sharedCarts";
 
 export const toCartItem = ({
   addOns,
@@ -34,3 +34,20 @@ export const getSharedCartItemTotalQuantity = (
         quantity,
     0,
   );
+
+export const getCheckoutHolder = ({
+  checkout,
+  participants,
+}: SharedCartResponse) =>
+  (checkout && participants.find(({ id }) => id === checkout.participantId)) ||
+  null;
+
+export const canCheckOutSharedCart = (sharedCart: SharedCartResponse) => {
+  const holder = getCheckoutHolder(sharedCart);
+
+  return (
+    sharedCart.items.length > 0 &&
+    sharedCart.items.every(({ amount }) => amount !== null) &&
+    (!holder || holder.isMe)
+  );
+};
