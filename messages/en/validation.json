@@ -89,6 +89,9 @@
     "maxLength": "Nickname must be {max} characters or fewer.",
     "printable": "Nickname can't contain line breaks or invisible characters."
   },
+  "passkeyName": {
+    "required": "Passkey name is required."
+  },
   "remark": {
     "maxLength": "Notes must not exceed 160 characters."
   },

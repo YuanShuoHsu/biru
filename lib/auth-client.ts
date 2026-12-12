@@ -5,6 +5,7 @@ import {
   organizationClient,
   twoFactorClient,
 } from "better-auth/client/plugins";
+import { passkeyClient } from "@better-auth/passkey/client";
 import { createAuthClient } from "better-auth/react";
 
 import { routing } from "@/i18n/routing";
@@ -101,6 +102,7 @@ export const authClient = createAuthClient({
         },
       },
     }),
+    passkeyClient(),
     twoFactorClient(),
   ],
 });

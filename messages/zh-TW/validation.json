@@ -89,6 +89,9 @@
     "maxLength": "暱稱不能超過 {max} 個字。",
     "printable": "暱稱不能包含換行或看不見的字元。"
   },
+  "passkeyName": {
+    "required": "Passkey 名稱為必填。"
+  },
   "remark": {
     "maxLength": "備註不能超過 160 個字元。"
   },
