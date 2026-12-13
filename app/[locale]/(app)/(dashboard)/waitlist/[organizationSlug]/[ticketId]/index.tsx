@@ -29,6 +29,7 @@ import {
   HourglassTop,
   People,
   Replay,
+  Share,
 } from "@mui/icons-material";
 import {
   Button,
@@ -52,6 +53,7 @@ import type {
 import { alertUser, enableAlertSound } from "@/utils/alerts";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getSiteMeta } from "@/utils/siteMeta";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -248,6 +250,28 @@ const WaitlistTicket = ({
     }
   };
 
+  const handleShare = async () => {
+    const url = `${getSiteMeta().siteUrl}/waitlist/${organization.slug}/${ticket.id}`;
+
+    // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
+    try {
+      if (navigator.share)
+        return await navigator.share({ title: tWaitlist("ticket.label"), url });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+
+      enqueueSnackbar(tWaitlist("ticket.share.copied"), { variant: "success" });
+    } catch {
+      enqueueSnackbar(tWaitlist("ticket.share.copyFailed"), {
+        variant: "error",
+      });
+    }
+  };
+
   const handleCancelDialog = () =>
     setDialog({
       content: (
@@ -289,6 +313,16 @@ const WaitlistTicket = ({
               </Typography>
             </PartySizeStack>
           </CenterStack>
+          {ticket.status === "waiting" && ticket.confirmedAt && (
+            <CenterStack>
+              <Chip
+                color="success"
+                icon={<CheckCircleOutlined />}
+                label={tWaitlist("ticket.stats.replied")}
+                variant="outlined"
+              />
+            </CenterStack>
+          )}
           {ticket.status === "waiting" && (
             <TilesStack direction="row">
               <WaitlistStatTile
@@ -350,7 +384,7 @@ const WaitlistTicket = ({
           )}
           {isActive ? (
             <>
-              {ticket.status === "called" && !ticket.confirmedAt && (
+              {!ticket.confirmedAt && (
                 <Button
                   color="success"
                   loading={isConfirming}
@@ -375,6 +409,13 @@ const WaitlistTicket = ({
                 variant="outlined"
               >
                 {tWaitlist("ticket.cancel.label")}
+              </Button>
+              <Button
+                onClick={handleShare}
+                startIcon={<Share />}
+                variant="text"
+              >
+                {tWaitlist("ticket.share.label")}
               </Button>
             </>
           ) : (

@@ -47,7 +47,7 @@
       "aheadValue": "{count} 组",
       "deadline": "报到期限",
       "reply": "回复",
-      "replied": "已确认前往",
+      "replied": "已保留排队",
       "notReplied": "尚未回复"
     },
     "steps": {
@@ -80,8 +80,13 @@
       "success": "已取消排队 {ticketNumber}"
     },
     "confirm": {
-      "label": "确认前往",
-      "success": "已确认 {ticketNumber} 前往"
+      "label": "保留排队",
+      "success": "已保留 {ticketNumber} 的排队"
+    },
+    "share": {
+      "label": "分享号码牌",
+      "copied": "已复制号码牌链接，同行者打开后也能查看进度、保留或取消排队",
+      "copyFailed": "无法复制到剪贴板"
     },
     "again": "重新取号",
     "done": "完成",

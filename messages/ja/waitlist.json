@@ -47,7 +47,7 @@
       "aheadValue": "{count} 組",
       "deadline": "受付期限",
       "reply": "ご回答",
-      "replied": "来店確定",
+      "replied": "順番を確保済み",
       "notReplied": "未回答"
     },
     "steps": {
@@ -80,8 +80,13 @@
       "success": "{ticketNumber} の順番待ちをキャンセルしました"
     },
     "confirm": {
-      "label": "来店を確定する",
-      "success": "{ticketNumber} の来店を確定しました"
+      "label": "順番を確保する",
+      "success": "{ticketNumber} の順番を確保しました"
+    },
+    "share": {
+      "label": "整理券を共有",
+      "copied": "整理券のリンクをコピーしました。同行者も開くと進捗の確認、順番の確保やキャンセルができます",
+      "copyFailed": "クリップボードにコピーできませんでした"
     },
     "again": "番号を取り直す",
     "done": "完了",

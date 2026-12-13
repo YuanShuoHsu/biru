@@ -47,7 +47,7 @@
       "aheadValue": "{count, plural, one {# party} other {# parties}}",
       "deadline": "Check in by",
       "reply": "Your reply",
-      "replied": "Confirmed",
+      "replied": "Place kept",
       "notReplied": "Not yet"
     },
     "steps": {
@@ -80,8 +80,13 @@
       "success": "Left the waitlist with {ticketNumber}"
     },
     "confirm": {
-      "label": "Confirm attendance",
-      "success": "Confirmed attendance for {ticketNumber}"
+      "label": "Keep my place",
+      "success": "Kept your place with {ticketNumber}"
+    },
+    "share": {
+      "label": "Share ticket",
+      "copied": "Ticket link copied. Your party can open it to follow along, keep your place or leave the waitlist",
+      "copyFailed": "Couldn't copy to the clipboard"
     },
     "again": "Get a new number",
     "done": "Done",
