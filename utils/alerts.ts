@@ -127,8 +127,21 @@ export const subscribePush = async (
     await registerAlertWorker();
 
     const registration = await navigator.serviceWorker.ready;
+    const applicationServerKey = urlBase64ToUint8Array(vapidPublicKey);
+    const existing = await registration.pushManager.getSubscription();
+    const existingKey = existing?.options.applicationServerKey;
+
+    // https://www.w3.org/TR/push-api/#subscribe-method
+    // 換了 VAPID 公鑰後，舊訂閱還在時 subscribe() 會丟 InvalidStateError
+    if (
+      existing &&
+      existingKey &&
+      new Uint8Array(existingKey).toString() !== applicationServerKey.toString()
+    )
+      await existing.unsubscribe();
+
     const sub = await registration.pushManager.subscribe({
-      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+      applicationServerKey,
       userVisibleOnly: true,
     });
     const serializedSub = JSON.parse(JSON.stringify(sub));
