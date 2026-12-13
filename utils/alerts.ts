@@ -202,7 +202,7 @@ export const alertUser = ({
 
   showNotification(title, {
     body,
-    data: { path: location.pathname },
+    data: { path: location.pathname + location.search },
     tag,
   }).catch(() => {});
 };
