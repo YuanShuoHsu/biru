@@ -16,6 +16,8 @@ import useSWRMutation from "swr/mutation";
 
 import {
   type CarrierType,
+  CUSTOMER_ADDR_MAX_LENGTH,
+  CUSTOMER_NAME_MAX_LENGTH,
   type CustomerPaymentFormValues,
   type InvoiceType,
   useCustomerPaymentFormSchema,
@@ -377,6 +379,16 @@ const OrderModeOrganizationSlugCheckout = ({
   ) => {
     setValue("invoice.customerAddr", address, options);
     setValue("invoice.customerName", name, options);
+    // setValue 不受 maxLength 限制，超長的登記資料要馬上標出來讓使用者縮短
+    const overflowing = [
+      ...(address.trim().length > CUSTOMER_ADDR_MAX_LENGTH
+        ? (["invoice.customerAddr"] as const)
+        : []),
+      ...(name.trim().length > CUSTOMER_NAME_MAX_LENGTH
+        ? (["invoice.customerName"] as const)
+        : []),
+    ];
+    if (overflowing.length) void triggerValidation(overflowing);
   };
 
   const [businessInfoIdentifier, setBusinessInfoIdentifier] = useState("");
@@ -385,7 +397,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { cache } = useSWRConfig();
 
   // https://swr.vercel.app/docs/revalidation#disable-automatic-revalidations
-  const { error: businessInfoError } = useSWRImmutable<
+  const { data: businessInfo, error: businessInfoError } = useSWRImmutable<
     BusinessInfoResponse,
     FetchError
   >(shouldFetch ? `/api/gcis/${customerIdentifier}` : null, {
@@ -909,7 +921,13 @@ const OrderModeOrganizationSlugCheckout = ({
                     label={tOrder("checkout.invoice.customerName")}
                     required
                     slotProps={{
-                      input: { readOnly: !businessInfoError },
+                      htmlInput: { maxLength: CUSTOMER_NAME_MAX_LENGTH },
+                      input: {
+                        readOnly:
+                          !businessInfoError &&
+                          (businessInfo?.name.trim().length ?? 0) <=
+                            CUSTOMER_NAME_MAX_LENGTH,
+                      },
                       // https://mui.com/material-ui/react-text-field/#shrink
                       inputLabel: { shrink: !!customerName || undefined },
                     }}
@@ -922,7 +940,13 @@ const OrderModeOrganizationSlugCheckout = ({
                     label={tOrder("checkout.invoice.customerAddr")}
                     required
                     slotProps={{
-                      input: { readOnly: !businessInfoError },
+                      htmlInput: { maxLength: CUSTOMER_ADDR_MAX_LENGTH },
+                      input: {
+                        readOnly:
+                          !businessInfoError &&
+                          (businessInfo?.address.trim().length ?? 0) <=
+                            CUSTOMER_ADDR_MAX_LENGTH,
+                      },
                       inputLabel: { shrink: !!customerAddr || undefined },
                     }}
                     {...register("invoice.customerAddr")}
