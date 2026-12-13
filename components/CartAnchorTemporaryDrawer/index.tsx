@@ -8,6 +8,7 @@ import {
 } from "next/navigation";
 
 import CartItemList from "@/components/CartItemList";
+import SharedCartList from "@/components/SharedCartList";
 
 import {
   MenuBook,
@@ -41,6 +42,10 @@ import { useToggleDrawer } from "@/utils/drawer";
 const DrawerBox = styled(Box)({
   width: 250,
 });
+
+const SharedCartBox = styled(Box)(({ theme }) => ({
+  padding: theme.spacing(2),
+}));
 
 const stickyBaseStyles = (theme: Theme): CSSObject => ({
   position: "sticky",
@@ -114,16 +119,24 @@ const CartAnchorTemporaryDrawer = () => {
           <Typography variant="h6">{tOrder("cart.title")}</Typography>
         </Toolbar>
       </StickyHeader>
-      <CartItemList />
+      {joinedSharedCart ? (
+        <SharedCartBox>
+          <SharedCartList sharedCart={joinedSharedCart} />
+        </SharedCartBox>
+      ) : (
+        <CartItemList />
+      )}
       <StickyFooter>
-        <StyledStack>
-          <Typography component="span" variant="subtitle1">
-            {tCommon("subtotal")}
-          </Typography>
-          <StyledTypography color="primary" component="span" variant="h6">
-            {formatMoney(cartTotalAmount, cartCurrency)}
-          </StyledTypography>
-        </StyledStack>
+        {!joinedSharedCart && (
+          <StyledStack>
+            <Typography component="span" variant="subtitle1">
+              {tCommon("subtotal")}
+            </Typography>
+            <StyledTypography color="primary" component="span" variant="h6">
+              {formatMoney(cartTotalAmount, cartCurrency)}
+            </StyledTypography>
+          </StyledStack>
+        )}
         {(isCartPage || isCheckoutPage) && (
           <Button
             fullWidth
