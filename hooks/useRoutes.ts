@@ -23,6 +23,7 @@ import {
   DeleteForever,
   DirectionsCar,
   Email,
+  EmojiEvents,
   Gavel,
   GroupAdd,
   HourglassTop,
@@ -166,6 +167,11 @@ const routes: Route[] = [
     icon: Campaign,
     label: "waitlist.board.label",
     segment: "waitlist-board",
+  },
+  {
+    icon: EmojiEvents,
+    label: "leaderboards.label",
+    segment: "leaderboards",
   },
   {
     children: [

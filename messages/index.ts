@@ -4,6 +4,7 @@ import common from "./en/common.json";
 import company from "./en/company.json";
 import dialog from "./en/dialog.json";
 import home from "./en/home.json";
+import leaderboards from "./en/leaderboards.json";
 import maintenance from "./en/maintenance.json";
 import metadata from "./en/metadata.json";
 import order from "./en/order.json";
@@ -17,6 +18,7 @@ const messages = {
   company,
   dialog,
   home,
+  leaderboards,
   maintenance,
   metadata,
   order,

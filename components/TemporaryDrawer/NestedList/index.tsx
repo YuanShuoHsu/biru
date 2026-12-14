@@ -57,6 +57,7 @@ const useNavGroups = (): NavGroup[] => {
     },
     {
       items: [
+        navItem("/leaderboards"),
         {
           ...navItem("/auth"),
           children: navChildren["/auth"],
