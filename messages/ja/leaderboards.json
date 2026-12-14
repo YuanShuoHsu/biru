@@ -1,0 +1,29 @@
+{
+  "label": "ランキング",
+  "board": {
+    "spending": "ご利用金額ランキング",
+    "visits": "来店日数ランキング"
+  },
+  "scope": {
+    "brand": "全店舗",
+    "store": "店舗"
+  },
+  "filter": {
+    "board": "ランキング",
+    "scope": "範囲",
+    "organizationSlug": "店舗",
+    "period": "期間"
+  },
+  "period": {
+    "all": "累計"
+  },
+  "rank": "{rank} 位",
+  "days": "{count, plural, other {# 日}}",
+  "anonymous": "匿名会員",
+  "empty": "この期間はまだランキングに入った方がいません",
+  "mine": {
+    "label": "あなたの順位",
+    "unranked": "ランク外",
+    "total": "{total} 人中"
+  }
+}

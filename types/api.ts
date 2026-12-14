@@ -4394,6 +4394,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationId}/dining-rules/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 下載 A4 用餐規定告示 PDF（菜單名稱與說明） */
+    get: operations["MenusController_diningRulesPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/menus/{menuId}": {
     parameters: {
       query?: never;
@@ -5348,7 +5365,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** 刪除工作站：分類與品項改為不指定工作站；仍有工作單印表機使用它時要先移除印表機 */
+    /** 刪除工作站：分類與品項改為不指定工作站，指向它的舊工作單印表機一併刪除 */
     delete: operations["KitchenStationsController_remove"];
     options?: never;
     head?: never;
@@ -23094,6 +23111,10 @@ export interface operations {
         from?: string;
         /** @description 營業日迄（含） */
         to?: string;
+        /** @description true 只列已完成的紀錄，false 只列未完成的 */
+        completed?: boolean;
+        /** @description true 只列有項目超出範圍的紀錄，false 只列沒有的 */
+        outOfRange?: boolean;
         templateId?: string;
       };
       header?: never;
@@ -28501,6 +28522,37 @@ export interface operations {
     };
   };
   MenusController_orderMenuPdf: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MenusController_diningRulesPdf: {
     parameters: {
       query?: {
         /** @description 未帶或不支援時依 x-lang、Accept-Language */
@@ -35812,6 +35864,9 @@ export const pathsApiUsersMeFrequentItemsGetParametersQueryModeValues: ReadonlyA
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const pathsApiOrganizationsOrganizationIdOrderMenuPdfGetParametersQueryLangValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationId}/order-menu/pdf"]["get"]["parameters"]["query"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
+export const pathsApiOrganizationsOrganizationIdDiningRulesPdfGetParametersQueryLangValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationId}/dining-rules/pdf"]["get"]["parameters"]["query"]["lang"]
 > = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const pathsApiMenusMenuIdMenuSectionsGetParametersQuerySearchFieldValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/menus/{menuId}/menu-sections"]["get"]["parameters"]["query"]["searchField"]

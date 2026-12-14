@@ -1,0 +1,301 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+
+import { StyledCardContent, StyledCardHeader } from "@/components/FormCard";
+import PaginationActions, {
+  StyledTablePagination,
+} from "@/components/PaginationActions";
+
+import { getPageSizeOptions } from "@/constants/pagination";
+
+import { useFormatMoney } from "@/hooks/useFormatMoney";
+
+import { usePathname, useRouter } from "@/i18n/navigation";
+
+import { EmojiEvents, Person } from "@mui/icons-material";
+import {
+  Avatar,
+  Card,
+  List,
+  ListItem,
+  ListItemAvatar,
+  ListItemText,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { styled } from "@mui/material/styles";
+
+import { leaderboardBoardValues, leaderboardScopeValues } from "@/types/api";
+import type {
+  Leaderboard,
+  LeaderboardBoard,
+  LeaderboardScope,
+  MyLeaderboardRank,
+} from "@/types/leaderboards";
+import type { OrganizationResponse } from "@/types/organizations";
+
+const LEADERBOARD_CURRENCY = "TWD";
+
+const StyledStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(2),
+  marginBottom: "auto",
+}));
+
+const FilterStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  gap: theme.spacing(2),
+}));
+
+const StyledTextField = styled(TextField)(({ theme }) => ({
+  [theme.breakpoints.up("sm")]: {
+    width: theme.spacing(20),
+  },
+}));
+
+const StyledTypography = styled(Typography)({
+  fontWeight: "bold",
+});
+
+const StyledAvatar = styled(Avatar)(({ theme }) => ({
+  backgroundColor: theme.vars.palette.primary.main,
+}));
+
+interface LeaderboardsProps {
+  board: LeaderboardBoard;
+  leaderboard: Leaderboard;
+  months: string[];
+  myRanks?: MyLeaderboardRank[];
+  organizationSlug: string;
+  organizations: OrganizationResponse[];
+  page: number;
+  pageSize: number;
+  period: string;
+  scope: LeaderboardScope;
+}
+
+const Leaderboards = ({
+  board,
+  leaderboard,
+  months,
+  myRanks,
+  organizationSlug,
+  organizations,
+  page,
+  pageSize,
+  period,
+  scope,
+}: LeaderboardsProps) => {
+  const format = useFormatter();
+
+  const formatMoney = useFormatMoney();
+
+  const pathname = usePathname();
+
+  const router = useRouter();
+
+  const tCommon = useTranslations("common");
+  const tLeaderboards = useTranslations("leaderboards");
+
+  const filters = {
+    board,
+    organizationSlug,
+    page: String(page),
+    pageSize: String(pageSize),
+    period,
+    scope,
+  };
+
+  const replaceQuery = (changes: Record<string, string>) =>
+    router.replace(
+      `${pathname}?${new URLSearchParams({ ...filters, page: "1", ...changes })}`,
+    );
+
+  const formatValue = (entryBoard: LeaderboardBoard, value: number) =>
+    entryBoard === "spending"
+      ? formatMoney(value, LEADERBOARD_CURRENCY)
+      : tLeaderboards("days", { count: value });
+
+  const selects = [
+    {
+      label: tLeaderboards("filter.board"),
+      name: "board",
+      options: leaderboardBoardValues.map((value) => ({
+        label: tLeaderboards(`board.${value}`),
+        value,
+      })),
+      value: board,
+    },
+    {
+      label: tLeaderboards("filter.scope"),
+      name: "scope",
+      options: leaderboardScopeValues.map((value) => ({
+        label: tLeaderboards(`scope.${value}`),
+        value,
+      })),
+      value: scope,
+    },
+    ...(scope === "store"
+      ? [
+          {
+            label: tLeaderboards("filter.organizationSlug"),
+            name: "organizationSlug",
+            options: organizations.map(({ name, slug }) => ({
+              label: name,
+              value: slug,
+            })),
+            value: organizationSlug,
+          },
+        ]
+      : []),
+    {
+      label: tLeaderboards("filter.period"),
+      name: "period",
+      options: [
+        ...months.map((month) => ({
+          label: format.dateTime(new Date(`${month}-01T00:00:00+08:00`), {
+            month: "long",
+            year: "numeric",
+          }),
+          value: month,
+        })),
+        { label: tLeaderboards("period.all"), value: "all" },
+      ],
+      value: period,
+    },
+  ];
+
+  return (
+    <StyledStack>
+      <FilterStack direction="row">
+        {selects.map(({ label, name, options, value }) => (
+          <StyledTextField
+            fullWidth
+            key={name}
+            label={label}
+            name={name}
+            onChange={(event) => replaceQuery({ [name]: event.target.value })}
+            select
+            size="small"
+            value={value}
+          >
+            {options.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </StyledTextField>
+        ))}
+      </FilterStack>
+      {myRanks && (
+        <Card variant="outlined">
+          <StyledCardHeader
+            title={
+              <StyledTypography color="primary" variant="h6">
+                {tLeaderboards("mine.label")}
+              </StyledTypography>
+            }
+          />
+          <StyledCardContent>
+            <List disablePadding>
+              {myRanks.map((myRank) => (
+                <ListItem
+                  disableGutters
+                  key={myRank.board}
+                  secondaryAction={
+                    <StyledTypography color="primary" variant="subtitle1">
+                      {myRank.rank === null
+                        ? tLeaderboards("mine.unranked")
+                        : tLeaderboards("rank", { rank: myRank.rank })}
+                    </StyledTypography>
+                  }
+                >
+                  <ListItemAvatar>
+                    <StyledAvatar>
+                      <Person fontSize="small" />
+                    </StyledAvatar>
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={tLeaderboards(`board.${myRank.board}`)}
+                    secondary={[
+                      formatValue(myRank.board, myRank.value),
+                      tLeaderboards("mine.total", { total: myRank.total }),
+                    ].join(tCommon("middleDot"))}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          </StyledCardContent>
+        </Card>
+      )}
+      <Card variant="outlined">
+        <StyledCardHeader
+          title={
+            <StyledTypography color="primary" variant="h6">
+              {tLeaderboards(`board.${board}`)}
+            </StyledTypography>
+          }
+        />
+        <StyledCardContent>
+          {leaderboard.total === 0 ? (
+            <Typography color="textSecondary" variant="body2">
+              {tLeaderboards("empty")}
+            </Typography>
+          ) : (
+            <List disablePadding>
+              {leaderboard.data.map((entry, index) => (
+                <ListItem
+                  disableGutters
+                  key={index}
+                  secondaryAction={
+                    <StyledTypography color="primary" variant="subtitle1">
+                      {formatValue(board, entry.value)}
+                    </StyledTypography>
+                  }
+                >
+                  <ListItemAvatar>
+                    <StyledAvatar>
+                      {entry.rank <= 3 ? (
+                        <EmojiEvents fontSize="small" />
+                      ) : (
+                        entry.rank
+                      )}
+                    </StyledAvatar>
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={entry.name ?? tLeaderboards("anonymous")}
+                    secondary={tLeaderboards("rank", { rank: entry.rank })}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          )}
+          {leaderboard.total > 0 && (
+            <StyledTablePagination
+              ActionsComponent={PaginationActions}
+              component="div"
+              count={leaderboard.total}
+              labelDisplayedRows={({ count, from, to }) =>
+                tCommon("pagination.labelDisplayedRows", { count, from, to })
+              }
+              labelRowsPerPage={tCommon("pagination.labelRowsPerPage")}
+              onPageChange={(_event, newPage) =>
+                replaceQuery({ page: String(newPage + 1) })
+              }
+              onRowsPerPageChange={(event) =>
+                replaceQuery({ pageSize: event.target.value })
+              }
+              page={page - 1}
+              rowsPerPage={pageSize}
+              rowsPerPageOptions={getPageSizeOptions(pageSize)}
+            />
+          )}
+        </StyledCardContent>
+      </Card>
+    </StyledStack>
+  );
+};
+
+export default Leaderboards;

@@ -1,0 +1,29 @@
+{
+  "label": "랭킹",
+  "board": {
+    "spending": "이용 금액 랭킹",
+    "visits": "방문 일수 랭킹"
+  },
+  "scope": {
+    "brand": "전체 매장",
+    "store": "매장"
+  },
+  "filter": {
+    "board": "랭킹",
+    "scope": "범위",
+    "organizationSlug": "매장",
+    "period": "기간"
+  },
+  "period": {
+    "all": "전체 기간"
+  },
+  "rank": "{rank}위",
+  "days": "{count, plural, other {#일}}",
+  "anonymous": "익명 회원",
+  "empty": "이 기간에는 아직 랭킹에 오른 회원이 없습니다",
+  "mine": {
+    "label": "내 순위",
+    "unranked": "순위 밖",
+    "total": "총 {total}명"
+  }
+}
