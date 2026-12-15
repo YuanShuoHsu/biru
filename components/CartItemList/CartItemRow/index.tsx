@@ -43,8 +43,11 @@ import {
   getItemStock,
   getLatestItems,
   getLimitingAddOnsCap,
+  getLimitingModifiersCap,
+  getModifierTotalQuantity,
   getTopSoldItems,
   hasInvalidChoices,
+  mergeLimits,
 } from "@/utils/menus";
 
 const StyledListItem = styled(ListItem)(({ theme }) => ({
@@ -136,7 +139,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const isOutsideAvailableHours = useOutsideAvailableHours();
-  const { getPurchasedToday } = usePurchasedToday();
+  const { getModifierPurchasedToday, getPurchasedToday } = usePurchasedToday();
   const getItemChoiceNames = useChoiceNames();
 
   const tCommon = useTranslations("common");
@@ -151,8 +154,12 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const amount = calcCartItemAmount(menu, item);
   const choiceNames = getItemChoiceNames(item);
 
-  const { addCartItem, deleteCartItem, getCartItemTotalQuantity } =
-    useCartStore((state) => state);
+  const {
+    addCartItem,
+    cartItemsList,
+    deleteCartItem,
+    getCartItemTotalQuantity,
+  } = useCartStore((state) => state);
 
   const itemStock = getItemStock(menu, menuItemId, apiMode);
   const itemStockLeft = itemStock === null ? Infinity : itemStock;
@@ -167,12 +174,20 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const itemStockCapLeft = itemStockLeft - cartItemTotalQuantity;
   const itemLimitCapLeft = (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
 
-  const { names: limitingAddOnNames, cap: addOnCapLeft } = getLimitingAddOnsCap(
-    menu,
-    menuItemId,
-    addOns,
-    (addOnId) => getCartItemTotalQuantity(addOnId, null),
-    getPurchasedToday,
+  const { names: limitingAddOnNames, cap: addOnCapLeft } = mergeLimits(
+    getLimitingAddOnsCap(
+      menu,
+      menuItemId,
+      addOns,
+      (addOnId) => getCartItemTotalQuantity(addOnId, null),
+      getPurchasedToday,
+    ),
+    getLimitingModifiersCap(
+      menu,
+      item,
+      (modifierId) => getModifierTotalQuantity(cartItemsList, modifierId),
+      getModifierPurchasedToday,
+    ),
   );
 
   const limitingAddOnsLabel =
