@@ -93,6 +93,6 @@
     "store": "Store info"
   },
   "tableSeat": {
-    "success": "Your waitlist ticket {ticketNumbers} is now marked as seated."
+    "success": "Waitlist number {ticketNumbers}: you're now marked as seated."
   }
 }

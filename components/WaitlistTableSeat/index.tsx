@@ -38,7 +38,7 @@ const WaitlistTableSeat = ({ organizationSlug }: WaitlistTableSeatProps) => {
         tWaitlist("tableSeat.success", {
           ticketNumbers: format.list(
             tickets.map(({ ticketNumber }) => ticketNumber),
-            { type: "unit" },
+            { type: "conjunction" },
           ),
         }),
         { variant: "success" },
@@ -64,7 +64,8 @@ const WaitlistTableSeat = ({ organizationSlug }: WaitlistTableSeatProps) => {
         onSeated(tickets);
       })
       .catch((error) => {
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+        if (ticketIds.length)
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       });
   }, [isSignedIn, organizationSlug]);
 
