@@ -222,7 +222,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
           errors.nickname?.message ||
           (!isProfile &&
             tOrder(
-              session
+              session?.user.nameModerationStatus === "passed"
                 ? "sharedCart.nickname.memberHint"
                 : "sharedCart.nickname.anonymousHint",
             ))
