@@ -188,9 +188,10 @@ const Store = ({ points }: StoreProps) => {
               subheader={[
                 coupon.applicableOrganizationNames?.length &&
                   tAuth("coupons.limitedToStores", {
-                    stores: format.list(coupon.applicableOrganizationNames, {
-                      type: "unit",
-                    }),
+                    stores: format.list(
+                      coupon.applicableOrganizationNames,
+                      "enumeration",
+                    ),
                   }),
                 Number(coupon.minSubtotal) > 0 &&
                   tAuth("coupons.minSubtotal", {

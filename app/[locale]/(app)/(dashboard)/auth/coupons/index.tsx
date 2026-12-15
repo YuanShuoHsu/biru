@@ -130,7 +130,7 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             tAuth("coupons.limitedToStores", {
                               stores: format.list(
                                 item.applicableOrganizationNames,
-                                { type: "unit" },
+                                "enumeration",
                               ),
                             }),
                           "source" in item &&
