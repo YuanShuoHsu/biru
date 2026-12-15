@@ -1,4 +1,8 @@
+import { API_ORDER_MODE } from "@/constants/orderMode";
+
 import type { CartItem } from "@/stores/cart-store";
+
+import type { OrderMode } from "@/types/orderMode";
 
 import type { SharedCartItem, SharedCartResponse } from "@/types/sharedCarts";
 
@@ -51,3 +55,10 @@ export const canCheckOutSharedCart = (sharedCart: SharedCartResponse) => {
     (!holder || holder.isMe)
   );
 };
+
+export const isPersonalCartTarget = (
+  sharedCart: SharedCartResponse | null,
+  mode: OrderMode,
+) =>
+  sharedCart?.me.status === "active" &&
+  sharedCart.mode === API_ORDER_MODE[mode];

@@ -7,6 +7,7 @@ import { useTransition } from "react";
 
 import CartAccordion from "@/components/CartAccordion";
 import SharedCartActions from "@/components/SharedCartActions";
+import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
@@ -59,7 +60,10 @@ const OrderModeOrganizationSlugCart = () => {
     <>
       <SharedCartActions />
       {joinedSharedCart ? (
-        <SharedCartList sharedCart={joinedSharedCart} />
+        <>
+          <SharedCartList sharedCart={joinedSharedCart} />
+          <SharedCartLeftoverList />
+        </>
       ) : (
         <CartAccordion coupon={null} defaultExpanded />
       )}

@@ -2,6 +2,8 @@ import type { components } from "@/types/api";
 
 export type AddSharedCartItemsDto =
   components["schemas"]["AddSharedCartItemsDto"];
+export type AddSharedCartItemsResponse =
+  components["schemas"]["SharedCartAddItemsResponseDto"];
 export type CreateSharedCartDto = components["schemas"]["CreateSharedCartDto"];
 export type JoinSharedCartDto = components["schemas"]["JoinSharedCartDto"];
 export type SharedCartAvatar = components["schemas"]["SharedCartAvatar"];

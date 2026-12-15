@@ -90,8 +90,10 @@ const StyledListItemText = styled(ListItemText)({
   whiteSpace: "pre-line",
 });
 
-const ControlsStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
+const ControlsStack = styled(Stack, {
+  shouldForwardProp: (prop) => prop !== "compact",
+})<{ compact: boolean }>(({ compact, theme }) => ({
+  alignItems: compact ? "stretch" : "center",
   gap: theme.spacing(2),
 }));
 
@@ -105,12 +107,14 @@ const StyledNumberSpinner = styled(NumberSpinner)({
 });
 
 interface SharedCartItemRowProps {
+  compact?: boolean;
   item: SharedCartItem;
   locked: boolean;
   priceCurrency: string;
 }
 
 const SharedCartItemRow = ({
+  compact = false,
   item,
   locked,
   priceCurrency,
@@ -186,7 +190,7 @@ const SharedCartItemRow = ({
                   alt={itemName}
                   draggable={false}
                   fill
-                  sizes="(min-width: 600px) 280px, 50vw"
+                  sizes={compact ? "104px" : "(min-width: 600px) 280px, 50vw"}
                   src={imageUrl}
                   style={{ objectFit: "cover" }}
                 />
@@ -200,7 +204,7 @@ const SharedCartItemRow = ({
             secondary={getItemChoiceNames(cartItem)}
           />
         </InfoStack>
-        <ControlsStack direction="row">
+        <ControlsStack compact={compact} direction={compact ? "column" : "row"}>
           <StyledTypography color="primary" component="span" variant="body2">
             {amount !== null && formatMoney(Number(amount), priceCurrency)}
           </StyledTypography>

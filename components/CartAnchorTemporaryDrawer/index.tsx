@@ -8,6 +8,7 @@ import {
 } from "next/navigation";
 
 import CartItemList from "@/components/CartItemList";
+import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 
 import {
@@ -121,7 +122,8 @@ const CartAnchorTemporaryDrawer = () => {
       </StickyHeader>
       {joinedSharedCart ? (
         <SharedCartBox>
-          <SharedCartList sharedCart={joinedSharedCart} />
+          <SharedCartList compact sharedCart={joinedSharedCart} />
+          <SharedCartLeftoverList />
         </SharedCartBox>
       ) : (
         <CartItemList />

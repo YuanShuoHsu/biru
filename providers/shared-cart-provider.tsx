@@ -3,8 +3,11 @@
 import { type ReactNode, createContext, useContext, useMemo } from "react";
 
 import { joinedSharedCartOf, useSharedCart } from "@/hooks/useSharedCart";
+import { useSharedCartCarryOver } from "@/hooks/useSharedCartCarryOver";
 
-type SharedCartContextValue = ReturnType<typeof useSharedCart>;
+type SharedCartContextValue = ReturnType<typeof useSharedCart> & {
+  carryOverFailed: boolean;
+};
 
 const SharedCartContext = createContext<SharedCartContextValue | undefined>(
   undefined,
@@ -20,7 +23,11 @@ export const SharedCartProvider = ({
   organizationId,
 }: SharedCartProviderProps) => {
   const { mutate, sharedCart } = useSharedCart(organizationId);
-  const value = useMemo(() => ({ mutate, sharedCart }), [mutate, sharedCart]);
+  const carryOverFailed = useSharedCartCarryOver(sharedCart);
+  const value = useMemo(
+    () => ({ carryOverFailed, mutate, sharedCart }),
+    [carryOverFailed, mutate, sharedCart],
+  );
 
   return (
     <SharedCartContext.Provider value={value}>
