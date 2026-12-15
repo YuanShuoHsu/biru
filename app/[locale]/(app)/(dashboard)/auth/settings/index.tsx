@@ -10,12 +10,12 @@ import Profile from "./Profile";
 import Sessions from "./Sessions";
 import TwoFactor from "./TwoFactor";
 
-const Settings = () => (
+const Settings = ({ twoFactorRequired }: { twoFactorRequired: boolean }) => (
   <>
     <Profile />
     <Accounts />
     <Organizations />
-    <TwoFactor />
+    <TwoFactor required={twoFactorRequired} />
     <Passkeys />
     <LinkedAccounts />
     <Password />
