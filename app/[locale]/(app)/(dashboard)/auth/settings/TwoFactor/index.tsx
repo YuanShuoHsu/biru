@@ -22,7 +22,7 @@ import { useSession } from "@/hooks/useSession";
 import { authClient } from "@/lib/auth-client";
 
 import { LockReset, PhonelinkLock, Security } from "@mui/icons-material";
-import { Button, Stack, Typography } from "@mui/material";
+import { Alert, Button, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -37,7 +37,7 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const TwoFactor = () => {
+const TwoFactor = ({ required }: { required: boolean }) => {
   const session = useSession();
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -179,6 +179,13 @@ const TwoFactor = () => {
         }
       />
       <StyledCardContent>
+        {required && (
+          <Alert severity="warning">
+            {twoFactorEnabled
+              ? tAuth("settings.twoFactor.required.signInAgain")
+              : tAuth("settings.twoFactor.required.enable")}
+          </Alert>
+        )}
         {error ? (
           <ErrorAlert onRetry={() => mutate()} />
         ) : (

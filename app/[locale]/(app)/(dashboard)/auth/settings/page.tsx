@@ -25,8 +25,10 @@ export const generateMetadata = async ({
   return { title: tAuth("settings.label") };
 };
 
-const AuthSettingsPage = async () => {
-  const reqHeaders = await headers();
+const AuthSettingsPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/auth/settings">) => {
+  const [reqHeaders, { reason }] = await Promise.all([headers(), searchParams]);
   const [session, { data: accounts }, { data: organizations }] =
     await Promise.all([
       getSession(),
@@ -44,7 +46,7 @@ const AuthSettingsPage = async () => {
 
   return (
     <SWRConfig value={{ fallback }}>
-      <Settings />
+      <Settings twoFactorRequired={reason === "twoFactorRequired"} />
     </SWRConfig>
   );
 };
