@@ -17,8 +17,10 @@ const OrderPickupPaymentSnackbar = ({
 
   useEffect(() => {
     const shownKey = `pickupPaymentNoticeShown:${organizationSlug}`;
-    if (sessionStorage.getItem(shownKey) !== null) return;
-    sessionStorage.setItem(shownKey, "true");
+    try {
+      if (sessionStorage.getItem(shownKey) !== null) return;
+      sessionStorage.setItem(shownKey, "true");
+    } catch {}
 
     enqueueSnackbar(tOrder("pickupPaymentNotice"), { variant: "info" });
   }, [organizationSlug, tOrder]);

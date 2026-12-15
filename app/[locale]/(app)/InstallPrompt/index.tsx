@@ -26,15 +26,25 @@ const isIOS = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
+const isDismissed = () => {
+  try {
+    return localStorage.getItem(DISMISSED_KEY) !== null;
+  } catch {
+    return true;
+  }
+};
+
 const getSnapshot = () =>
   isIOS() &&
   !window.matchMedia("(display-mode: standalone)").matches &&
-  localStorage.getItem(DISMISSED_KEY) === null;
+  !isDismissed();
 
 const getServerSnapshot = () => false;
 
 const dismiss = () => {
-  localStorage.setItem(DISMISSED_KEY, "true");
+  try {
+    localStorage.setItem(DISMISSED_KEY, "true");
+  } catch {}
   listeners.forEach((listener) => listener());
 };
 
