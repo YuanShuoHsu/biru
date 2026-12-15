@@ -74,11 +74,16 @@ const StyledTypography = styled(Typography)<TypographyProps>(({ theme }) => ({
 }));
 
 interface SharedCartListProps {
+  compact?: boolean;
   coupon?: ValidateCouponResponse | null;
   sharedCart: SharedCartResponse;
 }
 
-const SharedCartList = ({ coupon, sharedCart }: SharedCartListProps) => {
+const SharedCartList = ({
+  compact = false,
+  coupon,
+  sharedCart,
+}: SharedCartListProps) => {
   const { code, items, me, participants, priceCurrency, requests, subtotal } =
     sharedCart;
 
@@ -217,6 +222,7 @@ const SharedCartList = ({ coupon, sharedCart }: SharedCartListProps) => {
                     <Fragment key={item.id}>
                       {itemIndex > 0 && <Divider component="li" />}
                       <SharedCartItemRow
+                        compact={compact}
                         item={item}
                         locked={isLocked}
                         priceCurrency={priceCurrency}

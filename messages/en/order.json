@@ -337,6 +337,11 @@
       "koala": "Koala"
     },
     "cancelRequest": "Cancel request",
+    "carryOver": {
+      "failed": "{count, plural, one {# item} other {# items}} couldn't be added to the group order: {names}",
+      "leftover": "Not added to the group order",
+      "retry": "Add to the group order again"
+    },
     "checkoutExpired": "Your checkout hold has expired. Go back to the cart and check out again",
     "checkoutLocked": "{nickname} is checking out. Items can't be changed and no one else can check out until they finish or go back to the cart",
     "code": {

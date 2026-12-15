@@ -29,18 +29,24 @@ export const useSharedCartAction = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const sendAction = async (...[method, path, arg]: SharedCartActionArgs) => {
+  const requestAction = async <
+    T extends SharedCartResponse | null = SharedCartResponse | null,
+  >(
+    ...[method, path, arg]: SharedCartActionArgs
+  ) => {
     const key = sharedCartKey(organizationSlug);
 
     try {
       const sharedCart = await sendRequest<
-        SharedCartResponse | null,
+        T,
         AddSharedCartItemsDto | UpdateSharedCartItemDto
       >({ method })(`${key}/${path}`, { arg });
 
       await (sharedCart
         ? mutate(key, sharedCart, { revalidate: false })
         : mutate(key));
+
+      return sharedCart;
     } catch (error) {
       void mutate(key);
 
@@ -48,10 +54,14 @@ export const useSharedCartAction = () => {
     }
   };
 
+  const sendAction = async (...args: SharedCartActionArgs) => {
+    await requestAction(...args);
+  };
+
   const runAction = (...args: SharedCartActionArgs) =>
     sendAction(...args).catch((error: unknown) => {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     });
 
-  return { runAction, sendAction };
+  return { requestAction, runAction, sendAction };
 };
