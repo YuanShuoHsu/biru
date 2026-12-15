@@ -30,7 +30,12 @@ import type { ApiOrderMode } from "@/types/orderMode";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-export const isStockLeftShown = (offer?: OrderMenuOffer): boolean => {
+type StockedEntry = Pick<
+  OrderMenuOffer,
+  "availability" | "dailyLimit" | "eligibleQuantity" | "inventoryLevel"
+>;
+
+export const isStockLeftShown = (offer?: StockedEntry): boolean => {
   const stock = offer?.inventoryLevel?.value;
   if (stock == null || stock <= 0) return false;
   if (offer?.availability === "SoldOut") return false;
@@ -462,7 +467,7 @@ export const getLatestItems = (menu: OrderMenu | null): OrderMenuItem[] =>
     .sort((a, b) => dayjs(b.createdAt).diff(dayjs(a.createdAt)))
     .slice(0, FEATURED_LIMIT);
 
-export const getOfferStock = (offer?: OrderMenuOffer): number | null => {
+export const getOfferStock = (offer?: StockedEntry): number | null => {
   if (
     offer?.availability === "SoldOut" ||
     offer?.availability === "Discontinued"
@@ -474,7 +479,7 @@ export const getOfferStock = (offer?: OrderMenuOffer): number | null => {
 };
 
 export const getOfferPurchaseLimit = (
-  offer: OrderMenuOffer | undefined,
+  offer: StockedEntry | undefined,
   purchasedToday: number,
 ): number | null => {
   const maxValue = offer?.eligibleQuantity?.maxValue;
@@ -483,7 +488,7 @@ export const getOfferPurchaseLimit = (
 };
 
 const getOfferCap = (
-  offer: OrderMenuOffer | undefined,
+  offer: StockedEntry | undefined,
   purchasedToday: number,
 ): number => {
   const stock = getOfferStock(offer);
@@ -618,16 +623,11 @@ export const hasInvalidChoices = (
 
 type AddOnLimitResult = { cap: number; names: string[] };
 
-export const getAddOnsCap = (
-  selectedAddOnItems: OrderMenuAddOnItem[],
-  getUsedQuantity: (addOnId: string) => number,
-  getPurchasedToday: (addOnId: string) => number,
+const toLimitResult = (
+  entries: { available: number; name: string }[],
 ): AddOnLimitResult =>
-  selectedAddOnItems.reduce<AddOnLimitResult>(
-    (acc, { id, name, offers }) => {
-      const available =
-        getOfferCap(offers[0], getPurchasedToday(id)) - getUsedQuantity(id);
-
+  entries.reduce<AddOnLimitResult>(
+    (acc, { available, name }) => {
       if (available < acc.cap) return { cap: available, names: [name] };
       if (
         available === acc.cap &&
@@ -640,6 +640,94 @@ export const getAddOnsCap = (
     },
     { cap: Infinity, names: [] },
   );
+
+export const mergeLimits = (...results: AddOnLimitResult[]): AddOnLimitResult =>
+  toLimitResult(
+    results.flatMap(({ cap, names }) =>
+      names.map((name) => ({ available: cap, name })),
+    ),
+  );
+
+export const getAddOnsCap = (
+  selectedAddOnItems: OrderMenuAddOnItem[],
+  getUsedQuantity: (addOnId: string) => number,
+  getPurchasedToday: (addOnId: string) => number,
+): AddOnLimitResult =>
+  toLimitResult(
+    selectedAddOnItems.map(({ id, name, offers }) => ({
+      available:
+        getOfferCap(offers[0], getPurchasedToday(id)) - getUsedQuantity(id),
+      name,
+    })),
+  );
+
+type ModifierSelections = Pick<CartItem, "modifiers"> & {
+  addOns: Pick<CartAddOn, "modifiers">[];
+};
+
+export const getModifierServings = (
+  { addOns, modifiers }: ModifierSelections,
+  modifierId: string,
+): number =>
+  [modifiers, ...addOns.map((addOn) => addOn.modifiers)]
+    .flatMap((selections) => Object.values(selections).flat())
+    .filter((id) => id === modifierId).length;
+
+export const getModifierTotalQuantity = (
+  items: (ModifierSelections & Pick<CartItem, "quantity">)[],
+  modifierId: string,
+): number =>
+  items.reduce(
+    (sum, item) => sum + getModifierServings(item, modifierId) * item.quantity,
+    0,
+  );
+
+export const getItemModifiers = (item: OrderMenuItem): OrderMenuModifier[] =>
+  [item, ...getAddOnItems(item)].flatMap(({ modifierGroups }) =>
+    modifierGroups.flatMap(({ modifiers }) => modifiers),
+  );
+
+export const getModifiersCap = (
+  modifiers: OrderMenuModifier[],
+  selections: ModifierSelections,
+  getUsedQuantity: (modifierId: string) => number,
+  getPurchasedToday: (modifierId: string) => number,
+): AddOnLimitResult =>
+  toLimitResult(
+    modifiers.flatMap((modifier) => {
+      const servings = getModifierServings(selections, modifier.id);
+
+      return servings > 0
+        ? [
+            {
+              available: Math.floor(
+                (getOfferCap(modifier, getPurchasedToday(modifier.id)) -
+                  getUsedQuantity(modifier.id)) /
+                  servings,
+              ),
+              name: modifier.displayName,
+            },
+          ]
+        : [];
+    }),
+  );
+
+export const getLimitingModifiersCap = (
+  menu: OrderMenu | null,
+  item: CartItem,
+  getUsedQuantity: (modifierId: string) => number,
+  getPurchasedToday: (modifierId: string) => number,
+): AddOnLimitResult => {
+  const menuItem = findItemById(menu, item.menuItemId);
+  if (!menuItem) return { cap: Infinity, names: [] };
+
+  return getModifiersCap(
+    getItemModifiers(menuItem),
+    item,
+    getUsedQuantity,
+    getPurchasedToday,
+  );
+};
 
 export const getLimitingAddOnsCap = (
   menu: OrderMenu | null,

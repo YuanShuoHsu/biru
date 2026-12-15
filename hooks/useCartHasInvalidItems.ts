@@ -18,7 +18,10 @@ import {
   getItemPurchaseLimit,
   getItemStock,
   getLimitingAddOnsCap,
+  getLimitingModifiersCap,
+  getModifierTotalQuantity,
   hasInvalidChoices,
+  mergeLimits,
 } from "@/utils/menus";
 
 const useCartHasInvalidItems = (): boolean => {
@@ -31,7 +34,7 @@ const useCartHasInvalidItems = (): boolean => {
   const apiMode = API_ORDER_MODE[mode];
 
   const isOutsideAvailableHours = useOutsideAvailableHours();
-  const { getPurchasedToday } = usePurchasedToday();
+  const { getModifierPurchasedToday, getPurchasedToday } = usePurchasedToday();
 
   if (
     getCartAvailableHours(menu, cartItemsList).some(({ availableHours }) =>
@@ -55,12 +58,20 @@ const useCartHasInvalidItems = (): boolean => {
     const itemStockCapLeft = itemStockLeft - cartItemTotalQuantity;
     const itemLimitCapLeft =
       (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
-    const { cap: addOnCapLeft } = getLimitingAddOnsCap(
-      menu,
-      menuItemId,
-      addOns,
-      (addOnId) => getCartItemTotalQuantity(addOnId, null),
-      getPurchasedToday,
+    const { cap: addOnCapLeft } = mergeLimits(
+      getLimitingAddOnsCap(
+        menu,
+        menuItemId,
+        addOns,
+        (addOnId) => getCartItemTotalQuantity(addOnId, null),
+        getPurchasedToday,
+      ),
+      getLimitingModifiersCap(
+        menu,
+        item,
+        (modifierId) => getModifierTotalQuantity(cartItemsList, modifierId),
+        getModifierPurchasedToday,
+      ),
     );
 
     return (

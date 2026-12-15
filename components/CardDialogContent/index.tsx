@@ -75,6 +75,11 @@ import {
   getAddOnPrice,
   getAddOnsCap,
   getGroupsExtraCost,
+  getItemKey,
+  getItemModifiers,
+  getModifiersCap,
+  getModifierServings,
+  getModifierTotalQuantity,
   getOfferPurchaseLimit,
   getOfferStock,
   getConflictingModifiers,
@@ -85,6 +90,7 @@ import {
   hasUnsatisfiableModifierGroup,
   isModifierOnItem,
   isStockLeftShown,
+  mergeLimits,
   pruneModifierSelections,
 } from "@/utils/menus";
 import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
@@ -213,10 +219,15 @@ const CardDialogContent = ({
   const isDailyLimited = offer?.dailyLimit != null;
   const maxPurchaseQuantity = offer?.eligibleQuantity?.maxValue;
 
-  const { addCartItem, getCartItemTotalQuantity, updateCartItem } =
-    useCartStore((state) => state);
+  const {
+    addCartItem,
+    cartItemsList,
+    getCartItemTotalQuantity,
+    updateCartItem,
+  } = useCartStore((state) => state);
 
-  const { getPurchasedToday, isMember } = usePurchasedToday();
+  const { getModifierPurchasedToday, getPurchasedToday, isMember } =
+    usePurchasedToday();
   const { data: sharedCart } = useSharedCartData({ revalidateOnMount: false });
 
   const format = useFormatter();
@@ -237,25 +248,31 @@ const CardDialogContent = ({
 
   const addToCartFormSchema = useAddToCartFormSchema(menuItem, apiMode);
 
+  const getSoldOutLabel = (
+    entry?: Pick<OrderMenuModifier, "dailyLimit" | "inventoryLevel">,
+  ) =>
+    entry?.dailyLimit != null && entry.inventoryLevel?.value === 0
+      ? tOrder("menuItem.soldOutToday")
+      : tCommon("soldOut");
+
   const getUnavailableLabel = (
     availability: ItemAvailability | null | undefined,
     availableModes: ApiOrderMode[],
     availableHours: string | null | undefined,
+    soldOutLabel = tCommon("soldOut"),
   ) =>
     !availableModes.includes(apiMode)
       ? tOrder(`mode.${apiMode}.unavailable`)
       : isOutsideAvailableHours(availableHours)
         ? tOrder("menuItem.outsideAvailableHours")
         : availability === "SoldOut" || availability === "Discontinued"
-          ? tCommon("soldOut")
+          ? soldOutLabel
           : "";
 
-  const soldOutLabel =
-    isDailyLimited && offer?.inventoryLevel?.value === 0
-      ? tOrder("menuItem.soldOutToday")
-      : tCommon("soldOut");
+  const soldOutLabel = getSoldOutLabel(offer);
 
   const addOnItems = useMemo(() => getAddOnItems(menuItem), [menuItem]);
+  const itemModifiers = useMemo(() => getItemModifiers(menuItem), [menuItem]);
 
   const initialItem = cartItem ?? frequentItem;
   const initialAddOns = cartItem
@@ -364,12 +381,26 @@ const CardDialogContent = ({
 
   const extraCost = modifierExtraCost + addOnExtraCost;
 
+  const draftSelections = {
+    addOns: selectedAddOnItems.map(({ id }) => ({
+      modifiers: addOnChoices[id] || {},
+    })),
+    modifiers: choices,
+  };
+
   const editingItem = cartItem || null;
   const joinedSharedCart = editingItem ? null : joinedSharedCartOf(sharedCart);
   const getUsedQuantity = (menuItemId: string) =>
     joinedSharedCart
       ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItemId)
       : getCartItemTotalQuantity(menuItemId, editingItem);
+  const otherCartItems = joinedSharedCart
+    ? joinedSharedCart.items
+    : cartItemsList.filter(
+        (item) => !editingItem || getItemKey(item) !== getItemKey(editingItem),
+      );
+  const getModifierUsedQuantity = (modifierId: string) =>
+    getModifierTotalQuantity(otherCartItems, modifierId);
   const cartItemTotalQuantity = getUsedQuantity(id);
   const itemStockLeft = stock === null ? Infinity : stock;
   const purchaseLimit = getOfferPurchaseLimit(offer, getPurchasedToday(id));
@@ -378,10 +409,14 @@ const CardDialogContent = ({
   const itemStockCapLeft = itemStockLeft - cartItemTotalQuantity;
   const itemLimitCapLeft = (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
 
-  const { names: limitingAddOnNames, cap: addOnCapLeft } = getAddOnsCap(
-    selectedAddOnItems,
-    getUsedQuantity,
-    getPurchasedToday,
+  const { names: limitingAddOnNames, cap: addOnCapLeft } = mergeLimits(
+    getAddOnsCap(selectedAddOnItems, getUsedQuantity, getPurchasedToday),
+    getModifiersCap(
+      itemModifiers,
+      draftSelections,
+      getModifierUsedQuantity,
+      getModifierPurchasedToday,
+    ),
   );
 
   const availableToAdd = Math.min(
@@ -729,6 +764,63 @@ const CardDialogContent = ({
             : "";
   };
 
+  const getModifierLimitLabel = (
+    modifier: OrderMenuModifier,
+    selectedHere: boolean,
+  ) => {
+    const stock = getOfferStock(modifier);
+    const purchaseLimit = getOfferPurchaseLimit(
+      modifier,
+      getModifierPurchasedToday(modifier.id),
+    );
+    const used =
+      getModifierUsedQuantity(modifier.id) +
+      getModifierServings(draftSelections, modifier.id) -
+      (selectedHere ? 1 : 0);
+
+    return purchaseLimit !== null && purchaseLimit <= used
+      ? purchaseLimit === 0
+        ? tOrder("menuItem.eligibleQuantity.reachedToday")
+        : tOrder("menuItem.eligibleQuantity.reached")
+      : stock !== null && stock <= used
+        ? stock === 0
+          ? getSoldOutLabel(modifier)
+          : tCommon("reachStockLimit", { label: "" })
+        : "";
+  };
+
+  const getModifierLimitNotes = (modifier: OrderMenuModifier) => {
+    const { dailyLimit, eligibleQuantity, inventoryLevel } = modifier;
+
+    return [
+      ...(dailyLimit != null ? [tOrder("menuItem.dailyLimit")] : []),
+      ...(isStockLeftShown(modifier)
+        ? [
+            tOrder(
+              dailyLimit != null
+                ? "menuItem.stockLeftToday"
+                : "menuItem.stockLeft",
+              {
+                stock: [inventoryLevel?.value, inventoryLevel?.unitText]
+                  .filter(Boolean)
+                  .join(" "),
+              },
+            ),
+          ]
+        : []),
+      ...(eligibleQuantity
+        ? [
+            tOrder(
+              isMember
+                ? "menuItem.eligibleQuantity.member"
+                : "menuItem.eligibleQuantity.guest",
+              { quantity: eligibleQuantity.maxValue },
+            ),
+          ]
+        : []),
+    ];
+  };
+
   const renderModifierGroup = (
     group: OrderMenuModifierGroup,
     ruleItem: OrderMenuItem | OrderMenuAddOnItem,
@@ -769,13 +861,19 @@ const CardDialogContent = ({
         priceAdjustment,
       } = modifier;
       const unavailableLabel =
-        getUnavailableLabel(availability, availableModes, null) ||
+        getUnavailableLabel(
+          availability,
+          availableModes,
+          null,
+          getSoldOutLabel(modifier),
+        ) ||
         getModifierRuleLabel(
           modifier,
           ruleItem,
           selectedIds,
           servingTemperatureLevel,
-        );
+        ) ||
+        getModifierLimitLabel(modifier, selected.includes(id));
       const disabled = isSingleChoice
         ? !!unavailableLabel
         : !selected.includes(id) && (!!unavailableLabel || atMax);
@@ -792,7 +890,12 @@ const CardDialogContent = ({
           />
         ) : undefined,
         label: displayName,
-        secondary: formatPriceAdjustment(Number(priceAdjustment || 0)),
+        secondary: [
+          formatPriceAdjustment(Number(priceAdjustment || 0)),
+          ...getModifierLimitNotes(modifier),
+        ]
+          .filter(Boolean)
+          .join(tCommon("delimiter")),
         value: id,
       };
     });
