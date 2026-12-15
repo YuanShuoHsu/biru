@@ -91,5 +91,8 @@
     "again": "重新取號",
     "done": "完成",
     "store": "門市資訊"
+  },
+  "tableSeat": {
+    "success": "候位號碼 {ticketNumbers} 已為您辦理入座。"
   }
 }

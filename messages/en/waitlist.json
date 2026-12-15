@@ -91,5 +91,8 @@
     "again": "Get a new number",
     "done": "Done",
     "store": "Store info"
+  },
+  "tableSeat": {
+    "success": "Waitlist number {ticketNumbers}: you're now marked as seated."
   }
 }

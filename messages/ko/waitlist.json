@@ -91,5 +91,8 @@
     "again": "번호 다시 받기",
     "done": "완료",
     "store": "매장 정보"
+  },
+  "tableSeat": {
+    "success": "대기 번호 {ticketNumbers}의 착석이 확인되었습니다."
   }
 }

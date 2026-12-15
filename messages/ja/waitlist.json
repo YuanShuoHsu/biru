@@ -91,5 +91,8 @@
     "again": "番号を取り直す",
     "done": "完了",
     "store": "店舗情報"
+  },
+  "tableSeat": {
+    "success": "順番待ち番号 {ticketNumbers} は着席済みになりました。"
   }
 }
