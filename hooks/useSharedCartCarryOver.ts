@@ -1,14 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
-import { useCartStore } from "@/providers/cart-store-provider";
+import {
+  useCartStore,
+  useCartStoreRehydrate,
+} from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 
+import type { RouteParams } from "@/types/routeParams";
 import type {
   AddSharedCartItemsResponse,
   SharedCartResponse,
@@ -17,13 +22,16 @@ import type {
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
 import { findItemById } from "@/utils/menus";
-import { getCheckoutHolder } from "@/utils/sharedCarts";
+import { getCheckoutHolder, isPersonalCartTarget } from "@/utils/sharedCarts";
 
 export const useSharedCartCarryOver = (
   sharedCart: SharedCartResponse | null,
 ) => {
   const { cartItemsList, deleteCartItem } = useCartStore((state) => state);
   const { menu } = useMenuStore((state) => state);
+  const rehydrateCart = useCartStoreRehydrate();
+
+  const { mode } = useParams<RouteParams<"mode">>();
 
   const { requestAction } = useSharedCartAction();
 
@@ -36,8 +44,8 @@ export const useSharedCartCarryOver = (
 
   const checkoutHolder = sharedCart && getCheckoutHolder(sharedCart);
   const participantId =
-    sharedCart?.me.status === "active" &&
-    sharedCart.me.carriedOverAt === null &&
+    isPersonalCartTarget(sharedCart, mode) &&
+    sharedCart?.me.carriedOverAt === null &&
     (!checkoutHolder || checkoutHolder.isMe) &&
     cartItemsList.length > 0
       ? sharedCart.me.id
@@ -76,8 +84,10 @@ export const useSharedCartCarryOver = (
           { variant: "warning" },
         );
     } catch (error) {
-      if ((error as FetchError).info?.code === "sharedCartAlreadyCarriedOver")
+      if ((error as FetchError).info?.code === "sharedCartAlreadyCarriedOver") {
+        await rehydrateCart();
         return;
+      }
 
       attemptedFor.current = null;
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
