@@ -101,8 +101,8 @@ const EditLeaderboardProfile = ({
       const publishesMore =
         displayValue !== profile.display ||
         (displayValue === "nickname" &&
-          memberAvatarValue &&
-          !profile.memberAvatar);
+          (nickname !== profile.nickname ||
+            (memberAvatarValue && !profile.memberAvatar)));
 
       if (!publishesMore) return save(body);
 

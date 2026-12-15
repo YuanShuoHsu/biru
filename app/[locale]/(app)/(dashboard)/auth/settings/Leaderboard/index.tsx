@@ -47,6 +47,9 @@ const StyledAvatar = styled(Avatar)(({ theme }) => ({
 
 const leaderboardProfileUrl = "/api/users/me/leaderboard-profile";
 
+export const isLeaderboardProfileKey = (key: unknown) =>
+  Array.isArray(key) && key[0] === leaderboardProfileUrl;
+
 const moderationStatusOf = ({
   display,
   nameModerationStatus,

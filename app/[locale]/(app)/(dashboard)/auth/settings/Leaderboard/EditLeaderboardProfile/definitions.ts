@@ -16,30 +16,24 @@ export const useLeaderboardProfileFormSchema = () => {
   return z
     .object({
       display: z.enum(leaderboardDisplayValues),
-      nickname: z
-        .string()
-        .trim()
-        .refine(
-          (nickname) =>
-            nicknameLength(nickname) <= LEADERBOARD_NICKNAME_MAX_LENGTH,
-          {
-            error: tValidation("nickname.maxLength", {
-              max: LEADERBOARD_NICKNAME_MAX_LENGTH,
-            }),
-          },
-        )
-        .regex(PRINTABLE_NICKNAME_PATTERN, {
-          error: tValidation("nickname.printable"),
-        }),
+      nickname: z.string().trim(),
       memberAvatar: z.boolean(),
     })
     .superRefine(({ display, nickname }, ctx) => {
-      if (display === "nickname" && !nickname)
-        ctx.addIssue({
-          code: "custom",
-          message: tValidation("nickname.required"),
-          path: ["nickname"],
-        });
+      if (display !== "nickname") return;
+
+      const message = !nickname
+        ? tValidation("nickname.required")
+        : nicknameLength(nickname) > LEADERBOARD_NICKNAME_MAX_LENGTH
+          ? tValidation("nickname.maxLength", {
+              max: LEADERBOARD_NICKNAME_MAX_LENGTH,
+            })
+          : !PRINTABLE_NICKNAME_PATTERN.test(nickname)
+            ? tValidation("nickname.printable")
+            : undefined;
+
+      if (message)
+        ctx.addIssue({ code: "custom", message, path: ["nickname"] });
     });
 };
 
