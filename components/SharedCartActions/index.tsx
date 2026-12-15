@@ -6,10 +6,7 @@ import { useEffect, useRef, useTransition } from "react";
 
 import SharedCartShare from "@/components/SharedCartShare";
 
-import {
-  SHARED_CART_CODE_PARAM,
-  SHARED_CART_ENTRY_ENABLED,
-} from "@/constants/sharedCarts";
+import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
 import { useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
@@ -68,8 +65,6 @@ const SharedCartActions = () => {
   }, [linkedCode, loadedSharedCart, openSharedCartDialog]);
 
   if (!sharedCart) {
-    if (!SHARED_CART_ENTRY_ENABLED) return null;
-
     return (
       <StyledStack direction="row">
         <Button

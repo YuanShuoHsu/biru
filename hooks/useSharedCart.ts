@@ -6,8 +6,6 @@ import useSWR, { type SWRConfiguration } from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
-import { SHARED_CART_ENTRY_ENABLED } from "@/constants/sharedCarts";
-
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import type { RouteParams } from "@/types/routeParams";
@@ -33,11 +31,7 @@ export const useSharedCartData = (
 ) => {
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
 
-  return useSWR(
-    SHARED_CART_ENTRY_ENABLED ? sharedCartKey(organizationSlug) : null,
-    fetchSharedCart,
-    config,
-  );
+  return useSWR(sharedCartKey(organizationSlug), fetchSharedCart, config);
 };
 
 export const joinedSharedCartOf = (sharedCart?: SharedCartResponse | null) =>
