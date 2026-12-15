@@ -13,6 +13,7 @@ import OrderPartySizeTextField from "@/components/OrderPartySizeTextField";
 import OrderPickupPaymentSnackbar from "@/components/OrderPickupPaymentSnackbar";
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
+import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { PARTY_SIZE_MAX } from "@/constants/partySize";
@@ -155,10 +156,13 @@ const OrderModeOrganizationSlugPage = async ({
 
   if (!partySize) {
     return (
-      <StyledStack direction="row">
-        <OrderTableNumberChip tableNumber={tableNumber} />
-        <OrderPartySizeTextField />
-      </StyledStack>
+      <>
+        <WaitlistTableSeat organizationSlug={organization.slug} />
+        <StyledStack direction="row">
+          <OrderTableNumberChip tableNumber={tableNumber} />
+          <OrderPartySizeTextField />
+        </StyledStack>
+      </>
     );
   }
 

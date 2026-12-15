@@ -55,6 +55,7 @@ import { alertUser, enableAlertSound } from "@/utils/alerts";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getSiteMeta } from "@/utils/siteMeta";
+import { holdWaitlistTicket } from "@/utils/waitlistTickets";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -157,6 +158,10 @@ const WaitlistTicket = ({
       window.removeEventListener("click", handleFirstInteraction);
     };
   }, []);
+
+  useEffect(() => {
+    holdWaitlistTicket(initialTicket.id);
+  }, [initialTicket.id]);
 
   useEffect(() => {
     if (!isConnected) return;
