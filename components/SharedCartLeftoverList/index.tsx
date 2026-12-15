@@ -23,7 +23,10 @@ import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
-import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
+import {
+  useJoinedSharedCart,
+  useSharedCartContext,
+} from "@/providers/shared-cart-provider";
 
 import type { CartItem } from "@/stores/cart-store";
 
@@ -50,6 +53,7 @@ const SharedCartLeftoverList = () => {
   const { cartItemsList, deleteCartItem } = useCartStore((state) => state);
   const { menu } = useMenuStore((state) => state);
   const joinedSharedCart = useJoinedSharedCart();
+  const { carryOverFailed } = useSharedCartContext();
 
   const { mode } = useParams<RouteParams<"mode">>();
 
@@ -79,7 +83,7 @@ const SharedCartLeftoverList = () => {
   return (
     <NoSsr>
       {isPersonalCartTarget(joinedSharedCart, mode) &&
-        joinedSharedCart?.me.carriedOverAt !== null &&
+        (joinedSharedCart?.me.carriedOverAt !== null || carryOverFailed) &&
         cartItemsList.length > 0 && (
           <List
             disablePadding

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
@@ -38,6 +38,7 @@ export const useSharedCartCarryOver = (
   const { enqueueSnackbar } = useSnackbar();
 
   const attemptedFor = useRef<string | null>(null);
+  const [failedFor, setFailedFor] = useState<string | null>(null);
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
@@ -52,7 +53,7 @@ export const useSharedCartCarryOver = (
       : null;
 
   const carryOver = useEffectEvent(async (meId: string) => {
-    if (attemptedFor.current === meId) return;
+    if (attemptedFor.current === meId) return false;
     attemptedFor.current = meId;
 
     const items = cartItemsList;
@@ -83,18 +84,27 @@ export const useSharedCartCarryOver = (
           }),
           { variant: "warning" },
         );
+
+      return false;
     } catch (error) {
       if ((error as FetchError).info?.code === "sharedCartAlreadyCarriedOver") {
         await rehydrateCart();
-        return;
+        return false;
       }
 
-      attemptedFor.current = null;
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+
+      return true;
     }
   });
 
   useEffect(() => {
-    if (participantId) void carryOver(participantId);
+    if (!participantId) return;
+
+    void carryOver(participantId).then(
+      (failed) => failed && setFailedFor(participantId),
+    );
   }, [participantId]);
+
+  return !!sharedCart && failedFor === sharedCart.me.id;
 };
