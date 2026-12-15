@@ -1,5 +1,6 @@
 import Accounts from "./Accounts";
 import Danger from "./Danger";
+import Leaderboard from "./Leaderboard";
 import LinkedAccounts from "./LinkedAccounts";
 import Organizations from "./Organizations";
 import Passkeys from "./Passkeys";
@@ -19,6 +20,7 @@ const Settings = () => (
     <LinkedAccounts />
     <Password />
     <Sessions />
+    <Leaderboard />
     <Privacy />
     <Danger />
   </>
