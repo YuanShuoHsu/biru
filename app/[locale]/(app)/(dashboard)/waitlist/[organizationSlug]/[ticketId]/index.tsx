@@ -1,8 +1,9 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
@@ -16,7 +17,7 @@ import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -120,7 +121,12 @@ const WaitlistTicket = ({
 
   const { enqueueSnackbar } = useSnackbar();
 
+  const pathname = usePathname();
+
   const router = useRouter();
+
+  const searchParams = useSearchParams();
+  const action = searchParams.get("action");
 
   const format = useFormatter();
   const tWaitlist = useTranslations("waitlist");
@@ -136,6 +142,7 @@ const WaitlistTicket = ({
       refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
     });
 
+  const handledActionRef = useRef(false);
   const previousCalledAtRef = useRef(ticket.calledAt);
   const previousStatusRef = useRef(ticket.status);
 
@@ -286,6 +293,25 @@ const WaitlistTicket = ({
       open: true,
       title: tWaitlist("ticket.cancel.label"),
     });
+
+  const handleNotificationAction = useEffectEvent(
+    (notificationAction: string) => {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete("action");
+      const search = newParams.toString();
+      router.replace(`${pathname}${search ? `?${search}` : ""}`);
+
+      if (notificationAction === "confirm") handleConfirm();
+      if (notificationAction === "cancel" && isActive) handleCancelDialog();
+    },
+  );
+
+  useEffect(() => {
+    if (!action || handledActionRef.current) return;
+    handledActionRef.current = true;
+
+    handleNotificationAction(action);
+  }, [action]);
 
   return (
     <StyledStack>
