@@ -183,7 +183,9 @@ const TwoFactor = ({ required }: { required: boolean }) => {
           <Alert severity="warning">
             {twoFactorEnabled
               ? tAuth("settings.twoFactor.required.signInAgain")
-              : tAuth("settings.twoFactor.required.enable")}
+              : hasCredential === false
+                ? tAuth("settings.twoFactor.required.setPassword")
+                : tAuth("settings.twoFactor.required.enable")}
           </Alert>
         )}
         {error ? (
