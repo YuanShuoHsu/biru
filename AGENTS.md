@@ -50,8 +50,8 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - `NEXT_PUBLIC_ADMIN_URL` – biru-admin 的 URL（接受組織邀請後的導向目標）
 - `S3_PUBLIC_URL` – 與 biru-api 相同的值（圖片 bucket 的公開 URL 前綴）；`next/image` 只載入這個前綴底下的遠端圖片，未設定則一律不允許。只在 `next.config.ts` 用，不加 `NEXT_PUBLIC_`
 - `CLIENT_IP_FORWARD_SECRET` – 與 biru-api 相同的值；只在伺服器端用，絕不加 `NEXT_PUBLIC_`。伺服器端的 API 呼叫會連同訪客 IP 一起送出它（`utils/clientIp.ts`），讓 API 依每位訪客限流，而不是依 Next 伺服器。每個沒有快取的伺服器端呼叫都要帶 `clientIpHeaders()`；`"use cache"` 函式讀不到 request header，就不帶
-- `NEXT_PUBLIC_SENTRY_DSN` – Sentry 專案 DSN；有設定時才回報瀏覽器與伺服器錯誤（`instrumentation.ts`、`instrumentation-client.ts`）
-- `NEXT_PUBLIC_SENTRY_ENVIRONMENT` – Sentry 的 `environment` 標籤（例如 `production`、`stage`）
+- `NEXT_PUBLIC_SENTRY_DSN` – Sentry 專案 DSN；有設定時才回報瀏覽器與伺服器錯誤（`instrumentation.ts`、`instrumentation-client.ts`）。`environment` 不另外設：SDK 在 Vercel 上取 `production`／`preview`，本機取 `NODE_ENV`
+- `SENTRY_ORG`、`SENTRY_PROJECT`、`SENTRY_AUTH_TOKEN` – 只在 build 時給 `next.config.ts` 的 `withSentryConfig` 上傳 source map；`SENTRY_AUTH_TOKEN` 是秘密，絕不加 `NEXT_PUBLIC_`。沒設 token 時 build 照常，只是不上傳
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` – Web Push 的 VAPID 公鑰，與 biru-api 同名變數相同；未設定代表瀏覽器永遠不會訂閱推播（`utils/alerts.ts`）
 
 瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過這兩者的瀏覽器請求必須做同樣的事。`lib/service-worker.js` 例外：`next.config.ts` 給它的 CSP 只允許同源（沒有 `connect-src`），所以它不能呼叫 API，需要 API 的動作交給頁面做。session 與 site cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它們設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite 點餐 QR URL、候位 QR `/api/organizations/:organizationSlug/waitlist/qr`（印出來的 QR code，其相對導向必須落在本 app）與 `/api/images/*`（API 回傳的相對圖片 URL）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成本 app 的 `redirectTo` query 時（註冊、驗證、重設密碼與刪除帳號信）才傳相對路徑。
