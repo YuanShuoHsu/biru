@@ -6,6 +6,8 @@ import AuthDeleteAccount from ".";
 
 import type { Locale } from "@/i18n/routing";
 
+import { toLocalPath } from "@/utils/href";
+
 interface AuthDeleteAccountPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
@@ -30,10 +32,7 @@ const AuthDeleteAccountPage = async ({
   const { email, redirectTo, token } = await searchParams;
 
   const safeEmail = typeof email === "string" ? email : "";
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
   const safeToken = typeof token === "string" ? token : "";
 
   if (!safeToken) notFound();
