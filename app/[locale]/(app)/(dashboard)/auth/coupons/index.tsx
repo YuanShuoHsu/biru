@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import FormCard, {
   StyledCardContent,
@@ -45,6 +45,7 @@ interface CouponsProps {
 
 const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
   const [claimingId, setClaimingId] = useState<string | null>(null);
+  const [, startRefresh] = useTransition();
 
   const format = useFormatter();
 
@@ -69,9 +70,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
-      setClaimingId(null);
-
-      router.refresh();
+      startRefresh(() => {
+        setClaimingId(null);
+        router.refresh();
+      });
     }
   };
 

@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import FormCard, {
   StyledCardContent,
@@ -61,6 +61,7 @@ interface StoreProps {
 
 const Store = ({ points }: StoreProps) => {
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
+  const [, startRefresh] = useTransition();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -91,9 +92,10 @@ const Store = ({ points }: StoreProps) => {
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
-      setRedeemingId(null);
-
-      router.refresh();
+      startRefresh(() => {
+        setRedeemingId(null);
+        router.refresh();
+      });
     }
   };
 
