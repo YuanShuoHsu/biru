@@ -1,4 +1,5 @@
 // https://nextjs.org/docs/app/guides/testing/playwright
+// https://playwright.dev/docs/auth
 // https://playwright.dev/docs/test-configuration
 
 import { defineConfig, devices } from "@playwright/test";
@@ -20,8 +21,17 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "Mobile Chrome", use: { ...devices["Pixel 7"] } },
-    { name: "Mobile Safari", use: { ...devices["iPhone 15"] } },
+    { name: "setup", testMatch: /.*\.setup\.ts/ },
+    {
+      name: "Mobile Chrome",
+      use: { ...devices["Pixel 7"] },
+      dependencies: ["setup"],
+    },
+    {
+      name: "Mobile Safari",
+      use: { ...devices["iPhone 15"] },
+      dependencies: ["setup"],
+    },
   ],
   webServer: {
     command: process.env.CI ? "pnpm start" : "pnpm dev",
