@@ -159,15 +159,20 @@ const paymentNotification = (
 // https://developers.ecpay.com.tw/?p=2878
 const notifyPayment = async (
   request: APIRequestContext,
+  returnUrl: string,
   form: Record<string, string>,
 ) => {
-  const response = await request.post(`${API_URL}/api/ecpay/return`, { form });
+  const response = await request.post(returnUrl, { form });
   expect(response.ok()).toBe(true);
 
   return response.text();
 };
 
-const returnFromEcpay = async (page: Page, form: Record<string, string>) => {
+const returnFromEcpay = async (
+  page: Page,
+  orderResultUrl: string,
+  form: Record<string, string>,
+) => {
   await page.evaluate(
     ({ action, fields }) => {
       const element = document.createElement("form");
@@ -185,7 +190,7 @@ const returnFromEcpay = async (page: Page, form: Record<string, string>) => {
       document.body.appendChild(element);
       element.submit();
     },
-    { action: `${API_URL}/api/ecpay/result`, fields: form },
+    { action: orderResultUrl, fields: form },
   );
 };
 
@@ -199,18 +204,26 @@ test("signs in and pays a pickup order online as a member", async ({
   expect(ecpayUrl).toBe(ECPAY_AIO_CHECKOUT_URL);
   expect(fields.TotalAmount).toBe(LATTE_WITH_OAT_MILK_TOTAL);
   expect(fields.MerchantTradeNo).toBeTruthy();
-  expect(fields.ReturnURL).toBeTruthy();
+  expect(fields.ReturnURL).toBe(`${API_URL}/api/ecpay/return`);
+  expect(fields.OrderResultURL).toBe(`${API_URL}/api/ecpay/result`);
+  expect(fields.ClientBackURL).toBe(
+    `${API_URL}/api/ecpay/back/${fields.MerchantTradeNo}`,
+  );
 
   const notification = paymentNotification(fields);
-  expect(await notifyPayment(page.request, notification)).toBe("1|OK");
+  expect(
+    await notifyPayment(page.request, fields.ReturnURL, notification),
+  ).toBe("1|OK");
 
-  await returnFromEcpay(page, notification);
+  await returnFromEcpay(page, fields.OrderResultURL, notification);
   await page.waitForURL(returnUrl);
   await expect(
     page.getByRole("heading", { name: order.complete.success.title }),
   ).toBeVisible();
 
-  expect(await notifyPayment(page.request, notification)).toBe("1|OK");
+  expect(
+    await notifyPayment(page.request, fields.ReturnURL, notification),
+  ).toBe("1|OK");
 
   const points = await page.request.get(`${API_URL}/api/users/me/points`);
   const { transactions } = (await points.json()) as {
@@ -232,7 +245,9 @@ test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
     ...paymentNotification(fields),
     CheckMacValue: "0".repeat(64),
   };
-  expect(await notifyPayment(page.request, notification)).toBe("0|FAIL");
+  expect(
+    await notifyPayment(page.request, fields.ReturnURL, notification),
+  ).toBe("0|FAIL");
 
   await page.goto(returnUrl);
   await expect(
@@ -248,6 +263,7 @@ test("keeps the order unpaid when the paid amount differs", async ({
   expect(
     await notifyPayment(
       page.request,
+      fields.ReturnURL,
       paymentNotification(fields, { TradeAmt: "1" }),
     ),
   ).toBe("0|FAIL");
@@ -265,9 +281,11 @@ test("shows the payment failure when the payment fails", async ({ page }) => {
     RtnCode: "10100058",
     RtnMsg: "付款失敗",
   });
-  expect(await notifyPayment(page.request, notification)).toBe("1|OK");
+  expect(
+    await notifyPayment(page.request, fields.ReturnURL, notification),
+  ).toBe("1|OK");
 
-  await returnFromEcpay(page, notification);
+  await returnFromEcpay(page, fields.OrderResultURL, notification);
   await page.waitForURL(returnUrl);
   await expect(
     page.getByRole("heading", { name: order.complete.error.title }),
