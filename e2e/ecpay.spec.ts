@@ -13,17 +13,23 @@ import order from "../messages/zh-TW/order.json";
 import { MENU_PATH, addLatteWithOatMilk } from "./fixtures";
 
 const API_URL = process.env.NEXT_PUBLIC_NEST_URL ?? "http://localhost:3001";
-const APP_URL = process.env.NEXT_PUBLIC_NEXT_URL ?? "http://localhost:3000";
 const ECPAY_STAGE_URL = "https://payment-stage.ecpay.com.tw/";
+const ECPAY_AIO_CHECKOUT_URL = `${ECPAY_STAGE_URL}Cashier/AioCheckOut/V5`;
 const LATTE_WITH_OAT_MILK_TOTAL = "135";
 
 // https://developers.ecpay.com.tw/?p=2902
 const checkMacValue = (fields: Record<string, string>) => {
+  const { ECPAY_BASE_HASH_IV, ECPAY_BASE_HASH_KEY } = process.env;
+  if (!ECPAY_BASE_HASH_KEY || !ECPAY_BASE_HASH_IV)
+    throw new Error(
+      "ECPAY_BASE_HASH_KEY and ECPAY_BASE_HASH_IV must match biru-api",
+    );
+
   const sorted = Object.keys(fields)
     .sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1))
     .map((key) => `${key}=${fields[key]}`)
     .join("&");
-  const raw = `HashKey=${process.env.ECPAY_BASE_HASH_KEY}&${sorted}&HashIV=${process.env.ECPAY_BASE_HASH_IV}`;
+  const raw = `HashKey=${ECPAY_BASE_HASH_KEY}&${sorted}&HashIV=${ECPAY_BASE_HASH_IV}`;
   const encoded = encodeURIComponent(raw)
     .replace(/[!'()*~]/g, (char) => `%${char.charCodeAt(0).toString(16)}`)
     .toLowerCase()
@@ -39,15 +45,21 @@ const checkMacValue = (fields: Record<string, string>) => {
   return createHash("sha256").update(encoded).digest("hex").toUpperCase();
 };
 
-const signIn = async (request: APIRequestContext) => {
-  const response = await request.post(`${API_URL}/api/auth/sign-in/email`, {
-    data: {
-      email: process.env.E2E_CUSTOMER_EMAIL,
-      password: process.env.E2E_CUSTOMER_PASSWORD,
-    },
-    headers: { origin: APP_URL },
-  });
-  expect(response.ok()).toBe(true);
+const signIn = async (page: Page) => {
+  const email = process.env.E2E_CUSTOMER_EMAIL ?? "";
+
+  await page.goto("/zh-TW/auth/sign-in");
+  await page.getByRole("textbox", { name: auth.email.label }).fill(email);
+  await page
+    .getByRole("textbox", { name: auth.password.label, exact: true })
+    .fill(process.env.E2E_CUSTOMER_PASSWORD ?? "");
+  await page
+    .getByRole("button", { name: auth.signIn.label, exact: true })
+    .click();
+
+  await expect(
+    page.getByText(auth.signIn.success.replace("{email}", email)),
+  ).toBeVisible();
 };
 
 const pickupTimeDigits = () => {
@@ -114,7 +126,7 @@ const checkoutWithCreditCard = async (page: Page) => {
     returnUrl: string;
   };
 
-  return { fields, returnUrl };
+  return { ecpayUrl: ecpayRequest.url(), fields, returnUrl };
 };
 
 const paymentNotification = (
@@ -155,7 +167,6 @@ const notifyPayment = async (
   return response.text();
 };
 
-// 綠界付款完成後以瀏覽器 POST 到 OrderResultURL，再由後端導回完成頁
 const returnFromEcpay = async (page: Page, form: Record<string, string>) => {
   await page.evaluate(
     ({ action, fields }) => {
@@ -178,27 +189,14 @@ const returnFromEcpay = async (page: Page, form: Record<string, string>) => {
   );
 };
 
-test("signs in with email and password", async ({ page }) => {
-  const email = process.env.E2E_CUSTOMER_EMAIL ?? "";
+// better-auth 的登入限流在 CI 是全平台共用一個 bucket（3 次／10 秒），所以只有這條登入
+test("signs in and pays a pickup order online as a member", async ({
+  page,
+}) => {
+  await signIn(page);
+  const { ecpayUrl, fields, returnUrl } = await checkoutWithCreditCard(page);
 
-  await page.goto("/zh-TW/auth/sign-in");
-  await page.getByRole("textbox", { name: auth.email.label }).fill(email);
-  await page
-    .getByRole("textbox", { name: auth.password.label, exact: true })
-    .fill(process.env.E2E_CUSTOMER_PASSWORD ?? "");
-  await page
-    .getByRole("button", { name: auth.signIn.label, exact: true })
-    .click();
-
-  await expect(
-    page.getByText(auth.signIn.success.replace("{email}", email)),
-  ).toBeVisible();
-});
-
-test("pays a pickup order online as a member", async ({ page }) => {
-  await signIn(page.request);
-  const { fields, returnUrl } = await checkoutWithCreditCard(page);
-
+  expect(ecpayUrl).toBe(ECPAY_AIO_CHECKOUT_URL);
   expect(fields.TotalAmount).toBe(LATTE_WITH_OAT_MILK_TOTAL);
   expect(fields.MerchantTradeNo).toBeTruthy();
   expect(fields.ReturnURL).toBeTruthy();
@@ -232,7 +230,7 @@ test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
 
   const notification = {
     ...paymentNotification(fields),
-    TradeAmt: "1",
+    CheckMacValue: "0".repeat(64),
   };
   expect(await notifyPayment(page.request, notification)).toBe("0|FAIL");
 
