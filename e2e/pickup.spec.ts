@@ -1,36 +1,17 @@
-import { type Locator, type Page, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import appBarEn from "../messages/en/appBar.json";
 import appBar from "../messages/zh-TW/appBar.json";
 import common from "../messages/zh-TW/common.json";
-import dialog from "../messages/zh-TW/dialog.json";
 import home from "../messages/zh-TW/home.json";
 import order from "../messages/zh-TW/order.json";
 
-// biru-api scripts/seed-e2e.ts 建立的門市與菜單
-const STORE = { name: "E2E Store", slug: "e2e-store" };
-const MENU_PATH = `/zh-TW/order/pickup/${STORE.slug}`;
-
-// 水合完成前的點擊不會有反應，所以重試到畫面出現為止
-const clickUntilVisible = async (target: Locator, expected: Locator) => {
-  await expect(async () => {
-    if (!(await expected.isVisible())) await target.click({ timeout: 1_000 });
-    await expect(expected).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-};
-
-const addLatteWithOatMilk = async (page: Page) => {
-  await page.goto(MENU_PATH);
-
-  const itemDialog = page.getByRole("dialog", { name: "Latte" });
-  await clickUntilVisible(
-    page.getByRole("button", { name: /^Latte/ }).last(),
-    itemDialog,
-  );
-  await itemDialog.getByRole("radio", { name: /^Oat milk/ }).check();
-  await itemDialog.getByRole("button", { name: dialog.addToCart }).click();
-  await expect(itemDialog).toBeHidden();
-};
+import {
+  MENU_PATH,
+  STORE,
+  addLatteWithOatMilk,
+  clickUntilVisible,
+} from "./fixtures";
 
 test("lists the stores on the home page", async ({ page }) => {
   await page.goto("/zh-TW");
