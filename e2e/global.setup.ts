@@ -1,0 +1,151 @@
+// https://playwright.dev/docs/auth
+
+import { createHash, createHmac } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+import {
+  type APIResponse,
+  type Response,
+  expect,
+  test as setup,
+} from "@playwright/test";
+
+import auth from "../messages/zh-TW/auth.json";
+
+import {
+  API_URL,
+  CUSTOMER_STATE,
+  ORDER_QR_URLS,
+  type OrderQrUrls,
+  STORE,
+} from "./fixtures";
+
+const DINE_IN_TABLE = "1";
+
+const credentialsOf = (role: "CUSTOMER" | "OWNER") => {
+  const email = process.env[`E2E_${role}_EMAIL`];
+  const password = process.env[`E2E_${role}_PASSWORD`];
+  if (!email || !password)
+    throw new Error(`Missing E2E_${role}_EMAIL or E2E_${role}_PASSWORD`);
+
+  return { email, password };
+};
+
+// secret 與 biru-api scripts/seed-e2e.ts 由密碼推導的方式一致
+// https://datatracker.ietf.org/doc/html/rfc6238
+const totpOf = (password: string) => {
+  const secret = createHash("sha256")
+    .update(`biru-e2e-totp:${password}`)
+    .digest("hex")
+    .slice(0, 32);
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hmac = createHmac("sha1", secret).update(counter).digest();
+  const offset = hmac[hmac.length - 1] & 0xf;
+
+  return String((hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(
+    6,
+    "0",
+  );
+};
+
+// 沒有 client IP 時 better-auth 的登入與兩步驟驗證限流是全平台共用一桶，被擋就等它說的秒數再送
+const sendUntilNotThrottled = async (
+  send: () => Promise<APIResponse | Response>,
+) => {
+  for (;;) {
+    const response = await send();
+    if (response.status() !== 429) {
+      expect(response.ok()).toBe(true);
+
+      return response;
+    }
+
+    const retryAfter = Number(response.headers()["x-retry-after"]) || 10;
+    await sleep(retryAfter * 1000);
+  }
+};
+
+setup("signs in as a member", async ({ page }) => {
+  const { email, password } = credentialsOf("CUSTOMER");
+
+  await page.goto("/zh-TW/auth/sign-in");
+  await page.getByRole("textbox", { name: auth.email.label }).fill(email);
+  await page
+    .getByRole("textbox", { name: auth.password.label, exact: true })
+    .fill(password);
+  await sendUntilNotThrottled(async () => {
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url() === `${API_URL}/api/auth/sign-in/email`,
+      ),
+      page
+        .getByRole("button", { name: auth.signIn.label, exact: true })
+        .click(),
+    ]);
+
+    return response;
+  });
+
+  await expect(
+    page.getByText(auth.signIn.success.replace("{email}", email)),
+  ).toBeVisible();
+  await page.context().storageState({ path: CUSTOMER_STATE });
+});
+
+// seed 沒開內用桌，由店主開一桌，再取得櫃檯與該桌印出的 QR code 網址
+setup(
+  "prints the in-store order QR codes as the owner",
+  async ({ baseURL, request }) => {
+    const { email, password } = credentialsOf("OWNER");
+    const post = (path: string, data: object) =>
+      request.post(`${API_URL}${path}`, {
+        data,
+        headers: { origin: String(baseURL) },
+      });
+    const getJson = async <T>(path: string) => {
+      const response = await request.get(`${API_URL}${path}`);
+      expect(response.ok()).toBe(true);
+
+      return (await response.json()) as T;
+    };
+
+    await sendUntilNotThrottled(() =>
+      post("/api/auth/sign-in/email", { email, password }),
+    );
+    await sendUntilNotThrottled(() =>
+      post("/api/auth/two-factor/verify-totp", { code: totpOf(password) }),
+    );
+
+    const organizationPath = `/api/organizations/${STORE.slug}`;
+    const { id } = await getJson<{ id: string }>(organizationPath);
+    const updated = await post("/api/auth/organization/update", {
+      data: { dineInTableCount: Number(DINE_IN_TABLE) },
+      organizationId: id,
+    });
+    expect(updated.ok()).toBe(true);
+
+    const counter = await getJson<{ token: string }>(
+      `${organizationPath}/order-modes/counter/token`,
+    );
+    const table = await getJson<{ token: string }>(
+      `${organizationPath}/dine-in-tables/${DINE_IN_TABLE}/token`,
+    );
+    const urls: OrderQrUrls = {
+      counter: `/order/counter/${STORE.slug}?${new URLSearchParams({
+        modeToken: counter.token,
+      })}`,
+      dineIn: `/order/dine-in/${STORE.slug}?${new URLSearchParams({
+        tableNumber: DINE_IN_TABLE,
+        tableToken: table.token,
+      })}`,
+    };
+
+    await mkdir(dirname(ORDER_QR_URLS), { recursive: true });
+    await writeFile(ORDER_QR_URLS, JSON.stringify(urls));
+  },
+);
