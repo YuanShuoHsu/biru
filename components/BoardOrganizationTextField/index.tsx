@@ -8,7 +8,7 @@ import type { OrganizationResponse } from "@/types/organizations";
 
 import { MenuItem, TextField, styled } from "@mui/material";
 
-const StyledTextField = styled(TextField)(({ theme }) => ({
+export const StyledTextField = styled(TextField)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
     width: theme.spacing(30),
   },

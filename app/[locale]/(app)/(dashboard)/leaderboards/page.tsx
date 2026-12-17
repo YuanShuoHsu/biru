@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -34,7 +35,9 @@ const pick = <T extends string>(
   raw: string | string[] | undefined,
 ) => values.find((value) => value === raw) ?? values[0];
 
-const getMonths = () => {
+const getMonths = async () => {
+  await io();
+
   const [year, month] = new Intl.DateTimeFormat("en-CA", {
     month: "2-digit",
     timeZone: PLATFORM_TIMEZONE,
@@ -80,7 +83,7 @@ const LeaderboardsPage = async ({
     organizations.find(({ slug }) => slug === query.organizationSlug)?.slug ??
     organizations[0]?.slug ??
     "";
-  const months = getMonths();
+  const months = await getMonths();
   const period = pick([...months, "all"], query.period);
   const { page, pageSize } = resolvePagination(query.page, query.pageSize);
 
