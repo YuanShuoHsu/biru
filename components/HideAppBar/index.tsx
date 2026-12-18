@@ -2,6 +2,7 @@
 
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
 import AccountMenu from "./AccountMenu";
@@ -76,6 +77,8 @@ const HideAppBar = () => {
 
   const toggleDrawer = useToggleDrawer();
 
+  const tAppBar = useTranslations("appBar");
+
   const isMaintenanceMode = process.env.NEXT_PUBLIC_MAINTENANCE === "true";
 
   return (
@@ -84,7 +87,7 @@ const HideAppBar = () => {
         <StartStack>
           {!isMaintenanceMode && (
             <IconButton
-              aria-label="open drawer"
+              aria-label={tAppBar("openNavigation")}
               color="inherit"
               edge="start"
               onClick={toggleDrawer("nav", true)}

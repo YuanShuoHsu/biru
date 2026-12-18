@@ -10,8 +10,10 @@ import JsonLd from "@/components/JsonLd";
 import LocationDetails from "@/components/LocationDetails";
 import OrderMenuContent from "@/components/OrderMenuContent";
 import OrderPartySizeTextField from "@/components/OrderPartySizeTextField";
+import OrderPickupPaymentSnackbar from "@/components/OrderPickupPaymentSnackbar";
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
+import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { PARTY_SIZE_MAX } from "@/constants/partySize";
@@ -140,6 +142,7 @@ const OrderModeOrganizationSlugPage = async ({
           <>
             <JsonLd data={buildCafeOrCoffeeShop(organization, locale)} />
             <LocationDetails organization={organization} showMap={false} />
+            <OrderPickupPaymentSnackbar organizationSlug={organization.slug} />
           </>
         )}
         {prepEstimateChip}
@@ -153,10 +156,13 @@ const OrderModeOrganizationSlugPage = async ({
 
   if (!partySize) {
     return (
-      <StyledStack direction="row">
-        <OrderTableNumberChip tableNumber={tableNumber} />
-        <OrderPartySizeTextField />
-      </StyledStack>
+      <>
+        <WaitlistTableSeat organizationSlug={organization.slug} />
+        <StyledStack direction="row">
+          <OrderTableNumberChip tableNumber={tableNumber} />
+          <OrderPartySizeTextField />
+        </StyledStack>
+      </>
     );
   }
 

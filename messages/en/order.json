@@ -112,6 +112,10 @@
       },
       "dislike": "Dislike",
       "editableUntil": "You can edit this until {date}",
+      "google": {
+        "action": "Leave a review on Google",
+        "description": "You're also welcome to share your experience on Google so more people can find us"
+      },
       "like": "Like",
       "locked": "This feedback can no longer be edited",
       "rating": {
@@ -199,6 +203,11 @@
       "reached": "Purchase limit reached",
       "reachedToday": "Today's purchase limit reached"
     },
+    "modifierExcludes": "Can't be chosen with {names}",
+    "modifierNotOnItem": "Not available for this item",
+    "modifierRequires": "{count, plural, one {Choose {names} first} other {Choose one of {names} first}}",
+    "modifiersDeselected": "Removed options not available at this temperature: {names}",
+    "modifiersDeselectedByRules": "The conditions for {names} no longer hold, so they were removed",
     "outsideAvailableHours": "Outside serving hours",
     "preparationTime": "Ready in about {value} min",
     "promoUntil": "Offer ends {date}",
@@ -217,6 +226,7 @@
       "RegularIce": "Regular ice",
       "Warm": "Warm"
     },
+    "servingTemperatureOnly": "{temperature} only",
     "servingTemperatures": {
       "Hot": "Hot",
       "Iced": "Iced",
@@ -299,10 +309,12 @@
       "placeholder": "Please select your store"
     }
   },
+  "pickupPaymentNotice": "Online pickup orders must be paid online; cash is not accepted.",
   "prepEstimate": {
     "label": "Currently ready in about {minutes} min"
   },
   "ready": {
+    "enable": "Notify me when it's ready",
     "notify": {
       "body": "Please collect it at the pickup point.",
       "title": "Order {orderNumber} is ready"
@@ -324,25 +336,66 @@
       "penguin": "Penguin",
       "koala": "Koala"
     },
+    "cancelRequest": "Cancel request",
+    "carryOver": {
+      "failed": "{count, plural, one {# item} other {# items}} couldn't be added to the group order: {names}",
+      "leftover": "Not added to the group order",
+      "retry": "Add to the group order again"
+    },
+    "checkoutExpired": "Your checkout hold has expired. Go back to the cart and check out again",
+    "checkoutLocked": "{nickname} is checking out. Items can't be changed and no one else can check out until they finish or go back to the cart",
     "code": {
+      "current": "Code: {code}",
       "hint": "Ask someone in the group for the 4-digit code",
       "label": "Group order code"
     },
+    "codeChanged": "The code is now {code}. The old code no longer works, so use the new one to invite others",
     "create": {
       "confirm": "Start",
       "success": "Group order started. Code: {code}",
       "title": "Start a group order"
     },
+    "itemAdded": "Added to the group order",
     "join": {
       "confirm": "Send request",
       "joined": "You're in the group order",
       "success": "Request sent. Wait for someone in the group to let you in",
       "title": "Join a group order"
     },
+    "leave": {
+      "confirm": "Leave the group order? Your items will be deleted.",
+      "title": "Leave group order"
+    },
     "nickname": {
       "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
       "label": "Nickname",
       "memberHint": "Leave blank to use your member name"
+    },
+    "outgoingRequest": "You asked to join another group order. You'll leave this one once they let you in",
+    "participants": {
+      "empty": "Nothing ordered yet",
+      "me": "You",
+      "remove": "Remove participant",
+      "removeConfirm": "Remove {nickname} from the group order? Their items will be deleted and the code will change."
+    },
+    "profile": {
+      "confirm": "Save",
+      "success": "Profile updated",
+      "title": "Edit profile"
+    },
+    "requests": {
+      "approve": "Allow",
+      "reject": "Decline",
+      "title": "Join requests"
+    },
+    "share": {
+      "copied": "Link copied",
+      "copy": "Copy link",
+      "description": "Have friends scan the QR code or open the link to join",
+      "link": "Share link",
+      "qrCodeTitle": "QR code for the group order link",
+      "qrRequired": "Have friends first scan the ordering QR code at the store or on the table, then enter this code to join",
+      "title": "Share"
     }
   }
 }

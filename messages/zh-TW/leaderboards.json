@@ -1,0 +1,29 @@
+{
+  "label": "排行榜",
+  "board": {
+    "spending": "消費金額榜",
+    "visits": "來店天數榜"
+  },
+  "scope": {
+    "brand": "全品牌",
+    "store": "門市"
+  },
+  "filter": {
+    "board": "榜單",
+    "scope": "範圍",
+    "organizationSlug": "門市",
+    "period": "期間"
+  },
+  "period": {
+    "all": "歷來"
+  },
+  "rank": "第 {rank} 名",
+  "days": "{count, plural, other {# 天}}",
+  "anonymous": "匿名會員",
+  "empty": "這段期間還沒有人上榜",
+  "mine": {
+    "label": "我的名次",
+    "unranked": "未上榜",
+    "total": "共 {total} 人上榜"
+  }
+}

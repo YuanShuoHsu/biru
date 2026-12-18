@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR, { useSWRConfig } from "swr";
 import useSWRImmutable from "swr/immutable";
@@ -16,6 +16,8 @@ import useSWRMutation from "swr/mutation";
 
 import {
   type CarrierType,
+  CUSTOMER_ADDR_MAX_LENGTH,
+  CUSTOMER_NAME_MAX_LENGTH,
   type CustomerPaymentFormValues,
   type InvoiceType,
   useCustomerPaymentFormSchema,
@@ -28,6 +30,7 @@ import DonateCodeAutocomplete from "@/components/DonateCodeAutocomplete";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 import ListRadioGroup from "@/components/ListRadioGroup";
+import SharedCartList from "@/components/SharedCartList";
 import TextMaskCustom from "@/components/TextMaskCustom";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -40,8 +43,10 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useSession } from "@/hooks/useSession";
+import { useSharedCartAction } from "@/hooks/useSharedCartAction";
+import { useSharedCartCheckoutLock } from "@/hooks/useSharedCartCheckoutLock";
 
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import {
   Business,
@@ -53,6 +58,7 @@ import {
   VolunteerActivism,
 } from "@mui/icons-material";
 import {
+  Alert,
   Button,
   Card,
   Divider,
@@ -68,6 +74,7 @@ import type { TimeView } from "@mui/x-date-pickers/models";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import type {
   ValidateCouponDto,
@@ -106,6 +113,11 @@ import {
   hasPickupTimeOnDate,
   isPickupTime,
 } from "@/utils/pickup";
+import {
+  canCheckOutSharedCart,
+  getCheckoutHolder,
+  toCartItem,
+} from "@/utils/sharedCarts";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -167,9 +179,32 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const [isRedirecting, setIsRedirecting] = useState(false);
 
+  // https://nextjs.org/docs/app/guides/preserving-ui-state
+  useLayoutEffect(() => () => setIsRedirecting(false), []);
+
+  const joinedSharedCart = useJoinedSharedCart();
+  const sharedCartItems = joinedSharedCart?.items;
+  const orderItems = useMemo(
+    () => sharedCartItems?.map(toCartItem) ?? cartItemsList,
+    [cartItemsList, sharedCartItems],
+  );
+  const [sharedCartOrderKey, setSharedCartOrderKey] = useState(() =>
+    crypto.randomUUID(),
+  );
+  const orderKey = joinedSharedCart ? sharedCartOrderKey : checkoutKey;
+
+  const { sendAction } = useSharedCartAction();
+  const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
+    joinedSharedCart,
+    !isRedirecting,
+  );
+
   const { enqueueSnackbar } = useSnackbar();
 
-  const customerPaymentFormSchema = useCustomerPaymentFormSchema(organization);
+  const customerPaymentFormSchema = useCustomerPaymentFormSchema(
+    organization,
+    orderItems,
+  );
 
   const locale = useLocale();
 
@@ -251,23 +286,24 @@ const OrderModeOrganizationSlugCheckout = ({
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
   const isPickup = mode === ORDER_MODE.Pickup;
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const query = search ? `?${search}` : "";
 
   const cartAvailableHours = useMemo(
     () =>
-      getCartAvailableHours(menu, cartItemsList).map(
+      getCartAvailableHours(menu, orderItems).map(
         ({ availableHours }) => availableHours,
       ),
-    [cartItemsList, menu],
+    [menu, orderItems],
   );
 
   // 每次 render 重算會讓下方的區間掃描永遠無法快取，只在有機會過期的時機推進
   const [now, setNow] = useState(() => dayjs().tz(STORE_TIMEZONE));
-  const { pickupLeadMinutes, refreshPickupLeadMinutes } =
-    usePickupLeadMinutes(organization);
+  const { pickupLeadMinutes, refreshPickupLeadMinutes } = usePickupLeadMinutes(
+    organization,
+    orderItems,
+  );
   const handleRefreshNow = () => {
     setNow(dayjs().tz(STORE_TIMEZONE));
     refreshPickupLeadMinutes();
@@ -323,7 +359,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { trigger: triggerOrder } = useSWRMutation(
     `/api/organizations/${String(organizationSlug)}/orders`,
     sendRequest<CreateOrderResponse, CreateOrderDto>({
-      ...(checkoutKey && { headers: { "Idempotency-Key": checkoutKey } }),
+      ...(orderKey && { headers: { "Idempotency-Key": orderKey } }),
     }),
   );
 
@@ -343,6 +379,16 @@ const OrderModeOrganizationSlugCheckout = ({
   ) => {
     setValue("invoice.customerAddr", address, options);
     setValue("invoice.customerName", name, options);
+    // setValue 不受 maxLength 限制，超長的登記資料要馬上標出來讓使用者縮短
+    const overflowing = [
+      ...(address.trim().length > CUSTOMER_ADDR_MAX_LENGTH
+        ? (["invoice.customerAddr"] as const)
+        : []),
+      ...(name.trim().length > CUSTOMER_NAME_MAX_LENGTH
+        ? (["invoice.customerName"] as const)
+        : []),
+    ];
+    if (overflowing.length) void triggerValidation(overflowing);
   };
 
   const [businessInfoIdentifier, setBusinessInfoIdentifier] = useState("");
@@ -351,7 +397,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { cache } = useSWRConfig();
 
   // https://swr.vercel.app/docs/revalidation#disable-automatic-revalidations
-  const { error: businessInfoError } = useSWRImmutable<
+  const { data: businessInfo, error: businessInfoError } = useSWRImmutable<
     BusinessInfoResponse,
     FetchError
   >(shouldFetch ? `/api/gcis/${customerIdentifier}` : null, {
@@ -379,11 +425,11 @@ const OrderModeOrganizationSlugCheckout = ({
     error: couponError,
     isLoading: isValidatingCoupon,
   } = useSWR<ValidateCouponResponse>(
-    couponCode && cartItemsList.length
+    couponCode && orderItems.length
       ? [
           `/api/organizations/${String(organizationSlug)}/coupons/validate`,
           couponCode,
-          cartItemsList,
+          orderItems,
           API_ORDER_MODE[mode],
         ]
       : null,
@@ -470,6 +516,8 @@ const OrderModeOrganizationSlugCheckout = ({
     let completePath: string | null = null;
 
     try {
+      if (joinedSharedCart) await sendAction("POST", "checkout");
+
       const order = await triggerOrder({
         customer: {
           email: customer.email || undefined,
@@ -496,7 +544,7 @@ const OrderModeOrganizationSlugCheckout = ({
             invoice.type === "donate" ? invoice.donateCode : undefined,
           type: invoice.type,
         },
-        items: cartItemsList,
+        ...(joinedSharedCart ? { sharedCart: true } : { items: cartItemsList }),
         mode: API_ORDER_MODE[mode],
         partySize: Number(searchParams.get("partySize")) || undefined,
         payment,
@@ -504,13 +552,14 @@ const OrderModeOrganizationSlugCheckout = ({
         tableNumber: Number(searchParams.get("tableNumber")) || undefined,
       });
 
-      setLastOrderId(order.id);
+      if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
+      else setLastOrderId(order.id);
       refreshPurchasedToday();
 
       const completeSearchParams = new URLSearchParams(search);
       completeSearchParams.set("orderId", order.id);
       completeSearchParams.set("accessToken", order.accessToken);
-      completePath = `${pathname.replace("/checkout", "/complete")}?${completeSearchParams}`;
+      completePath = `/order/${mode}/${organizationSlug}/complete?${completeSearchParams}`;
 
       setIsRedirecting(true);
 
@@ -538,20 +587,37 @@ const OrderModeOrganizationSlugCheckout = ({
       refreshPurchasedToday();
 
       if (completePath) router.replace(completePath);
-      else if ((error as FetchError).status === 409) renewCheckoutKey();
+      else if (!joinedSharedCart && (error as FetchError).status === 409)
+        renewCheckoutKey();
     }
   }, handleRefreshNow);
 
   return (
     <FormBox onSubmit={onSubmit}>
       <Card variant="outlined">
-        <CartAccordion
-          coupon={coupon || null}
-          couponUnresolved={isCouponUnresolved}
-          defaultExpanded={false}
-          showExpectedPoints
-          variant="elevation"
-        />
+        {joinedSharedCart ? (
+          <StyledCardContent>
+            {!isRedirecting &&
+              !isSharedCartCheckoutHolder &&
+              !getCheckoutHolder(joinedSharedCart) && (
+                <Alert severity="warning">
+                  {tOrder("sharedCart.checkoutExpired")}
+                </Alert>
+              )}
+            <SharedCartList
+              coupon={coupon || null}
+              sharedCart={joinedSharedCart}
+            />
+          </StyledCardContent>
+        ) : (
+          <CartAccordion
+            coupon={coupon || null}
+            couponUnresolved={isCouponUnresolved}
+            defaultExpanded={false}
+            showExpectedPoints
+            variant="elevation"
+          />
+        )}
         <Divider />
         <StyledCardContent>
           <TextField
@@ -806,7 +872,11 @@ const OrderModeOrganizationSlugCheckout = ({
                   input: {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     inputComponent: TextMaskCustom as any,
-                    inputProps: { mask: "00000000", placeholder: "12345675" },
+                    inputProps: {
+                      inputMode: "numeric",
+                      mask: "00000000",
+                      placeholder: "12345675",
+                    },
                   },
                 }}
                 {...register("invoice.customerIdentifier", {
@@ -851,7 +921,13 @@ const OrderModeOrganizationSlugCheckout = ({
                     label={tOrder("checkout.invoice.customerName")}
                     required
                     slotProps={{
-                      input: { readOnly: !businessInfoError },
+                      htmlInput: { maxLength: CUSTOMER_NAME_MAX_LENGTH },
+                      input: {
+                        readOnly:
+                          !businessInfoError &&
+                          (businessInfo?.name.trim().length ?? 0) <=
+                            CUSTOMER_NAME_MAX_LENGTH,
+                      },
                       // https://mui.com/material-ui/react-text-field/#shrink
                       inputLabel: { shrink: !!customerName || undefined },
                     }}
@@ -864,7 +940,13 @@ const OrderModeOrganizationSlugCheckout = ({
                     label={tOrder("checkout.invoice.customerAddr")}
                     required
                     slotProps={{
-                      input: { readOnly: !businessInfoError },
+                      htmlInput: { maxLength: CUSTOMER_ADDR_MAX_LENGTH },
+                      input: {
+                        readOnly:
+                          !businessInfoError &&
+                          (businessInfo?.address.trim().length ?? 0) <=
+                            CUSTOMER_ADDR_MAX_LENGTH,
+                      },
                       inputLabel: { shrink: !!customerAddr || undefined },
                     }}
                     {...register("invoice.customerAddr")}
@@ -912,7 +994,7 @@ const OrderModeOrganizationSlugCheckout = ({
         <Button
           disabled={isSubmitting || isRedirecting}
           onClick={() =>
-            router.push(`${pathname.replace("/checkout", "/cart")}${query}`)
+            router.push(`/order/${mode}/${organizationSlug}/cart${query}`)
           }
           startIcon={<ShoppingCart />}
           variant="outlined"
@@ -921,7 +1003,12 @@ const OrderModeOrganizationSlugCheckout = ({
         </Button>
         {/* 不能因 pickupUnavailableReason 而 disable：now 只在送出被擋時推進，擋住送出等於讓過期的區間再也回不來 */}
         <Button
-          disabled={isCartEmpty || hasInvalidItems || isCouponUnresolved}
+          disabled={
+            (joinedSharedCart
+              ? !isSharedCartCheckoutHolder ||
+                !canCheckOutSharedCart(joinedSharedCart)
+              : isCartEmpty || hasInvalidItems) || isCouponUnresolved
+          }
           endIcon={<TaskAlt />}
           loading={isSubmitting || isRedirecting}
           loadingPosition="end"

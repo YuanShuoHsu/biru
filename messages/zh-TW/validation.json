@@ -47,12 +47,14 @@
     "required": "目前密碼為必填。"
   },
   "customerAddr": {
+    "maxLength": "公司地址不能超過 {max} 個字。",
     "required": "公司地址為必填。"
   },
   "customerIdentifier": {
     "required": "統一編號為必填。"
   },
   "customerName": {
+    "maxLength": "公司名稱不能超過 {max} 個字。",
     "required": "公司名稱為必填。"
   },
   "donateCode": {
@@ -87,7 +89,11 @@
   },
   "nickname": {
     "maxLength": "暱稱不能超過 {max} 個字。",
-    "printable": "暱稱不能包含換行或看不見的字元。"
+    "printable": "暱稱不能包含換行或看不見的字元。",
+    "required": "請輸入暱稱。"
+  },
+  "passkeyName": {
+    "required": "通行金鑰名稱為必填。"
   },
   "remark": {
     "maxLength": "備註不能超過 160 個字元。"
@@ -124,6 +130,7 @@
   "servingTemperatureLevel": {
     "notSelected": "請選擇您的{label}。"
   },
+  "sharedCartAvatar": "請選擇頭像。",
   "sharedCartCode": "請輸入 4 碼數字單號。",
   "sweetnessLevel": {
     "notSelected": "請選擇您的甜度。"

@@ -27,6 +27,7 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 import { useViewStore } from "@/providers/view-store-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
@@ -40,6 +41,7 @@ import {
   hasUnsatisfiableModifierGroup,
   isStockLeftShown,
 } from "@/utils/menus";
+import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
 
 const StyledCard = styled(Card)({
   position: "relative",
@@ -172,9 +174,13 @@ const ActionAreaCard = ({
   const { mode } = useParams<RouteParams<"mode">>();
   const apiMode = API_ORDER_MODE[mode];
 
-  const cartItemQuantity = useCartStore((state) =>
+  const personalCartItemQuantity = useCartStore((state) =>
     state.getCartItemTotalQuantity(menuItem.id, null),
   );
+  const joinedSharedCart = useJoinedSharedCart();
+  const cartItemQuantity = joinedSharedCart
+    ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItem.id)
+    : personalCartItemQuantity;
   const { setDialog } = useDialogStore((state) => state);
   const { getPurchasedToday, isMember } = usePurchasedToday();
   const { view } = useViewStore((state) => state);

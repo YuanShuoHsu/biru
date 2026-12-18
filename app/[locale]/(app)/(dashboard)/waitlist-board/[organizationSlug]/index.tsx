@@ -84,6 +84,10 @@ const WaitlistBoard = ({
   const [specialDay] = status.specialHours;
   const isClosedDay = specialDay?.openingHours === null;
   const unavailable = getWaitlistUnavailable(status);
+  const hasQueue = status.groups.some(
+    ({ calledTicketNumbers, waitingCount }) =>
+      calledTicketNumbers.length > 0 || waitingCount > 0,
+  );
 
   return (
     <StyledStack>
@@ -112,12 +116,17 @@ const WaitlistBoard = ({
           {specialDay.note}
         </Alert>
       )}
-      {unavailable && !(isClosedDay && unavailable === "closed") && (
-        <Alert severity="warning">
-          {tWaitlist(`unavailable.${unavailable}`)}
-        </Alert>
+      {unavailable === "disabled" && hasQueue ? (
+        <Alert severity="info">{tWaitlist("board.disabledWithQueue")}</Alert>
+      ) : (
+        unavailable &&
+        !(isClosedDay && unavailable === "closed") && (
+          <Alert severity="warning">
+            {tWaitlist(`unavailable.${unavailable}`)}
+          </Alert>
+        )
       )}
-      {status.enabled && (
+      {(status.enabled || hasQueue) && (
         <StyledContainerGrid container spacing={2}>
           {status.groups.map((group) => {
             const [current, ...previous] = group.calledTicketNumbers;

@@ -47,12 +47,14 @@
     "required": "Current password is required."
   },
   "customerAddr": {
+    "maxLength": "Company address must be {max} characters or fewer.",
     "required": "Company address is required."
   },
   "customerIdentifier": {
     "required": "Tax ID is required."
   },
   "customerName": {
+    "maxLength": "Company name must be {max} characters or fewer.",
     "required": "Company name is required."
   },
   "donateCode": {
@@ -87,7 +89,11 @@
   },
   "nickname": {
     "maxLength": "Nickname must be {max} characters or fewer.",
-    "printable": "Nickname can't contain line breaks or invisible characters."
+    "printable": "Nickname can't contain line breaks or invisible characters.",
+    "required": "Enter a nickname."
+  },
+  "passkeyName": {
+    "required": "Passkey name is required."
   },
   "remark": {
     "maxLength": "Notes must not exceed 160 characters."
@@ -124,6 +130,7 @@
   "servingTemperatureLevel": {
     "notSelected": "Please select your {label}."
   },
+  "sharedCartAvatar": "Choose an avatar.",
   "sharedCartCode": "Enter the 4-digit code.",
   "sweetnessLevel": {
     "notSelected": "Please select your sweetness."

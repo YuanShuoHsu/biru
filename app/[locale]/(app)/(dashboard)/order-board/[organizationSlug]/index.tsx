@@ -34,6 +34,8 @@ import { orderBoardStatusValues } from "@/types/api";
 import type { OrderBoardItem } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
+const POLL_INTERVAL_MS = 15_000;
+
 const StyledContainerGrid = styled(Grid)(({ theme }) => ({
   flex: 1,
   minHeight: 0,
@@ -98,6 +100,14 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   columnGap: theme.spacing(1),
 }));
 
+const scrollIntoCenter = (node: HTMLLIElement) => {
+  const frame = requestAnimationFrame(() =>
+    node.scrollIntoView({ behavior: "smooth", block: "center" }),
+  );
+
+  return () => cancelAnimationFrame(frame);
+};
+
 interface OrderBoardProps {
   items: OrderBoardItem[];
   organization: OrganizationResponse;
@@ -114,14 +124,18 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
 
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: items = initialItems, mutate } = useSWR<OrderBoardItem[]>(
     `/api/organizations/${organization.slug}/orders/board`,
-    { fallbackData: initialItems, revalidateOnMount: false },
+    {
+      fallbackData: initialItems,
+      revalidateOnMount: false,
+      refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+    },
   );
 
   useOrderReadyAlert(items.find((item) => item.orderId === orderId) ?? null);
-
-  const { isConnected } = useSocketConnection(menuSocket);
 
   useEffect(() => {
     if (!isConnected) return;
@@ -172,6 +186,9 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
                       divider={index < columnItems.length - 1}
                       key={item.orderId}
                       mine={item.orderId === orderId}
+                      ref={
+                        item.orderId === orderId ? scrollIntoCenter : undefined
+                      }
                     >
                       <ListItemText
                         primary={

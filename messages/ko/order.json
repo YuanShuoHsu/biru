@@ -112,6 +112,10 @@
       },
       "dislike": "별로예요",
       "editableUntil": "{date}까지 수정할 수 있습니다",
+      "google": {
+        "action": "Google에 리뷰 남기기",
+        "description": "Google에도 경험을 공유해 주시면 더 많은 분들이 저희를 알 수 있어요"
+      },
       "like": "좋아요",
       "locked": "수정 가능 기간이 지났습니다",
       "rating": {
@@ -199,6 +203,11 @@
       "reached": "구매 한도에 도달했어요",
       "reachedToday": "오늘 구매 한도에 도달했어요"
     },
+    "modifierExcludes": "{names}와(과) 함께 선택할 수 없습니다",
+    "modifierNotOnItem": "이 상품에서는 선택할 수 없습니다",
+    "modifierRequires": "{count, plural, =1 {먼저 {names}을(를) 선택하세요} other {먼저 {names} 중 하나를 선택하세요}}",
+    "modifiersDeselected": "이 온도에서는 선택할 수 없어 {names} 선택을 해제했습니다",
+    "modifiersDeselectedByRules": "조건을 더 이상 충족하지 않아 {names} 선택을 해제했습니다",
     "outsideAvailableHours": "제공 시간 외",
     "preparationTime": "준비 시간 약 {value}분",
     "promoUntil": "{date}까지",
@@ -217,6 +226,7 @@
       "RegularIce": "얼음 보통",
       "Warm": "따뜻하게"
     },
+    "servingTemperatureOnly": "{temperature} 전용",
     "servingTemperatures": {
       "Hot": "핫",
       "Iced": "아이스",
@@ -299,10 +309,12 @@
       "placeholder": "귀하의 지점을 선택해 주세요"
     }
   },
+  "pickupPaymentNotice": "온라인 픽업은 온라인 결제만 가능하며 현금은 받지 않습니다.",
   "prepEstimate": {
     "label": "현재 준비 시간 약 {minutes}분"
   },
   "ready": {
+    "enable": "준비되면 알림 받기",
     "notify": {
       "body": "픽업 장소에서 받아 가세요.",
       "title": "{orderNumber}번 주문이 준비되었습니다"
@@ -324,25 +336,66 @@
       "penguin": "펭귄",
       "koala": "코알라"
     },
+    "cancelRequest": "요청 취소",
+    "carryOver": {
+      "failed": "{count}개 메뉴를 함께 주문에 담지 못했습니다: {names}",
+      "leftover": "함께 주문에 담기지 않은 메뉴",
+      "retry": "함께 주문에 다시 담기"
+    },
+    "checkoutExpired": "결제 잠금이 만료되었습니다. 장바구니로 돌아가 다시 결제를 진행해 주세요",
+    "checkoutLocked": "{nickname} 님이 결제 중입니다. 결제를 마치거나 장바구니로 돌아갈 때까지 메뉴를 변경하거나 결제할 수 없습니다",
     "code": {
+      "current": "번호: {code}",
       "hint": "그룹에 있는 사람에게 4자리 번호를 물어보세요",
       "label": "주문 번호"
     },
+    "codeChanged": "번호가 {code}(으)로 바뀌었습니다. 이전 번호는 더 이상 사용할 수 없으니 새 번호로 초대해 주세요",
     "create": {
       "confirm": "시작",
       "success": "함께 주문을 시작했습니다. 번호: {code}",
       "title": "함께 주문 시작"
     },
+    "itemAdded": "함께 주문에 담았습니다",
     "join": {
       "confirm": "참여 요청",
       "joined": "함께 주문에 참여했습니다",
       "success": "참여를 요청했습니다. 그룹에 있는 사람이 수락할 때까지 기다려 주세요",
       "title": "함께 주문 참여"
     },
+    "leave": {
+      "confirm": "함께 주문에서 나갈까요? 내가 담은 메뉴는 삭제됩니다.",
+      "title": "함께 주문 나가기"
+    },
     "nickname": {
       "anonymousHint": "입력하지 않으면 '익명 + 동물'로 표시됩니다",
       "label": "닉네임",
       "memberHint": "입력하지 않으면 회원 이름을 사용합니다"
+    },
+    "outgoingRequest": "다른 함께 주문에 참여를 요청했습니다. 수락되면 지금 그룹에서 나가게 됩니다",
+    "participants": {
+      "empty": "아직 주문한 메뉴가 없습니다",
+      "me": "나",
+      "remove": "참여자 내보내기",
+      "removeConfirm": "{nickname} 님을 함께 주문에서 내보낼까요? 그 사람이 담은 메뉴는 삭제되고 번호도 새로 바뀝니다."
+    },
+    "profile": {
+      "confirm": "저장",
+      "success": "프로필 사진과 닉네임을 변경했습니다",
+      "title": "프로필 사진과 닉네임 변경"
+    },
+    "requests": {
+      "approve": "수락",
+      "reject": "거절",
+      "title": "참여 요청"
+    },
+    "share": {
+      "copied": "링크를 복사했습니다",
+      "copy": "링크 복사",
+      "description": "친구가 QR 코드를 스캔하거나 링크를 열면 참여할 수 있습니다",
+      "link": "공유 링크",
+      "qrCodeTitle": "함께 주문 링크 QR 코드",
+      "qrRequired": "친구가 먼저 매장이나 테이블의 주문 QR 코드를 스캔한 뒤 이 번호를 입력해 참여하도록 해 주세요",
+      "title": "공유"
     }
   }
 }

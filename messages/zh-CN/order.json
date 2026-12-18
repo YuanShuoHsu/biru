@@ -112,6 +112,10 @@
       },
       "dislike": "不喜欢",
       "editableUntil": "可于 {date} 前修改",
+      "google": {
+        "action": "到 Google 留下评论",
+        "description": "也欢迎到 Google 分享您的体验，让更多人认识我们"
+      },
       "like": "喜欢",
       "locked": "反馈已超过可修改期限",
       "rating": {
@@ -199,6 +203,11 @@
       "reached": "已达限购上限",
       "reachedToday": "今日已达限购"
     },
+    "modifierExcludes": "不能和{names}一起选",
+    "modifierNotOnItem": "此品项不提供",
+    "modifierRequires": "{count, plural, =1 {需先选择{names}} other {需先选择其中一项：{names}}}",
+    "modifiersDeselected": "{names}不适用所选的冰量／温度，已取消选择",
+    "modifiersDeselectedByRules": "{names}的搭配条件已不成立，已取消选择",
     "outsideAvailableHours": "非供应时间",
     "preparationTime": "预计准备约 {value} 分钟",
     "promoUntil": "优惠至 {date}",
@@ -217,6 +226,7 @@
       "RegularIce": "正常冰",
       "Warm": "温"
     },
+    "servingTemperatureOnly": "仅限{temperature}饮",
     "servingTemperatures": {
       "Hot": "热",
       "Iced": "冰",
@@ -299,10 +309,12 @@
       "placeholder": "请选择您的门店"
     }
   },
+  "pickupPaymentNotice": "线上自取仅支持线上付款，不收现金",
   "prepEstimate": {
     "label": "目前出餐约需 {minutes} 分钟"
   },
   "ready": {
+    "enable": "开启取餐通知",
     "notify": {
       "body": "请到取餐处取餐。",
       "title": "{orderNumber} 号餐点好了"
@@ -324,25 +336,66 @@
       "penguin": "企鹅",
       "koala": "考拉"
     },
+    "cancelRequest": "取消加入请求",
+    "carryOver": {
+      "failed": "{count} 项未能带入共享点餐：{names}",
+      "leftover": "未带入共享点餐的品项",
+      "retry": "重新加入共享点餐"
+    },
+    "checkoutExpired": "结账锁定已失效，请回到购物车重新前往结账",
+    "checkoutLocked": "{nickname} 正在结账，结账完成或返回购物车前不能修改品项或前往结账",
     "code": {
+      "current": "单号 {code}",
       "hint": "请向单内的人索取 4 位单号",
       "label": "单号"
     },
+    "codeChanged": "单号已换成 {code}，旧单号已失效，请用新单号邀请其他人",
     "create": {
       "confirm": "发起",
       "success": "已发起共享点餐，单号 {code}",
       "title": "发起共享点餐"
     },
+    "itemAdded": "已将品项加入共享点餐",
     "join": {
       "confirm": "发送加入请求",
       "joined": "已加入共享点餐",
       "success": "已发送加入请求，请等待单内的人允许",
       "title": "加入共享点餐"
     },
+    "leave": {
+      "confirm": "要离开共享点餐吗？你点的品项会一并删除。",
+      "title": "离开共享点餐"
+    },
     "nickname": {
       "anonymousHint": "未填写时为“匿名＋动物”",
       "label": "昵称",
       "memberHint": "未填写时使用会员名字"
+    },
+    "outgoingRequest": "已发送另一张共享点餐的加入请求，对方允许后会离开当前这张",
+    "participants": {
+      "empty": "尚未点餐",
+      "me": "你",
+      "remove": "移除参与者",
+      "removeConfirm": "要将 {nickname} 移出共享点餐吗？TA 点的品项会一并删除，单号也会换成新的。"
+    },
+    "profile": {
+      "confirm": "保存",
+      "success": "已更新头像与昵称",
+      "title": "修改头像与昵称"
+    },
+    "requests": {
+      "approve": "允许",
+      "reject": "拒绝",
+      "title": "加入请求"
+    },
+    "share": {
+      "copied": "已复制分享链接",
+      "copy": "复制链接",
+      "description": "请朋友扫描 QR 码或打开链接加入",
+      "link": "分享链接",
+      "qrCodeTitle": "共享点餐链接的 QR 码",
+      "qrRequired": "请朋友先扫描门店或桌上的点餐 QR 码，再输入这组单号加入",
+      "title": "分享"
     }
   }
 }

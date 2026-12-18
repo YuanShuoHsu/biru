@@ -15,10 +15,18 @@ import type {
   Sweetness,
   SweetnessLevel,
 } from "@/types/menus";
+import type { ApiOrderMode } from "@/types/orderMode";
 
-import { ADD_ON_OPTION_ID, getAddOnItems } from "@/utils/menus";
+import {
+  ADD_ON_OPTION_ID,
+  getAddOnItems,
+  getRequiredSelectionCount,
+} from "@/utils/menus";
 
-export const useAddToCartFormSchema = (menuItem: OrderMenuItem) => {
+export const useAddToCartFormSchema = (
+  menuItem: OrderMenuItem,
+  mode: ApiOrderMode,
+) => {
   const locale = useLocale();
   const tOrder = useTranslations("order");
   const tValidation = useTranslations("validation");
@@ -26,14 +34,25 @@ export const useAddToCartFormSchema = (menuItem: OrderMenuItem) => {
   const getServingTemperatureLabel = useServingTemperatureLabel();
 
   const getGroupMessage = (
-    { minSelectionCount, maxSelectionCount }: OrderMenuModifierGroup,
+    group: OrderMenuModifierGroup,
+    item: Pick<OrderMenuItem, "excludedModifierIds" | "modifierGroups">,
     selected: string[],
-  ) =>
-    selected.length < minSelectionCount
-      ? tOrder("menuItem.selectAtLeast", { count: minSelectionCount })
-      : maxSelectionCount != null && selected.length > maxSelectionCount
-        ? tOrder("menuItem.selectUpTo", { count: maxSelectionCount })
+    servingTemperatureLevel: ServingTemperatureLevel | null,
+  ) => {
+    const requiredCount = getRequiredSelectionCount(
+      group,
+      mode,
+      item,
+      servingTemperatureLevel,
+    );
+
+    return selected.length < requiredCount
+      ? tOrder("menuItem.selectAtLeast", { count: requiredCount })
+      : group.maxSelectionCount != null &&
+          selected.length > group.maxSelectionCount
+        ? tOrder("menuItem.selectUpTo", { count: group.maxSelectionCount })
         : null;
+  };
 
   const servingTemperatureLevelSchema = z
     .enum(servingTemperatureLevelValues)
@@ -111,7 +130,12 @@ export const useAddToCartFormSchema = (menuItem: OrderMenuItem) => {
         ]);
 
         menuItem.modifierGroups.forEach((group) => {
-          const message = getGroupMessage(group, choices[group.id] ?? []);
+          const message = getGroupMessage(
+            group,
+            menuItem,
+            choices[group.id] ?? [],
+            servingTemperatureLevel,
+          );
 
           if (message)
             ctx.addIssue({
@@ -127,6 +151,7 @@ export const useAddToCartFormSchema = (menuItem: OrderMenuItem) => {
           .filter(({ id }) => selectedAddOnIds.includes(id))
           .forEach(
             ({
+              excludedModifierIds,
               id: addOnId,
               modifierGroups,
               servingTemperatures,
@@ -147,7 +172,9 @@ export const useAddToCartFormSchema = (menuItem: OrderMenuItem) => {
               modifierGroups.forEach((group) => {
                 const message = getGroupMessage(
                   group,
+                  { excludedModifierIds, modifierGroups },
                   addOnChoices[addOnId]?.[group.id] ?? [],
+                  addOnServingTemperatureLevels[addOnId] || null,
                 );
 
                 if (message)

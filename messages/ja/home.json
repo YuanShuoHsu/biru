@@ -82,6 +82,9 @@
     "titleHighlight": "もっと気軽に",
     "titlePrefix": "ご来店を "
   },
+  "installPrompt": {
+    "ios": "Biru Coffee をホーム画面に追加すると、アプリのようにすぐ開けます：<share></share> 共有をタップし、「ホーム画面に追加」<add></add> を選んでください。"
+  },
   "label": "ホーム",
   "stores": {
     "closed": "営業時間外",

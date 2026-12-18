@@ -17,6 +17,7 @@ import type {
   OrderMenu,
   OrderMenuAddOnItem,
   OrderMenuItem,
+  OrderMenuModifier,
   OrderMenuModifierGroup,
   OrderMenuOffer,
   ServingTemperature,
@@ -29,7 +30,12 @@ import type { ApiOrderMode } from "@/types/orderMode";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
-export const isStockLeftShown = (offer?: OrderMenuOffer): boolean => {
+type StockedEntry = Pick<
+  OrderMenuOffer,
+  "availability" | "dailyLimit" | "eligibleQuantity" | "inventoryLevel"
+>;
+
+export const isStockLeftShown = (offer?: StockedEntry): boolean => {
   const stock = offer?.inventoryLevel?.value;
   if (stock == null || stock <= 0) return false;
   if (offer?.availability === "SoldOut") return false;
@@ -78,9 +84,120 @@ export const getServingTemperatureLevels = (
     servingTemperatures.includes(SERVING_TEMPERATURE_OF_LEVEL[level]),
   );
 
+export const allowsServingTemperatureLevel = (
+  { servingTemperatures }: OrderMenuModifier,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): boolean =>
+  !servingTemperatureLevel ||
+  !servingTemperatures ||
+  servingTemperatures.includes(
+    SERVING_TEMPERATURE_OF_LEVEL[servingTemperatureLevel],
+  );
+
+type ModifierRuleItem = Pick<
+  OrderMenuItem,
+  "excludedModifierIds" | "modifierGroups"
+>;
+
+const findModifier = (
+  { modifierGroups }: ModifierRuleItem,
+  modifierId: string,
+): OrderMenuModifier | undefined =>
+  modifierGroups
+    .flatMap(({ modifiers }) => modifiers)
+    .find(({ id }) => id === modifierId);
+
+export const isModifierOnItem = (
+  modifier: OrderMenuModifier,
+  item: ModifierRuleItem,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): boolean => {
+  if (
+    item.excludedModifierIds.includes(modifier.id) ||
+    modifier.requiredModifiersMissing ||
+    !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
+  )
+    return false;
+
+  return (
+    modifier.requiresModifierIds.length === 0 ||
+    modifier.requiresModifierIds.some((requiredId) => {
+      const required = findModifier(item, requiredId);
+
+      return (
+        !!required &&
+        allowsServingTemperatureLevel(required, servingTemperatureLevel)
+      );
+    })
+  );
+};
+
+export const getMissingRequiredModifiers = (
+  { requiresModifierIds }: OrderMenuModifier,
+  item: ModifierRuleItem,
+  selectedIds: string[],
+): OrderMenuModifier[] =>
+  requiresModifierIds.some((id) => selectedIds.includes(id))
+    ? []
+    : requiresModifierIds.flatMap((id) => findModifier(item, id) ?? []);
+
+export const getConflictingModifiers = (
+  { excludesModifierIds }: OrderMenuModifier,
+  item: ModifierRuleItem,
+  selectedIds: string[],
+): OrderMenuModifier[] =>
+  excludesModifierIds
+    .filter((id) => selectedIds.includes(id))
+    .flatMap((id) => findModifier(item, id) ?? []);
+
+export const getSelectedModifierIds = (
+  { modifierGroups }: ModifierRuleItem,
+  selections: Record<string, string[]>,
+): string[] => modifierGroups.flatMap(({ id }) => selections[id] || []);
+
+export const pruneModifierSelections = (
+  item: ModifierRuleItem,
+  selections: Record<string, string[]>,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): { selections: Record<string, string[]>; removed: OrderMenuModifier[] } => {
+  const removed: OrderMenuModifier[] = [];
+  let current = selections;
+
+  for (;;) {
+    const selectedIds = getSelectedModifierIds(item, current);
+    const kept: string[] = [];
+
+    const next = Object.fromEntries(
+      item.modifierGroups.map(({ id: groupId }) => [
+        groupId,
+        (current[groupId] || []).filter((modifierId) => {
+          const modifier = findModifier(item, modifierId);
+          const allowed =
+            !modifier ||
+            (isModifierOnItem(modifier, item, servingTemperatureLevel) &&
+              getMissingRequiredModifiers(modifier, item, selectedIds)
+                .length === 0 &&
+              getConflictingModifiers(modifier, item, kept).length === 0);
+
+          if (allowed) kept.push(modifierId);
+          else if (modifier) removed.push(modifier);
+
+          return allowed;
+        }),
+      ]),
+    );
+
+    if (kept.length === selectedIds.length)
+      return { selections: { ...current, ...next }, removed };
+
+    current = { ...current, ...next };
+  }
+};
+
 const isModifierGroupOfferedIn = (
   { modifiers }: OrderMenuModifierGroup,
   mode: ApiOrderMode,
+  isOnItem: (modifier: OrderMenuModifier) => boolean = () => true,
 ) => {
   const listed = modifiers.filter(
     ({ availability }) => availability !== "Discontinued",
@@ -88,9 +205,24 @@ const isModifierGroupOfferedIn = (
 
   return (
     listed.length === 0 ||
-    listed.some(({ availableModes }) => availableModes.includes(mode))
+    listed.some(
+      (modifier) =>
+        modifier.availableModes.includes(mode) && isOnItem(modifier),
+    )
   );
 };
+
+export const getRequiredSelectionCount = (
+  group: OrderMenuModifierGroup,
+  mode: ApiOrderMode,
+  item: ModifierRuleItem,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): number =>
+  isModifierGroupOfferedIn(group, mode, (modifier) =>
+    isModifierOnItem(modifier, item, servingTemperatureLevel),
+  )
+    ? group.minSelectionCount
+    : 0;
 
 export const scopeMenuToMode = (
   menu: OrderMenu,
@@ -335,7 +467,7 @@ export const getLatestItems = (menu: OrderMenu | null): OrderMenuItem[] =>
     .sort((a, b) => dayjs(b.createdAt).diff(dayjs(a.createdAt)))
     .slice(0, FEATURED_LIMIT);
 
-export const getOfferStock = (offer?: OrderMenuOffer): number | null => {
+export const getOfferStock = (offer?: StockedEntry): number | null => {
   if (
     offer?.availability === "SoldOut" ||
     offer?.availability === "Discontinued"
@@ -347,7 +479,7 @@ export const getOfferStock = (offer?: OrderMenuOffer): number | null => {
 };
 
 export const getOfferPurchaseLimit = (
-  offer: OrderMenuOffer | undefined,
+  offer: StockedEntry | undefined,
   purchasedToday: number,
 ): number | null => {
   const maxValue = offer?.eligibleQuantity?.maxValue;
@@ -356,7 +488,7 @@ export const getOfferPurchaseLimit = (
 };
 
 const getOfferCap = (
-  offer: OrderMenuOffer | undefined,
+  offer: StockedEntry | undefined,
   purchasedToday: number,
 ): number => {
   const stock = getOfferStock(offer);
@@ -420,30 +552,40 @@ export const hasInvalidChoices = (
   if (!menuItem) return false;
 
   const hasInvalidSelections = (
-    modifierGroups: OrderMenuModifierGroup[],
+    ruleItem: ModifierRuleItem,
     selections: Record<string, string[]>,
+    servingTemperatureLevel: ServingTemperatureLevel | null,
   ) => {
-    const modifiers = modifierGroups.flatMap(({ modifiers }) => modifiers);
+    const selectedIds = Object.values(selections).flat();
 
     return (
-      Object.values(selections)
-        .flat()
-        .some((selectedId) => {
-          const modifier = modifiers.find(({ id }) => id === selectedId);
-
-          return (
-            !modifier ||
-            !modifier.availableModes.includes(mode) ||
-            modifier.availability === "SoldOut" ||
-            modifier.availability === "Discontinued"
-          );
-        }) ||
-      modifierGroups.some(({ id, maxSelectionCount, minSelectionCount }) => {
-        const selected = selections[id] || [];
+      selectedIds.some((selectedId) => {
+        const modifier = findModifier(ruleItem, selectedId);
 
         return (
-          selected.length < minSelectionCount ||
-          (maxSelectionCount != null && selected.length > maxSelectionCount)
+          !modifier ||
+          !modifier.availableModes.includes(mode) ||
+          modifier.availability === "SoldOut" ||
+          modifier.availability === "Discontinued" ||
+          !isModifierOnItem(modifier, ruleItem, servingTemperatureLevel) ||
+          getMissingRequiredModifiers(modifier, ruleItem, selectedIds).length >
+            0 ||
+          getConflictingModifiers(modifier, ruleItem, selectedIds).length > 0
+        );
+      }) ||
+      ruleItem.modifierGroups.some((group) => {
+        const selected = selections[group.id] || [];
+
+        return (
+          selected.length <
+            getRequiredSelectionCount(
+              group,
+              mode,
+              ruleItem,
+              servingTemperatureLevel,
+            ) ||
+          (group.maxSelectionCount != null &&
+            selected.length > group.maxSelectionCount)
         );
       })
     );
@@ -455,7 +597,7 @@ export const hasInvalidChoices = (
       item.servingTemperatureLevel,
     ) ||
     isInvalidSweetnessLevel(menuItem.sweetness, item.sweetnessLevel) ||
-    hasInvalidSelections(menuItem.modifierGroups, item.modifiers)
+    hasInvalidSelections(menuItem, item.modifiers, item.servingTemperatureLevel)
   )
     return true;
 
@@ -473,7 +615,7 @@ export const hasInvalidChoices = (
           servingTemperatureLevel,
         ) ||
         isInvalidSweetnessLevel(addOnItem.sweetness, sweetnessLevel) ||
-        hasInvalidSelections(addOnItem.modifierGroups, modifiers)
+        hasInvalidSelections(addOnItem, modifiers, servingTemperatureLevel)
       );
     },
   );
@@ -481,16 +623,11 @@ export const hasInvalidChoices = (
 
 type AddOnLimitResult = { cap: number; names: string[] };
 
-export const getAddOnsCap = (
-  selectedAddOnItems: OrderMenuAddOnItem[],
-  getUsedQuantity: (addOnId: string) => number,
-  getPurchasedToday: (addOnId: string) => number,
+const toLimitResult = (
+  entries: { available: number; name: string }[],
 ): AddOnLimitResult =>
-  selectedAddOnItems.reduce<AddOnLimitResult>(
-    (acc, { id, name, offers }) => {
-      const available =
-        getOfferCap(offers[0], getPurchasedToday(id)) - getUsedQuantity(id);
-
+  entries.reduce<AddOnLimitResult>(
+    (acc, { available, name }) => {
       if (available < acc.cap) return { cap: available, names: [name] };
       if (
         available === acc.cap &&
@@ -503,6 +640,94 @@ export const getAddOnsCap = (
     },
     { cap: Infinity, names: [] },
   );
+
+export const mergeLimits = (...results: AddOnLimitResult[]): AddOnLimitResult =>
+  toLimitResult(
+    results.flatMap(({ cap, names }) =>
+      names.map((name) => ({ available: cap, name })),
+    ),
+  );
+
+export const getAddOnsCap = (
+  selectedAddOnItems: OrderMenuAddOnItem[],
+  getUsedQuantity: (addOnId: string) => number,
+  getPurchasedToday: (addOnId: string) => number,
+): AddOnLimitResult =>
+  toLimitResult(
+    selectedAddOnItems.map(({ id, name, offers }) => ({
+      available:
+        getOfferCap(offers[0], getPurchasedToday(id)) - getUsedQuantity(id),
+      name,
+    })),
+  );
+
+type ModifierSelections = Pick<CartItem, "modifiers"> & {
+  addOns: Pick<CartAddOn, "modifiers">[];
+};
+
+export const getModifierServings = (
+  { addOns, modifiers }: ModifierSelections,
+  modifierId: string,
+): number =>
+  [modifiers, ...addOns.map((addOn) => addOn.modifiers)]
+    .flatMap((selections) => Object.values(selections).flat())
+    .filter((id) => id === modifierId).length;
+
+export const getModifierTotalQuantity = (
+  items: (ModifierSelections & Pick<CartItem, "quantity">)[],
+  modifierId: string,
+): number =>
+  items.reduce(
+    (sum, item) => sum + getModifierServings(item, modifierId) * item.quantity,
+    0,
+  );
+
+export const getItemModifiers = (item: OrderMenuItem): OrderMenuModifier[] =>
+  [item, ...getAddOnItems(item)].flatMap(({ modifierGroups }) =>
+    modifierGroups.flatMap(({ modifiers }) => modifiers),
+  );
+
+export const getModifiersCap = (
+  modifiers: OrderMenuModifier[],
+  selections: ModifierSelections,
+  getUsedQuantity: (modifierId: string) => number,
+  getPurchasedToday: (modifierId: string) => number,
+): AddOnLimitResult =>
+  toLimitResult(
+    modifiers.flatMap((modifier) => {
+      const servings = getModifierServings(selections, modifier.id);
+
+      return servings > 0
+        ? [
+            {
+              available: Math.floor(
+                (getOfferCap(modifier, getPurchasedToday(modifier.id)) -
+                  getUsedQuantity(modifier.id)) /
+                  servings,
+              ),
+              name: modifier.displayName,
+            },
+          ]
+        : [];
+    }),
+  );
+
+export const getLimitingModifiersCap = (
+  menu: OrderMenu | null,
+  item: CartItem,
+  getUsedQuantity: (modifierId: string) => number,
+  getPurchasedToday: (modifierId: string) => number,
+): AddOnLimitResult => {
+  const menuItem = findItemById(menu, item.menuItemId);
+  if (!menuItem) return { cap: Infinity, names: [] };
+
+  return getModifiersCap(
+    getItemModifiers(menuItem),
+    item,
+    getUsedQuantity,
+    getPurchasedToday,
+  );
+};
 
 export const getLimitingAddOnsCap = (
   menu: OrderMenu | null,

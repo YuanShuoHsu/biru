@@ -10,10 +10,12 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "prepare": "husky",
-    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values -o types/api.ts"
+    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values -o types/api.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@better-auth/passkey": "^1.7.17",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
@@ -32,6 +34,7 @@
     "next": "16.4.6",
     "next-intl": "^4.8.3",
     "notistack": "^3.0.2",
+    "qrcode.react": "^4.2.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.71.2",
@@ -44,6 +47,7 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "^4.3.3",
     "@types/autosuggest-highlight": "^3.2.3",
     "@types/js-cookie": "^3.0.6",

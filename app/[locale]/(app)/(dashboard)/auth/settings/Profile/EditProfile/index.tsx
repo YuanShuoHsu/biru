@@ -5,8 +5,10 @@ import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useForm, useWatch } from "react-hook-form";
+import { useSWRConfig } from "swr";
 
 import { type ProfileForm, useProfileFormSchema } from "./definitions";
+import { isLeaderboardProfileKey } from "../../Leaderboard";
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormBox from "@/components/FormBox";
@@ -55,6 +57,8 @@ const EditProfile = () => {
   const session = useSession();
   const { setSession } = useAuthStore((state) => state);
   const { closeDialog, setDialog } = useDialogStore((state) => state);
+
+  const { mutate } = useSWRConfig();
 
   const locale = useLocale();
 
@@ -120,7 +124,7 @@ const EditProfile = () => {
         firstName,
         name,
         bio,
-        ...(birthDateValue && { birthDate: new Date(birthDateValue) }),
+        birthDate: birthDateValue ? new Date(birthDateValue) : null,
         phoneNumber: telephoneValue
           ? parsePhoneNumberWithError(
               telephoneValue,
@@ -137,6 +141,8 @@ const EditProfile = () => {
           onSuccess: async () => {
             const { data } = await authClient.getSession();
             setSession(data);
+
+            await mutate(isLeaderboardProfileKey);
 
             closeDialog();
 

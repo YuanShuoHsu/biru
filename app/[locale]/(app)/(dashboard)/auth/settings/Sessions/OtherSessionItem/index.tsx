@@ -14,7 +14,7 @@ import { Button, DialogContentText } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { sessionsKey, type UserSession } from "..";
+import { isSessionsKey, type UserSession } from "..";
 import SessionItem from "../SessionItem";
 
 interface OtherSessionItemProps {
@@ -44,7 +44,7 @@ const OtherSessionItem = ({ session }: OtherSessionItemProps) => {
         },
         onRequest: () => setLoading(true),
         onSuccess: async () => {
-          await mutate(sessionsKey);
+          await mutate(isSessionsKey);
 
           setLoading(false);
 

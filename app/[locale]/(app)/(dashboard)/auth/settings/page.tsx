@@ -12,6 +12,7 @@ import { routing } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
 
 import { listAccountsKey, listOrganizationsKey } from "@/utils/auth";
+import { forwardClientIpHeaders } from "@/utils/clientIp";
 import { getSession } from "@/utils/session";
 
 export const generateMetadata = async ({
@@ -25,13 +26,21 @@ export const generateMetadata = async ({
   return { title: tAuth("settings.label") };
 };
 
-const AuthSettingsPage = async () => {
-  const reqHeaders = await headers();
+const AuthSettingsPage = async ({
+  searchParams,
+}: PageProps<"/[locale]/auth/settings">) => {
+  const [reqHeaders, { reason }] = await Promise.all([headers(), searchParams]);
+  const authHeaders = {
+    ...Object.fromEntries(reqHeaders),
+    ...forwardClientIpHeaders(reqHeaders),
+  };
   const [session, { data: accounts }, { data: organizations }] =
     await Promise.all([
       getSession(),
-      authClient.listAccounts({ fetchOptions: { headers: reqHeaders } }),
-      authClient.organization.list({ fetchOptions: { headers: reqHeaders } }),
+      authClient.listAccounts({ fetchOptions: { headers: authHeaders } }),
+      authClient.organization.list({
+        fetchOptions: { headers: authHeaders },
+      }),
     ]);
 
   const fallback = session
@@ -44,7 +53,7 @@ const AuthSettingsPage = async () => {
 
   return (
     <SWRConfig value={{ fallback }}>
-      <Settings />
+      <Settings twoFactorRequired={reason === "twoFactorRequired"} />
     </SWRConfig>
   );
 };

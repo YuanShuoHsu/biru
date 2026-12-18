@@ -20,7 +20,7 @@ import { useOrderItemName } from "@/hooks/useOrderItemName";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { ThumbDown, ThumbUp } from "@mui/icons-material";
+import { OpenInNew, ThumbDown, ThumbUp } from "@mui/icons-material";
 import {
   Button,
   FormHelperText,
@@ -65,6 +65,10 @@ const PreWrapTypography = styled(Typography)({
   wordBreak: "break-word",
 });
 
+const GoogleReviewStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(1),
+}));
+
 const ReplyStack = styled(Stack)(({ theme }) => ({
   backgroundColor: theme.vars.palette.action.hover,
   borderRadius: theme.shape.borderRadius,
@@ -84,6 +88,7 @@ const toFormValues = (
 
 interface ReviewProps {
   accessToken: string | null;
+  googleReviewUrl: string | null;
   initialReview: OrderReviewResponse | null | undefined;
   order: OrderReceiptResponse;
   organizationSlug: string;
@@ -91,6 +96,7 @@ interface ReviewProps {
 
 const Review = ({
   accessToken,
+  googleReviewUrl,
   initialReview,
   order,
   organizationSlug,
@@ -288,6 +294,22 @@ const Review = ({
               review ? "complete.review.update" : "complete.review.submit",
             )}
           </Button>
+        )}
+        {review && googleReviewUrl && (
+          <GoogleReviewStack>
+            <Typography color="textSecondary" variant="body2">
+              {tOrder("complete.review.google.description")}
+            </Typography>
+            <Button
+              endIcon={<OpenInNew />}
+              href={googleReviewUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+              variant="outlined"
+            >
+              {tOrder("complete.review.google.action")}
+            </Button>
+          </GoogleReviewStack>
         )}
         {review?.reply && (
           <ReplyStack>

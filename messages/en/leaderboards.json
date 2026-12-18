@@ -1,0 +1,29 @@
+{
+  "label": "Leaderboards",
+  "board": {
+    "spending": "Top Spenders",
+    "visits": "Most Visits"
+  },
+  "scope": {
+    "brand": "All Stores",
+    "store": "Store"
+  },
+  "filter": {
+    "board": "Board",
+    "scope": "Scope",
+    "organizationSlug": "Store",
+    "period": "Period"
+  },
+  "period": {
+    "all": "All Time"
+  },
+  "rank": "Rank #{rank}",
+  "days": "{count, plural, one {# day} other {# days}}",
+  "anonymous": "Anonymous Member",
+  "empty": "No one is on the board for this period yet",
+  "mine": {
+    "label": "My Rank",
+    "unranked": "Not ranked",
+    "total": "{total, plural, one {# member} other {# members}} ranked"
+  }
+}

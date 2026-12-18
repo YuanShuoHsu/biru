@@ -4,7 +4,7 @@ import useSWR from "swr";
 
 import { useSession } from "@/hooks/useSession";
 
-import type { PurchasedToday } from "@/types/orders";
+import type { ModifierPurchasedToday, PurchasedToday } from "@/types/orders";
 import type { RouteParams } from "@/types/routeParams";
 
 import { fetcher } from "@/utils/fetcher";
@@ -13,15 +13,23 @@ export const usePurchasedToday = () => {
   const session = useSession();
 
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
+  const query = new URLSearchParams({ organizationSlug });
 
   const { data, mutate } = useSWR<PurchasedToday[]>(
     session
-      ? [
-          `/api/users/me/purchased-today?${new URLSearchParams({ organizationSlug })}`,
-          session.user.id,
-        ]
+      ? [`/api/users/me/purchased-today?${query}`, session.user.id]
       : null,
     ([url]: [string, string]) => fetcher<PurchasedToday[]>(url),
+    { onError: () => {} },
+  );
+
+  const { data: modifierData, mutate: mutateModifiers } = useSWR<
+    ModifierPurchasedToday[]
+  >(
+    session
+      ? [`/api/users/me/purchased-today/modifiers?${query}`, session.user.id]
+      : null,
+    ([url]: [string, string]) => fetcher<ModifierPurchasedToday[]>(url),
     { onError: () => {} },
   );
 
@@ -31,9 +39,19 @@ export const usePurchasedToday = () => {
     [data],
   );
 
+  const modifiersPurchased = useMemo(
+    () =>
+      new Map(
+        modifierData?.map(({ modifierId, quantity }) => [modifierId, quantity]),
+      ),
+    [modifierData],
+  );
+
   return {
+    getModifierPurchasedToday: (modifierId: string) =>
+      modifiersPurchased.get(modifierId) ?? 0,
     getPurchasedToday: (menuItemId: string) => purchased.get(menuItemId) ?? 0,
     isMember: !!session,
-    refreshPurchasedToday: mutate,
+    refreshPurchasedToday: () => Promise.all([mutate(), mutateModifiers()]),
   };
 };

@@ -73,6 +73,17 @@ const AuthPointsPage = async ({
   ]);
   if (error) return <ErrorAlert />;
 
+  const lastPage = Math.max(1, Math.ceil(points.transactionsTotal / pageSize));
+  if (page > lastPage) {
+    redirect({
+      href: `/auth/points/transactions?${new URLSearchParams({
+        page: String(lastPage),
+        pageSize: String(pageSize),
+      })}`,
+      locale,
+    });
+  }
+
   return (
     <>
       {memberTier && <MemberTier memberTier={memberTier} />}

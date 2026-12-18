@@ -5,6 +5,8 @@ import AuthSignUp from ".";
 
 import type { Locale } from "@/i18n/routing";
 
+import { toLocalPath } from "@/utils/href";
+
 interface AuthSignUpPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{ redirectTo?: string }>;
@@ -28,10 +30,7 @@ const AuthSignUpPage = async ({
     searchParams,
   ]);
 
-  const safeRedirectTo =
-    typeof redirectTo === "string" && redirectTo.startsWith("/")
-      ? redirectTo
-      : undefined;
+  const safeRedirectTo = toLocalPath(redirectTo);
 
   return <AuthSignUp locale={locale} redirectTo={safeRedirectTo} />;
 };

@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import FormCard, {
   StyledCardContent,
@@ -21,6 +21,7 @@ import { styled } from "@mui/material/styles";
 
 import type { MyClaimableCoupon, MyCoupon } from "@/types/coupons";
 
+import { couponValidUntil } from "@/utils/couponValidity";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 
@@ -44,6 +45,7 @@ interface CouponsProps {
 
 const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
   const [claimingId, setClaimingId] = useState<string | null>(null);
+  const [, startRefresh] = useTransition();
 
   const format = useFormatter();
 
@@ -68,9 +70,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
-      setClaimingId(null);
-
-      router.refresh();
+      startRefresh(() => {
+        setClaimingId(null);
+        router.refresh();
+      });
     }
   };
 
@@ -103,6 +106,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                 )}
                 {items.map((item) => {
                   const coupon = "coupon" in item ? item.coupon : item;
+                  const validUntil = couponValidUntil(
+                    coupon.validThrough,
+                    "expiresAt" in item ? item.expiresAt : null,
+                  );
                   const upcomingFrom =
                     coupon.validFrom && new Date(coupon.validFrom) > new Date()
                       ? new Date(coupon.validFrom)
@@ -123,8 +130,9 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                         subheader={[
                           item.applicableOrganizationNames?.length &&
                             tAuth("coupons.limitedToStores", {
-                              stores: item.applicableOrganizationNames.join(
-                                tCommon("delimiter"),
+                              stores: format.list(
+                                item.applicableOrganizationNames,
+                                "enumeration",
                               ),
                             }),
                           "source" in item &&
@@ -138,14 +146,11 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             }),
                           upcomingFrom &&
                             tAuth("coupons.validFrom", {
-                              date: format.dateTime(upcomingFrom, "short"),
+                              date: format.dateTime(upcomingFrom, "dateTime"),
                             }),
-                          coupon.validThrough &&
+                          validUntil &&
                             tAuth("coupons.validUntil", {
-                              date: format.dateTime(
-                                new Date(coupon.validThrough),
-                                "short",
-                              ),
+                              date: format.dateTime(validUntil, "dateTime"),
                             }),
                         ]
                           .filter(Boolean)

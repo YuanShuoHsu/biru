@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useForm } from "react-hook-form";
 
@@ -33,8 +33,6 @@ const ChangeEmail = () => {
     resolver: zodResolver(emailFormSchema),
   });
 
-  const locale = useLocale();
-
   const { enqueueSnackbar } = useSnackbar();
 
   const tAuth = useTranslations("auth");
@@ -44,7 +42,7 @@ const ChangeEmail = () => {
 
     await authClient.changeEmail({
       newEmail: email,
-      callbackURL: `${process.env.NEXT_PUBLIC_NEXT_URL}/${locale}/auth/settings`,
+      callbackURL: "/auth/settings",
       fetchOptions: {
         onError: ({ error: { message } }) => {
           enqueueSnackbar(message, {

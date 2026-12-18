@@ -13,6 +13,7 @@ import { routing } from "@/i18n/routing";
 import type { MyClaimableCoupon, MyCoupon } from "@/types/coupons";
 
 import { clientIpHeaders } from "@/utils/clientIp";
+import { couponValidUntil } from "@/utils/couponValidity";
 import { fetcher, settle } from "@/utils/fetcher";
 
 export const generateMetadata = async ({
@@ -47,12 +48,13 @@ const AuthCouponsPage = async () => {
   ]);
   if (claimableError || error) return <ErrorAlert />;
 
-  const availableCoupons = coupons.filter(
-    ({ coupon, usedAt }) =>
-      !usedAt &&
-      coupon.isActive &&
-      (!coupon.validThrough || new Date(coupon.validThrough) >= new Date()),
-  );
+  const availableCoupons = coupons.filter(({ coupon, expiresAt, usedAt }) => {
+    const validUntil = couponValidUntil(coupon.validThrough, expiresAt);
+
+    return (
+      !usedAt && coupon.isActive && (!validUntil || validUntil >= new Date())
+    );
+  });
 
   return (
     <Coupons claimableCoupons={claimableCoupons} coupons={availableCoupons} />

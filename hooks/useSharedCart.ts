@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useRef } from "react";
-import useSWR from "swr";
+import useSWR, { type SWRConfiguration } from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
@@ -26,13 +26,19 @@ const fetchSharedCart = (url: string) =>
 // 裝置時鐘比伺服器快時，裝置看來已過期的鎖或請求在伺服器仍有效，要持續重抓到它消失
 const EXPIRY_RETRY_MS = 5000;
 
-export const useSharedCart = (organizationId: string) => {
+export const useSharedCartData = (
+  config?: SWRConfiguration<SharedCartResponse | null, FetchError>,
+) => {
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
 
-  const { data: sharedCart = null, mutate } = useSWR(
-    sharedCartKey(organizationSlug),
-    fetchSharedCart,
-  );
+  return useSWR(sharedCartKey(organizationSlug), fetchSharedCart, config);
+};
+
+export const joinedSharedCartOf = (sharedCart?: SharedCartResponse | null) =>
+  sharedCart?.me.status === "active" ? sharedCart : null;
+
+export const useSharedCart = (organizationId: string) => {
+  const { data: sharedCart = null, mutate } = useSharedCartData();
 
   const socketTokenRef = useRef(sharedCart?.socketToken);
 

@@ -1,11 +1,9 @@
 "use client";
 
-import dayjs from "dayjs";
-import timezonePlugin from "dayjs/plugin/timezone";
-import utc from "dayjs/plugin/utc";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
@@ -19,7 +17,7 @@ import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -32,6 +30,7 @@ import {
   HourglassTop,
   People,
   Replay,
+  Share,
 } from "@mui/icons-material";
 import {
   Button,
@@ -55,9 +54,8 @@ import type {
 import { alertUser, enableAlertSound } from "@/utils/alerts";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-
-dayjs.extend(utc);
-dayjs.extend(timezonePlugin);
+import { getSiteMeta } from "@/utils/siteMeta";
+import { holdWaitlistTicket } from "@/utils/waitlistTickets";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -124,8 +122,14 @@ const WaitlistTicket = ({
 
   const { enqueueSnackbar } = useSnackbar();
 
+  const pathname = usePathname();
+
   const router = useRouter();
 
+  const searchParams = useSearchParams();
+  const action = searchParams.get("action");
+
+  const format = useFormatter();
   const tWaitlist = useTranslations("waitlist");
 
   const ticketUrl = `/api/organizations/${organization.slug}/waitlist/tickets/${initialTicket.id}`;
@@ -139,6 +143,7 @@ const WaitlistTicket = ({
       refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
     });
 
+  const handledActionRef = useRef(false);
   const previousCalledAtRef = useRef(ticket.calledAt);
   const previousStatusRef = useRef(ticket.status);
 
@@ -153,6 +158,10 @@ const WaitlistTicket = ({
       window.removeEventListener("click", handleFirstInteraction);
     };
   }, []);
+
+  useEffect(() => {
+    holdWaitlistTicket(initialTicket.id);
+  }, [initialTicket.id]);
 
   useEffect(() => {
     if (!isConnected) return;
@@ -191,7 +200,7 @@ const WaitlistTicket = ({
 
     alertUser({
       body: tWaitlist("ticket.notify.body"),
-      tag: ticket.id,
+      tag: `${ticket.id}:${ticket.calledAt}`,
       title: tWaitlist("ticket.notify.title", {
         organizationName: organization.name,
         ticketNumber: ticket.ticketNumber,
@@ -253,6 +262,28 @@ const WaitlistTicket = ({
     }
   };
 
+  const handleShare = async () => {
+    const url = `${getSiteMeta().siteUrl}/waitlist/${organization.slug}/${ticket.id}`;
+
+    // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
+    try {
+      if (navigator.share)
+        return await navigator.share({ title: tWaitlist("ticket.label"), url });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+
+      enqueueSnackbar(tWaitlist("ticket.share.copied"), { variant: "success" });
+    } catch {
+      enqueueSnackbar(tWaitlist("ticket.share.copyFailed"), {
+        variant: "error",
+      });
+    }
+  };
+
   const handleCancelDialog = () =>
     setDialog({
       content: (
@@ -267,6 +298,25 @@ const WaitlistTicket = ({
       open: true,
       title: tWaitlist("ticket.cancel.label"),
     });
+
+  const handleNotificationAction = useEffectEvent(
+    (notificationAction: string) => {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete("action");
+      const search = newParams.toString();
+      router.replace(`${pathname}${search ? `?${search}` : ""}`);
+
+      if (notificationAction === "confirm") handleConfirm();
+      if (notificationAction === "cancel" && isActive) handleCancelDialog();
+    },
+  );
+
+  useEffect(() => {
+    if (!action || handledActionRef.current) return;
+    handledActionRef.current = true;
+
+    handleNotificationAction(action);
+  }, [action]);
 
   return (
     <StyledStack>
@@ -294,6 +344,16 @@ const WaitlistTicket = ({
               </Typography>
             </PartySizeStack>
           </CenterStack>
+          {ticket.status === "waiting" && ticket.confirmedAt && (
+            <CenterStack>
+              <Chip
+                color="success"
+                icon={<CheckCircleOutlined />}
+                label={tWaitlist("ticket.stats.replied")}
+                variant="outlined"
+              />
+            </CenterStack>
+          )}
           {ticket.status === "waiting" && (
             <TilesStack direction="row">
               <WaitlistStatTile
@@ -315,9 +375,9 @@ const WaitlistTicket = ({
               <WaitlistStatTile
                 icon={AccessTime}
                 label={tWaitlist("ticket.stats.deadline")}
-                value={dayjs(ticket.holdUntil)
-                  .tz(STORE_TIMEZONE)
-                  .format("HH:mm")}
+                value={format.dateTime(new Date(ticket.holdUntil), "time", {
+                  timeZone: STORE_TIMEZONE,
+                })}
               />
               <WaitlistStatTile
                 icon={ticket.confirmedAt ? CheckCircleOutlined : HelpOutlined}
@@ -355,7 +415,7 @@ const WaitlistTicket = ({
           )}
           {isActive ? (
             <>
-              {ticket.status === "called" && !ticket.confirmedAt && (
+              {!ticket.confirmedAt && (
                 <Button
                   color="success"
                   loading={isConfirming}
@@ -380,6 +440,13 @@ const WaitlistTicket = ({
                 variant="outlined"
               >
                 {tWaitlist("ticket.cancel.label")}
+              </Button>
+              <Button
+                onClick={handleShare}
+                startIcon={<Share />}
+                variant="text"
+              >
+                {tWaitlist("ticket.share.label")}
               </Button>
             </>
           ) : (

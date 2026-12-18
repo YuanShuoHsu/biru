@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 
@@ -38,8 +38,6 @@ const Password = () => {
 
   const { data: accounts, error, mutate } = useListAccounts();
 
-  const locale = useLocale();
-
   const { enqueueSnackbar } = useSnackbar();
 
   const hasCredential = accounts?.some(
@@ -63,7 +61,7 @@ const Password = () => {
     await authClient.requestPasswordReset(
       {
         email: session.user.email,
-        redirectTo: `${process.env.NEXT_PUBLIC_NEXT_URL}/${locale}/auth/reset-password`,
+        redirectTo: "/auth/settings",
       },
       {
         onError: ({ error: { message } }) => {

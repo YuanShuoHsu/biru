@@ -8,13 +8,12 @@ import CardDialogContent from "@/components/CardDialogContent";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
-import { SERVING_TEMPERATURE_OF_LEVEL } from "@/constants/menus";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
+import { useChoiceNames } from "@/hooks/useChoiceNames";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
-import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
 
 import { Delete, RestaurantMenu } from "@mui/icons-material";
 import {
@@ -40,13 +39,15 @@ import {
   calcCartItemAmount,
   findItemById,
   getCartAvailableHours,
-  getChoiceNames,
   getItemPurchaseLimit,
   getItemStock,
   getLatestItems,
   getLimitingAddOnsCap,
+  getLimitingModifiersCap,
+  getModifierTotalQuantity,
   getTopSoldItems,
   hasInvalidChoices,
+  mergeLimits,
 } from "@/utils/menus";
 
 const StyledListItem = styled(ListItem)(({ theme }) => ({
@@ -138,8 +139,8 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const isOutsideAvailableHours = useOutsideAvailableHours();
-  const { getPurchasedToday } = usePurchasedToday();
-  const getServingTemperatureLabel = useServingTemperatureLabel();
+  const { getModifierPurchasedToday, getPurchasedToday } = usePurchasedToday();
+  const getItemChoiceNames = useChoiceNames();
 
   const tCommon = useTranslations("common");
   const tDialog = useTranslations("dialog");
@@ -151,23 +152,14 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const imageUrl = menuItem?.imageUrl ?? null;
   const priceCurrency = offer?.priceCurrency || "";
   const amount = calcCartItemAmount(menu, item);
-  const choiceNames = getChoiceNames(menu, item, {
-    addOnLabel: tOrder("menuItem.addOn"),
-    colon: tCommon("colon"),
-    delimiter: tCommon("delimiter"),
-    getServingTemperatureLevelLabel: (level) =>
-      getServingTemperatureLabel([SERVING_TEMPERATURE_OF_LEVEL[level]]),
-    getServingTemperatureLevelName: (level) =>
-      tOrder(`menuItem.servingTemperatureLevels.${level}`),
-    getSweetnessLevelName: (level) =>
-      tOrder(`menuItem.sweetnessLevels.${level}`),
-    parenthesisOpen: tCommon("parenthesisOpen"),
-    parenthesisClose: tCommon("parenthesisClose"),
-    sweetnessLabel: tOrder("menuItem.sweetness.label"),
-  });
+  const choiceNames = getItemChoiceNames(item);
 
-  const { addCartItem, deleteCartItem, getCartItemTotalQuantity } =
-    useCartStore((state) => state);
+  const {
+    addCartItem,
+    cartItemsList,
+    deleteCartItem,
+    getCartItemTotalQuantity,
+  } = useCartStore((state) => state);
 
   const itemStock = getItemStock(menu, menuItemId, apiMode);
   const itemStockLeft = itemStock === null ? Infinity : itemStock;
@@ -182,12 +174,20 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const itemStockCapLeft = itemStockLeft - cartItemTotalQuantity;
   const itemLimitCapLeft = (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
 
-  const { names: limitingAddOnNames, cap: addOnCapLeft } = getLimitingAddOnsCap(
-    menu,
-    menuItemId,
-    addOns,
-    (addOnId) => getCartItemTotalQuantity(addOnId, null),
-    getPurchasedToday,
+  const { names: limitingAddOnNames, cap: addOnCapLeft } = mergeLimits(
+    getLimitingAddOnsCap(
+      menu,
+      menuItemId,
+      addOns,
+      (addOnId) => getCartItemTotalQuantity(addOnId, null),
+      getPurchasedToday,
+    ),
+    getLimitingModifiersCap(
+      menu,
+      item,
+      (modifierId) => getModifierTotalQuantity(cartItemsList, modifierId),
+      getModifierPurchasedToday,
+    ),
   );
 
   const limitingAddOnsLabel =

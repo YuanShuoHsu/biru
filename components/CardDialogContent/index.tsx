@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { Fragment, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -21,6 +22,8 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
+import { joinedSharedCartOf, useSharedCartData } from "@/hooks/useSharedCart";
+import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -50,7 +53,9 @@ import type { CartItem } from "@/stores/cart-store";
 import { sweetnessLevelValues } from "@/types/api";
 import type {
   ItemAvailability,
+  OrderMenuAddOnItem,
   OrderMenuItem,
+  OrderMenuModifier,
   OrderMenuModifierGroup,
   ServingTemperature,
   ServingTemperatureLevel,
@@ -61,19 +66,34 @@ import type { ApiOrderMode } from "@/types/orderMode";
 import type { FrequentItem } from "@/types/orders";
 import type { RouteParams } from "@/types/routeParams";
 
+import { getErrorMessage } from "@/utils/errors";
 import {
   ADD_ON_OPTION_ID,
+  allowsServingTemperatureLevel,
   getActivePromo,
   getAddOnItems,
   getAddOnPrice,
   getAddOnsCap,
   getGroupsExtraCost,
+  getItemKey,
+  getItemModifiers,
+  getModifiersCap,
+  getModifierServings,
+  getModifierTotalQuantity,
   getOfferPurchaseLimit,
   getOfferStock,
+  getConflictingModifiers,
+  getMissingRequiredModifiers,
+  getRequiredSelectionCount,
+  getSelectedModifierIds,
   getServingTemperatureLevels,
   hasUnsatisfiableModifierGroup,
+  isModifierOnItem,
   isStockLeftShown,
+  mergeLimits,
+  pruneModifierSelections,
 } from "@/utils/menus";
+import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
 
 const ImageBox = styled(Box)(({ theme }) => ({
   position: "relative",
@@ -199,10 +219,16 @@ const CardDialogContent = ({
   const isDailyLimited = offer?.dailyLimit != null;
   const maxPurchaseQuantity = offer?.eligibleQuantity?.maxValue;
 
-  const { addCartItem, getCartItemTotalQuantity, updateCartItem } =
-    useCartStore((state) => state);
+  const {
+    addCartItem,
+    cartItemsList,
+    getCartItemTotalQuantity,
+    updateCartItem,
+  } = useCartStore((state) => state);
 
-  const { getPurchasedToday, isMember } = usePurchasedToday();
+  const { getModifierPurchasedToday, getPurchasedToday, isMember } =
+    usePurchasedToday();
+  const { data: sharedCart } = useSharedCartData({ revalidateOnMount: false });
 
   const format = useFormatter();
 
@@ -220,27 +246,33 @@ const CardDialogContent = ({
   const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
 
-  const addToCartFormSchema = useAddToCartFormSchema(menuItem);
+  const addToCartFormSchema = useAddToCartFormSchema(menuItem, apiMode);
+
+  const getSoldOutLabel = (
+    entry?: Pick<OrderMenuModifier, "dailyLimit" | "inventoryLevel">,
+  ) =>
+    entry?.dailyLimit != null && entry.inventoryLevel?.value === 0
+      ? tOrder("menuItem.soldOutToday")
+      : tCommon("soldOut");
 
   const getUnavailableLabel = (
     availability: ItemAvailability | null | undefined,
     availableModes: ApiOrderMode[],
     availableHours: string | null | undefined,
+    soldOutLabel = tCommon("soldOut"),
   ) =>
     !availableModes.includes(apiMode)
       ? tOrder(`mode.${apiMode}.unavailable`)
       : isOutsideAvailableHours(availableHours)
         ? tOrder("menuItem.outsideAvailableHours")
         : availability === "SoldOut" || availability === "Discontinued"
-          ? tCommon("soldOut")
+          ? soldOutLabel
           : "";
 
-  const soldOutLabel =
-    isDailyLimited && offer?.inventoryLevel?.value === 0
-      ? tOrder("menuItem.soldOutToday")
-      : tCommon("soldOut");
+  const soldOutLabel = getSoldOutLabel(offer);
 
   const addOnItems = useMemo(() => getAddOnItems(menuItem), [menuItem]);
+  const itemModifiers = useMemo(() => getItemModifiers(menuItem), [menuItem]);
 
   const initialItem = cartItem ?? frequentItem;
   const initialAddOns = cartItem
@@ -265,6 +297,7 @@ const CardDialogContent = ({
     control,
     handleSubmit,
     setValue,
+    trigger,
     formState: { errors, isSubmitted },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
@@ -348,8 +381,27 @@ const CardDialogContent = ({
 
   const extraCost = modifierExtraCost + addOnExtraCost;
 
+  const draftSelections = {
+    addOns: selectedAddOnItems.map(({ id }) => ({
+      modifiers: addOnChoices[id] || {},
+    })),
+    modifiers: choices,
+  };
+
   const editingItem = cartItem || null;
-  const cartItemTotalQuantity = getCartItemTotalQuantity(id, editingItem);
+  const joinedSharedCart = editingItem ? null : joinedSharedCartOf(sharedCart);
+  const getUsedQuantity = (menuItemId: string) =>
+    joinedSharedCart
+      ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItemId)
+      : getCartItemTotalQuantity(menuItemId, editingItem);
+  const otherCartItems = joinedSharedCart
+    ? joinedSharedCart.items
+    : cartItemsList.filter(
+        (item) => !editingItem || getItemKey(item) !== getItemKey(editingItem),
+      );
+  const getModifierUsedQuantity = (modifierId: string) =>
+    getModifierTotalQuantity(otherCartItems, modifierId);
+  const cartItemTotalQuantity = getUsedQuantity(id);
   const itemStockLeft = stock === null ? Infinity : stock;
   const purchaseLimit = getOfferPurchaseLimit(offer, getPurchasedToday(id));
 
@@ -357,10 +409,14 @@ const CardDialogContent = ({
   const itemStockCapLeft = itemStockLeft - cartItemTotalQuantity;
   const itemLimitCapLeft = (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
 
-  const { names: limitingAddOnNames, cap: addOnCapLeft } = getAddOnsCap(
-    selectedAddOnItems,
-    (addOnId) => getCartItemTotalQuantity(addOnId, editingItem),
-    getPurchasedToday,
+  const { names: limitingAddOnNames, cap: addOnCapLeft } = mergeLimits(
+    getAddOnsCap(selectedAddOnItems, getUsedQuantity, getPurchasedToday),
+    getModifiersCap(
+      itemModifiers,
+      draftSelections,
+      getModifierUsedQuantity,
+      getModifierPurchasedToday,
+    ),
   );
 
   const availableToAdd = Math.min(
@@ -374,7 +430,9 @@ const CardDialogContent = ({
     Math.max(Math.min(value, availableToAdd), minQuantity);
   const quantity = clampQuantity(rawQuantity);
 
-  const { closeDialog } = useDialogStore((state) => state);
+  const { closeDialog, setDialog } = useDialogStore((state) => state);
+
+  const { sendAction } = useSharedCartAction();
 
   const amount = (price + extraCost) * quantity;
   const displayPrice = formatMoney(amount, priceCurrency);
@@ -407,23 +465,96 @@ const CardDialogContent = ({
             ? soldOutLabel
             : tCommon("reachStockLimit", { label: limitingLabel });
 
-  const handleChoicesChange = (groupId: string, next: string[]) =>
+  const setChoices = (groupId: string, next: string[]) =>
     setValue(`choices.${groupId}`, next, { shouldValidate: isSubmitted });
 
-  const handleAddOnChoicesChange =
+  const setAddOnChoices =
     (addOnId: string) => (groupId: string, next: string[]) =>
       setValue(`addOnChoices.${addOnId}.${groupId}`, next, {
         shouldValidate: isSubmitted,
       });
 
-  const handleServingTemperatureLevelChange = (next: ServingTemperatureLevel) =>
+  const updateModifierSelections = (
+    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
+    current: Record<string, string[]>,
+    changed: Record<string, string[]>,
+    level: ServingTemperatureLevel | null,
+    onGroupChange: (groupId: string, next: string[]) => void,
+    deselectedMessage: "modifiersDeselected" | "modifiersDeselectedByRules",
+  ) => {
+    const { selections, removed } = pruneModifierSelections(
+      ruleItem,
+      { ...current, ...changed },
+      level,
+    );
+
+    ruleItem.modifierGroups.forEach(({ id }) => {
+      if (id in changed || selections[id].length !== (current[id] || []).length)
+        onGroupChange(id, selections[id]);
+    });
+
+    if (removed.length > 0)
+      enqueueSnackbar(
+        tOrder(`menuItem.${deselectedMessage}`, {
+          names: removed
+            .map(({ displayName }) => displayName)
+            .join(tCommon("delimiter")),
+        }),
+        { variant: "info" },
+      );
+  };
+
+  const handleChoicesChange = (groupId: string, next: string[]) =>
+    updateModifierSelections(
+      menuItem,
+      choices,
+      { [groupId]: next },
+      servingTemperatureLevel,
+      setChoices,
+      "modifiersDeselectedByRules",
+    );
+
+  const handleAddOnChoicesChange =
+    (addOnItem: OrderMenuAddOnItem) => (groupId: string, next: string[]) =>
+      updateModifierSelections(
+        addOnItem,
+        addOnChoices[addOnItem.id] || {},
+        { [groupId]: next },
+        addOnServingTemperatureLevels[addOnItem.id] || null,
+        setAddOnChoices(addOnItem.id),
+        "modifiersDeselectedByRules",
+      );
+
+  const handleServingTemperatureLevelChange = (
+    next: ServingTemperatureLevel,
+  ) => {
     setValue("servingTemperatureLevel", next, { shouldValidate: isSubmitted });
+    updateModifierSelections(
+      menuItem,
+      choices,
+      {},
+      next,
+      setChoices,
+      "modifiersDeselected",
+    );
+    if (isSubmitted) trigger("choices");
+  };
 
   const handleAddOnServingTemperatureLevelChange =
-    (addOnId: string) => (next: ServingTemperatureLevel) =>
-      setValue(`addOnServingTemperatureLevels.${addOnId}`, next, {
+    (addOnItem: OrderMenuAddOnItem) => (next: ServingTemperatureLevel) => {
+      setValue(`addOnServingTemperatureLevels.${addOnItem.id}`, next, {
         shouldValidate: isSubmitted,
       });
+      updateModifierSelections(
+        addOnItem,
+        addOnChoices[addOnItem.id] || {},
+        {},
+        next,
+        setAddOnChoices(addOnItem.id),
+        "modifiersDeselected",
+      );
+      if (isSubmitted) trigger(`addOnChoices.${addOnItem.id}`);
+    };
 
   const handleSweetnessLevelChange = (next: SweetnessLevel) =>
     setValue("sweetnessLevel", next, { shouldValidate: isSubmitted });
@@ -435,7 +566,12 @@ const CardDialogContent = ({
       });
 
   const onSubmit = handleSubmit(
-    ({ servingTemperatureLevel, sweetnessLevel, choices, addOnChoices }) => {
+    async ({
+      servingTemperatureLevel,
+      sweetnessLevel,
+      choices,
+      addOnChoices,
+    }) => {
       if (quantity <= 0) return;
 
       const modifiers = Object.fromEntries(
@@ -461,6 +597,24 @@ const CardDialogContent = ({
         servingTemperatureLevel,
         sweetnessLevel: sweetness === "Adjustable" ? sweetnessLevel : null,
       };
+
+      if (joinedSharedCart) {
+        setDialog({ confirmLoading: true });
+
+        try {
+          await sendAction("POST", "items", { items: [newItem] });
+          closeDialog();
+          enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
+            variant: "success",
+          });
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+        } finally {
+          setDialog({ confirmLoading: false });
+        }
+
+        return;
+      }
 
       if (cartItem) {
         updateCartItem(cartItem, newItem);
@@ -560,9 +714,118 @@ const CardDialogContent = ({
       />
     );
 
+  const getServingTemperatureOnlyLabel = (
+    modifierServingTemperatures: ServingTemperature[] | null,
+  ) =>
+    tOrder("menuItem.servingTemperatureOnly", {
+      temperature: (modifierServingTemperatures ?? [])
+        .map((temperature) =>
+          tOrder(`menuItem.servingTemperatures.${temperature}`),
+        )
+        .join(tCommon("delimiter")),
+    });
+
+  const getModifierRuleLabel = (
+    modifier: OrderMenuModifier,
+    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
+    selectedIds: string[],
+    servingTemperatureLevel: ServingTemperatureLevel | null,
+  ) => {
+    const missing = getMissingRequiredModifiers(
+      modifier,
+      ruleItem,
+      selectedIds,
+    ).filter((required) =>
+      allowsServingTemperatureLevel(required, servingTemperatureLevel),
+    );
+    const conflicting = getConflictingModifiers(
+      modifier,
+      ruleItem,
+      selectedIds,
+    );
+    const joinNames = (modifiers: OrderMenuModifier[]) =>
+      modifiers
+        .map(({ displayName }) => displayName)
+        .join(tCommon("delimiter"));
+
+    return !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
+      ? getServingTemperatureOnlyLabel(modifier.servingTemperatures)
+      : !isModifierOnItem(modifier, ruleItem, servingTemperatureLevel)
+        ? tOrder("menuItem.modifierNotOnItem")
+        : missing.length > 0
+          ? tOrder("menuItem.modifierRequires", {
+              count: missing.length,
+              names: joinNames(missing),
+            })
+          : conflicting.length > 0
+            ? tOrder("menuItem.modifierExcludes", {
+                names: joinNames(conflicting),
+              })
+            : "";
+  };
+
+  const getModifierLimitLabel = (
+    modifier: OrderMenuModifier,
+    selectedHere: boolean,
+  ) => {
+    const stock = getOfferStock(modifier);
+    const purchaseLimit = getOfferPurchaseLimit(
+      modifier,
+      getModifierPurchasedToday(modifier.id),
+    );
+    const used =
+      getModifierUsedQuantity(modifier.id) +
+      getModifierServings(draftSelections, modifier.id) -
+      (selectedHere ? 1 : 0);
+
+    return purchaseLimit !== null && purchaseLimit <= used
+      ? purchaseLimit === 0
+        ? tOrder("menuItem.eligibleQuantity.reachedToday")
+        : tOrder("menuItem.eligibleQuantity.reached")
+      : stock !== null && stock <= used
+        ? stock === 0
+          ? getSoldOutLabel(modifier)
+          : tCommon("reachStockLimit", { label: "" })
+        : "";
+  };
+
+  const getModifierLimitNotes = (modifier: OrderMenuModifier) => {
+    const { dailyLimit, eligibleQuantity, inventoryLevel } = modifier;
+
+    return [
+      ...(dailyLimit != null ? [tOrder("menuItem.dailyLimit")] : []),
+      ...(isStockLeftShown(modifier)
+        ? [
+            tOrder(
+              dailyLimit != null
+                ? "menuItem.stockLeftToday"
+                : "menuItem.stockLeft",
+              {
+                stock: [inventoryLevel?.value, inventoryLevel?.unitText]
+                  .filter(Boolean)
+                  .join(" "),
+              },
+            ),
+          ]
+        : []),
+      ...(eligibleQuantity
+        ? [
+            tOrder(
+              isMember
+                ? "menuItem.eligibleQuantity.member"
+                : "menuItem.eligibleQuantity.guest",
+              { quantity: eligibleQuantity.maxValue },
+            ),
+          ]
+        : []),
+    ];
+  };
+
   const renderModifierGroup = (
     group: OrderMenuModifierGroup,
+    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
     selections: Record<string, string[]>,
+    servingTemperatureLevel: ServingTemperatureLevel | null,
     onGroupChange: (groupId: string, next: string[]) => void,
     error?: { message?: string },
   ) => {
@@ -579,42 +842,63 @@ const CardDialogContent = ({
     const atMax =
       maxSelectionCount != null && selected.length >= maxSelectionCount;
     const isSingleChoice = minSelectionCount === 1 && maxSelectionCount === 1;
+    const required =
+      getRequiredSelectionCount(
+        group,
+        apiMode,
+        ruleItem,
+        servingTemperatureLevel,
+      ) >= 1;
+    const selectedIds = getSelectedModifierIds(ruleItem, selections);
 
-    const options = modifiers.map(
-      ({
+    const options = modifiers.map((modifier) => {
+      const {
         availability,
         availableModes,
         displayName,
         id,
         imageUrl,
         priceAdjustment,
-      }) => {
-        const unavailableLabel = getUnavailableLabel(
+      } = modifier;
+      const unavailableLabel =
+        getUnavailableLabel(
           availability,
           availableModes,
           null,
-        );
-        const disabled = isSingleChoice
-          ? !!unavailableLabel
-          : !selected.includes(id) && (!!unavailableLabel || atMax);
+          getSoldOutLabel(modifier),
+        ) ||
+        getModifierRuleLabel(
+          modifier,
+          ruleItem,
+          selectedIds,
+          servingTemperatureLevel,
+        ) ||
+        getModifierLimitLabel(modifier, selected.includes(id));
+      const disabled = isSingleChoice
+        ? !!unavailableLabel
+        : !selected.includes(id) && (!!unavailableLabel || atMax);
 
-        return {
-          disabled,
-          disabledReason: unavailableLabel,
-          icon: imageUrl ? (
-            <AddOnAvatar
-              alt={displayName}
-              disabled={disabled}
-              src={imageUrl}
-              variant="rounded"
-            />
-          ) : undefined,
-          label: displayName,
-          secondary: formatPriceAdjustment(Number(priceAdjustment || 0)),
-          value: id,
-        };
-      },
-    );
+      return {
+        disabled,
+        disabledReason: unavailableLabel,
+        icon: imageUrl ? (
+          <AddOnAvatar
+            alt={displayName}
+            disabled={disabled}
+            src={imageUrl}
+            variant="rounded"
+          />
+        ) : undefined,
+        label: displayName,
+        secondary: [
+          formatPriceAdjustment(Number(priceAdjustment || 0)),
+          ...getModifierLimitNotes(modifier),
+        ]
+          .filter(Boolean)
+          .join(tCommon("delimiter")),
+        value: id,
+      };
+    });
 
     return isSingleChoice ? (
       <ListRadioGroup
@@ -624,7 +908,7 @@ const CardDialogContent = ({
         label={displayName}
         onChange={(event, next) => onGroupChange(groupId, [next])}
         options={options}
-        required
+        required={required}
         value={selected[0] || ""}
       />
     ) : (
@@ -635,7 +919,7 @@ const CardDialogContent = ({
         label={displayName}
         onChange={(event, next) => onGroupChange(groupId, next)}
         options={options}
-        required={minSelectionCount >= 1}
+        required={required}
         value={selected}
       />
     );
@@ -733,7 +1017,9 @@ const CardDialogContent = ({
           )}
           {renderModifierGroup(
             group,
+            menuItem,
             choices,
+            servingTemperatureLevel,
             handleChoicesChange,
             errors.choices?.[group.id],
           )}
@@ -770,7 +1056,7 @@ const CardDialogContent = ({
             const checked = selectedAddOnIds.includes(id);
             const { cap: addOnCap } = getAddOnsCap(
               [addOnItem],
-              (addOnId) => getCartItemTotalQuantity(addOnId, editingItem),
+              getUsedQuantity,
               getPurchasedToday,
             );
             const outOfStockInCart = !checked && addOnCap <= 0;
@@ -798,7 +1084,7 @@ const CardDialogContent = ({
                         servingTemperatures,
                         addOnRecommendedServingTemperatureLevel || null,
                         addOnServingTemperatureLevels[id] || null,
-                        handleAddOnServingTemperatureLevelChange(id),
+                        handleAddOnServingTemperatureLevelChange(addOnItem),
                         errors.addOnServingTemperatureLevels?.[id],
                       )}
                     {addOnSweetness !== "NotApplicable" && (
@@ -823,8 +1109,10 @@ const CardDialogContent = ({
                         )}
                         {renderModifierGroup(
                           group,
+                          addOnItem,
                           addOnChoices[id] || {},
-                          handleAddOnChoicesChange(id),
+                          addOnServingTemperatureLevels[id] || null,
+                          handleAddOnChoicesChange(addOnItem),
                           errors.addOnChoices?.[id]?.[group.id],
                         )}
                       </Fragment>

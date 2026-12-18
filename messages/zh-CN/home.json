@@ -82,6 +82,9 @@
     "titleHighlight": "更轻松",
     "titlePrefix": "让每一次光临都 "
   },
+  "installPrompt": {
+    "ios": "把 Biru Coffee 添加到主屏幕，下次就能像 App 一样直接打开：轻点 <share></share> 分享，再选择「添加到主屏幕」<add></add>。"
+  },
   "label": "首页",
   "stores": {
     "closed": "休息中",

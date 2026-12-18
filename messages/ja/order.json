@@ -112,6 +112,10 @@
       },
       "dislike": "良くない",
       "editableUntil": "{date} まで編集できます",
+      "google": {
+        "action": "Google でレビューを書く",
+        "description": "Google でもご感想をお聞かせいただけるとうれしいです"
+      },
       "like": "良い",
       "locked": "編集できる期間を過ぎました",
       "rating": {
@@ -199,6 +203,11 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
+    "modifierExcludes": "{names}と一緒には選べません",
+    "modifierNotOnItem": "この商品では選べません",
+    "modifierRequires": "{count, plural, =1 {先に{names}を選んでください} other {先に{names}のいずれかを選んでください}}",
+    "modifiersDeselected": "この温度では選べないため、{names}の選択を解除しました",
+    "modifiersDeselectedByRules": "条件を満たさなくなったため、{names}の選択を解除しました",
     "outsideAvailableHours": "提供時間外",
     "preparationTime": "提供まで約{value}分",
     "promoUntil": "{date}まで",
@@ -217,6 +226,7 @@
       "RegularIce": "氷普通",
       "Warm": "ぬるめ"
     },
+    "servingTemperatureOnly": "{temperature}のみ",
     "servingTemperatures": {
       "Hot": "ホット",
       "Iced": "アイス",
@@ -299,10 +309,12 @@
       "placeholder": "あなたの店舗を選択してください"
     }
   },
+  "pickupPaymentNotice": "オンライン受取はオンライン決済のみで、現金はご利用いただけません。",
   "prepEstimate": {
     "label": "現在、提供まで約{minutes}分"
   },
   "ready": {
+    "enable": "できあがったら通知する",
     "notify": {
       "body": "受け取り口でお受け取りください。",
       "title": "{orderNumber} 番のご注文ができました"
@@ -324,25 +336,66 @@
       "penguin": "ペンギン",
       "koala": "コアラ"
     },
+    "cancelRequest": "リクエストを取り消す",
+    "carryOver": {
+      "failed": "{count} 品をみんなで注文に追加できませんでした：{names}",
+      "leftover": "みんなで注文に追加されていない品目",
+      "retry": "もう一度みんなで注文に追加"
+    },
+    "checkoutExpired": "会計の確保が切れました。カートに戻って、もう一度会計に進んでください",
+    "checkoutLocked": "{nickname} さんが会計中です。会計が終わるかカートに戻るまで、品目の変更や会計はできません",
     "code": {
+      "current": "番号：{code}",
       "hint": "グループの人に 4 桁の番号を聞いてください",
       "label": "注文番号"
     },
+    "codeChanged": "番号が {code} に変わりました。古い番号は使えないため、新しい番号で招待してください",
     "create": {
       "confirm": "始める",
       "success": "みんなで注文を始めました。番号：{code}",
       "title": "みんなで注文を始める"
     },
+    "itemAdded": "みんなで注文に追加しました",
     "join": {
       "confirm": "参加をリクエスト",
       "joined": "みんなで注文に参加しました",
       "success": "参加をリクエストしました。グループの人の許可をお待ちください",
       "title": "みんなで注文に参加"
     },
+    "leave": {
+      "confirm": "みんなで注文から抜けますか？あなたの注文は削除されます。",
+      "title": "みんなで注文から抜ける"
+    },
     "nickname": {
       "anonymousHint": "未入力の場合は「匿名＋動物」になります",
       "label": "ニックネーム",
       "memberHint": "未入力の場合は会員名を使います"
+    },
+    "outgoingRequest": "別のみんなで注文に参加をリクエストしました。許可されると、今のグループから抜けます",
+    "participants": {
+      "empty": "まだ注文がありません",
+      "me": "あなた",
+      "remove": "参加者を外す",
+      "removeConfirm": "{nickname} さんをみんなで注文から外しますか？その人の注文は削除され、番号も新しくなります。"
+    },
+    "profile": {
+      "confirm": "保存",
+      "success": "アイコンとニックネームを更新しました",
+      "title": "アイコンとニックネームを変更"
+    },
+    "requests": {
+      "approve": "許可",
+      "reject": "拒否",
+      "title": "参加リクエスト"
+    },
+    "share": {
+      "copied": "リンクをコピーしました",
+      "copy": "リンクをコピー",
+      "description": "友だちに QR コードを読み取るかリンクを開いてもらうと参加できます",
+      "link": "共有リンク",
+      "qrCodeTitle": "みんなで注文のリンクの QR コード",
+      "qrRequired": "友だちに店内またはテーブルの注文用 QR コードを読み取ってもらってから、この番号を入力して参加してもらってください",
+      "title": "共有"
     }
   }
 }

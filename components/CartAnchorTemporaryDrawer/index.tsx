@@ -1,11 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import {
+  useParams,
+  useSearchParams,
+  useSelectedLayoutSegments,
+} from "next/navigation";
 
 import CartItemList from "@/components/CartItemList";
-
-import { usePathname } from "@/i18n/navigation";
+import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
+import SharedCartList from "@/components/SharedCartList";
 
 import {
   MenuBook,
@@ -26,16 +30,23 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDrawerStore } from "@/providers/drawer-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartTotals from "@/hooks/useCartTotals";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+
+import type { RouteParams } from "@/types/routeParams";
 
 import { useToggleDrawer } from "@/utils/drawer";
 
 const DrawerBox = styled(Box)({
   width: 250,
 });
+
+const SharedCartBox = styled(Box)(({ theme }) => ({
+  padding: theme.spacing(2),
+}));
 
 const stickyBaseStyles = (theme: Theme): CSSObject => ({
   position: "sticky",
@@ -73,6 +84,7 @@ const CartAnchorTemporaryDrawer = () => {
   const { isCartEmpty } = useCartStore((state) => state);
   const { cartCurrency, cartTotalAmount } = useCartTotals();
   const hasInvalidItems = useCartHasInvalidItems();
+  const joinedSharedCart = useJoinedSharedCart();
   const { drawer } = useDrawerStore((state) => state);
   const open = drawer.cart;
   const toggleDrawer = useToggleDrawer();
@@ -80,7 +92,9 @@ const CartAnchorTemporaryDrawer = () => {
 
   const formatMoney = useFormatMoney();
 
-  const pathname = usePathname();
+  const { mode, organizationSlug } =
+    useParams<RouteParams<"mode" | "organizationSlug">>();
+  const step = useSelectedLayoutSegments().at(-1);
 
   const searchParams = useSearchParams();
   const orderSearchParams = new URLSearchParams(searchParams);
@@ -91,17 +105,10 @@ const CartAnchorTemporaryDrawer = () => {
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
-  const isCheckoutPage = pathname.endsWith("/checkout");
-  const isCartPage = pathname.endsWith("/cart");
-  const isCompletePage = pathname.endsWith("/complete");
+  const isCheckoutPage = step === "checkout";
+  const isCartPage = step === "cart";
 
-  const basePath = isCheckoutPage
-    ? pathname.slice(0, -"/checkout".length)
-    : isCartPage
-      ? pathname.slice(0, -"/cart".length)
-      : isCompletePage
-        ? pathname.slice(0, -"/complete".length)
-        : pathname;
+  const basePath = `/order/${mode}/${organizationSlug}`;
   const menuHref = `${basePath}${query}`;
   const cartHref = `${basePath}/cart${query}`;
   const checkoutHref = `${basePath}/checkout${query}`;
@@ -113,16 +120,25 @@ const CartAnchorTemporaryDrawer = () => {
           <Typography variant="h6">{tOrder("cart.title")}</Typography>
         </Toolbar>
       </StickyHeader>
-      <CartItemList />
+      {joinedSharedCart ? (
+        <SharedCartBox>
+          <SharedCartList compact sharedCart={joinedSharedCart} />
+          <SharedCartLeftoverList />
+        </SharedCartBox>
+      ) : (
+        <CartItemList />
+      )}
       <StickyFooter>
-        <StyledStack>
-          <Typography component="span" variant="subtitle1">
-            {tCommon("subtotal")}
-          </Typography>
-          <StyledTypography color="primary" component="span" variant="h6">
-            {formatMoney(cartTotalAmount, cartCurrency)}
-          </StyledTypography>
-        </StyledStack>
+        {!joinedSharedCart && (
+          <StyledStack>
+            <Typography component="span" variant="subtitle1">
+              {tCommon("subtotal")}
+            </Typography>
+            <StyledTypography color="primary" component="span" variant="h6">
+              {formatMoney(cartTotalAmount, cartCurrency)}
+            </StyledTypography>
+          </StyledStack>
+        )}
         {(isCartPage || isCheckoutPage) && (
           <Button
             fullWidth
@@ -136,7 +152,7 @@ const CartAnchorTemporaryDrawer = () => {
         )}
         {!isCartPage && (
           <Button
-            disabled={!isCheckoutPage && isCartEmpty}
+            disabled={!isCheckoutPage && !joinedSharedCart && isCartEmpty}
             endIcon={isCheckoutPage ? undefined : <ShoppingCart />}
             fullWidth
             href={cartHref}
@@ -149,7 +165,7 @@ const CartAnchorTemporaryDrawer = () => {
         )}
         {!isCheckoutPage && (
           <Button
-            disabled={isCartEmpty || hasInvalidItems}
+            disabled={!!joinedSharedCart || isCartEmpty || hasInvalidItems}
             endIcon={<ShoppingCartCheckout />}
             fullWidth
             href={checkoutHref}

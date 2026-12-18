@@ -21,7 +21,7 @@ const CartIconButton = () => {
   return (
     <Tooltip title={tAppBar("cart")}>
       <IconButton
-        aria-label="cart"
+        aria-label={tAppBar("cart")}
         color="inherit"
         onClick={toggleDrawer("cart", true)}
       >

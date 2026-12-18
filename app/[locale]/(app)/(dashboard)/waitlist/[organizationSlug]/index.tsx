@@ -42,6 +42,7 @@ import { styled } from "@mui/material/styles";
 import type { OrganizationResponse } from "@/types/organizations";
 import type {
   CreateWaitlistTicketDto,
+  WaitlistErrorResponse,
   WaitlistStatusResponse,
   WaitlistTicketResponse,
 } from "@/types/waitlist";
@@ -50,8 +51,12 @@ import { enableAlerts, subscribePush } from "@/utils/alerts";
 import { formatFullName } from "@/utils/auth";
 import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
 import { getWaitlistErrorCode, getWaitlistUnavailable } from "@/utils/waitlist";
+
+type WaitlistConflictError = FetchError & {
+  info?: Pick<WaitlistErrorResponse, "ticketId">;
+};
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   alignSelf: "center",
@@ -172,6 +177,18 @@ const Waitlist = ({
 
   const unavailable = getWaitlistUnavailable(status);
 
+  const openTicket = (ticketId: string) => {
+    subscribePush({
+      organizationSlug: organization.slug,
+      waitlistTicketId: ticketId,
+    });
+
+    // cacheComponents 會保留離開的頁面狀態，回到此頁時不能沿用上一位的資料與冪等鍵
+    reset();
+    setIdempotencyKey(crypto.randomUUID());
+    router.push(`/waitlist/${organization.slug}/${ticketId}`);
+  };
+
   const handleFormSubmit = async ({
     countryCode,
     email,
@@ -200,20 +217,20 @@ const Waitlist = ({
         },
       );
 
-      subscribePush({
-        organizationSlug: organization.slug,
-        waitlistTicketId: ticket.id,
-      });
-
-      // cacheComponents 會保留離開的頁面狀態，回到此頁時不能沿用上一位的資料與冪等鍵
-      reset();
-      setIdempotencyKey(crypto.randomUUID());
-      router.push(`/waitlist/${organization.slug}/${ticket.id}`);
+      openTicket(ticket.id);
     } catch (error) {
       const code = getWaitlistErrorCode(error);
 
       if (code === "waitlistQrRequired") {
         setQrRejected(true);
+        return;
+      }
+
+      const conflictTicketId = (error as WaitlistConflictError).info?.ticketId;
+
+      if (code === "waitlistIdempotencyConflict" && conflictTicketId) {
+        openTicket(conflictTicketId);
+        enqueueSnackbar(getErrorMessage(error), { variant: "info" });
         return;
       }
 

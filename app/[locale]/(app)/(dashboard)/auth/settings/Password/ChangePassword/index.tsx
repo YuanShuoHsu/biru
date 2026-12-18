@@ -16,6 +16,7 @@ import PasswordRuleList from "@/components/PasswordRuleList";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { deviceSessionsKey } from "@/hooks/useDeviceSessions";
 import { usePasswordValidation } from "@/hooks/usePasswordValidation";
 
 import { authClient } from "@/lib/auth-client";
@@ -29,9 +30,10 @@ import {
   TextField,
 } from "@mui/material";
 
+import { useAuthStore } from "@/providers/auth-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { sessionsKey } from "../../Sessions";
+import { isSessionsKey } from "../../Sessions";
 
 import {
   handleMouseDownPassword,
@@ -46,6 +48,7 @@ const ChangePassword = () => {
   });
 
   const { closeDialog, setDialog } = useDialogStore((state) => state);
+  const { setSession } = useAuthStore((state) => state);
 
   const changePasswordFormSchema = useChangePasswordFormSchema();
 
@@ -117,7 +120,15 @@ const ChangePassword = () => {
             });
           },
           onSuccess: async () => {
-            if (revokeOtherSessions) await mutate(sessionsKey);
+            if (revokeOtherSessions) {
+              const { data } = await authClient.getSession();
+              setSession(data);
+
+              await Promise.all([
+                mutate(isSessionsKey),
+                mutate(deviceSessionsKey),
+              ]);
+            }
 
             closeDialog();
 

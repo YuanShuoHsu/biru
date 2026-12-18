@@ -23,11 +23,12 @@ pnpm lint         # 執行 ESLint
 pnpm format       # 用 Prettier 格式化所有檔案
 pnpm format:check # 檢查格式但不寫入
 pnpm codegen      # 從 NestJS OpenAPI spec 重新產生 types/api.ts（需要 biru-api 在 :3001 執行中）
+pnpm test:e2e     # Playwright 端對端測試（見下方）
 ```
 
-目前沒有設定測試。
+`pnpm test:e2e` 以手機尺寸（`Mobile Chrome`、`Mobile Safari`）對 :3000 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），後端與資料庫的準備同 biru-admin AGENTS.md「Commands」的 `pnpm test:e2e`（biru-api 的 `NEXT_URL` 設 `http://localhost:3000`）。測試只依賴 `scripts/seed-e2e.ts` 建立的資料，介面文字從 `messages/zh-TW` 讀，不寫死；`e2e/global.setup.ts`（`setup` project，其他 project 都依賴它）先以會員登入存下 session，並以店主開一桌內用、取得櫃檯與該桌的點餐 QR code 網址，寫在 `playwright/.auth/`；失敗時用 `pnpm exec playwright show-report` 看報告與 trace。`.github/workflows/e2e.yml` 在每個 PR 上做完上述步驟。新增或改動點餐流程的頁面時，在 `e2e/` 補上對應的測試。`e2e/stage/` 不在上述範圍：它用 `playwright.stage.config.ts` 對已部署的 stage（`E2E_STAGE_URL`、`E2E_STAGE_STORE`）以綠界測試卡真的付款並確認發票，只由 `.github/workflows/e2e-stage.yml` 手動觸發，不掛在 PR 上。
 
-開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。
+開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 或 `master` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions（`.github/workflows/ci.yml`）跑 `format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret。build 預先產生頁面時會呼叫 API（頁面裡 `"use cache"` 函式丟出的錯誤，即使被 `settle` 接住，prerender 仍會失敗），所以 CI 在 3001 起一個對所有請求都回 `[]` 的空 API；build 時新增要呼叫的端點若不接受空陣列，要一起調整這個 step。
 
 pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`、`pnpm lint` 與 `prettier --write`。不要用 `--no-verify` 跳過。
 
@@ -47,13 +48,13 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - `NEXT_PUBLIC_NEST_URL` – NestJS 後端 URL（例如 `http://localhost:3001`）
 - `NEXT_PUBLIC_MAINTENANCE` – 維護模式旗標
 - `NEXT_PUBLIC_ADMIN_URL` – biru-admin 的 URL（接受組織邀請後的導向目標）
-- `NEXT_PUBLIC_IMAGE_HOST` – 圖片儲存公開 URL 的 host（biru-api 的 `S3_PUBLIC_URL`，例如 `<project_ref>.supabase.co`）；`next/image` 只載入其 `/storage/v1/object/public/` 路徑下的遠端圖片。未設定則一律不允許
-- `CLIENT_IP_FORWARD_SECRET` – 與 biru-api 相同的值；只在伺服器端用，絕不加 `NEXT_PUBLIC_`。伺服器端的 API 呼叫會連同訪客 IP 一起送出它（`utils/clientIp.ts`），讓 API 依每位訪客限流，而不是依 Next 伺服器。每個沒有快取的伺服器端呼叫都要帶 `clientIpHeaders()`；`"use cache"` 函式讀不到 request header，就不帶
-- `NEXT_PUBLIC_SENTRY_DSN` – Sentry 專案 DSN；有設定時才回報瀏覽器與伺服器錯誤（`instrumentation.ts`、`instrumentation-client.ts`）
-- `NEXT_PUBLIC_SENTRY_ENVIRONMENT` – Sentry 的 `environment` 標籤（例如 `production`、`stage`）
+- `S3_PUBLIC_URL` – 與 biru-api 相同的值（圖片 bucket 的公開 URL 前綴）；`next/image` 只載入這個前綴底下的遠端圖片，未設定則一律不允許。只在 `next.config.ts` 用，不加 `NEXT_PUBLIC_`
+- `CLIENT_IP_FORWARD_SECRET` – 與 biru-api 相同的值；只在伺服器端用，絕不加 `NEXT_PUBLIC_`。伺服器端的 API 呼叫會連同訪客 IP 一起送出它（`utils/clientIp.ts`），讓 API 依每位訪客限流，而不是依 Next 伺服器。每個沒有快取的伺服器端呼叫都要帶 `clientIpHeaders()`，better-auth 的 `authClient` 呼叫也一樣；`proxy.ts` 讀不到 `headers()`，改用 `forwardClientIpHeaders(request.headers)`；`"use cache"` 函式讀不到 request header，就不帶
+- `NEXT_PUBLIC_SENTRY_DSN` – Sentry 專案 DSN；有設定時才回報瀏覽器與伺服器錯誤（`instrumentation.ts`、`instrumentation-client.ts`）。`environment` 不另外設：SDK 在 Vercel 上取 `production`／`preview`，本機取 `NODE_ENV`
+- `SENTRY_ORG`、`SENTRY_PROJECT`、`SENTRY_AUTH_TOKEN` – 只在 build 時給 `next.config.ts` 的 `withSentryConfig` 上傳 source map；`SENTRY_AUTH_TOKEN` 是秘密，絕不加 `NEXT_PUBLIC_`。沒設 token 時 build 照常，只是不上傳
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` – Web Push 的 VAPID 公鑰，與 biru-api 同名變數相同；未設定代表瀏覽器永遠不會訂閱推播（`utils/alerts.ts`）
 
-瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過這兩者的瀏覽器請求必須做同樣的事。session 與 site cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它們設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite 點餐 QR URL、候位 QR `/api/organizations/:organizationSlug/waitlist/qr`（印出來的 QR code，其相對導向必須落在本 app）與 `/api/images/*`（API 回傳的相對圖片 URL）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成本 app 的 `redirectTo` query 時（註冊、驗證與重設密碼信）才傳相對路徑。
+瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過這兩者的瀏覽器請求必須做同樣的事。`lib/service-worker.js` 例外：`next.config.ts` 給它的 CSP 只允許同源（沒有 `connect-src`），所以它不能呼叫 API，需要 API 的動作交給頁面做。session 與 site cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它們設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite 點餐 QR URL、候位 QR `/api/organizations/:organizationSlug/waitlist/qr`（印出來的 QR code，其相對導向必須落在本 app）與 `/api/images/*`（API 回傳的相對圖片 URL）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成本 app 的 `redirectTo` query 時（註冊、驗證、重設密碼與刪除帳號信）才傳相對路徑。
 
 ## 架構（Architecture）
 
@@ -112,7 +113,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 ### 資料抓取（Data Fetching）
 
-- SWR 搭配 `utils/fetcher.ts` 的自訂 `fetcher`，同時處理 JSON 與文字回應
+- SWR 搭配 `utils/fetcher.ts` 的自訂 `fetcher`，同時處理 JSON 與文字回應；`onSuccess` 只在實際發出請求的 hook 觸發（同 key 的其他 hook 在 `dedupingInterval` 內會合併到它的請求），所以依賴 `onSuccess` 的 hook 不和其他元件共用 key
 - 資料只在切換頁面時才會變的頁面，直接用 SSR props，不用 SWR；SWR（搭配伺服器預抓的 `fallback`）只用在會一直開著等即時更新的頁面
 - `providers/SWRProvider.tsx` 設定全域 SWR 選項，並透過 notistack 處理錯誤
 
@@ -120,7 +121,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 - `lib/auth-client.ts` 設定 better-auth client 與自訂的使用者欄位
 - auth 狀態在伺服器端透過 `AuthStoreProvider` 的 `initialSession` 初始化
-- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,orders,points,settings}`）的登入檢查
+- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,orders,points,settings}`）的登入檢查
 
 ### 主要工具位置（Key Utility Locations）
 
@@ -140,18 +141,18 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 ### 元件慣例（Component Conventions）
 
 - 每個元件放在自己的目錄，入口為 `index.tsx`
-- 所有 UI 元素都用 MUI 元件，以 `styled()` 設定樣式（不用 `sx`）；Tailwind 只用在根 layout
+- 所有 UI 元素都用 MUI 元件，以 `styled()` 設定樣式（不用 `sx`）；Tailwind 只用在根 layout；`styled()` 包過的 MUI 元件會失去 `component` 等多型 prop 的型別，要傳它們時轉型成 `as typeof <元件>`（[MUI TypeScript 指南](https://mui.com/material-ui/guides/typescript/#complications-with-the-component-prop)，例如 `components/PaginationActions`）
 - 表單照這個模式：Zod schema → React Hook Form（用 `register`，非原生 input 則用 `useWatch` + `setValue` + `formState.errors`；避免 `Controller`）→ MUI input，格式化欄位用 `components/TextMaskCustom`（react-imask）。只為表單服務的非同步工作（例如先建立上層資料）放在它的 submit handler，由 `isSubmitting` 或對話框的 `confirmLoading` 涵蓋，不另加 loading state。對話框的確認按鈕永遠不 disable：無效或不完整的輸入在送出時由 schema 擋下，顯示為欄位錯誤。新密碼欄位透過 `hooks/usePasswordValidation.ts` 的規則清單顯示錯誤，而不是 schema 的訊息，所以在它們的 schema 加規則時也要加到那裡。
 - 淺色／深色切換：`ThemeSwitcher` 用 `document.startViewTransition` + `flushSync` 讓整頁淡入淡出，`ThemeProvider` 保留 `disableTransitionOnChange`，`theme.ts` 在 view transition 進行時關掉 CSS transition。不要為主題切換加 `color`／`background-color`／`border-color`／`fill`／`box-shadow` 的 transition；transition 只用在互動狀態（hover、open、expanded、active step）。React 的 `<ViewTransition>` 取代不了這個做法：它會取消根層的淡入淡出，讓 body 與 portal 出去的 Dialog、Menu、Drawer 瞬間切換。若導覽改用 Next.js `viewTransition` 或 React `<ViewTransition>`，要把主題淡入淡出移到 React 底下，因為兩個 view transition 會互相中斷。
 - 電話驗證用 `libphonenumber-js`
-- Snackbar／toast 通知用 `notistack`（`useSnackbar`）；SWR 錯誤已由 `SWRProvider` 全域 toast
+- 事件觸發的 Snackbar／toast 通知用 `notistack`（`useSnackbar`），SWR 錯誤已由 `SWRProvider` 全域 toast；顯示與否完全由狀態決定的常駐提示用 MUI `Snackbar` + `Alert`，不在 effect 裡 `enqueueSnackbar`
 - 建立在 better-auth 上的身分驗證與帳號 UI（登入、註冊、雙重驗證、帳號與安全設定），流程與版面取自 better-auth 自己的 demo（better-auth repo 的 `demo/nextjs`），demo 沒有的再參考 Better Auth UI：功能放在哪張卡片、有哪些步驟與狀態。用本 repo 的 MUI 元件與上述慣例實作（`FormCard`、dialog store、React Hook Form + Zod、next-intl）；絕不安裝 Better Auth UI，也不複製它的 markup 或翻譯。
 
 ## biru-admin 同步（biru-admin Sync）
 
 鏡像 repo（後台）：`/Users/yuanshuohsu/Desktop/biru-admin`。完成任何檔案改動後，一定要同步到 biru-admin 才算完成。
 
-只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
+只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
 
 每個改到的檔案，讀兩邊的版本後決定：
 
@@ -192,7 +193,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 ## 實作方式（Implementation Approach）
 
-**預設：直接做，不要問（act, don't ask）。** 只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問。其他不明確之處，自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
+**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-api、biru-admin 的 `docs/` 與 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
 
 依以下順序決定：
 
@@ -200,7 +201,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 2. **本 repo 的既有模式**：文件沒定死時，先用 `rg` 找同 repo 解決同一類問題的既有機制（helper、hook、元件、表單、store、SWR mutate），有就重用，照最相近實作的結構、命名與位置寫。照抄前先確認它沒有缺陷。遇到任何缺陷時，用 `rg` 找出同一種寫法的每個位置一起修，根本原因在共用層就修在共用層（優先於下方的 Surgical Changes）。
 3. **最主流的選項**：前兩者都決定不了時。
 
-**分層**：計算、驗證、權限判斷與業務規則放在 biru-api，前端只負責顯示與操作；需要後端配合時一起改 biru-api，不在前端繞過去。API 型別一律取自 `types/api.ts`，不手寫；能用 Server Component 就不加 `'use client'`。
+**分層**：計算、驗證、權限判斷與業務規則放在 biru-api，前端只負責顯示與操作；需要後端配合時一起改 biru-api，不在前端繞過去。API 型別一律取自 `types/api.ts`，不手寫；能用 Server Component 就不加 `'use client'`；`useEffect` 只用於與 React 外部系統同步（socket、瀏覽器 API、第三方套件），其餘照 React〈You Might Not Need an Effect〉改寫，不用 `eslint-disable` 繞過依賴陣列。
 
 ## Behavioral Guidelines
 

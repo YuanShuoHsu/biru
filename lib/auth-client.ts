@@ -5,6 +5,7 @@ import {
   organizationClient,
   twoFactorClient,
 } from "better-auth/client/plugins";
+import { passkeyClient } from "@better-auth/passkey/client";
 import { createAuthClient } from "better-auth/react";
 
 import { routing } from "@/i18n/routing";
@@ -46,6 +47,12 @@ export const authClient = createAuthClient({
         lastName: {
           type: "string",
           required: false,
+        },
+        nameModerationStatus: {
+          type: ["pending", "passed", "rejected"],
+          required: true,
+          defaultValue: "pending",
+          input: false,
         },
         phoneNumber: {
           type: "string",
@@ -96,14 +103,12 @@ export const authClient = createAuthClient({
 
             closedAt: { type: "date", required: false, input: false },
 
-            pickupLeadMinutes: { type: "number", required: false },
-            pickupMaxAdvanceDays: { type: "number", required: false },
-            pickupCutoffMinutes: { type: "number", required: false },
             dineInTableCount: { type: "number", required: false },
           },
         },
       },
     }),
+    passkeyClient(),
     twoFactorClient(),
   ],
 });

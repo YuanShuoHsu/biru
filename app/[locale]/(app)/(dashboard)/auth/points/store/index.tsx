@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import FormCard, {
   StyledCardContent,
@@ -61,6 +61,7 @@ interface StoreProps {
 
 const Store = ({ points }: StoreProps) => {
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
+  const [, startRefresh] = useTransition();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -91,9 +92,10 @@ const Store = ({ points }: StoreProps) => {
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {
-      setRedeemingId(null);
-
-      router.refresh();
+      startRefresh(() => {
+        setRedeemingId(null);
+        router.refresh();
+      });
     }
   };
 
@@ -188,9 +190,10 @@ const Store = ({ points }: StoreProps) => {
               subheader={[
                 coupon.applicableOrganizationNames?.length &&
                   tAuth("coupons.limitedToStores", {
-                    stores: format.list(coupon.applicableOrganizationNames, {
-                      type: "unit",
-                    }),
+                    stores: format.list(
+                      coupon.applicableOrganizationNames,
+                      "enumeration",
+                    ),
                   }),
                 Number(coupon.minSubtotal) > 0 &&
                   tAuth("coupons.minSubtotal", {
@@ -203,7 +206,7 @@ const Store = ({ points }: StoreProps) => {
                   tAuth("points.validUntil", {
                     date: format.dateTime(
                       new Date(coupon.validThrough),
-                      "date",
+                      "dateTime",
                     ),
                   }),
               ]

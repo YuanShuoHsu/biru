@@ -14,6 +14,8 @@ import { query } from "./constants/query";
 import { routing } from "./i18n/routing";
 import { authClient } from "./lib/auth-client";
 
+import { forwardClientIpHeaders } from "./utils/clientIp";
+
 const handleI18nRouting = createMiddleware(routing);
 
 export const proxy = async (request: NextRequest) => {
@@ -43,6 +45,7 @@ export const proxy = async (request: NextRequest) => {
 
   const isAccountPage = [
     `/${locale}/auth/coupons`,
+    `/${locale}/auth/delete-account`,
     `/${locale}/auth/orders`,
     `/${locale}/auth/points`,
     `/${locale}/auth/settings`,
@@ -50,7 +53,12 @@ export const proxy = async (request: NextRequest) => {
 
   if (isAccountPage) {
     const { data: session, error } = await authClient.getSession({
-      fetchOptions: { headers: request.headers },
+      fetchOptions: {
+        headers: {
+          ...Object.fromEntries(request.headers),
+          ...forwardClientIpHeaders(request.headers),
+        },
+      },
     });
 
     if (error) return response;

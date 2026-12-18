@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
@@ -33,6 +33,7 @@ import {
   ErrorOutlined,
   HourglassEmpty,
   MenuBook,
+  NotificationsActive,
   Stars,
   Storefront,
 } from "@mui/icons-material";
@@ -53,6 +54,13 @@ import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
 import type { OrderReceiptResponse, OrderReviewResponse } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
+import {
+  enableAlerts,
+  getNotificationPermission,
+  getServerNotificationPermission,
+  subscribeNotificationPermission,
+  subscribePush,
+} from "@/utils/alerts";
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -117,9 +125,16 @@ const STATUS_ICON = {
   success: StyledCheckCircleOutline,
 } as const;
 
+const POLL_INTERVAL_MS = 15_000;
+
 const SUCCESS_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderDelivered",
   "OrderPickupAvailable",
+  "OrderProcessing",
+];
+
+const PUSH_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
+  "OrderPaymentDue",
   "OrderProcessing",
 ];
 
@@ -187,15 +202,19 @@ const OrderModeOrganizationSlugComplete = ({
   menuSearchParams.delete("accessToken");
   const menuQuery = menuSearchParams.size ? `?${menuSearchParams}` : "";
 
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: order = initialOrder, mutate } =
     useSWR<OrderReceiptResponse | null>(
       orderId
         ? `/api/organizations/${organizationSlug}/orders/${orderId}${accessToken ? `?${new URLSearchParams({ accessToken })}` : ""}`
         : null,
-      { fallbackData: initialOrder, revalidateOnMount: false },
+      {
+        fallbackData: initialOrder,
+        revalidateOnMount: false,
+        refreshInterval: isConnected ? 0 : POLL_INTERVAL_MS,
+      },
     );
-
-  const { isConnected } = useSocketConnection(menuSocket);
 
   useEffect(() => {
     if (!isConnected || !orderId) return;
@@ -217,6 +236,19 @@ const OrderModeOrganizationSlugComplete = ({
       menuSocket.emit("leaveOrder", { accessToken, orderId });
     };
   }, [accessToken, isConnected, mutate, orderId]);
+
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+
+      setIsPaying(false);
+      mutate();
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, [mutate]);
 
   useOrderReadyAlert(
     order
@@ -301,6 +333,23 @@ const OrderModeOrganizationSlugComplete = ({
     status,
   ]);
 
+  const notificationPermission = useSyncExternalStore(
+    subscribeNotificationPermission,
+    getNotificationPermission,
+    getServerNotificationPermission,
+  );
+  const pushOrderId =
+    order && PUSH_ORDER_STATUSES.includes(order.orderStatus) ? order.id : null;
+
+  useEffect(() => {
+    if (!pushOrderId || notificationPermission !== "granted") return;
+
+    subscribePush({
+      accessToken: accessToken ?? undefined,
+      orderId: pushOrderId,
+    });
+  }, [accessToken, notificationPermission, pushOrderId]);
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(orderNo);
@@ -380,6 +429,15 @@ const OrderModeOrganizationSlugComplete = ({
               >
                 {tOrder("board.link")}
               </Button>
+              {pushOrderId && notificationPermission === "default" && (
+                <Button
+                  onClick={enableAlerts}
+                  startIcon={<NotificationsActive />}
+                  variant="outlined"
+                >
+                  {tOrder("ready.enable")}
+                </Button>
+              )}
             </StyledCardContent>
           </Card>
           {showPickupInfo && (
@@ -463,6 +521,7 @@ const OrderModeOrganizationSlugComplete = ({
           {order.orderStatus === "OrderDelivered" && (
             <Review
               accessToken={accessToken}
+              googleReviewUrl={organization.googleReviewUrl}
               initialReview={review}
               order={order}
               organizationSlug={organizationSlug}
