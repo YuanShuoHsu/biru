@@ -11,6 +11,7 @@ import FormBox from "@/components/FormBox";
 import ListCheckboxGroup from "@/components/ListCheckboxGroup";
 import ListRadioGroup from "@/components/ListRadioGroup";
 import MenuItemIcons from "@/components/MenuItemIcons";
+import MenuItemLabels from "@/components/MenuItemLabels";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
@@ -85,6 +86,7 @@ import {
   getConflictingModifiers,
   getMissingRequiredModifiers,
   getRequiredSelectionCount,
+  getSelectedLabels,
   getSelectedModifierIds,
   getServingTemperatureLevels,
   hasUnsatisfiableModifierGroup,
@@ -962,6 +964,17 @@ const CardDialogContent = ({
           ))}
         </DietStack>
       )}
+      <MenuItemLabels labels={getSelectedLabels(menuItem, choices)} />
+      {selectedAddOnItems.map((addOnItem) => (
+        <MenuItemLabels
+          key={addOnItem.id}
+          labels={getSelectedLabels(
+            addOnItem,
+            addOnChoices[addOnItem.id] || {},
+          )}
+          title={addOnItem.name}
+        />
+      ))}
       {nutrition?.calories && (
         <Typography color="textSecondary" variant="caption">
           {tOrder("menuItem.calories", { value: nutrition.calories })}

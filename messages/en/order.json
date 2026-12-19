@@ -203,6 +203,37 @@
       "reached": "Purchase limit reached",
       "reachedToday": "Today's purchase limit reached"
     },
+    "labels": {
+      "allergens": {
+        "label": "Allergens",
+        "options": {
+          "Crustacean": "Crustaceans",
+          "Mango": "Mango",
+          "Peanut": "Peanuts",
+          "Milk": "Milk (cow or goat)",
+          "Egg": "Eggs",
+          "TreeNut": "Tree nuts",
+          "Sesame": "Sesame",
+          "Gluten": "Cereals containing gluten (incl. oats)",
+          "Soybean": "Soybeans",
+          "Fish": "Fish",
+          "Sulfite": "Sulfites"
+        }
+      },
+      "geneticallyModified": "Contains GMO",
+      "origins": {
+        "beef": "Beef origin",
+        "pork": "Pork origin"
+      },
+      "underivable": "Label information for this item isn't available yet. Please ask our staff about ingredients.",
+      "vegetarianCategory": {
+        "FivePungent": "Vegetarian with five pungent spices",
+        "Lacto": "Lacto-vegetarian",
+        "Ovo": "Ovo-vegetarian",
+        "OvoLacto": "Lacto-ovo vegetarian",
+        "Vegan": "Vegan"
+      }
+    },
     "modifierExcludes": "Can't be chosen with {names}",
     "modifierNotOnItem": "Not available for this item",
     "modifierRequires": "{count, plural, one {Choose {names} first} other {Choose one of {names} first}}",
@@ -279,6 +310,10 @@
     "storeSlug": {
       "selectTable": "Select a table",
       "tableNumber": {
+        "allergenFilter": {
+          "hint": "Items with the selected allergens, and items without label information yet, are hidden. Options you add may contain other allergens, so please check the item details.",
+          "label": "Exclude allergens"
+        },
         "frequent": "Your usuals",
         "latest": "New arrivals",
         "new": "New",

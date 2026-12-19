@@ -203,6 +203,37 @@
       "reached": "已达限购上限",
       "reachedToday": "今日已达限购"
     },
+    "labels": {
+      "allergens": {
+        "label": "过敏原",
+        "options": {
+          "Crustacean": "甲壳类",
+          "Mango": "芒果",
+          "Peanut": "花生",
+          "Milk": "牛奶羊奶",
+          "Egg": "蛋",
+          "TreeNut": "坚果类",
+          "Sesame": "芝麻",
+          "Gluten": "含麸质的谷物（含燕麦）",
+          "Soybean": "大豆",
+          "Fish": "鱼类",
+          "Sulfite": "亚硫酸盐"
+        }
+      },
+      "geneticallyModified": "含转基因",
+      "origins": {
+        "beef": "牛肉产地",
+        "pork": "猪肉产地"
+      },
+      "underivable": "这个品项的标示信息尚未提供，对食材有疑虑请询问店员",
+      "vegetarianCategory": {
+        "FivePungent": "植物五辛素",
+        "Lacto": "奶素",
+        "Ovo": "蛋素",
+        "OvoLacto": "奶蛋素",
+        "Vegan": "全素或纯素"
+      }
+    },
     "modifierExcludes": "不能和{names}一起选",
     "modifierNotOnItem": "此品项不提供",
     "modifierRequires": "{count, plural, =1 {需先选择{names}} other {需先选择其中一项：{names}}}",
@@ -279,6 +310,10 @@
     "storeSlug": {
       "selectTable": "选择桌号",
       "tableNumber": {
+        "allergenFilter": {
+          "hint": "已隐藏含所选过敏原的品项，以及还没有标示信息的品项。加选的定制选项可能另含过敏原，请在品项详情确认。",
+          "label": "排除过敏原"
+        },
         "frequent": "你常点的",
         "latest": "新品上架",
         "new": "新品",

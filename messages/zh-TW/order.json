@@ -203,6 +203,37 @@
       "reached": "已達限購上限",
       "reachedToday": "今日已達限購"
     },
+    "labels": {
+      "allergens": {
+        "label": "過敏原",
+        "options": {
+          "Crustacean": "甲殼類",
+          "Mango": "芒果",
+          "Peanut": "花生",
+          "Milk": "牛奶羊奶",
+          "Egg": "蛋",
+          "TreeNut": "堅果類",
+          "Sesame": "芝麻",
+          "Gluten": "含麩質之穀物（含燕麥）",
+          "Soybean": "大豆",
+          "Fish": "魚類",
+          "Sulfite": "亞硫酸鹽"
+        }
+      },
+      "geneticallyModified": "含基因改造",
+      "origins": {
+        "beef": "牛肉產地",
+        "pork": "豬肉產地"
+      },
+      "underivable": "這個品項的標示資訊尚未提供，對食材有疑慮請洽店員",
+      "vegetarianCategory": {
+        "FivePungent": "植物五辛素",
+        "Lacto": "奶素",
+        "Ovo": "蛋素",
+        "OvoLacto": "奶蛋素",
+        "Vegan": "全素或純素"
+      }
+    },
     "modifierExcludes": "不能和{names}一起選",
     "modifierNotOnItem": "此品項不提供",
     "modifierRequires": "{count, plural, =1 {需先選擇{names}} other {需先選擇其中一項：{names}}}",
@@ -279,6 +310,10 @@
     "storeSlug": {
       "selectTable": "選擇桌號",
       "tableNumber": {
+        "allergenFilter": {
+          "hint": "已隱藏含所選過敏原的品項，以及還沒有標示資訊的品項。加點的客製選項可能另含過敏原，請在品項詳情確認。",
+          "label": "排除過敏原"
+        },
         "frequent": "你常點的",
         "latest": "新品上架",
         "new": "新品",

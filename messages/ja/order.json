@@ -203,6 +203,37 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
+    "labels": {
+      "allergens": {
+        "label": "アレルゲン",
+        "options": {
+          "Crustacean": "甲殻類",
+          "Mango": "マンゴー",
+          "Peanut": "落花生",
+          "Milk": "乳（牛乳・山羊乳）",
+          "Egg": "卵",
+          "TreeNut": "ナッツ類",
+          "Sesame": "ごま",
+          "Gluten": "グルテンを含む穀物（オーツ麦を含む）",
+          "Soybean": "大豆",
+          "Fish": "魚類",
+          "Sulfite": "亜硫酸塩"
+        }
+      },
+      "geneticallyModified": "遺伝子組換えを含む",
+      "origins": {
+        "beef": "牛肉の原産地",
+        "pork": "豚肉の原産地"
+      },
+      "underivable": "この商品の表示情報はまだありません。食材についてはスタッフにお尋ねください。",
+      "vegetarianCategory": {
+        "FivePungent": "五葷を含む菜食",
+        "Lacto": "乳菜食",
+        "Ovo": "卵菜食",
+        "OvoLacto": "乳卵菜食",
+        "Vegan": "完全菜食（ヴィーガン）"
+      }
+    },
     "modifierExcludes": "{names}と一緒には選べません",
     "modifierNotOnItem": "この商品では選べません",
     "modifierRequires": "{count, plural, =1 {先に{names}を選んでください} other {先に{names}のいずれかを選んでください}}",
@@ -279,6 +310,10 @@
     "storeSlug": {
       "selectTable": "テーブルを選択",
       "tableNumber": {
+        "allergenFilter": {
+          "hint": "選んだアレルゲンを含む商品と、まだ表示情報がない商品を非表示にしています。追加するオプションに別のアレルゲンが含まれることがあるため、商品の詳細で確認してください。",
+          "label": "アレルゲンを除外"
+        },
         "frequent": "いつもの注文",
         "latest": "新着商品",
         "new": "新着",
