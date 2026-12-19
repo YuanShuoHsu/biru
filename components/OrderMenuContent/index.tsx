@@ -11,6 +11,7 @@ import MenuCard from "./MenuCard";
 import OrderBottomBar from "./OrderBottomBar";
 import ResponsiveGrid from "./ResponsiveGrid";
 
+import OrderAllergenFilter from "@/components/OrderAllergenFilter";
 import OrderSearch from "@/components/OrderSearch";
 import SharedCartActions from "@/components/SharedCartActions";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
@@ -40,7 +41,12 @@ import { useOrderSearchStore } from "@/providers/order-search-store-provider";
 import type { OrderMenuItem } from "@/types/menus";
 import type { FrequentItem } from "@/types/orders";
 
-import { findItemById, getLatestItems, getTopSoldItems } from "@/utils/menus";
+import {
+  findItemById,
+  getLatestItems,
+  getTopSoldItems,
+  isExcludedByAllergens,
+} from "@/utils/menus";
 
 const TABS_HEIGHT = 48;
 const CONTROLS_HEIGHT = 72;
@@ -141,7 +147,9 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
 
   const { menu } = useMenuStore((state) => state);
 
-  const { orderSearchText } = useOrderSearchStore((state) => state);
+  const { excludedAllergens, orderSearchText } = useOrderSearchStore(
+    (state) => state,
+  );
   const searchText = orderSearchText.trim().toLowerCase();
 
   const trigger = useScrollTrigger({
@@ -197,6 +205,13 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   ];
 
   const filteredSections = combinedSections
+    .map((section) => ({
+      ...section,
+      menuItems: section.menuItems.filter(
+        ({ labels }) => !isExcludedByAllergens(labels, excludedAllergens),
+      ),
+    }))
+    .filter(({ menuItems }) => menuItems.length > 0)
     .map((section) =>
       section.name.toLowerCase().includes(searchText)
         ? section
@@ -305,6 +320,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />
+          <OrderAllergenFilter />
           <ViewToggleButtons />
         </ControlsBox>
         <StyledTabs
@@ -333,6 +349,11 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
           ))}
         </StyledTabs>
       </HeaderBox>
+      {!!excludedAllergens.length && (
+        <Typography color="textSecondary" variant="body2">
+          {tOrder("mode.storeSlug.tableNumber.allergenFilter.hint")}
+        </Typography>
+      )}
       {!filteredSections.length && (
         <Typography align="center" color="textSecondary">
           {tOrder("mode.storeSlug.tableNumber.search.noResults")}

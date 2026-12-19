@@ -85,3 +85,43 @@ test("stays on the same page when switching the language", async ({ page }) => {
     page.getByRole("button", { name: appBarEn.languageSwitcher }),
   ).toBeVisible();
 });
+
+// 種子資料的品項沒有食譜，推算不出標示
+test("tells customers an item's labels aren't available yet", async ({
+  page,
+}) => {
+  await page.goto(MENU_PATH);
+
+  const itemDialog = page.getByRole("dialog", { name: "Latte" });
+  await clickUntilVisible(
+    page.getByRole("button", { name: /^Latte/ }).last(),
+    itemDialog,
+  );
+  await expect(
+    itemDialog.getByText(order.menuItem.labels.underivable),
+  ).toBeVisible();
+});
+
+test("hides items without labels when excluding an allergen", async ({
+  page,
+}) => {
+  await page.goto(MENU_PATH);
+
+  await clickUntilVisible(
+    page.getByRole("button", {
+      name: order.mode.storeSlug.tableNumber.allergenFilter.label,
+    }),
+    page.getByRole("menu"),
+  );
+  await page
+    .getByRole("menuitem", {
+      name: order.menuItem.labels.allergens.options.Egg,
+    })
+    .click();
+  await page.keyboard.press("Escape");
+
+  await expect(
+    page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.hint),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Latte/ })).toHaveCount(0);
+});

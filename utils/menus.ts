@@ -11,9 +11,10 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import type { CartAddOn, CartItem } from "@/stores/cart-store";
 
-import { servingTemperatureLevelValues } from "@/types/api";
+import { allergenValues, servingTemperatureLevelValues } from "@/types/api";
 
 import type {
+  MenuLabels,
   OrderMenu,
   OrderMenuAddOnItem,
   OrderMenuItem,
@@ -24,6 +25,7 @@ import type {
   ServingTemperatureLevel,
   Sweetness,
   SweetnessLevel,
+  VegetarianCategory,
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
@@ -851,3 +853,82 @@ export const getChoiceNames = (
     ...(addOnNames ? [`${addOnLabel ?? ""}${colon}${addOnNames}`] : []),
   ].join(delimiter);
 };
+
+const combineVegetarianCategories = (
+  categories: (VegetarianCategory | null)[],
+): VegetarianCategory | null => {
+  if (categories.includes(null)) return null;
+  // 植物五辛素可含奶蛋，有五辛的部分就決定了類別
+  if (categories.includes("FivePungent")) return "FivePungent";
+
+  const hasEgg = categories.some(
+    (value) => value === "Ovo" || value === "OvoLacto",
+  );
+  const hasMilk = categories.some(
+    (value) => value === "Lacto" || value === "OvoLacto",
+  );
+
+  return hasEgg && hasMilk
+    ? "OvoLacto"
+    : hasEgg
+      ? "Ovo"
+      : hasMilk
+        ? "Lacto"
+        : "Vegan";
+};
+
+export const mergeMenuLabels = (
+  item: MenuLabels,
+  modifiers: MenuLabels[],
+): MenuLabels => {
+  if (!item.derivable) return item;
+
+  const parts = [item, ...modifiers.filter(({ derivable }) => derivable)];
+  const originsOf = (animal: keyof MenuLabels["animalOrigins"]) => {
+    const codes = [
+      ...new Set(
+        parts.flatMap(({ animalOrigins }) => animalOrigins[animal] ?? []),
+      ),
+    ].sort();
+
+    return codes.length ? { [animal]: codes } : {};
+  };
+
+  return {
+    animalOrigins: { ...originsOf("pork"), ...originsOf("beef") },
+    geneticallyModified: parts.some(
+      ({ geneticallyModified }) => geneticallyModified,
+    ),
+    allergens: allergenValues.filter((allergen) =>
+      parts.some(({ allergens }) => allergens.includes(allergen)),
+    ),
+    vegetarianCategory: combineVegetarianCategories(
+      parts.map(({ vegetarianCategory }) => vegetarianCategory),
+    ),
+    derivable: true,
+  };
+};
+
+export const getSelectedLabels = (
+  item: ModifierRuleItem & { labels: MenuLabels },
+  selections: Record<string, string[]>,
+): MenuLabels => {
+  const selectedIds = getSelectedModifierIds(item, selections);
+
+  return mergeMenuLabels(
+    item.labels,
+    item.modifierGroups.flatMap(({ modifiers }) =>
+      modifiers
+        .filter(({ id }) => selectedIds.includes(id))
+        .map(({ labels }) => labels),
+    ),
+  );
+};
+
+export const isExcludedByAllergens = (
+  { allergens, derivable }: MenuLabels,
+  excludedAllergens: readonly string[],
+) =>
+  excludedAllergens.length > 0 &&
+  (!derivable ||
+    allergens.some((allergen) => excludedAllergens.includes(allergen)));
