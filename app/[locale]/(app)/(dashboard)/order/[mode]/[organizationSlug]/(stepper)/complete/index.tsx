@@ -574,6 +574,18 @@ const OrderModeOrganizationSlugComplete = ({
                   )}
                 />
               )}
+              {order.orderStatus === "OrderProcessing" &&
+                order.fireAt &&
+                !order.firedAt && (
+                  <InfoRow
+                    label={tOrder("complete.transaction.firing")}
+                    value={tOrder("complete.transaction.scheduledFireAt", {
+                      time: format.dateTime(new Date(order.fireAt), "time", {
+                        timeZone: STORE_TIMEZONE,
+                      }),
+                    })}
+                  />
+                )}
               {order.tradeNo && (
                 <InfoRow
                   label={tOrder("complete.transaction.tradeNo")}
