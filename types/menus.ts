@@ -22,6 +22,7 @@ export type ServingTemperatureLevel =
   components["schemas"]["ServingTemperatureLevel"];
 export type Sweetness = components["schemas"]["Sweetness"];
 export type SweetnessLevel = components["schemas"]["SweetnessLevel"];
+export type SpiceLevel = components["schemas"]["SpiceLevel"];
 export type MenuLabels = components["schemas"]["MenuLabelsDto"];
 export type Allergen = components["schemas"]["Allergen"];
 export type VegetarianCategory = NonNullable<MenuLabels["vegetarianCategory"]>;
