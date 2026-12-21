@@ -266,6 +266,14 @@
       "label": "얼음 양／온도"
     },
     "soldOutToday": "오늘 품절",
+    "spiceAdjustable": "맵기 선택 가능",
+    "spiceLevels": {
+      "ExtraSpicy": "아주 맵게",
+      "LittleSpicy": "약간 맵게",
+      "MediumSpicy": "중간 맵게",
+      "MildSpicy": "순한 맛",
+      "NotSpicy": "안 맵게"
+    },
     "stockLeft": "남은 수량 {stock}",
     "stockLeftToday": "오늘 남은 수량 {stock}",
     "sweetness": {

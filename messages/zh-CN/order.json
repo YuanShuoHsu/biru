@@ -266,6 +266,14 @@
       "label": "冰量／温度"
     },
     "soldOutToday": "今日已售罄",
+    "spiceAdjustable": "可选辣度",
+    "spiceLevels": {
+      "ExtraSpicy": "大辣",
+      "LittleSpicy": "小辣",
+      "MediumSpicy": "中辣",
+      "MildSpicy": "微辣",
+      "NotSpicy": "不辣"
+    },
     "stockLeft": "剩余 {stock}",
     "stockLeftToday": "今日剩余 {stock}",
     "sweetness": {

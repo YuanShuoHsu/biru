@@ -266,6 +266,14 @@
       "label": "氷の量／温度"
     },
     "soldOutToday": "本日完売",
+    "spiceAdjustable": "辛さを選べます",
+    "spiceLevels": {
+      "ExtraSpicy": "大辛",
+      "LittleSpicy": "小辛",
+      "MediumSpicy": "中辛",
+      "MildSpicy": "ほんのり辛口",
+      "NotSpicy": "辛さなし"
+    },
     "stockLeft": "残り {stock}",
     "stockLeftToday": "本日残り {stock}",
     "sweetness": {

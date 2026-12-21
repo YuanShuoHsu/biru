@@ -266,6 +266,14 @@
       "label": "Ice / Temperature"
     },
     "soldOutToday": "Sold out for today",
+    "spiceAdjustable": "Choose your spice level",
+    "spiceLevels": {
+      "ExtraSpicy": "Extra spicy",
+      "LittleSpicy": "Slightly spicy",
+      "MediumSpicy": "Medium spicy",
+      "MildSpicy": "Mild",
+      "NotSpicy": "Not spicy"
+    },
     "stockLeft": "Only {stock} left",
     "stockLeftToday": "{stock} left today",
     "sweetness": {

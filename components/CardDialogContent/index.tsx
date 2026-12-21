@@ -861,6 +861,7 @@ const CardDialogContent = ({
         id,
         imageUrl,
         priceAdjustment,
+        spiceLevel,
       } = modifier;
       const unavailableLabel =
         getUnavailableLabel(
@@ -895,6 +896,9 @@ const CardDialogContent = ({
         secondary: [
           formatPriceAdjustment(Number(priceAdjustment || 0)),
           ...getModifierLimitNotes(modifier),
+          spiceLevel && spiceLevel === ruleItem.recommendedSpiceLevel
+            ? tOrder("menuItem.recommended")
+            : "",
         ]
           .filter(Boolean)
           .join(tCommon("delimiter")),

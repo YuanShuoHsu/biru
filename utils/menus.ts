@@ -109,6 +109,17 @@ const findModifier = (
     .flatMap(({ modifiers }) => modifiers)
     .find(({ id }) => id === modifierId);
 
+// 品項連結了有辣度的選項群組、且沒把這些辣度選項全部排除時，客人可以選辣度
+export const hasSpiceOptions = ({
+  excludedModifierIds,
+  modifierGroups,
+}: ModifierRuleItem): boolean =>
+  modifierGroups.some(({ modifiers }) =>
+    modifiers.some(
+      ({ id, spiceLevel }) => !!spiceLevel && !excludedModifierIds.includes(id),
+    ),
+  );
+
 export const isModifierOnItem = (
   modifier: OrderMenuModifier,
   item: ModifierRuleItem,
