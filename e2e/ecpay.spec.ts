@@ -241,7 +241,7 @@ test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("keeps the order unpaid when the paid amount differs", async ({
+test("keeps the order unpaid and takes the payment for refund when the paid amount differs", async ({
   page,
 }) => {
   const { fields, returnUrl } = await checkoutWithCreditCard(page);
@@ -252,7 +252,7 @@ test("keeps the order unpaid when the paid amount differs", async ({
       fields.ReturnURL,
       paymentNotification(fields, { TradeAmt: "1" }),
     ),
-  ).toBe("0|FAIL");
+  ).toBe("1|OK");
 
   await page.goto(returnUrl);
   await expect(
