@@ -12,6 +12,7 @@ import Review from "./Review";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
+import ReturnedPayments from "@/components/ReturnedPayments";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { INVOICE_STATUS_COLORS } from "@/constants/orders";
@@ -63,7 +64,7 @@ import {
 } from "@/utils/alerts";
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
 
 const statusIconStyle: CSSObject = {
   alignSelf: "center",
@@ -301,7 +302,13 @@ const OrderModeOrganizationSlugComplete = ({
         }),
       );
     } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      const isAlreadyPaid =
+        (error as FetchError).info?.code === "orderAlreadyPaid";
+
+      enqueueSnackbar(getErrorMessage(error), {
+        variant: isAlreadyPaid ? "info" : "error",
+      });
+      if (isAlreadyPaid) await mutate();
       setIsPaying(false);
     }
   };
@@ -314,6 +321,8 @@ const OrderModeOrganizationSlugComplete = ({
         ? "pending"
         : "error";
   const StatusIcon = STATUS_ICON[status];
+  const statusText =
+    status === "error" && order?.returnedPayments.length ? "returned" : status;
 
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;
@@ -383,10 +392,10 @@ const OrderModeOrganizationSlugComplete = ({
           />
           <Stack>
             <BoldTypography align="center" gutterBottom variant="h5">
-              {tOrder(`complete.${status}.title`)}
+              {tOrder(`complete.${statusText}.title`)}
             </BoldTypography>
             <Typography align="center" color="textSecondary" variant="body2">
-              {tOrder(`complete.${status}.subtitle`)}
+              {tOrder(`complete.${statusText}.subtitle`)}
             </Typography>
           </Stack>
           {status === "pending" && order?.paymentMethod !== "Cash" && (
@@ -397,6 +406,12 @@ const OrderModeOrganizationSlugComplete = ({
             >
               {tOrder("complete.pending.retry")}
             </Button>
+          )}
+          {!!order?.returnedPayments.length && (
+            <ReturnedPayments
+              currency={currency}
+              payments={order.returnedPayments}
+            />
           )}
         </StyledCardContent>
       </Card>
