@@ -2,7 +2,7 @@
   "label": "排行榜",
   "board": {
     "spending": "消费金额榜",
-    "visits": "到店天数榜"
+    "visits": "来店天数榜"
   },
   "scope": {
     "brand": "全品牌",
@@ -23,6 +23,7 @@
   "empty": "这段期间还没有人上榜",
   "mine": {
     "label": "我的名次",
+    "signIn": "登录后可以看到自己的名次",
     "unranked": "未上榜",
     "total": "共 {total} 人上榜"
   }

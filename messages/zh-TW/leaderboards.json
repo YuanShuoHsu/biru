@@ -23,6 +23,7 @@
   "empty": "這段期間還沒有人上榜",
   "mine": {
     "label": "我的名次",
+    "signIn": "登入後可以看到自己的名次",
     "unranked": "未上榜",
     "total": "共 {total} 人上榜"
   }

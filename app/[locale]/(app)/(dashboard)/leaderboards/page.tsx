@@ -99,27 +99,28 @@ const LeaderboardsPage = async ({
     clientIpHeaders(),
   ]);
 
-  const [{ data: leaderboard, error }, { data: myRanks }] = await Promise.all([
-    settle(
-      fetcher<Leaderboard>(
-        `/api/leaderboards?${new URLSearchParams({
-          ...scopeQuery,
-          board,
-          limit: String(pageSize),
-          offset: String((page - 1) * pageSize),
-        })}`,
-        { headers: ipHeaders },
+  const [{ data: leaderboard, error }, { data: myRanks, error: myRanksError }] =
+    await Promise.all([
+      settle(
+        fetcher<Leaderboard>(
+          `/api/leaderboards?${new URLSearchParams({
+            ...scopeQuery,
+            board,
+            limit: String(pageSize),
+            offset: String((page - 1) * pageSize),
+          })}`,
+          { headers: ipHeaders },
+        ),
       ),
-    ),
-    session
-      ? settle(
-          fetcher<MyLeaderboardRank[]>(
-            `/api/users/me/leaderboards?${new URLSearchParams(scopeQuery)}`,
-            { headers: { cookie: cookieStore.toString(), ...ipHeaders } },
-          ),
-        )
-      : { data: undefined },
-  ]);
+      session
+        ? settle(
+            fetcher<MyLeaderboardRank[]>(
+              `/api/users/me/leaderboards?${new URLSearchParams(scopeQuery)}`,
+              { headers: { cookie: cookieStore.toString(), ...ipHeaders } },
+            ),
+          )
+        : { data: undefined, error: undefined },
+    ]);
   if (error) return <ErrorAlert />;
 
   const lastPage = Math.max(1, Math.ceil(leaderboard.total / pageSize));
@@ -138,9 +139,11 @@ const LeaderboardsPage = async ({
   return (
     <Leaderboards
       board={board}
+      isSignedIn={!!session}
       leaderboard={leaderboard}
       months={months}
       myRanks={myRanks}
+      myRanksFailed={!!myRanksError}
       organizations={organizations}
       organizationSlug={organizationSlug}
       page={page}

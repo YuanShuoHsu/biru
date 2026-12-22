@@ -23,6 +23,7 @@
   "empty": "No one is on the board for this period yet",
   "mine": {
     "label": "My Rank",
+    "signIn": "Sign in to see your own rank",
     "unranked": "Not ranked",
     "total": "{total, plural, one {# member} other {# members}} ranked"
   }

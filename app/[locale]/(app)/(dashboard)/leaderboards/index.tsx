@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useOptimistic, useTransition } from "react";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import {
   StyledCardContent,
   StyledCardHeader,
@@ -15,12 +16,15 @@ import PaginationActions, {
 import { getPageSizeOptions } from "@/constants/pagination";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useRoutes } from "@/hooks/useRoutes";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
-import { EmojiEvents, Person } from "@mui/icons-material";
+import { Edit, EmojiEvents, Login, Person } from "@mui/icons-material";
 import {
+  Alert,
   Avatar,
+  Button,
   Card,
   List,
   ListItemAvatar,
@@ -81,15 +85,23 @@ const NameListItemText = styled(ListItemText)({
   overflowWrap: "anywhere",
 });
 
+const StyledAlert = styled(Alert)({
+  "& .MuiAlert-action": {
+    flexShrink: 0,
+  },
+});
+
 const StyledAvatar = styled(Avatar)(({ theme }) => ({
   backgroundColor: theme.vars.palette.primary.main,
 }));
 
 interface LeaderboardsProps {
   board: LeaderboardBoard;
+  isSignedIn: boolean;
   leaderboard: Leaderboard;
   months: string[];
   myRanks?: MyLeaderboardRank[];
+  myRanksFailed: boolean;
   organizationSlug: string;
   organizations: OrganizationResponse[];
   page: number;
@@ -100,9 +112,11 @@ interface LeaderboardsProps {
 
 const Leaderboards = ({
   board,
+  isSignedIn,
   leaderboard,
   months,
   myRanks,
+  myRanksFailed,
   organizationSlug,
   organizations,
   page,
@@ -118,6 +132,9 @@ const Leaderboards = ({
 
   const router = useRouter();
 
+  const navItem = useRoutes();
+
+  const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tLeaderboards = useTranslations("leaderboards");
 
@@ -219,9 +236,37 @@ const Leaderboards = ({
         ))}
       </FilterStack>
       <ResultsStack aria-busy={isPending}>
+        {!isSignedIn && (
+          <StyledAlert
+            action={
+              <Button
+                color="inherit"
+                href={navItem("/auth/sign-in").to ?? "/auth/sign-in"}
+                size="small"
+                startIcon={<Login />}
+              >
+                {navItem("/auth/sign-in").label}
+              </Button>
+            }
+            role="status"
+            severity="info"
+          >
+            {tLeaderboards("mine.signIn")}
+          </StyledAlert>
+        )}
+        {myRanksFailed && <ErrorAlert />}
         {myRanks && (
           <Card variant="outlined">
             <StyledCardHeader
+              action={
+                <Button
+                  href={navItem("/auth/settings").to ?? "/auth/settings"}
+                  size="small"
+                  startIcon={<Edit />}
+                >
+                  {tAuth("settings.leaderboard.edit")}
+                </Button>
+              }
               title={
                 <StyledTypography color="primary" variant="h6">
                   {tLeaderboards("mine.label")}
@@ -286,7 +331,7 @@ const Leaderboards = ({
                     }
                   >
                     <ListItemAvatar>
-                      <StyledAvatar>
+                      <StyledAvatar alt="" src={entry.imageUrl ?? undefined}>
                         {entry.rank <= 3 ? (
                           <EmojiEvents fontSize="small" />
                         ) : (
