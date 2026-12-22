@@ -153,6 +153,7 @@
       "discount": "Discount",
       "earnedPoints": "You earned {points, plural, one {# Cat Treat} other {# Cat Treats}} with this order",
       "expectedPoints": "You will earn {points, plural, one {# Cat Treat} other {# Cat Treats}} once payment is complete",
+      "refunded": "Refunded",
       "title": "Order summary",
       "total": "Total"
     },

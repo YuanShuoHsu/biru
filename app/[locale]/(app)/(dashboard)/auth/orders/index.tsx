@@ -284,7 +284,7 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                 {refundedAmount > 0 && (
                   <ItemRowStack direction="row">
                     <Typography variant="body2">
-                      {tAuth("orders.refunded")}
+                      {tOrder("complete.summary.refunded")}
                     </Typography>
                     <AmountTypography color="primary" variant="body2">
                       -{formatMoney(refundedAmount, currency)}

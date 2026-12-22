@@ -153,6 +153,7 @@
       "discount": "할인",
       "earnedPoints": "이 주문으로 고양이 캔 {points}개가 적립되었어요",
       "expectedPoints": "결제가 완료되면 고양이 캔 {points}개가 적립돼요",
+      "refunded": "환불 완료",
       "title": "주문 내역",
       "total": "합계"
     },

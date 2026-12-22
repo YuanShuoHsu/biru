@@ -292,6 +292,7 @@ const OrderModeOrganizationSlugComplete = ({
   const orderNo = order ? order.confirmationNumber || order.orderNumber : "";
   const currency = order?.items[0]?.priceCurrency;
   const discount = Number(order?.discount || 0);
+  const refundedAmount = Number(order?.refundedAmount || 0);
   const totalAmount = Number(order?.total || 0);
 
   const invoice = order?.invoice;
@@ -563,6 +564,16 @@ const OrderModeOrganizationSlugComplete = ({
                   {formatMoney(totalAmount, currency)}
                 </BoldTypography>
               </TotalStack>
+              {refundedAmount > 0 && (
+                <SummaryRowStack direction="row">
+                  <Typography variant="body2">
+                    {tOrder("complete.summary.refunded")}
+                  </Typography>
+                  <AmountTypography color="primary" variant="body2">
+                    -{formatMoney(refundedAmount, currency)}
+                  </AmountTypography>
+                </SummaryRowStack>
+              )}
               {!!order.expectedPoints && (
                 <PointsBox>
                   <Chip
