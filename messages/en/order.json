@@ -107,6 +107,7 @@
       "invalid": "Please check that your payment details are correct",
       "loadFailed": "The payment form could not be loaded. Refresh the page and pay again.",
       "loading": "Loading the payment form",
+      "openApp": "Pay with an app on this device",
       "pay": "Pay now",
       "reload": "Refresh",
       "scan": "Scan the QR code within 10 minutes with a banking or payment app that supports TWQR. This page updates once the payment is complete.",
