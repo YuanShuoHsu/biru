@@ -139,6 +139,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             tAuth("coupons.limitedToItems"),
                           "source" in item &&
                             tAuth(`coupons.source.${item.source}`),
+                          "source" in item &&
+                            item.source === "spend" &&
+                            !item.usedAt &&
+                            tAuth("coupons.spendRevocable"),
                           Number(coupon.minSubtotal) > 0 &&
                             tAuth("coupons.minSubtotal", {
                               amount: formatMoney(
