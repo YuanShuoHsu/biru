@@ -153,6 +153,7 @@
       "discount": "折扣",
       "earnedPoints": "本单获得 {points} 个猫罐头",
       "expectedPoints": "付款完成后可得 {points} 个猫罐头",
+      "refunded": "已退款",
       "title": "订单明细",
       "total": "总计"
     },
