@@ -82,8 +82,11 @@
       "Credit": "クレジットカード",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口Pay",
-      "pickupUnavailable": "オンライン受取ではご利用いただけません",
       "TWQR": "モバイル決済",
+      "unavailableReason": {
+        "cardUnavailableOnTablet": "店内タブレットではスマホ決済か現金をご利用ください",
+        "cashUnavailableForMode": "オンライン受取ではご利用いただけません"
+      },
       "WeiXin": "WeChat Pay"
     },
     "paymentMethod": "お支払い方法",

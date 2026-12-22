@@ -91,6 +91,7 @@ import type {
   CreateOrderDto,
   CreateOrderPayment,
   CreateOrderResponse,
+  PaymentAvailability,
 } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 import type { RouteParams } from "@/types/routeParams";
@@ -156,10 +157,12 @@ const CARRIER_TYPES: CarrierType[] = ["none", "mobile", "certificate"];
 
 interface OrderModeOrganizationSlugCheckoutProps {
   organization: OrganizationResponse;
+  paymentMethods: PaymentAvailability[];
 }
 
 const OrderModeOrganizationSlugCheckout = ({
   organization,
+  paymentMethods,
 }: OrderModeOrganizationSlugCheckoutProps) => {
   const session = useSession();
 
@@ -447,16 +450,8 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const isCouponUnresolved = !!couponCode && (!coupon || !!couponError);
 
-  const cashUnavailableReason = isPickup
-    ? tOrder("checkout.payment.pickupUnavailable")
-    : null;
-
   const paymentOptions = [
     {
-      ...(cashUnavailableReason && {
-        disabled: true,
-        disabledReason: cashUnavailableReason,
-      }),
       icon: <Payments fontSize="small" />,
       id: "Cash",
       label: tOrder("checkout.payment.Cash"),
@@ -977,15 +972,23 @@ const OrderModeOrganizationSlugCheckout = ({
                 shouldValidate: isSubmitted,
               })
             }
-            options={paymentOptions.map(
-              ({ disabled, disabledReason, icon, id, label }) => ({
-                disabled,
-                disabledReason,
+            options={paymentOptions.map(({ icon, id, label }) => {
+              const unavailableReason = paymentMethods.find(
+                ({ paymentMethod }) => paymentMethod === id,
+              )?.unavailableReason;
+
+              return {
+                disabled: !!unavailableReason,
+                disabledReason: unavailableReason
+                  ? tOrder(
+                      `checkout.payment.unavailableReason.${unavailableReason}`,
+                    )
+                  : undefined,
                 icon,
                 label,
                 value: id,
-              }),
-            )}
+              };
+            })}
             value={payment || ""}
           />
         </StyledCardContent>

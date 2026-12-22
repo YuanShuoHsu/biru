@@ -82,8 +82,11 @@
       "Credit": "신용카드",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "pickupUnavailable": "온라인 픽업은 이용할 수 없습니다",
       "TWQR": "모바일 결제",
+      "unavailableReason": {
+        "cardUnavailableOnTablet": "매장 태블릿에서는 휴대폰 QR 결제나 현금을 이용하세요",
+        "cashUnavailableForMode": "온라인 픽업은 이용할 수 없습니다"
+      },
       "WeiXin": "위챗페이"
     },
     "paymentMethod": "결제 방법",

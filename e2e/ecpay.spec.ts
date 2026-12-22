@@ -89,6 +89,9 @@ const checkoutWithCreditCard = async (page: Page) => {
     .getByRole("combobox", { name: checkout.invoice.carrierType.label })
     .click();
   await page.getByRole("option", { name: checkout.invoice.none }).click();
+  await expect(
+    page.getByRole("radio", { name: checkout.payment.Cash }),
+  ).toBeDisabled();
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 
   await page.route(`${ECPAY_STAGE_URL}**`, (route) =>

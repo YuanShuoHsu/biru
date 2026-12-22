@@ -82,8 +82,11 @@
       "Credit": "Credit Card",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "pickupUnavailable": "Not available for online pickup",
       "TWQR": "Mobile Payment",
+      "unavailableReason": {
+        "cardUnavailableOnTablet": "On the store tablet, scan with your phone or pay cash",
+        "cashUnavailableForMode": "Not available for online pickup"
+      },
       "WeiXin": "WeChat Pay"
     },
     "paymentMethod": "Payment method",
