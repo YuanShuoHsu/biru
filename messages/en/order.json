@@ -209,6 +209,14 @@
         "cancelled": "The order had already been cancelled when the payment went through.",
         "duplicate": "This order had already been paid, so this was a second payment. Your order is not affected."
       }
+    },
+    "cancelled": {
+      "title": "Order cancelled",
+      "subtitle": "This order was cancelled, so the store will not prepare it. If you would still like to order, please place a new one."
+    },
+    "refunded": {
+      "title": "Order refunded",
+      "subtitle": "Everything on this order has been refunded and the order is closed. If you would still like to order, please place a new one."
     }
   },
   "label": "Order",

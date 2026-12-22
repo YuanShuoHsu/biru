@@ -354,9 +354,13 @@ const OrderModeOrganizationSlugComplete = ({
     !!paymentAttemptId;
   const statusText = isEmbeddedPaymentOpen
     ? "embeddedPayment"
-    : status === "error" && order?.returnedPayments.length
-      ? "returned"
-      : status;
+    : order?.orderStatus === "OrderReturned"
+      ? "refunded"
+      : status === "error" && order?.returnedPayments.length
+        ? "returned"
+        : order?.orderStatus === "OrderCancelled"
+          ? "cancelled"
+          : status;
 
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;

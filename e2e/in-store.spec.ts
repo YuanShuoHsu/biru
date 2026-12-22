@@ -5,10 +5,13 @@ import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 
 import {
+  API_URL,
   COUNTER_PATH,
   CUSTOMER_STATE,
   DINE_IN_PATH,
   MENU_PATH,
+  OWNER_STATE,
+  STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
   dineInLabel,
@@ -86,4 +89,49 @@ test("pays cash at a dine-in table as a guest", async ({ page }) => {
   await expect(
     page.getByText(dineInLabel(tableNumber), { exact: true }),
   ).toBeVisible();
+});
+
+test("shows on the order page that staff cancelled or refunded the order", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  const owner = await playwright.request.newContext({
+    extraHTTPHeaders: { origin: String(baseURL) },
+    storageState: OWNER_STATE,
+  });
+  const ordersUrl = `${API_URL}/api/organizations/${STORE.slug}/orders`;
+  const moveTo = async (orderId: string, status: string) => {
+    const response = await owner.patch(`${ordersUrl}/transitions/${status}`, {
+      data: { orderIds: [orderId] },
+    });
+    expect(response.ok()).toBe(true);
+  };
+  const placeOrder = async () => {
+    await scanOrderQr(page, "counter");
+    await page.waitForURL(COUNTER_PATH);
+    await addLatteWithOatMilk(page, COUNTER_PATH);
+    await placeCashOrder(page, COUNTER_PATH);
+
+    return new URL(page.url()).searchParams.get("orderId") ?? "";
+  };
+
+  await moveTo(await placeOrder(), "OrderCancelled");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: order.complete.cancelled.title }),
+  ).toBeVisible();
+
+  const refundedId = await placeOrder();
+  await moveTo(refundedId, "OrderProcessing");
+  const refund = await owner.post(`${ordersUrl}/${refundedId}/refunds`, {
+    data: { reasonCode: "outOfStock" },
+  });
+  expect(refund.ok()).toBe(true);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: order.complete.refunded.title }),
+  ).toBeVisible();
+
+  await owner.dispose();
 });
