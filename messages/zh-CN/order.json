@@ -98,6 +98,11 @@
   },
   "complete": {
     "backToMenu": "继续点餐",
+    "cashDue": {
+      "amount": "应付金额",
+      "subtitle": "订单已提交，付款后才会开始制作。下单后 1 小时内未付款，订单会自动取消。",
+      "title": "请到现金付款机付款"
+    },
     "copied": "已复制订单编号",
     "copyFailed": "无法复制到剪贴板",
     "embeddedPayment": {

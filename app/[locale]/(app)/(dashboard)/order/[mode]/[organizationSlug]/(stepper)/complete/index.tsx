@@ -286,11 +286,11 @@ const OrderModeOrganizationSlugComplete = ({
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
+  const isCashDue =
+    order?.paymentMethod === "Cash" && order.orderStatus === "OrderPaymentDue";
   const isSuccess =
-    !!order &&
-    ((order.paymentMethod === "Cash" &&
-      order.orderStatus === "OrderPaymentDue") ||
-      SUCCESS_ORDER_STATUSES.includes(order.orderStatus));
+    !!order && SUCCESS_ORDER_STATUSES.includes(order.orderStatus);
+  const isPlaced = isCashDue || isSuccess;
   const isPaid = !!order && order.orderStatus !== "OrderPaymentDue";
   const orderNo = order ? order.confirmationNumber || order.orderNumber : "";
   const currency = order?.items[0]?.priceCurrency;
@@ -354,18 +354,20 @@ const OrderModeOrganizationSlugComplete = ({
     !!paymentAttemptId;
   const statusText = isEmbeddedPaymentOpen
     ? "embeddedPayment"
-    : order?.orderStatus === "OrderReturned"
-      ? "refunded"
-      : status === "error" && order?.returnedPayments.length
-        ? "returned"
-        : order?.orderStatus === "OrderCancelled"
-          ? "cancelled"
-          : status;
+    : isCashDue
+      ? "cashDue"
+      : order?.orderStatus === "OrderReturned"
+        ? "refunded"
+        : status === "error" && order?.returnedPayments.length
+          ? "returned"
+          : order?.orderStatus === "OrderCancelled"
+            ? "cancelled"
+            : status;
 
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;
 
-    if (status === "success") clearCart();
+    if (isPlaced) clearCart();
     else if (status === "error") renewCheckoutKey();
     else return;
 
@@ -373,6 +375,7 @@ const OrderModeOrganizationSlugComplete = ({
   }, [
     cartKey,
     clearCart,
+    isPlaced,
     lastOrderId,
     order,
     renewCheckoutKey,
@@ -467,7 +470,7 @@ const OrderModeOrganizationSlugComplete = ({
           )}
         </StyledCardContent>
       </Card>
-      {order && isSuccess && (
+      {order && isPlaced && (
         <>
           <Card variant="outlined">
             <StyledCardContent>
@@ -483,6 +486,20 @@ const OrderModeOrganizationSlugComplete = ({
                   {order.orderNumber}
                 </BoldTypography>
               </Stack>
+              {isCashDue && (
+                <Stack>
+                  <Typography
+                    align="center"
+                    color="textSecondary"
+                    variant="caption"
+                  >
+                    {tOrder("complete.cashDue.amount")}
+                  </Typography>
+                  <BoldTypography align="center" variant="h4">
+                    {formatMoney(totalAmount, currency)}
+                  </BoldTypography>
+                </Stack>
+              )}
               {order.customerProvidedCup &&
                 UNREADY_ORDER_STATUSES.includes(order.orderStatus) && (
                   <Alert severity="info">{tOrder("ownCupNotice")}</Alert>
@@ -686,7 +703,11 @@ const OrderModeOrganizationSlugComplete = ({
                 />
               )}
               <InfoRow
-                label={tOrder("complete.transaction.amount")}
+                label={tOrder(
+                  isCashDue
+                    ? "complete.cashDue.amount"
+                    : "complete.transaction.amount",
+                )}
                 value={formatMoney(totalAmount, currency)}
               />
             </StyledCardContent>

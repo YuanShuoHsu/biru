@@ -98,6 +98,11 @@
   },
   "complete": {
     "backToMenu": "Order again",
+    "cashDue": {
+      "amount": "Amount due",
+      "subtitle": "Your order has been placed. We'll start preparing it once you've paid. Orders not paid within 1 hour are cancelled automatically.",
+      "title": "Please pay at the cash payment machine"
+    },
     "copied": "Order number copied",
     "copyFailed": "Couldn't copy to the clipboard",
     "embeddedPayment": {

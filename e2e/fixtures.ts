@@ -85,7 +85,7 @@ export const submitCashCheckout = async (page: Page, menuPath: string) => {
 
   await page.waitForURL(({ pathname }) => pathname === `${menuPath}/complete`);
   await expect(
-    page.getByRole("heading", { name: order.complete.success.title }),
+    page.getByRole("heading", { name: order.complete.cashDue.title }),
   ).toBeVisible();
   await expect(
     page.getByText(order.complete.transaction.unpaid, { exact: true }),

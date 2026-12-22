@@ -98,6 +98,11 @@
   },
   "complete": {
     "backToMenu": "계속 주문하기",
+    "cashDue": {
+      "amount": "결제할 금액",
+      "subtitle": "주문이 접수되었습니다. 결제 후 조리를 시작합니다. 주문 후 1시간 이내에 결제하지 않으면 자동으로 취소됩니다.",
+      "title": "현금 결제기에서 결제해 주세요"
+    },
     "copied": "주문 번호가 복사되었습니다",
     "copyFailed": "클립보드에 복사하지 못했습니다",
     "embeddedPayment": {

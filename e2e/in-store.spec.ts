@@ -124,6 +124,9 @@ test("shows on the order page that staff cancelled or refunded the order", async
 
   const refundedId = await placeOrder();
   await moveTo(refundedId, "OrderProcessing");
+  await expect(
+    page.getByRole("heading", { name: order.complete.success.title }),
+  ).toBeVisible({ timeout: 20_000 });
   const refund = await owner.post(`${ordersUrl}/${refundedId}/refunds`, {
     data: { reasonCode: "outOfStock" },
   });
