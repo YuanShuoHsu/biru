@@ -90,8 +90,8 @@ const TabletPairing = ({ confirmTablet }: TabletPairingProps) => {
           error,
           key,
           config,
-          async (retryOptions) =>
-            !!cache.get(key)?.data || revalidate(retryOptions),
+          (retryOptions) =>
+            cache.get(key)?.data ? undefined : revalidate(retryOptions),
           options,
         ),
     },
