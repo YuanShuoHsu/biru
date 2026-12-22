@@ -62,8 +62,7 @@
     "required": "기부코드는 필수입니다."
   },
   "email": {
-    "invalid": "이메일이 유효하지 않습니다.",
-    "required": "이메일은 필수입니다."
+    "invalid": "이메일이 유효하지 않습니다."
   },
   "firstName": {
     "required": "이름은 필수입니다."

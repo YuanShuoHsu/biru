@@ -4,7 +4,6 @@
     "previous": "이전 슬라이드"
   },
   "colon": ": ",
-  "currency": "NT$",
   "decrease": "감소",
   "delete": "삭제",
   "delimiter": ", ",
@@ -16,7 +15,6 @@
     "retry": "다시 시도",
     "title": "불러오지 못했습니다"
   },
-  "from": "부터",
   "imageProcessingFailed": "이미지 처리에 실패했습니다",
   "increase": "증가",
   "loading": "로딩 중...",

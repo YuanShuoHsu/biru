@@ -19,14 +19,12 @@
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "title": "Shopping cart",
-    "totalQuantity": "{quantity} items",
     "view": "View cart"
   },
   "checkout": {
     "back": "Back to cart",
     "coupon": {
       "available": "Available coupons",
-      "discount": "Discount",
       "label": "Promo code",
       "limitedToItems": "Specific items only",
       "minSubtotal": "Min. spend {amount}",
@@ -354,7 +352,6 @@
       "unavailable": "Unavailable for online pickup"
     },
     "storeSlug": {
-      "selectTable": "Select a table",
       "tableNumber": {
         "allergenFilter": {
           "hint": "Items with the selected allergens, and items with missing or incomplete label information, are hidden. Options you add may contain other allergens, so please check the item details.",
@@ -362,7 +359,6 @@
         },
         "frequent": "Your usuals",
         "latest": "New arrivals",
-        "new": "New",
         "search": {
           "noResults": "No matching items found",
           "placeholder": "Please enter your menu name"
@@ -378,7 +374,6 @@
             "label": "Complete"
           }
         },
-        "top": "TOP",
         "topSold": "Best sellers"
       }
     }

@@ -19,14 +19,12 @@
     "quantityExceedsStock": "{label} 剩 {stock} 件",
     "signInForPoints": "登入可得 {points} 個貓罐頭",
     "title": "購物車",
-    "totalQuantity": "共 {quantity} 件",
     "view": "查看購物車"
   },
   "checkout": {
     "back": "返回購物車",
     "coupon": {
       "available": "可用優惠券",
-      "discount": "折扣",
       "label": "優惠碼",
       "limitedToItems": "限指定品項",
       "minSubtotal": "滿 {amount} 可用",
@@ -354,7 +352,6 @@
       "unavailable": "線上自取不供應"
     },
     "storeSlug": {
-      "selectTable": "選擇桌號",
       "tableNumber": {
         "allergenFilter": {
           "hint": "已隱藏含所選過敏原的品項，以及標示資料不完整的品項。加點的客製選項可能另含過敏原，請在品項詳情確認。",
@@ -362,7 +359,6 @@
         },
         "frequent": "你常點的",
         "latest": "新品上架",
-        "new": "新品",
         "search": {
           "noResults": "查無符合的品項",
           "placeholder": "請輸入您的菜單名稱"
@@ -378,7 +374,6 @@
             "label": "完成"
           }
         },
-        "top": "TOP",
         "topSold": "人氣商品"
       }
     }

@@ -62,8 +62,7 @@
     "required": "捐贈碼為必填。"
   },
   "email": {
-    "invalid": "電子郵件無效。",
-    "required": "電子郵件為必填。"
+    "invalid": "電子郵件無效。"
   },
   "firstName": {
     "required": "名字為必填。"

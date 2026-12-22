@@ -62,8 +62,7 @@
     "required": "捐赠码为必填。"
   },
   "email": {
-    "invalid": "电子邮件无效。",
-    "required": "电子邮件为必填。"
+    "invalid": "电子邮件无效。"
   },
   "firstName": {
     "required": "名字为必填。"

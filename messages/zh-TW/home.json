@@ -39,8 +39,7 @@
   },
   "footer": {
     "brand": "Biru Coffee",
-    "copyright": "Copyright © {year} {brand}.",
-    "tagline": "為你的每一天，沖煮一杯好咖啡。"
+    "copyright": "Copyright © {year} {brand}."
   },
   "hero": {
     "description": "線上點餐、到店掃碼、現場候位與累積貓罐頭，一個平台完成您在 Biru Coffee 的每一次體驗。",
