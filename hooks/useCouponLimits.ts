@@ -10,30 +10,43 @@ export const useCouponLimits = () => {
   return (coupon: CustomerCoupon, maxNames = Infinity) => {
     if (coupon.scope !== "item") return [];
 
+    const listNames = (
+      names: string[],
+      type: "conjunction" | "disjunction",
+    ) => {
+      const uniqueNames = [...new Set(names)];
+
+      return format.list(
+        uniqueNames.length > maxNames
+          ? [
+              ...uniqueNames.slice(0, maxNames),
+              tAuth("coupons.moreNames", {
+                count: uniqueNames.length - maxNames,
+              }),
+            ]
+          : uniqueNames,
+        { type },
+      );
+    };
+
     const names = [
       ...(coupon.menuItemNames ?? []),
       ...(coupon.menuSectionNames ?? []),
     ];
-    const shownNames =
-      names.length > maxNames
-        ? [
-            ...names.slice(0, maxNames),
-            tAuth("coupons.moreNames", { count: names.length - maxNames }),
-          ]
-        : names;
+    const requiredNames = coupon.requiredMenuSectionNames;
 
     return [
       names.length > 0
         ? tAuth("coupons.limitedToNames", {
-            names: format.list(shownNames, "enumeration"),
+            names: listNames(names, "conjunction"),
           })
         : tAuth("coupons.limitedToItems"),
-      coupon.requiredMenuSectionNames?.length &&
-        tAuth("coupons.requiredSections", {
-          sections: format.list(coupon.requiredMenuSectionNames, {
-            type: "disjunction",
-          }),
-        }),
+      requiredNames &&
+        (requiredNames.length > 0
+          ? tAuth("coupons.requiredSections", {
+              sections: listNames(requiredNames, "disjunction"),
+            })
+          : tAuth("coupons.requiredSpecificSections")),
       coupon.maxDiscountedQuantity &&
         tAuth("coupons.maxDiscountedQuantity", {
           count: coupon.maxDiscountedQuantity,

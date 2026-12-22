@@ -10715,7 +10715,7 @@ export interface components {
       menuItemNames?: string[] | null;
       /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
       menuSectionNames?: string[] | null;
-      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
       requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
@@ -10810,7 +10810,7 @@ export interface components {
       menuItemNames?: string[] | null;
       /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
       menuSectionNames?: string[] | null;
-      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
       requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
@@ -10835,7 +10835,7 @@ export interface components {
       menuItemNames?: string[] | null;
       /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
       menuSectionNames?: string[] | null;
-      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
       requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
@@ -10874,7 +10874,7 @@ export interface components {
       menuItemNames?: string[] | null;
       /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
       menuSectionNames?: string[] | null;
-      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
       requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
@@ -15738,7 +15738,7 @@ export interface components {
       menuItemNames?: string[] | null;
       /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
       menuSectionNames?: string[] | null;
-      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；null = 沒有這個條件，空陣列 = 有條件但分類都已刪除（券因此無法使用）；scope 為 order 時不回傳 */
       requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;

@@ -9,7 +9,7 @@
 
 import match from "autosuggest-highlight/match";
 import parse from "autosuggest-highlight/parse";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import React, { useRef, useState } from "react";
 import useSWR from "swr";
@@ -140,6 +140,8 @@ const CouponAutocomplete = ({
 
   const formatMoney = useFormatMoney();
 
+  const locale = useLocale();
+
   const { organizationSlug } = useParams();
 
   const tCommon = useTranslations("common");
@@ -150,7 +152,7 @@ const CouponAutocomplete = ({
     error,
     mutate,
   } = useSWR<AvailableCoupon[]>(
-    `/api/organizations/${String(organizationSlug)}/coupons/available`,
+    `/api/organizations/${String(organizationSlug)}/coupons/available?lang=${locale}`,
   );
 
   const value =
