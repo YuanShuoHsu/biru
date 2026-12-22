@@ -19,6 +19,7 @@ import {
   CUSTOMER_STATE,
   ORDER_QR_URLS,
   type OrderQrUrls,
+  OWNER_STATE,
   STORE,
 } from "./fixtures";
 
@@ -120,6 +121,7 @@ setup(
     await sendUntilNotThrottled(() =>
       post("/api/auth/two-factor/verify-totp", { code: totpOf(password) }),
     );
+    await request.storageState({ path: OWNER_STATE });
 
     const organizationPath = `/api/organizations/${STORE.slug}`;
     const { id } = await getJson<{ id: string }>(organizationPath);

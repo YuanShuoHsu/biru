@@ -8,6 +8,7 @@ import leaderboards from "./en/leaderboards.json";
 import maintenance from "./en/maintenance.json";
 import metadata from "./en/metadata.json";
 import order from "./en/order.json";
+import tablet from "./en/tablet.json";
 import validation from "./en/validation.json";
 import waitlist from "./en/waitlist.json";
 
@@ -22,6 +23,7 @@ const messages = {
   maintenance,
   metadata,
   order,
+  tablet,
   validation,
   waitlist,
 };

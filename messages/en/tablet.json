@@ -1,0 +1,19 @@
+{
+  "paired": "This tablet is paired. Its features are not available yet.",
+  "pairing": {
+    "expiry": "The pairing code refreshes automatically when it expires.",
+    "qrCode": "QR code for pairing this tablet",
+    "reconnecting": "The connection is unstable. Retrying.",
+    "steps": {
+      "approve": "Check the store, choose a purpose, enter a name, and approve the tablet.",
+      "done": "Once approved, this tablet finishes pairing in a few seconds.",
+      "open": "Ask the store owner to scan the QR code with their phone, or to select “Add tablet” on the store’s “Tablets” tab in the admin site and enter the pairing code."
+    },
+    "title": "Pair this tablet"
+  },
+  "purpose": {
+    "order": "Ordering",
+    "waitlist": "Waitlist tickets"
+  },
+  "title": "Tablet mode"
+}
