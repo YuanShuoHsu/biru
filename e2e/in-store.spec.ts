@@ -81,16 +81,6 @@ test.describe("as a member", () => {
   });
 });
 
-test("pays cash at a dine-in table as a guest", async ({ page }) => {
-  const { search, tableNumber } = await enterDineIn(page, "dineIn");
-  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
-  await placeCashOrder(page, DINE_IN_PATH, search);
-
-  await expect(
-    page.getByText(dineInLabel(tableNumber), { exact: true }),
-  ).toBeVisible();
-});
-
 test("drops the discount when the coupon runs out while placing the order", async ({
   page,
 }) => {
@@ -148,4 +138,14 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(field).toHaveAccessibleDescription(message);
   await expect(submit).toBeDisabled();
   expect(new Set(idempotencyKeys).size).toBe(1);
+});
+
+test("pays cash at a dine-in table as a guest", async ({ page }) => {
+  const { search, tableNumber } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+  await placeCashOrder(page, DINE_IN_PATH, search);
+
+  await expect(
+    page.getByText(dineInLabel(tableNumber), { exact: true }),
+  ).toBeVisible();
 });
