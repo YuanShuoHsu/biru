@@ -6,7 +6,7 @@ import { useSnackbar } from "notistack";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import EmbeddedPayment from "./EmbeddedPayment";
 import Review from "./Review";
@@ -240,14 +240,17 @@ const OrderModeOrganizationSlugComplete = ({
       mutate();
     };
 
-    emitMenuWithAck("joinOrder", { accessToken, orderId })
-      .then(handleOrderUpdated)
-      .catch(() => mutate());
+    const stopJoining = joinMenuRoom(
+      "joinOrder",
+      { accessToken, orderId },
+      { onError: handleOrderUpdated, onJoined: handleOrderUpdated },
+    );
 
     menuSocket.on("orderStatusUpdated", handleOrderUpdated);
     menuSocket.on("orderUpdated", handleOrderUpdated);
 
     return () => {
+      stopJoining();
       menuSocket.off("orderStatusUpdated", handleOrderUpdated);
       menuSocket.off("orderUpdated", handleOrderUpdated);
       menuSocket.emit("leaveOrder", { accessToken, orderId });

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import useSWR from "swr";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { MODE_COLORS } from "@/constants/orderMode";
 import { STATUS_COLORS } from "@/constants/orders";
@@ -146,17 +146,21 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
   useEffect(() => {
     if (!isConnected) return;
 
-    emitMenuWithAck<OrderBoardItem[]>("joinPublicOrdersBoard", {
-      organizationId: organization.id,
-    })
-      .then((joined) => mutate(joined, false))
-      .catch(() => mutate());
+    const stopJoining = joinMenuRoom<OrderBoardItem[]>(
+      "joinPublicOrdersBoard",
+      { organizationId: organization.id },
+      {
+        onError: () => mutate(),
+        onJoined: (joined) => mutate(joined, false),
+      },
+    );
 
     const coalescedUpdate = coalesce(() => void mutate());
 
     menuSocket.on("orderBoardUpdated", coalescedUpdate.run);
 
     return () => {
+      stopJoining();
       menuSocket.off("orderBoardUpdated", coalescedUpdate.run);
       coalescedUpdate.cancel();
       menuSocket.emit("leavePublicOrdersBoard", {
