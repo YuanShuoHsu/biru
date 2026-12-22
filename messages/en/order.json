@@ -456,6 +456,7 @@
       "removed": "You're no longer in this group order and your items were deleted. Items you add now go to your own cart",
       "requestEnded": "Your request to join the group order was declined or timed out"
     },
+    "otherMode": "You're still in a {mode} group order (code {code}). Items you add here go to your own cart",
     "outgoingRequest": "You asked to join another group order. You'll leave this one once they let you in",
     "participants": {
       "empty": "Nothing ordered yet",

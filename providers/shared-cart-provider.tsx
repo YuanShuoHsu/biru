@@ -1,9 +1,14 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { type ReactNode, createContext, useContext, useMemo } from "react";
 
-import { joinedSharedCartOf, useSharedCart } from "@/hooks/useSharedCart";
+import { useSharedCart } from "@/hooks/useSharedCart";
 import { useSharedCartCarryOver } from "@/hooks/useSharedCartCarryOver";
+
+import type { RouteParams } from "@/types/routeParams";
+
+import { getSharedCartInMode } from "@/utils/sharedCarts";
 
 type SharedCartContextValue = ReturnType<typeof useSharedCart> & {
   carryOverFailed: boolean;
@@ -48,5 +53,8 @@ export const useSharedCartContext = () => {
   return sharedCartContext;
 };
 
-export const useJoinedSharedCart = () =>
-  joinedSharedCartOf(useSharedCartContext().sharedCart);
+export const useJoinedSharedCart = () => {
+  const { mode } = useParams<RouteParams<"mode">>();
+
+  return getSharedCartInMode(useSharedCartContext().sharedCart, mode);
+};

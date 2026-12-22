@@ -22,7 +22,7 @@ import type {
 import { getErrorMessage } from "@/utils/errors";
 import type { FetchError } from "@/utils/fetcher";
 import { findItemById } from "@/utils/menus";
-import { getCheckoutHolder, isPersonalCartTarget } from "@/utils/sharedCarts";
+import { getCheckoutHolder, getSharedCartInMode } from "@/utils/sharedCarts";
 
 export const useSharedCartCarryOver = (
   sharedCart: SharedCartResponse | null,
@@ -43,13 +43,13 @@ export const useSharedCartCarryOver = (
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
-  const checkoutHolder = sharedCart && getCheckoutHolder(sharedCart);
+  const targetCart = getSharedCartInMode(sharedCart, mode);
+  const checkoutHolder = targetCart && getCheckoutHolder(targetCart);
   const participantId =
-    isPersonalCartTarget(sharedCart, mode) &&
-    sharedCart?.me.carriedOverAt === null &&
+    targetCart?.me.carriedOverAt === null &&
     (!checkoutHolder || checkoutHolder.isMe) &&
     cartItemsList.length > 0
-      ? sharedCart.me.id
+      ? targetCart.me.id
       : null;
 
   const carryOver = useEffectEvent(async (meId: string) => {

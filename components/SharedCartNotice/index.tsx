@@ -18,7 +18,10 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import { useSharedCartContext } from "@/providers/shared-cart-provider";
+import {
+  useJoinedSharedCart,
+  useSharedCartContext,
+} from "@/providers/shared-cart-provider";
 
 import { getHref } from "@/utils/href";
 
@@ -31,7 +34,8 @@ const StyledAlert = styled(Alert)<AlertProps>({
 });
 
 const SharedCartNotice = () => {
-  const { dismissNotice, notice, sharedCart } = useSharedCartContext();
+  const { dismissNotice, notice } = useSharedCartContext();
+  const joinedSharedCart = useJoinedSharedCart();
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -41,7 +45,7 @@ const SharedCartNotice = () => {
   const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
 
-  const requestIds = sharedCart?.requests.map(({ id }) => id) ?? [];
+  const requestIds = joinedSharedCart?.requests.map(({ id }) => id) ?? [];
   const hasNewRequest = requestIds.some((id) => !dismissedIds.includes(id));
   const isMenuPage = /^\/order\/[^/]+\/[^/]+$/.test(pathname);
 

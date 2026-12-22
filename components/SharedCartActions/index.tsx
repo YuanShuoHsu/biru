@@ -9,6 +9,7 @@ import SharedCartShare from "@/components/SharedCartShare";
 
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
+import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { endSharedCartByMe, useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 import { useSharedCartDialog } from "@/hooks/useSharedCartDialog";
@@ -18,7 +19,10 @@ import { Alert, Button, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
-import { useSharedCartContext } from "@/providers/shared-cart-provider";
+import {
+  useJoinedSharedCart,
+  useSharedCartContext,
+} from "@/providers/shared-cart-provider";
 
 import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
@@ -30,9 +34,11 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 
 const SharedCartActions = () => {
   const { sharedCart } = useSharedCartContext();
+  const joinedSharedCart = useJoinedSharedCart();
 
   const { setDialog } = useDialogStore((state) => state);
 
+  const getOrderModeLabel = useOrderModeLabel();
   const { sendAction } = useSharedCartAction();
   const openSharedCartDialog = useSharedCartDialog();
 
@@ -111,6 +117,15 @@ const SharedCartActions = () => {
     </Button>
   );
 
+  const handleLeave = () =>
+    setDialog({
+      contentText: tOrder("sharedCart.leave.confirm"),
+      onConfirm: () =>
+        endSharedCartByMe(sharedCart, "me", () => sendAction("DELETE", "me")),
+      open: true,
+      title: tOrder("sharedCart.leave.title"),
+    });
+
   return (
     <StyledStack>
       {(isPending || sharedCart.outgoingRequest) && (
@@ -122,7 +137,22 @@ const SharedCartActions = () => {
           )}
         </Alert>
       )}
-      {!isPending && (
+      {!isPending && !joinedSharedCart && (
+        <Alert
+          action={
+            <Button color="inherit" onClick={handleLeave} size="small">
+              {tOrder("sharedCart.leave.title")}
+            </Button>
+          }
+          severity="info"
+        >
+          {tOrder("sharedCart.otherMode", {
+            code: sharedCart.code ?? "",
+            mode: getOrderModeLabel(sharedCart.mode, null),
+          })}
+        </Alert>
+      )}
+      {joinedSharedCart && (
         <StyledStack direction="row">
           <Button
             onClick={() =>
@@ -152,17 +182,7 @@ const SharedCartActions = () => {
             {tOrder("sharedCart.profile.title")}
           </Button>
           <Button
-            onClick={() =>
-              setDialog({
-                contentText: tOrder("sharedCart.leave.confirm"),
-                onConfirm: () =>
-                  endSharedCartByMe(sharedCart, "me", () =>
-                    sendAction("DELETE", "me"),
-                  ),
-                open: true,
-                title: tOrder("sharedCart.leave.title"),
-              })
-            }
+            onClick={handleLeave}
             startIcon={<Logout />}
             variant="outlined"
           >

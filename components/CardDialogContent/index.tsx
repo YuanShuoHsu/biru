@@ -23,7 +23,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
-import { joinedSharedCartOf, useSharedCartData } from "@/hooks/useSharedCart";
+import { useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -95,7 +95,10 @@ import {
   mergeLimits,
   pruneModifierSelections,
 } from "@/utils/menus";
-import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
+import {
+  getSharedCartInMode,
+  getSharedCartItemTotalQuantity,
+} from "@/utils/sharedCarts";
 
 const ImageBox = styled(Box)(({ theme }) => ({
   position: "relative",
@@ -394,7 +397,9 @@ const CardDialogContent = ({
   };
 
   const editingItem = cartItem || null;
-  const joinedSharedCart = editingItem ? null : joinedSharedCartOf(sharedCart);
+  const joinedSharedCart = editingItem
+    ? null
+    : getSharedCartInMode(sharedCart, mode);
   const getUsedQuantity = (menuItemId: string) =>
     joinedSharedCart
       ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItemId)
