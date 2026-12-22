@@ -14,6 +14,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
+import { useWakeLock } from "@/hooks/useWakeLock";
 
 import {
   Card,
@@ -125,6 +126,7 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
   const orderId = searchParams.get("orderId");
 
   const { isConnected } = useSocketConnection(menuSocket);
+  useWakeLock(!orderId);
 
   const { data: items = initialItems, mutate } = useSWR<OrderBoardItem[]>(
     `/api/organizations/${organization.slug}/orders/board`,
