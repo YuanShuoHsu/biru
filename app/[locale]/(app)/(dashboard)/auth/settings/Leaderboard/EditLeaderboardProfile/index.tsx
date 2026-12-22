@@ -32,11 +32,13 @@ import { getErrorMessage } from "@/utils/errors";
 export const editLeaderboardProfileFormId = "edit-leaderboard-profile-form";
 
 interface EditLeaderboardProfileProps {
+  draft?: LeaderboardProfileForm;
   onSave: (body: UpdateLeaderboardProfileDto) => Promise<void>;
   profile: LeaderboardProfile;
 }
 
 const EditLeaderboardProfile = ({
+  draft,
   onSave,
   profile,
 }: EditLeaderboardProfileProps) => {
@@ -51,7 +53,7 @@ const EditLeaderboardProfile = ({
     register,
     setValue,
   } = useForm<LeaderboardProfileForm>({
-    defaultValues: {
+    defaultValues: draft ?? {
       display: profile.display,
       nickname: profile.nickname ?? "",
       memberAvatar: profile.memberAvatar,
@@ -82,46 +84,66 @@ const EditLeaderboardProfile = ({
     setDialog({ confirmLoading: false });
   };
 
-  const onSubmit = handleSubmit(
-    async ({
+  const onSubmit = handleSubmit(async (values: LeaderboardProfileForm) => {
+    const {
       display: displayValue,
       nickname,
       memberAvatar: memberAvatarValue,
-    }: LeaderboardProfileForm) => {
-      if (displayValue === "anonymous") return save({ display: displayValue });
+    } = values;
 
-      const body: UpdateLeaderboardProfileDto = {
-        consent: true,
-        display: displayValue,
-        ...(displayValue === "nickname" && {
-          memberAvatar: memberAvatarValue,
-          nickname,
-        }),
-      };
-      const publishesMore =
-        displayValue !== profile.display ||
-        (displayValue === "nickname" &&
-          (nickname !== profile.nickname ||
-            (memberAvatarValue && !profile.memberAvatar)));
+    if (displayValue === "anonymous") return save({ display: displayValue });
 
-      if (!publishesMore) return save(body);
+    const body: UpdateLeaderboardProfileDto = {
+      consent: true,
+      display: displayValue,
+      ...(displayValue === "nickname" && {
+        memberAvatar: memberAvatarValue,
+        nickname,
+      }),
+    };
+    const publishesMore =
+      displayValue !== profile.display ||
+      (displayValue === "nickname" &&
+        (nickname !== profile.nickname ||
+          (memberAvatarValue && !profile.memberAvatar)));
 
-      setDialog({
-        confirmText: tAuth("settings.leaderboard.consent.action"),
-        content: (
-          <LeaderboardConsent
-            display={displayValue}
-            maskedName={profile.maskedName}
-            memberAvatar={displayValue === "name" || memberAvatarValue}
-            nickname={nickname}
-          />
-        ),
-        formId: undefined,
-        onConfirm: () => onSave(body),
-        title: tAuth("settings.leaderboard.consent.title"),
-      });
-    },
-  );
+    if (!publishesMore) return save(body);
+
+    setDialog({
+      confirmText: tAuth("settings.leaderboard.consent.action"),
+      content: (
+        <LeaderboardConsent
+          display={displayValue}
+          maskedName={profile.maskedName}
+          memberAvatar={displayValue === "name" || memberAvatarValue}
+          nickname={nickname}
+        />
+      ),
+      formId: undefined,
+      onConfirm: async () => {
+        try {
+          await onSave(body);
+        } catch (error) {
+          setDialog({
+            confirmText: tAuth("settings.saveChanges"),
+            content: (
+              <EditLeaderboardProfile
+                draft={values}
+                onSave={onSave}
+                profile={profile}
+              />
+            ),
+            formId: editLeaderboardProfileFormId,
+            onConfirm: undefined,
+            title: tAuth("settings.leaderboard.edit"),
+          });
+
+          throw error;
+        }
+      },
+      title: tAuth("settings.leaderboard.consent.title"),
+    });
+  });
 
   return (
     <FormBox id={editLeaderboardProfileFormId} onSubmit={onSubmit}>
