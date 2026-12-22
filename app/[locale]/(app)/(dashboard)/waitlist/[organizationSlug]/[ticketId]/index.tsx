@@ -6,7 +6,7 @@ import { useSnackbar } from "notistack";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import useSWR from "swr";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
@@ -170,13 +170,16 @@ const WaitlistTicket = ({
       mutate();
     };
 
-    emitMenuWithAck("joinPublicWaitlist", { organizationId: organization.id })
-      .then(handleUpdate)
-      .catch(handleUpdate);
+    const stopJoining = joinMenuRoom(
+      "joinPublicWaitlist",
+      { organizationId: organization.id },
+      { onError: handleUpdate, onJoined: handleUpdate },
+    );
 
     menuSocket.on("publicWaitlistUpdated", handleUpdate);
 
     return () => {
+      stopJoining();
       menuSocket.off("publicWaitlistUpdated", handleUpdate);
       menuSocket.emit("leavePublicWaitlist", {
         organizationId: organization.id,

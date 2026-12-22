@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR, { type SWRConfiguration } from "swr";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
@@ -136,14 +136,17 @@ export const useSharedCart = (organizationId: string) => {
 
     const handleUpdated = () => void mutate();
 
-    emitMenuWithAck("joinSharedCart", { accessToken, organizationId })
-      .then(handleUpdated)
-      .catch(handleUpdated);
+    const stopJoining = joinMenuRoom(
+      "joinSharedCart",
+      { accessToken, organizationId },
+      { onError: handleUpdated, onJoined: handleUpdated },
+    );
 
     menuSocket.on("menuUpdated", handleUpdated);
     menuSocket.on("sharedCartUpdated", handleUpdated);
 
     return () => {
+      stopJoining();
       menuSocket.off("menuUpdated", handleUpdated);
       menuSocket.off("sharedCartUpdated", handleUpdated);
       menuSocket.emit("leaveSharedCart", { organizationId });
