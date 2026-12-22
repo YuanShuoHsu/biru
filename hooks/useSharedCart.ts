@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR, { type SWRConfiguration } from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
@@ -37,8 +37,86 @@ export const useSharedCartData = (
 export const joinedSharedCartOf = (sharedCart?: SharedCartResponse | null) =>
   sharedCart?.me.status === "active" ? sharedCart : null;
 
+const endedByMe = new Set<string>();
+
+const requestKeyOf = ({ me, outgoingRequest }: SharedCartResponse) =>
+  me.status === "pending" ? me.id : `${me.id}:${outgoingRequest?.requestedAt}`;
+
+// 伺服器在回應之前就會推播，要在送出前標記，才分得出是自己離開還是被移出
+export const endSharedCartByMe = async <T>(
+  sharedCart: SharedCartResponse,
+  path: "me" | "request",
+  send: () => Promise<T>,
+) => {
+  const key = path === "me" ? sharedCart.me.id : requestKeyOf(sharedCart);
+  endedByMe.add(key);
+
+  try {
+    return await send();
+  } catch (error) {
+    endedByMe.delete(key);
+
+    throw error;
+  }
+};
+
+export type SharedCartNotice = "removed" | "requestEnded";
+
+const noticeOfChange = (
+  before: SharedCartResponse,
+  after: SharedCartResponse | null,
+): SharedCartNotice | null => {
+  if (joinedSharedCartOf(before)) {
+    if (!joinedSharedCartOf(after))
+      return endedByMe.has(before.me.id) ? null : "removed";
+    if (
+      after?.me.id !== before.me.id ||
+      !before.outgoingRequest ||
+      after.outgoingRequest
+    )
+      return null;
+  } else if (after) return null;
+
+  return endedByMe.has(requestKeyOf(before)) ? null : "requestEnded";
+};
+
+const useSharedCartNotice = (data: SharedCartResponse | null | undefined) => {
+  const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
+
+  const [tracked, setTracked] = useState<{
+    data: typeof data;
+    notice: SharedCartNotice | null;
+    organizationSlug: string;
+  }>({ data, notice: null, organizationSlug });
+
+  if (tracked.organizationSlug !== organizationSlug)
+    setTracked({ data, notice: null, organizationSlug });
+  else if (tracked.data !== data && data !== undefined) {
+    const isSameParticipant =
+      tracked.data?.me.id === data?.me.id &&
+      tracked.data?.me.status === data?.me.status;
+
+    setTracked({
+      data,
+      notice:
+        (tracked.data && noticeOfChange(tracked.data, data)) ||
+        (isSameParticipant && !data?.outgoingRequest ? tracked.notice : null),
+      organizationSlug,
+    });
+  }
+
+  const dismissNotice = useCallback(
+    () => setTracked((current) => ({ ...current, notice: null })),
+    [],
+  );
+
+  return { dismissNotice, notice: tracked.notice };
+};
+
 export const useSharedCart = (organizationId: string) => {
-  const { data: sharedCart = null, mutate } = useSharedCartData();
+  const { data, mutate } = useSharedCartData();
+  const sharedCart = data ?? null;
+  const { dismissNotice, notice } = useSharedCartNotice(data);
 
   const socketTokenRef = useRef(sharedCart?.socketToken);
 
@@ -102,5 +180,5 @@ export const useSharedCart = (organizationId: string) => {
     };
   }, [mutate, nextExpiry]);
 
-  return { mutate, sharedCart };
+  return { dismissNotice, mutate, notice, sharedCart };
 };
