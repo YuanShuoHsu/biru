@@ -62,9 +62,11 @@ export const useSharedCart = (organizationId: string) => {
       .then(handleUpdated)
       .catch(handleUpdated);
 
+    menuSocket.on("menuUpdated", handleUpdated);
     menuSocket.on("sharedCartUpdated", handleUpdated);
 
     return () => {
+      menuSocket.off("menuUpdated", handleUpdated);
       menuSocket.off("sharedCartUpdated", handleUpdated);
       menuSocket.emit("leaveSharedCart", { organizationId });
     };
