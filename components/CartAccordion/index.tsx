@@ -22,8 +22,7 @@ import { styled } from "@mui/material/styles";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
-import useCartTotals from "@/hooks/useCartTotals";
-import { useFormatMoney } from "@/hooks/useFormatMoney";
+import useCartQuote from "@/hooks/useCartQuote";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
 
@@ -75,7 +74,7 @@ const CartAccordion = ({
   showExpectedPoints = false,
   ...props
 }: CartAccordionProps) => {
-  const { cartCurrency, cartTotalAmount } = useCartTotals();
+  const { formatAmount, isQuoted, subtotal } = useCartQuote();
   const { cartItemsList } = useCartStore((state) => state);
 
   const { mode, organizationSlug } =
@@ -83,8 +82,6 @@ const CartAccordion = ({
 
   const session = useSession();
   const navItem = useRoutes();
-
-  const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
@@ -128,14 +125,15 @@ const CartAccordion = ({
             <StyledStack direction="row">
               {coupon && (
                 <OriginalPriceTypography color="textDisabled" variant="caption">
-                  {formatMoney(cartTotalAmount, cartCurrency)}
+                  {formatAmount(subtotal)}
                 </OriginalPriceTypography>
               )}
-              <AmountTypography color="primary" component="span" variant="h6">
-                {formatMoney(
-                  coupon ? Number(coupon.total) : cartTotalAmount,
-                  cartCurrency,
-                )}
+              <AmountTypography
+                color={isQuoted ? "primary" : "textDisabled"}
+                component="span"
+                variant="h6"
+              >
+                {formatAmount(coupon ? coupon.total : subtotal)}
               </AmountTypography>
             </StyledStack>
             <StyledBox />

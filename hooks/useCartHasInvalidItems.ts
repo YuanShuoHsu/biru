@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { MAX_QUANTITY } from "@/constants/cart";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
+import useCartQuote from "@/hooks/useCartQuote";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
@@ -33,6 +34,7 @@ const useCartHasInvalidItems = (): boolean => {
   const { mode } = useParams<RouteParams<"mode">>();
   const apiMode = API_ORDER_MODE[mode];
 
+  const { getItemPrice } = useCartQuote();
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const { getModifierPurchasedToday, getPurchasedToday } = usePurchasedToday();
 
@@ -75,6 +77,7 @@ const useCartHasInvalidItems = (): boolean => {
     );
 
     return (
+      !!getItemPrice(item)?.unavailable ||
       hasInvalidChoices(menu, item, apiMode) ||
       Math.min(
         perItemCapLeft,

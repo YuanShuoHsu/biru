@@ -307,64 +307,20 @@ export const getAddOnPrice = (addOnItem: OrderMenuAddOnItem): number =>
 export const getGroupsExtraCost = (
   groups: OrderMenuModifierGroup[],
   selections: Record<string, string[]>,
-): number =>
-  groups.reduce((sum, { id, modifiers }) => {
-    const selected = selections[id] || [];
-
-    return (
-      sum +
-      modifiers.reduce(
-        (groupSum, { id, priceAdjustment }) =>
-          selected.includes(id)
-            ? groupSum + Number(priceAdjustment || 0)
-            : groupSum,
-        0,
-      )
-    );
-  }, 0);
-
-const calcCartItemExtraCost = (
-  menu: OrderMenu | null,
-  menuItemId: string,
-  modifiers: Record<string, string[]>,
-  addOns: CartAddOn[],
+  basePrice: number,
 ): number => {
-  const item = findItemById(menu, menuItemId);
-  if (!item) return 0;
-
-  const modifierExtraCost = getGroupsExtraCost(item.modifierGroups, modifiers);
-
-  const addOnMap = new Map(addOns.map((a) => [a.menuItemId, a]));
-  const selectedAddOnItems = getAddOnItems(item).filter(({ id }) =>
-    addOnMap.has(id),
+  const selectedModifiers = groups.flatMap(({ id, modifiers }) =>
+    modifiers.filter((modifier) => selections[id]?.includes(modifier.id)),
   );
+  const adjustment = selectedModifiers.reduce(
+    (sum, { priceAdjustment }) => sum + Number(priceAdjustment || 0),
+    0,
+  );
+  const ownCupDiscount =
+    selectedModifiers.find(({ ownCupDiscount }) => ownCupDiscount)
+      ?.ownCupDiscount ?? 0;
 
-  const addOnExtraCost = selectedAddOnItems.reduce((sum, addOnItem) => {
-    const addOnModifiers = addOnMap.get(addOnItem.id)?.modifiers || {};
-
-    return (
-      sum +
-      getAddOnPrice(addOnItem) +
-      getGroupsExtraCost(addOnItem.modifierGroups, addOnModifiers)
-    );
-  }, 0);
-
-  return modifierExtraCost + addOnExtraCost;
-};
-
-export const calcCartItemAmount = (
-  menu: OrderMenu | null,
-  item: CartItem,
-): number => {
-  const { menuItemId, modifiers, addOns, quantity } = item;
-  const menuItem = findItemById(menu, menuItemId);
-  if (!menuItem) return 0;
-
-  const offer = menuItem.offers[0];
-  const price = getItemPrice(offer);
-  const extraCost = calcCartItemExtraCost(menu, menuItemId, modifiers, addOns);
-
-  return (price + extraCost) * quantity;
+  return adjustment - Math.min(ownCupDiscount, basePrice + adjustment);
 };
 
 const getCartMenuItems = (

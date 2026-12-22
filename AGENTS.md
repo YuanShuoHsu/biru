@@ -130,6 +130,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 | URL／路徑產生            | `utils/href.ts`、`hooks/useHref.ts`                                            |
 | 菜單資料 helper          | `utils/menus.ts`（品項查找、庫存計算）                                         |
 | 金額格式化               | `hooks/useFormatMoney.ts`（唯一的格式化工具，不要另加 util 或直接呼叫 `Intl`） |
+| 購物車金額               | `hooks/useCartQuote.ts`（由後端計價，不要在前台加總）                          |
 | 點餐模式 + 桌號          | `hooks/useOrderModeLabel.ts`（單一合併標籤）                                   |
 | 點餐 QR session          | `utils/orderQrSession.ts`（只在伺服器端，每個 request 快取）                   |
 | Auth 工具                | `utils/auth.ts`                                                                |

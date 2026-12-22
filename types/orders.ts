@@ -10,6 +10,8 @@ export type CreateOrderResponse =
 export type ExpectedPointsDto = components["schemas"]["ExpectedPointsDto"];
 export type ExpectedPointsResponse =
   components["schemas"]["ExpectedPointsResponseDto"];
+export type OrderQuoteDto = components["schemas"]["OrderQuoteDto"];
+export type OrderQuoteResponse = components["schemas"]["OrderQuoteResponseDto"];
 export type OrderReceiptResponse =
   components["schemas"]["OrderReceiptResponseDto"];
 export type ReturnedPayment = components["schemas"]["ReturnedPaymentDto"];

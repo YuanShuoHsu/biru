@@ -40,6 +40,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
+import useCartQuote from "@/hooks/useCartQuote";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useSession } from "@/hooks/useSession";
@@ -177,6 +178,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { menu } = useMenuStore((state) => state);
 
   const hasInvalidItems = useCartHasInvalidItems();
+  const { isQuoted } = useCartQuote();
 
   const { refreshPurchasedToday } = usePurchasedToday();
 
@@ -1012,7 +1014,8 @@ const OrderModeOrganizationSlugCheckout = ({
             (joinedSharedCart
               ? !isSharedCartCheckoutHolder ||
                 !canCheckOutSharedCart(joinedSharedCart)
-              : isCartEmpty || hasInvalidItems) || isCouponUnresolved
+              : isCartEmpty || hasInvalidItems || !isQuoted) ||
+            isCouponUnresolved
           }
           endIcon={<TaskAlt />}
           loading={isSubmitting || isRedirecting}

@@ -4270,6 +4270,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/quote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 計算購物車金額，不建立訂單 */
+    post: operations["OrdersController_quote"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/export.csv": {
     parameters: {
       query?: never;
@@ -14510,6 +14527,31 @@ export interface components {
       /** @description 登入會員下這張單可得的點數，與實際入點同一算法，依每 50 元 1 點與優惠折抵後金額計算 */
       expectedPoints: number;
     };
+    OrderQuoteDto: {
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      items: components["schemas"]["CreateOrderItemDto"][];
+    };
+    OrderItemUnavailableDto: {
+      /** @description 與送單時會回的錯誤代碼相同 */
+      code: components["schemas"]["OrderErrorCode"];
+      /** @description 依請求語系翻譯的原因 */
+      message: string;
+    };
+    OrderItemPriceDto: {
+      /** @description 每份單價，含客製選項、加購與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
+      unitPrice: string | null;
+      /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
+      amount: string | null;
+      /** @description unitPrice 為 null 的原因；能計價時為 null */
+      unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
+    };
+    OrderQuoteResponseDto: {
+      /** @description 順序與請求的 items 相同 */
+      items: components["schemas"]["OrderItemPriceDto"][];
+      /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
+      subtotal: string;
+    };
     /** @enum {string} */
     OrderFilterField:
       | "orderNumber"
@@ -15755,6 +15797,8 @@ export interface components {
       imageUrl: string | null;
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
+      /** @description 選了這個自備杯選項時每杯折的金額，最多折到這杯 0 元；同一杯選了多個自備杯選項也只折一次。不是自備杯選項時為 null */
+      ownCupDiscount: number | null;
       /** @description priceAdjustment 的幣別；來自店家設定 */
       priceCurrency: string;
       availability?: components["schemas"]["ItemAvailability"] | null;
@@ -16010,12 +16054,6 @@ export interface components {
       | "qrCardPdfUnsupportedCharacter"
       | "statusChanged"
       | "tableNumberOutOfRange";
-    SharedCartItemUnavailableDto: {
-      /** @description 與送單時會回的錯誤代碼相同 */
-      code: components["schemas"]["OrderErrorCode"];
-      /** @description 依請求語系翻譯的原因 */
-      message: string;
-    };
     SharedCartItemResponseDto: {
       menuItemId: string;
       quantity: number;
@@ -16035,7 +16073,7 @@ export interface components {
       /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
       amount: string | null;
       /** @description unitPrice 為 null 的原因；能計價時為 null */
-      unavailable: components["schemas"]["SharedCartItemUnavailableDto"] | null;
+      unavailable: components["schemas"]["OrderItemUnavailableDto"] | null;
       id: string;
       participantId: string;
     };
@@ -29522,6 +29560,38 @@ export interface operations {
       };
     };
   };
+  OrdersController_quote: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrderQuoteDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderQuoteResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrdersController_exportOrders: {
     parameters: {
       query?: {
@@ -39978,6 +40048,9 @@ export const createOrderResponseDtoOrderStatusValues: ReadonlyArray<
 ];
 export const expectedPointsDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ExpectedPointsDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const orderQuoteDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OrderQuoteDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const orderFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderFilterField"]

@@ -10,8 +10,8 @@ import NumberSpinner from "@/components/NumberSpinner";
 import { MAX_QUANTITY } from "@/constants/cart";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
+import useCartQuote from "@/hooks/useCartQuote";
 import { useChoiceNames } from "@/hooks/useChoiceNames";
-import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
@@ -36,7 +36,6 @@ import { type CartItem } from "@/stores/cart-store";
 import type { RouteParams } from "@/types/routeParams";
 
 import {
-  calcCartItemAmount,
   findItemById,
   getCartAvailableHours,
   getItemPurchaseLimit,
@@ -130,7 +129,7 @@ interface CartItemRowProps {
 const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const { addOns, menuItemId, quantity } = item;
 
-  const formatMoney = useFormatMoney();
+  const { formatAmount, getItemPrice, isQuoted } = useCartQuote();
 
   const { mode } = useParams<RouteParams<"mode">>();
   const apiMode = API_ORDER_MODE[mode];
@@ -150,8 +149,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const itemName = menuItem?.name || "";
   const offer = menuItem?.offers[0];
   const imageUrl = menuItem?.imageUrl ?? null;
-  const priceCurrency = offer?.priceCurrency || "";
-  const amount = calcCartItemAmount(menu, item);
+  const price = getItemPrice(item);
   const choiceNames = getItemChoiceNames(item);
 
   const {
@@ -211,7 +209,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
             isOutsideAvailableHours(availableHours),
           )
         ? tOrder("menuItem.outsideAvailableHours")
-        : "";
+        : (availableToAdd >= 0 && price?.unavailable?.message) || "";
 
   const formHelperText =
     perItemCapLeft === availableToAdd
@@ -300,8 +298,12 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
           <StyledListItemText primary={itemName} secondary={choiceNames} />
         </InfoStack>
         <ControlsStack compact={compact} direction={compact ? "row" : "column"}>
-          <StyledTypography color="primary" component="span" variant="body2">
-            {formatMoney(amount, priceCurrency)}
+          <StyledTypography
+            color={isQuoted ? "primary" : "textDisabled"}
+            component="span"
+            variant="body2"
+          >
+            {formatAmount(price?.amount)}
           </StyledTypography>
           <StyledNumberSpinner
             {...(quantity <= 1 && {
