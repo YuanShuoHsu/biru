@@ -6,7 +6,7 @@ import { useSnackbar } from "notistack";
 import { useEffect } from "react";
 import { useSWRConfig } from "swr";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
@@ -43,21 +43,25 @@ const MenuSocketInitializer = ({
   useEffect(() => {
     if (!isConnected) return;
 
-    const initMenus = async () => {
-      try {
-        const response = await emitMenuWithAck<OrderMenu | null>("orderMenu", {
-          organizationId,
-          lang: locale,
-        });
+    const joinOrderMenu = () =>
+      joinMenuRoom<OrderMenu | null>(
+        "orderMenu",
+        { organizationId, lang: locale },
+        {
+          onError: (error, retrying) => {
+            if (!retrying)
+              enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          },
+          onJoined: (response) =>
+            setMenu({ menu: response && scopeMenuToMode(response, apiMode) }),
+        },
+      );
 
-        setMenu({ menu: response && scopeMenuToMode(response, apiMode) });
-      } catch (error) {
-        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-      }
-    };
+    let stopJoining = joinOrderMenu();
 
     const handleMenuUpdated = () => {
-      initMenus();
+      stopJoining();
+      stopJoining = joinOrderMenu();
       void mutate(
         (key) =>
           Array.isArray(key) &&
@@ -65,11 +69,10 @@ const MenuSocketInitializer = ({
       );
     };
 
-    initMenus();
-
     menuSocket.on("menuUpdated", handleMenuUpdated);
 
     return () => {
+      stopJoining();
       menuSocket.off("menuUpdated", handleMenuUpdated);
       menuSocket.emit("leaveOrderMenu", { organizationId });
     };
