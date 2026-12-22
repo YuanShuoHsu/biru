@@ -38,7 +38,9 @@ import type { ViewDirection } from "@/types/view";
 import {
   getActivePromo,
   getOfferPurchaseLimit,
+  hasUnsatisfiableComboGroup,
   hasUnsatisfiableModifierGroup,
+  hasVariableComboPrice,
   isStockLeftShown,
 } from "@/utils/menus";
 import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
@@ -159,7 +161,8 @@ const ActionAreaCard = ({
   menuItem,
   priority,
 }: ActionAreaCardProps) => {
-  const { availableModes, description, imageUrl, name, offers } = menuItem;
+  const { availableModes, comboGroups, description, imageUrl, name, offers } =
+    menuItem;
   const offer = offers[0];
   const price = Number(offer.price);
   const priceCurrency = offer.priceCurrency;
@@ -202,7 +205,8 @@ const ActionAreaCard = ({
     stock === 0 ||
     availability === "SoldOut" ||
     availability === "Discontinued" ||
-    hasUnsatisfiableModifierGroup(menuItem.modifierGroups, apiMode);
+    hasUnsatisfiableModifierGroup(menuItem.modifierGroups, apiMode) ||
+    hasUnsatisfiableComboGroup(comboGroups, apiMode, isOutsideAvailableHours);
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,
@@ -222,6 +226,14 @@ const ActionAreaCard = ({
               ? tOrder("menuItem.soldOutToday")
               : tCommon("soldOut")
             : "";
+
+  const getPriceLabel = (value: number) => {
+    const label = `${priceCurrency} ${value + Number(menuItem.minComboSurcharge ?? 0)}`;
+
+    return hasVariableComboPrice(comboGroups)
+      ? tOrder("menuItem.priceFrom", { price: label })
+      : label;
+  };
 
   const handleDialogClick = () => {
     if (isItemOutOfStock) return;
@@ -288,11 +300,11 @@ const ActionAreaCard = ({
               isPromo={!!promoInfo}
               variant={promoInfo ? "caption" : "subtitle2"}
             >
-              {`${priceCurrency} ${price}`}
+              {getPriceLabel(price)}
             </OriginalPriceTypography>
             {promoInfo && (
               <WrapTypography color="error" variant="subtitle2">
-                {`${priceCurrency} ${promoInfo.price}`}
+                {getPriceLabel(promoInfo.price)}
               </WrapTypography>
             )}
             {isDailyLimited && (

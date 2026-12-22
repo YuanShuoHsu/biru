@@ -277,6 +277,7 @@
     "modifiersDeselectedByRules": "조건을 더 이상 충족하지 않아 {names} 선택을 해제했습니다",
     "outsideAvailableHours": "제공 시간 외",
     "preparationTime": "준비 시간 약 {value}분",
+    "priceFrom": "{price}부터",
     "promoUntil": "{date}까지",
     "recommended": "추천",
     "selectAtLeast": "최소 {count}개를 선택해 주세요",

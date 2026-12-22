@@ -8,6 +8,7 @@ import type { Organization } from "@/types/organizations";
 import { getItemKey } from "@/utils/menus";
 
 export interface CartAddOn {
+  comboGroupId?: string | null;
   menuItemId: string;
   modifiers: Record<string, string[]>;
   servingTemperatureLevel: ServingTemperatureLevel | null;
@@ -150,9 +151,8 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
 
                 const usage =
                   (id === menuItemId ? 1 : 0) +
-                  (addOns.some((addOn) => addOn.menuItemId === menuItemId)
-                    ? 1
-                    : 0);
+                  addOns.filter((addOn) => addOn.menuItemId === menuItemId)
+                    .length;
 
                 return sum + usage * quantity;
               },
