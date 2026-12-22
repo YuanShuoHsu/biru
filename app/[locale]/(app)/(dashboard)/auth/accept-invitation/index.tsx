@@ -54,7 +54,7 @@ const AuthAcceptInvitation = ({
     status: ACCEPT_STATUS.VERIFYING,
   });
 
-  const acceptedRef = useRef(false);
+  const acceptedInvitationIdRef = useRef<string>(undefined);
 
   const { items, startCountdown } = useCountdownStore((state) => state);
   const redirectCountdown = items["accept-invitation-redirect"];
@@ -72,7 +72,7 @@ const AuthAcceptInvitation = ({
   const verifyingTitle = tAuth("acceptInvitation.verifying.title");
 
   useEffect(() => {
-    if (acceptedRef.current) return;
+    if (acceptedInvitationIdRef.current === invitationId) return;
 
     const accept = async () => {
       await authClient.organization.acceptInvitation(
@@ -99,7 +99,7 @@ const AuthAcceptInvitation = ({
             setState({ errorMessage: "", status: ACCEPT_STATUS.VERIFYING });
           },
           onSuccess: () => {
-            acceptedRef.current = true;
+            acceptedInvitationIdRef.current = invitationId;
             setState({ errorMessage: "", status: ACCEPT_STATUS.ACCEPTED });
             startCountdown("accept-invitation-redirect", 3, () => {
               router.replace(process.env.NEXT_PUBLIC_ADMIN_URL!);
