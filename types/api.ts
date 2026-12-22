@@ -13058,7 +13058,7 @@ export interface components {
       total: number;
     };
     /** @enum {string} */
-    BaseUnitCode: "GRM" | "MLT" | "H87";
+    BaseUnitCode: "GRM" | "H87";
     CreateIngredientDto: {
       /**
        * @example {
@@ -39707,7 +39707,7 @@ export const allergenValues: ReadonlyArray<
 ];
 export const baseUnitCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["BaseUnitCode"]
-> = ["GRM", "MLT", "H87"];
+> = ["GRM", "H87"];
 export const inventoryTransactionReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["InventoryTransactionReason"]
 > = ["count", "consume", "restore", "batch", "waste", "receive"];
