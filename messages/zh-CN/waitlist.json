@@ -93,6 +93,6 @@
     "store": "门店信息"
   },
   "tableSeat": {
-    "success": "候位号码 {ticketNumbers} 已为您办理入座。"
+    "success": "排队号码 {ticketNumbers} 已为您办理入座。"
   }
 }

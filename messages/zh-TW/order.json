@@ -26,7 +26,6 @@
     "coupon": {
       "available": "可用優惠券",
       "label": "優惠碼",
-      "limitedToItems": "限指定品項",
       "minSubtotal": "滿 {amount} 可用",
       "placeholder": "請輸入您的優惠碼",
       "validUntil": "有效期限至 {date}",
@@ -84,7 +83,8 @@
       "TWQR": "行動支付",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店內平板無法使用",
-        "cashUnavailableForMode": "線上自取不支援現金"
+        "cashUnavailableForMode": "線上自取不支援現金",
+        "cashUnavailableForStore": "門市目前不收現金"
       },
       "WeiXin": "微信支付"
     },
@@ -98,6 +98,11 @@
   },
   "complete": {
     "backToMenu": "繼續點餐",
+    "cashDue": {
+      "amount": "應付金額",
+      "subtitle": "訂單已送出，付款後才會開始製作。下單後 1 小時內未付款，訂單會自動取消。",
+      "title": "請到現金機台付款"
+    },
     "copied": "已複製訂單編號",
     "copyFailed": "無法複製到剪貼簿",
     "embeddedPayment": {
@@ -209,6 +214,14 @@
         "cancelled": "付款完成時訂單已取消。",
         "duplicate": "這張訂單先前已付款成功，這筆是重複付款，訂單不受影響。"
       }
+    },
+    "cancelled": {
+      "title": "訂單已取消",
+      "subtitle": "這張訂單已取消，店家不會製作。如需餐點，請重新下單。"
+    },
+    "refunded": {
+      "title": "訂單已退款",
+      "subtitle": "這張訂單的品項已全部退款，訂單已結束。如需餐點，請重新下單。"
     }
   },
   "label": "點餐",

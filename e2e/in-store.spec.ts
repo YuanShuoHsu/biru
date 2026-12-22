@@ -5,14 +5,18 @@ import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 
 import {
+  API_URL,
   COUNTER_PATH,
   CUSTOMER_STATE,
   DINE_IN_PATH,
   MENU_PATH,
+  OWNER_STATE,
+  STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
   dineInLabel,
   enterDineIn,
+  fillCashCheckout,
   placeCashOrder,
   scanOrderQr,
 } from "./fixtures";
@@ -38,6 +42,11 @@ const reorderFromMyOrders = async (page: Page, orderNo: string) => {
     if (await orderNoText.isVisible()) break;
   }
   await expect(orderNoText).toBeVisible();
+  // 展開動畫中面板會位移，按下與放開落在不同元素上就不會觸發 click
+  // https://mui.com/material-ui/api/collapse/#classes
+  await expect(
+    page.locator(".MuiCollapse-entered").filter({ has: orderNoText }),
+  ).toBeVisible();
 
   const reorder = page.getByRole("button", {
     name: auth.orders.reorderAs.replace("{mode}", order.mode.pickup.label),
@@ -78,6 +87,63 @@ test.describe("as a member", () => {
   });
 });
 
+test("drops the discount when the coupon runs out while placing the order", async ({
+  page,
+}) => {
+  const message = "coupon used up";
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  let usedUp = false;
+  const idempotencyKeys: string[] = [];
+  await page.route("**/coupons/validate", (route) =>
+    route.fulfill(
+      usedUp
+        ? { json: { message }, status: 400 }
+        : {
+            json: {
+              code: "SAVE",
+              discount: "35",
+              subtotal: "135",
+              total: "100",
+            },
+            status: 201,
+          },
+    ),
+  );
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    idempotencyKeys.push(
+      (await route.request().headerValue("idempotency-key")) ?? "",
+    );
+    usedUp = true;
+    if (idempotencyKeys.length === 1) return route.abort();
+    return route.fulfill({ json: { message }, status: 400 });
+  });
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  const { coupon, placeOrder } = order.checkout;
+  const field = page.getByRole("combobox", {
+    name: new RegExp(`^${coupon.label}`),
+  });
+  await field.fill("SAVE");
+  const submit = page.getByRole("button", { name: placeOrder });
+  await Promise.all([
+    page.waitForResponse("**/coupons/validate"),
+    field.press("Tab"),
+  ]);
+  await expect(submit).toBeEnabled();
+
+  await submit.click();
+  await expect.poll(() => idempotencyKeys.length).toBe(1);
+  await expect(submit).toBeEnabled();
+
+  await submit.click();
+  await expect(field).toHaveAccessibleDescription(message);
+  await expect(submit).toBeDisabled();
+  expect(new Set(idempotencyKeys).size).toBe(1);
+});
+
 test("pays cash at a dine-in table as a guest", async ({ page }) => {
   const { search, tableNumber } = await enterDineIn(page, "dineIn");
   await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
@@ -86,4 +152,52 @@ test("pays cash at a dine-in table as a guest", async ({ page }) => {
   await expect(
     page.getByText(dineInLabel(tableNumber), { exact: true }),
   ).toBeVisible();
+});
+
+test("shows on the order page that staff cancelled or refunded the order", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  const owner = await playwright.request.newContext({
+    extraHTTPHeaders: { origin: String(baseURL) },
+    storageState: OWNER_STATE,
+  });
+  const ordersUrl = `${API_URL}/api/organizations/${STORE.slug}/orders`;
+  const moveTo = async (orderId: string, status: string) => {
+    const response = await owner.patch(`${ordersUrl}/transitions/${status}`, {
+      data: { orderIds: [orderId] },
+    });
+    expect(response.ok()).toBe(true);
+  };
+  const placeOrder = async () => {
+    await scanOrderQr(page, "counter");
+    await page.waitForURL(COUNTER_PATH);
+    await addLatteWithOatMilk(page, COUNTER_PATH);
+    await placeCashOrder(page, COUNTER_PATH);
+
+    return new URL(page.url()).searchParams.get("orderId") ?? "";
+  };
+
+  await moveTo(await placeOrder(), "OrderCancelled");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: order.complete.cancelled.title }),
+  ).toBeVisible();
+
+  const refundedId = await placeOrder();
+  await moveTo(refundedId, "OrderProcessing");
+  await expect(
+    page.getByRole("heading", { name: order.complete.success.title }),
+  ).toBeVisible({ timeout: 20_000 });
+  const refund = await owner.post(`${ordersUrl}/${refundedId}/refunds`, {
+    data: { reasonCode: "outOfStock" },
+  });
+  expect(refund.ok()).toBe(true);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: order.complete.refunded.title }),
+  ).toBeVisible();
+
+  await owner.dispose();
 });

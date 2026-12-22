@@ -26,7 +26,6 @@
     "coupon": {
       "available": "利用可能なクーポン",
       "label": "クーポンコード",
-      "limitedToItems": "指定商品限定",
       "minSubtotal": "{amount} 以上で利用可能",
       "placeholder": "あなたのクーポンコードを入力してください",
       "validUntil": "{date} まで有効",
@@ -84,7 +83,8 @@
       "TWQR": "モバイル決済",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内タブレットではご利用いただけません",
-        "cashUnavailableForMode": "オンライン受取ではご利用いただけません"
+        "cashUnavailableForMode": "オンライン受取ではご利用いただけません",
+        "cashUnavailableForStore": "この店舗では現在ご利用いただけません"
       },
       "WeiXin": "WeChat Pay"
     },
@@ -98,6 +98,11 @@
   },
   "complete": {
     "backToMenu": "続けて注文する",
+    "cashDue": {
+      "amount": "お支払い予定金額",
+      "subtitle": "ご注文を受け付けました。お支払い後に調理を開始します。ご注文から1時間以内にお支払いがない場合は、自動的にキャンセルされます。",
+      "title": "現金精算機でお支払いください"
+    },
     "copied": "注文番号をコピーしました",
     "copyFailed": "クリップボードにコピーできませんでした",
     "embeddedPayment": {
@@ -209,6 +214,14 @@
         "cancelled": "お支払い完了時にご注文がすでにキャンセルされていました。",
         "duplicate": "このご注文はすでにお支払い済みで、二重のお支払いでした。ご注文に影響はありません。"
       }
+    },
+    "cancelled": {
+      "title": "ご注文はキャンセルされました",
+      "subtitle": "このご注文はキャンセルされたため、店舗ではお作りしません。ご希望の場合は、改めてご注文ください。"
+    },
+    "refunded": {
+      "title": "ご注文は返金済みです",
+      "subtitle": "このご注文の商品はすべて返金済みとなり、ご注文は終了しました。ご希望の場合は、改めてご注文ください。"
     }
   },
   "label": "注文",
