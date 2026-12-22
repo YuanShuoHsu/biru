@@ -2,12 +2,20 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 
 import { APP_BAR_TOOLBAR_HEIGHT_SM_UP } from "@/constants/appBar";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { Alert, type AlertProps, Button, Snackbar } from "@mui/material";
+import { Close } from "@mui/icons-material";
+import {
+  Alert,
+  type AlertProps,
+  Button,
+  IconButton,
+  Snackbar,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useSharedCartContext } from "@/providers/shared-cart-provider";
@@ -28,12 +36,16 @@ const SharedCartNotice = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+
+  const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
 
-  const requestCount = sharedCart?.requests.length ?? 0;
+  const requestIds = sharedCart?.requests.map(({ id }) => id) ?? [];
+  const hasNewRequest = requestIds.some((id) => !dismissedIds.includes(id));
   const isMenuPage = /^\/order\/[^/]+\/[^/]+$/.test(pathname);
 
-  if (!notice && !(requestCount && isMenuPage)) return null;
+  if (!notice && !(hasNewRequest && isMenuPage)) return null;
 
   // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
@@ -52,21 +64,31 @@ const SharedCartNotice = () => {
       ) : (
         <StyledAlert
           action={
-            <Button
-              color="inherit"
-              href={getHref(
-                `${pathname}/cart`,
-                Object.fromEntries(searchParams),
-              )}
-              size="small"
-            >
-              {tOrder("cart.view")}
-            </Button>
+            <>
+              <Button
+                color="inherit"
+                href={getHref(
+                  `${pathname}/cart`,
+                  Object.fromEntries(searchParams),
+                )}
+                size="small"
+              >
+                {tOrder("cart.view")}
+              </Button>
+              <IconButton
+                aria-label={tDialog("close")}
+                color="inherit"
+                onClick={() => setDismissedIds(requestIds)}
+                size="small"
+              >
+                <Close fontSize="small" />
+              </IconButton>
+            </>
           }
           severity="info"
           variant="filled"
         >
-          {tOrder("sharedCart.requests.pending", { count: requestCount })}
+          {tOrder("sharedCart.requests.pending", { count: requestIds.length })}
         </StyledAlert>
       )}
     </StyledSnackbar>

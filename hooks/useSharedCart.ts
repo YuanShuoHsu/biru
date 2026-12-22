@@ -92,7 +92,9 @@ const useSharedCartNotice = (data: SharedCartResponse | null | undefined) => {
   if (tracked.organizationSlug !== organizationSlug)
     setTracked({ data, notice: null, organizationSlug });
   else if (tracked.data !== data && data !== undefined) {
-    const isSameParticipant = tracked.data?.me.id === data?.me.id;
+    const isSameParticipant =
+      tracked.data?.me.id === data?.me.id &&
+      tracked.data?.me.status === data?.me.status;
 
     setTracked({
       data,

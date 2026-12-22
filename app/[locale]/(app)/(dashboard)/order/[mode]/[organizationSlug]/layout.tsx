@@ -4,8 +4,8 @@ import { SWRConfig } from "swr";
 import MenuSocketInitializer from "./MenuSocketInitializer";
 
 import CartAnchorTemporaryDrawer from "@/components/CartAnchorTemporaryDrawer";
-import SharedCartNotice from "@/components/SharedCartNotice";
 import ErrorAlert from "@/components/ErrorAlert";
+import SharedCartNotice from "@/components/SharedCartNotice";
 
 import { MenuStoreProvider } from "@/providers/menu-store-provider";
 import { SharedCartProvider } from "@/providers/shared-cart-provider";
