@@ -37,7 +37,7 @@ test.describe("signed in", () => {
     await page.getByRole("textbox", { name: auth.email.label }).fill(email);
     await page
       .getByRole("textbox", { name: auth.password.label, exact: true })
-      .fill("password");
+      .fill("password1");
     await clickUntilVisible(
       page.getByRole("button", { name: auth.signIn.label, exact: true }),
       page.getByText(auth.signIn.success.replace("{email}", email)).first(),
