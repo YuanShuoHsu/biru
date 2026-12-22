@@ -4,7 +4,6 @@
     "previous": "上一張"
   },
   "colon": "：",
-  "currency": "NT$",
   "decrease": "減少",
   "delete": "刪除",
   "delimiter": "、",
@@ -16,7 +15,6 @@
     "retry": "重試",
     "title": "載入失敗"
   },
-  "from": "起",
   "imageProcessingFailed": "圖片處理失敗",
   "increase": "增加",
   "loading": "載入中...",

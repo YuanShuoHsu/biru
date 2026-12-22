@@ -4,7 +4,6 @@
     "previous": "前のスライド"
   },
   "colon": "：",
-  "currency": "NT$",
   "decrease": "減らす",
   "delete": "削除",
   "delimiter": "、",
@@ -16,7 +15,6 @@
     "retry": "再試行",
     "title": "読み込みに失敗しました"
   },
-  "from": "〜",
   "imageProcessingFailed": "画像の処理に失敗しました",
   "increase": "増やす",
   "loading": "読み込み中...",

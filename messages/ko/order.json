@@ -19,14 +19,12 @@
     "quantityExceedsStock": "{label} {stock} 개 남음",
     "signInForPoints": "로그인 시 고양이 캔 {points}개 적립",
     "title": "장바구니",
-    "totalQuantity": "총 {quantity} 개",
     "view": "장바구니 보기"
   },
   "checkout": {
     "back": "장바구니로 돌아가기",
     "coupon": {
       "available": "사용 가능한 쿠폰",
-      "discount": "할인",
       "label": "쿠폰 코드",
       "limitedToItems": "지정 상품 전용",
       "minSubtotal": "{amount} 이상 사용 가능",
@@ -353,7 +351,6 @@
       "unavailable": "온라인 픽업 미제공"
     },
     "storeSlug": {
-      "selectTable": "테이블 선택",
       "tableNumber": {
         "allergenFilter": {
           "hint": "선택한 알레르기 유발 성분이 들어 있는 상품과 표시 정보가 없거나 완전하지 않은 상품은 숨겼습니다. 추가하는 옵션에 다른 알레르기 유발 성분이 있을 수 있으니 상품 상세에서 확인하세요.",
@@ -361,7 +358,6 @@
         },
         "frequent": "자주 주문한 메뉴",
         "latest": "신상품",
-        "new": "신상품",
         "search": {
           "noResults": "일치하는 메뉴가 없습니다",
           "placeholder": "귀하의 메뉴명을 입력해 주세요"
@@ -377,7 +373,6 @@
             "label": "완료"
           }
         },
-        "top": "TOP",
         "topSold": "인기 상품"
       }
     }

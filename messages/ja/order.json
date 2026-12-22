@@ -19,14 +19,12 @@
     "quantityExceedsStock": "{label} 残り {stock} 個",
     "signInForPoints": "ログインでねこ缶 {points} 個獲得",
     "title": "カート",
-    "totalQuantity": "合計 {quantity} 点",
     "view": "カートを見る"
   },
   "checkout": {
     "back": "カートに戻る",
     "coupon": {
       "available": "利用可能なクーポン",
-      "discount": "割引",
       "label": "クーポンコード",
       "limitedToItems": "指定商品限定",
       "minSubtotal": "{amount} 以上で利用可能",
@@ -353,7 +351,6 @@
       "unavailable": "オンライン受取は対象外"
     },
     "storeSlug": {
-      "selectTable": "テーブルを選択",
       "tableNumber": {
         "allergenFilter": {
           "hint": "選んだアレルゲンを含む商品と、表示情報がない、または未完成の商品を非表示にしています。追加するオプションに別のアレルゲンが含まれることがあるため、商品の詳細で確認してください。",
@@ -361,7 +358,6 @@
         },
         "frequent": "いつもの注文",
         "latest": "新着商品",
-        "new": "新着",
         "search": {
           "noResults": "該当する商品が見つかりません",
           "placeholder": "あなたのメニュー名を入力してください"
@@ -377,7 +373,6 @@
             "label": "完了"
           }
         },
-        "top": "TOP",
         "topSold": "人気商品"
       }
     }

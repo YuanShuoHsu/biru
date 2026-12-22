@@ -39,8 +39,7 @@
   },
   "footer": {
     "brand": "Biru Coffee",
-    "copyright": "Copyright © {year} {brand}.",
-    "tagline": "Coffee, crafted for your day."
+    "copyright": "Copyright © {year} {brand}."
   },
   "hero": {
     "description": "Online ordering, in-store QR ordering, waitlist and Cat Treats—everything for your Biru Coffee visit in one place.",

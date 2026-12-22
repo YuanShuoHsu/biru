@@ -62,8 +62,7 @@
     "required": "Donation code is required."
   },
   "email": {
-    "invalid": "Email is not valid.",
-    "required": "Email is required."
+    "invalid": "Email is not valid."
   },
   "firstName": {
     "required": "First name is required."

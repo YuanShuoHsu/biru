@@ -39,8 +39,7 @@
   },
   "footer": {
     "brand": "Biru Coffee",
-    "copyright": "Copyright © {year} {brand}.",
-    "tagline": "あなたの一日を彩る、こだわりのコーヒー。"
+    "copyright": "Copyright © {year} {brand}."
   },
   "hero": {
     "description": "オンライン注文、店頭 QR 注文、順番待ち、ねこ缶。Biru Coffee でのひとときを、ひとつのプラットフォームで。",

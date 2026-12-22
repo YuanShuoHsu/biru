@@ -62,8 +62,7 @@
     "required": "寄付コードは必須です。"
   },
   "email": {
-    "invalid": "メールアドレスが無効です。",
-    "required": "メールアドレスは必須です。"
+    "invalid": "メールアドレスが無効です。"
   },
   "firstName": {
     "required": "名は必須です。"
