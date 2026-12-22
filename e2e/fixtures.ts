@@ -11,6 +11,7 @@ export const MENU_PATH = `/zh-TW/order/pickup/${STORE.slug}`;
 
 // global.setup.ts 寫出，給依賴 setup 的測試讀
 export const CUSTOMER_STATE = "playwright/.auth/customer.json";
+export const OWNER_STATE = "playwright/.auth/owner.json";
 export const ORDER_QR_URLS = "playwright/.auth/order-qr.json";
 
 export type OrderQrUrls = Record<"counter" | "dineIn", string>;

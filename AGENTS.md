@@ -71,7 +71,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 ### 路由結構（Routing Structure）
 
-所有頁面都在 `app/[locale]/` 底下。兩層巢狀 route group 包住所有面向使用者的頁面：
+所有頁面都在 `app/[locale]/` 底下。除了店內平板的 `(tablet)`（自己的外殼，沒有 AppBar、側選單與對外連結），兩層巢狀 route group 包住所有面向使用者的頁面：
 
 - `(app)` — 加上 AppBar、TemporaryDrawer 與全域對話框
 - `(dashboard)` — 加上 **parallel routes**（`@breadcrumb`、`@subheader`、`@toolbar`），在 dashboard layout 中以具名 slot 渲染
