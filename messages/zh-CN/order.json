@@ -372,6 +372,7 @@
       "placeholder": "请选择您的门店"
     }
   },
+  "ownCupNotice": "请把自带杯交给柜台，收到杯子才会制作这杯饮品",
   "pickupPaymentNotice": "线上自取仅支持线上付款，不收现金",
   "prepEstimate": {
     "label": "目前出餐约需 {minutes} 分钟"

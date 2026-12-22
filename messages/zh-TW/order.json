@@ -372,6 +372,7 @@
       "placeholder": "請選擇您的門市"
     }
   },
+  "ownCupNotice": "請把自備杯交給櫃檯，收到杯子才會製作這杯飲品",
   "pickupPaymentNotice": "線上自取僅支援線上付款，不收現金",
   "prepEstimate": {
     "label": "目前出餐約需 {minutes} 分鐘"

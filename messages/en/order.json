@@ -372,6 +372,7 @@
       "placeholder": "Please select your store"
     }
   },
+  "ownCupNotice": "Please hand your cup to the counter. We'll make that drink once we have it.",
   "pickupPaymentNotice": "Online pickup orders must be paid online; cash is not accepted.",
   "prepEstimate": {
     "label": "Currently ready in about {minutes} min"
