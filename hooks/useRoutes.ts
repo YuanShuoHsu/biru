@@ -42,6 +42,7 @@ import {
   Security,
   Settings,
   ShoppingCart,
+  SportsEsports,
   Stars,
   Storefront,
 } from "@mui/icons-material";
@@ -172,6 +173,11 @@ const routes: Route[] = [
     icon: EmojiEvents,
     label: "leaderboards.label",
     segment: "leaderboards",
+  },
+  {
+    icon: SportsEsports,
+    label: "game.label",
+    segment: "game",
   },
   {
     children: [

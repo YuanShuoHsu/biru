@@ -14,7 +14,7 @@ export const useNavChildren = (divider: Slot): Record<string, NavItem[]> => {
   const navItem = useRoutes();
 
   const accountChildren = useAccountNavItems(divider);
-  const authChildren = useAuthNavItems();
+  const authChildren = [...useAuthNavItems(), navItem("/game")];
 
   return {
     "/auth": session ? accountChildren : authChildren,

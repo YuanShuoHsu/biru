@@ -3,6 +3,7 @@ import auth from "./en/auth.json";
 import common from "./en/common.json";
 import company from "./en/company.json";
 import dialog from "./en/dialog.json";
+import game from "./en/game.json";
 import home from "./en/home.json";
 import leaderboards from "./en/leaderboards.json";
 import maintenance from "./en/maintenance.json";
@@ -18,6 +19,7 @@ const messages = {
   common,
   company,
   dialog,
+  game,
   home,
   leaderboards,
   maintenance,

@@ -1,0 +1,20 @@
+{
+  "label": "小遊戲",
+  "canvas": "碧露貓跳過咖啡豆與飲品的小遊戲畫面",
+  "score": "分數 {score}",
+  "best": "最高分 {score}",
+  "action": {
+    "idle": "開始",
+    "loading": "準備中",
+    "over": "再玩一次",
+    "paused": "繼續",
+    "running": "跳躍"
+  },
+  "status": {
+    "idle": "按空白鍵或點一下畫面開始",
+    "loading": "遊戲準備中",
+    "over": "撞到了！這次得到 {score} 分",
+    "paused": "已暫停，按空白鍵或點一下畫面繼續",
+    "running": "按空白鍵、上方向鍵或點一下畫面跳躍"
+  }
+}
