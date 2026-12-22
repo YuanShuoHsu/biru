@@ -1,13 +1,24 @@
-// https://developers.ecpay.com.tw/?p=49114
+// https://developers.ecpay.com.tw/?p=2856
 
-import { type Page, expect, test } from "@playwright/test";
+import {
+  type BrowserContext,
+  type Locator,
+  type Page,
+  expect,
+  test,
+} from "@playwright/test";
 
 import dialog from "../../messages/zh-TW/dialog.json";
 import order from "../../messages/zh-TW/order.json";
 
 const STORE_SLUG = process.env.E2E_STAGE_STORE;
 const ECPAY_STAGE_URL = "https://payment-stage.ecpay.com.tw/";
-const TEST_CARD = { cvv: "222", number: "4311952222222222" };
+const TEST_CARD = {
+  cvv: "222",
+  holder: "E2E TEST",
+  number: "4311952222222222",
+  otp: "1234",
+};
 const CUSTOMER = { name: "E2E 自動測試", telephone: "0912345678" };
 const INVOICE_NUMBER = /^[A-Z]{2}\d{8}$/;
 
@@ -35,6 +46,40 @@ const pickupTimeDigits = () => {
   const parts = taipeiParts(Date.now() + 2 * 60 * 60 * 1000);
 
   return `${parts.year}${parts.month}${parts.day}${parts.hour}30`;
+};
+
+// https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation
+// 不用 extraHTTPHeaders：它會把密鑰一起送到綠界與 API
+const passDeploymentProtection = async (
+  context: BrowserContext,
+  baseURL: string,
+) => {
+  const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (!secret) throw new Error("VERCEL_AUTOMATION_BYPASS_SECRET is required");
+
+  const { headers } = await fetch(baseURL, {
+    headers: {
+      "x-vercel-protection-bypass": secret,
+      "x-vercel-set-bypass-cookie": "true",
+    },
+    redirect: "manual",
+  });
+  const { hostname } = new URL(headers.get("location") ?? "", baseURL);
+  if (hostname !== new URL(baseURL).hostname)
+    throw new Error(`Deployment protection redirected to ${hostname}`);
+
+  await context.addCookies(
+    headers.getSetCookie().map((cookie) => {
+      const [pair] = cookie.split(";");
+      const separator = pair.indexOf("=");
+
+      return {
+        name: pair.slice(0, separator),
+        url: baseURL,
+        value: pair.slice(separator + 1),
+      };
+    }),
+  );
 };
 
 // 最便宜、沒有標示剩餘數量的品項先試；有必選客製的品項加不進購物車，就換下一個
@@ -106,14 +151,27 @@ const fillCheckout = async (page: Page) => {
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 };
 
-// 綠界測試環境的信用卡付款頁；欄位 id 以第一次實際執行的 trace 為準
+const fillIfVisible = async (field: Locator, value: string) => {
+  if (await field.isVisible()) await field.fill(value);
+};
+
+// 3D 驗證頁的按鈕是沒有 role 的 <a>，只能用文字找
+const clickText = (page: Page, text: string) =>
+  page
+    .getByText(text, { exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
+
+// 綠界測試環境的付款頁與 3D 驗證頁；欄位以第一次實際執行的截圖與 HTML 為準
 const payWithTestCard = async (page: Page) => {
   const expiry = taipeiParts(Date.now() + 62 * 24 * 60 * 60 * 1000);
 
+  // 付款頁只在逐字輸入時驗證卡號，用 fill 會在送出時被當成沒填
   for (const [index, part] of (
     TEST_CARD.number.match(/\d{4}/g) ?? []
   ).entries())
-    await page.locator(`#CCpart${index + 1}`).fill(part);
+    await page.locator(`#CCpart${index + 1}`).pressSequentially(part);
 
   for (const [selector, value] of [
     ["#creditMM", expiry.month],
@@ -122,22 +180,44 @@ const payWithTestCard = async (page: Page) => {
     const field = page.locator(selector);
     if ((await field.evaluate((element) => element.tagName)) === "SELECT")
       await field.selectOption(value);
-    else await field.fill(value);
+    else await field.pressSequentially(value);
   }
 
-  await page.locator("#CreditBackThree").fill(TEST_CARD.cvv);
-
-  const cellPhone = page.locator("#CellPhoneCheck");
-  if (await cellPhone.isVisible()) await cellPhone.fill(CUSTOMER.telephone);
+  await page.locator("#CreditBackThree").pressSequentially(TEST_CARD.cvv);
+  await fillIfVisible(page.getByLabel("持卡人姓名"), TEST_CARD.holder);
+  await fillIfVisible(page.locator("#CellPhoneCheck"), CUSTOMER.telephone);
 
   await page.locator("#CreditPaySubmit").click();
+  await clickText(page, "確定");
+
+  await clickText(page, "取得OTP服務密碼");
+  await page
+    .locator("input:is([type=text], [type=tel], [type=password])")
+    .filter({ visible: true })
+    .first()
+    .fill(TEST_CARD.otp);
+  await clickText(page, "送出");
 };
 
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus)
+    await testInfo.attach("page.html", {
+      body: await page.content(),
+      contentType: "text/html",
+    });
+});
+
 test("pays a guest pickup order with ECPay's test card and issues the invoice", async ({
+  baseURL,
+  context,
   page,
 }) => {
   if (!STORE_SLUG) throw new Error("E2E_STAGE_STORE is required");
+  if (!baseURL) throw new Error("baseURL is required");
   const menuPath = `/zh-TW/order/pickup/${STORE_SLUG}`;
+
+  await test.step("passes the deployment protection", () =>
+    passDeploymentProtection(context, baseURL));
 
   await test.step("adds an item and fills the checkout", async () => {
     await addCheapestItem(page, menuPath);
