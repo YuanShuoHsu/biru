@@ -131,15 +131,15 @@ test("applies only the coupon code the customer picks or types", async ({
   await expect(coupon).toHaveValue("");
 
   await coupon.fill("SAVE");
-  const [request] = await Promise.all([
-    page.waitForRequest("**/coupons/validate"),
+  const [validated] = await Promise.all([
+    page.waitForResponse("**/coupons/validate"),
     coupon.press("Enter"),
   ]);
-  expect(request.postDataJSON()).toMatchObject({ code: "SAVE" });
+  expect(validated.request().postDataJSON()).toMatchObject({ code: "SAVE" });
   await expect(coupon).toHaveValue("SAVE");
   await expect(
-    page.locator("form").getByTestId("CheckCircleIcon"),
-  ).toBeVisible();
+    page.getByRole("button", { name: order.checkout.placeOrder }),
+  ).toBeEnabled();
   await coupon.press("Enter");
   await coupon.press("Enter");
   await expect(
