@@ -9704,6 +9704,7 @@ export interface components {
     UserFilterField:
       | "name"
       | "email"
+      | "phoneNumber"
       | "role"
       | "banned"
       | "emailSubscribed"
@@ -9729,6 +9730,7 @@ export interface components {
     UserSortField:
       | "name"
       | "email"
+      | "phoneNumber"
       | "role"
       | "banned"
       | "emailSubscribed"
@@ -9796,6 +9798,11 @@ export interface components {
        * @example Coffee
        */
       firstName: string;
+      /**
+       * @description 電話（E.164），會員自行填寫、未經驗證
+       * @example +886912345678
+       */
+      phoneNumber: string | null;
       /**
        * @description 頭像網址
        * @example /api/users/123e4567-e89b-12d3-a456-426614174000/image/0123456789abcdef.webp
@@ -38757,7 +38764,15 @@ export const auditActionValues: ReadonlyArray<
 ];
 export const userFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserFilterField"]
-> = ["name", "email", "role", "banned", "emailSubscribed", "createdAt"];
+> = [
+  "name",
+  "email",
+  "phoneNumber",
+  "role",
+  "banned",
+  "emailSubscribed",
+  "createdAt",
+];
 export const userFilterOperatorValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserFilterOperator"]
 > = [
@@ -38779,7 +38794,15 @@ export const userFilterOperatorValues: ReadonlyArray<
 ];
 export const userSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserSortField"]
-> = ["name", "email", "role", "banned", "emailSubscribed", "createdAt"];
+> = [
+  "name",
+  "email",
+  "phoneNumber",
+  "role",
+  "banned",
+  "emailSubscribed",
+  "createdAt",
+];
 export const userRoleValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserRole"]
 > = ["admin", "user"];
