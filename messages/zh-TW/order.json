@@ -84,7 +84,8 @@
       "TWQR": "行動支付",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店內平板無法使用",
-        "cashUnavailableForMode": "線上自取不支援現金"
+        "cashUnavailableForMode": "線上自取不支援現金",
+        "cashUnavailableForStore": "門市目前不收現金"
       },
       "WeiXin": "微信支付"
     },
