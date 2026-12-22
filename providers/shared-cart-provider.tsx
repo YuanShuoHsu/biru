@@ -22,11 +22,12 @@ export const SharedCartProvider = ({
   children,
   organizationId,
 }: SharedCartProviderProps) => {
-  const { mutate, sharedCart } = useSharedCart(organizationId);
+  const { dismissNotice, mutate, notice, sharedCart } =
+    useSharedCart(organizationId);
   const carryOverFailed = useSharedCartCarryOver(sharedCart);
   const value = useMemo(
-    () => ({ carryOverFailed, mutate, sharedCart }),
-    [carryOverFailed, mutate, sharedCart],
+    () => ({ carryOverFailed, dismissNotice, mutate, notice, sharedCart }),
+    [carryOverFailed, dismissNotice, mutate, notice, sharedCart],
   );
 
   return (

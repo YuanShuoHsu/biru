@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR, { type SWRConfiguration } from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
@@ -37,8 +37,49 @@ export const useSharedCartData = (
 export const joinedSharedCartOf = (sharedCart?: SharedCartResponse | null) =>
   sharedCart?.me.status === "active" ? sharedCart : null;
 
+export type SharedCartNotice = "removed" | "requestEnded";
+
+const noticeOfChange = (
+  before: SharedCartResponse,
+  after: SharedCartResponse | null,
+): SharedCartNotice | null => {
+  if (!after) return joinedSharedCartOf(before) ? "removed" : "requestEnded";
+
+  return after.me.id === before.me.id &&
+    before.outgoingRequest &&
+    !after.outgoingRequest
+    ? "requestEnded"
+    : null;
+};
+
+const useSharedCartNotice = (data: SharedCartResponse | null | undefined) => {
+  const [tracked, setTracked] = useState<{
+    data: typeof data;
+    notice: SharedCartNotice | null;
+  }>({ data, notice: null });
+
+  if (tracked.data !== data)
+    setTracked({
+      data,
+      notice:
+        tracked.data && data !== undefined
+          ? (noticeOfChange(tracked.data, data) ??
+            (data?.me.id === tracked.data.me.id ? tracked.notice : null))
+          : null,
+    });
+
+  const dismissNotice = useCallback(
+    () => setTracked((current) => ({ ...current, notice: null })),
+    [],
+  );
+
+  return { dismissNotice, notice: tracked.notice };
+};
+
 export const useSharedCart = (organizationId: string) => {
-  const { data: sharedCart = null, mutate } = useSharedCartData();
+  const { data, mutate } = useSharedCartData();
+  const sharedCart = data ?? null;
+  const { dismissNotice, notice } = useSharedCartNotice(data);
 
   const socketTokenRef = useRef(sharedCart?.socketToken);
 
@@ -100,5 +141,5 @@ export const useSharedCart = (organizationId: string) => {
     };
   }, [mutate, nextExpiry]);
 
-  return { mutate, sharedCart };
+  return { dismissNotice, mutate, notice, sharedCart };
 };

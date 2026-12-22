@@ -27,7 +27,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 }));
 
 const SharedCartActions = () => {
-  const { sharedCart } = useSharedCartContext();
+  const { dismissNotice, notice, sharedCart } = useSharedCartContext();
 
   const { setDialog } = useDialogStore((state) => state);
 
@@ -61,26 +61,39 @@ const SharedCartActions = () => {
       getHref(window.location.pathname, Object.fromEntries(params)),
     );
 
-    if (!loadedSharedCart) openSharedCartDialog("join", { code: linkedCode });
+    if (
+      !loadedSharedCart ||
+      (loadedSharedCart.code && loadedSharedCart.code !== linkedCode)
+    )
+      openSharedCartDialog("join", { code: linkedCode });
   }, [linkedCode, loadedSharedCart, openSharedCartDialog]);
+
+  const noticeAlert = notice && (
+    <Alert onClose={dismissNotice} severity="warning">
+      {tOrder(`sharedCart.notice.${notice}`)}
+    </Alert>
+  );
 
   if (!sharedCart) {
     return (
-      <StyledStack direction="row">
-        <Button
-          onClick={() => openSharedCartDialog("create")}
-          startIcon={<Groups />}
-          variant="outlined"
-        >
-          {tOrder("sharedCart.create.title")}
-        </Button>
-        <Button
-          onClick={() => openSharedCartDialog("join")}
-          startIcon={<GroupAdd />}
-          variant="outlined"
-        >
-          {tOrder("sharedCart.join.title")}
-        </Button>
+      <StyledStack>
+        {noticeAlert}
+        <StyledStack direction="row">
+          <Button
+            onClick={() => openSharedCartDialog("create")}
+            startIcon={<Groups />}
+            variant="outlined"
+          >
+            {tOrder("sharedCart.create.title")}
+          </Button>
+          <Button
+            onClick={() => openSharedCartDialog("join")}
+            startIcon={<GroupAdd />}
+            variant="outlined"
+          >
+            {tOrder("sharedCart.join.title")}
+          </Button>
+        </StyledStack>
       </StyledStack>
     );
   }
@@ -92,7 +105,10 @@ const SharedCartActions = () => {
       color="inherit"
       loading={isCancelPending}
       onClick={() =>
-        startCancelTransition(() => runAction("DELETE", "request"))
+        startCancelTransition(async () => {
+          await runAction("DELETE", "request");
+          dismissNotice();
+        })
       }
       size="small"
     >
@@ -102,6 +118,7 @@ const SharedCartActions = () => {
 
   return (
     <StyledStack>
+      {noticeAlert}
       {(isPending || sharedCart.outgoingRequest) && (
         <Alert action={cancelRequestButton} severity="info">
           {tOrder(
@@ -144,7 +161,10 @@ const SharedCartActions = () => {
             onClick={() =>
               setDialog({
                 contentText: tOrder("sharedCart.leave.confirm"),
-                onConfirm: () => sendAction("DELETE", "me"),
+                onConfirm: async () => {
+                  await sendAction("DELETE", "me");
+                  dismissNotice();
+                },
                 open: true,
                 title: tOrder("sharedCart.leave.title"),
               })

@@ -435,6 +435,10 @@
       "label": "昵称",
       "memberHint": "未填写时使用会员名字"
     },
+    "notice": {
+      "removed": "你已不在这张共享点餐，接下来加入的品项会放进自己的购物车",
+      "requestEnded": "加入共享点餐的请求未被允许，或已超时"
+    },
     "outgoingRequest": "已发送另一张共享点餐的加入请求，对方允许后会离开当前这张",
     "participants": {
       "empty": "尚未点餐",
@@ -449,6 +453,7 @@
     },
     "requests": {
       "approve": "允许",
+      "pending": "{count} 人想加入这张共享点餐",
       "reject": "拒绝",
       "title": "加入请求"
     },
