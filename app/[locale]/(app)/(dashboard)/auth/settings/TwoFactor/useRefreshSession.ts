@@ -15,7 +15,7 @@ const useRefreshSession = () => {
 
   return async () => {
     const result = await authClient.getSession().catch(() => null);
-    if (result) setSession(result.data);
+    if (result && !result.error) setSession(result.data);
 
     await Promise.all([mutate(isSessionsKey), mutate(deviceSessionsKey)]);
   };

@@ -65,7 +65,8 @@ const OtherAccountItem = ({ token, user }: OtherAccountItemProps) => {
           onRequest: () => setIsLoading(true),
           onSuccess: async () => {
             const result = await authClient.getSession().catch(() => null);
-            if (result) setSession(result.data);
+            const refreshed = !!result && !result.error;
+            if (refreshed) setSession(result.data);
             else router.refresh();
 
             await mutate(deviceSessionsKey);
