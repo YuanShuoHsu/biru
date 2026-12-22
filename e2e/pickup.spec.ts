@@ -140,6 +140,8 @@ test("applies only the coupon code the customer picks or types", async ({
   await expect(
     page.locator("form").getByTestId("CheckCircleIcon"),
   ).toBeVisible();
+  await coupon.press("Enter");
+  await coupon.press("Enter");
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
   ).toHaveAttribute("aria-invalid", "false");
