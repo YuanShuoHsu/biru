@@ -1,6 +1,9 @@
+import dayjs from "dayjs";
 import { type CountryCode, isValidPhoneNumber } from "libphonenumber-js";
 import { useTranslations } from "next-intl";
 import * as z from "zod";
+
+const MIN_BIRTH_DATE = "1900-01-01";
 
 export const useProfileFormSchema = () => {
   const tValidation = useTranslations("validation");
@@ -17,7 +20,19 @@ export const useProfileFormSchema = () => {
         .trim()
         .max(160, { error: tValidation("bio.maxLength") })
         .optional(),
-      birthDate: z.string(),
+      birthDate: z.string().superRefine((value, ctx) => {
+        if (!value) return;
+
+        const addIssue = (error: "invalid" | "maxDate" | "minDate") =>
+          ctx.addIssue({
+            code: "custom",
+            message: tValidation(`birthDate.${error}`),
+          });
+
+        if (!dayjs(value).isValid()) return addIssue("invalid");
+        if (value < MIN_BIRTH_DATE) return addIssue("minDate");
+        if (value > dayjs().format("YYYY-MM-DD")) addIssue("maxDate");
+      }),
       countryCode: z
         .string()
         .min(1, { error: tValidation("countryCode.notSelected") }),
