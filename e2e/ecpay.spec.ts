@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import {
   type APIRequestContext,
   type Page,
-  type Response,
   expect,
   test,
 } from "@playwright/test";
@@ -261,14 +260,20 @@ test("pays in the embedded ECPay form and opens the 3D verification page", async
   await expect(page.getByText("token-1 zh-TW")).toBeVisible();
   await expect(page).not.toHaveURL(/[?&]pay=/);
 
-  const isOrderResponse = (response: Response) =>
-    response.request().method() === "GET" &&
-    /\/orders\/[^/?]+(\?|$)/.test(response.url());
-  await Promise.all([page.waitForResponse(isOrderResponse), page.reload()]);
-  await page
-    .getByRole("button", { name: order.complete.pending.retry })
-    .click();
-  await expect(page.getByText("token-2 zh-TW")).toBeVisible();
+  // 重新整理後伺服器端給的仍是未模擬的 aio，瀏覽器重抓訂單後才會是 embedded
+  await page.route(`${API_URL}/api/ecpay`, (route) =>
+    route.fulfill({ json: { message: "not embedded yet" }, status: 503 }),
+  );
+  await page.reload();
+  const retry = page.getByRole("button", {
+    name: order.complete.pending.retry,
+  });
+  await expect(async () => {
+    if (await retry.isVisible()) await retry.click();
+    await expect(page.getByText("token-2 zh-TW")).toBeVisible({
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 20_000 });
   expect(attempts.count).toBe(2);
 
   const [paymentRequest] = await Promise.all([
