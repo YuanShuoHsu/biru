@@ -28,6 +28,7 @@
       "available": "利用可能なクーポン",
       "discount": "割引",
       "label": "クーポンコード",
+      "limitedToItems": "指定商品限定",
       "minSubtotal": "{amount} 以上で利用可能",
       "placeholder": "あなたのクーポンコードを入力してください",
       "validUntil": "{date} まで有効",

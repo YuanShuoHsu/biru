@@ -36,8 +36,6 @@ import {
 } from "@mui/material";
 import { darken, lighten, styled } from "@mui/material/styles";
 
-import { useCartStore } from "@/providers/cart-store-provider";
-
 import type { AvailableCoupon } from "@/types/coupons";
 
 import { couponValidUntil } from "@/utils/couponValidity";
@@ -114,6 +112,7 @@ interface CouponAutocompleteProps
 }
 
 const CouponAutocomplete = ({
+  disabled,
   loading,
   name,
   onBlur,
@@ -128,8 +127,6 @@ const CouponAutocomplete = ({
   const hint = useRef("");
 
   const inputValue = couponCode || code;
-
-  const { cartItemsList } = useCartStore((state) => state);
 
   const { cartCurrency } = useCartTotals();
 
@@ -162,7 +159,7 @@ const CouponAutocomplete = ({
         autoHighlight
         autoSelect
         disablePortal
-        disabled={!cartItemsList.length}
+        disabled={disabled}
         filterOptions={(options, params) => {
           if (params.inputValue === couponCode) return options;
 
@@ -257,7 +254,7 @@ const CouponAutocomplete = ({
                       {loading ? (
                         <CircularProgress size={20} />
                       ) : (
-                        !!cartItemsList.length &&
+                        !disabled &&
                         !textFieldProps.error &&
                         couponCode && (
                           <StyledStack direction="row">
@@ -320,6 +317,8 @@ const CouponAutocomplete = ({
                   </Typography>
                 }
                 secondary={[
+                  option.scope === "item" &&
+                    tOrder("checkout.coupon.limitedToItems"),
                   Number(minSubtotal) > 0 &&
                     tOrder("checkout.coupon.minSubtotal", {
                       amount: formatMoney(Number(minSubtotal), cartCurrency),
