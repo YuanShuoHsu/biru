@@ -16,6 +16,7 @@ import {
   clickUntilVisible,
   dineInLabel,
   enterDineIn,
+  fillCashCheckout,
   placeCashOrder,
   scanOrderQr,
 } from "./fixtures";
@@ -84,6 +85,63 @@ test.describe("as a member", () => {
         .getByText("Oat milk"),
     ).toBeVisible();
   });
+});
+
+test("drops the discount when the coupon runs out while placing the order", async ({
+  page,
+}) => {
+  const message = "coupon used up";
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  let usedUp = false;
+  const idempotencyKeys: string[] = [];
+  await page.route("**/coupons/validate", (route) =>
+    route.fulfill(
+      usedUp
+        ? { json: { message }, status: 400 }
+        : {
+            json: {
+              code: "SAVE",
+              discount: "35",
+              subtotal: "135",
+              total: "100",
+            },
+            status: 201,
+          },
+    ),
+  );
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    idempotencyKeys.push(
+      (await route.request().headerValue("idempotency-key")) ?? "",
+    );
+    usedUp = true;
+    if (idempotencyKeys.length === 1) return route.abort();
+    return route.fulfill({ json: { message }, status: 400 });
+  });
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  const { coupon, placeOrder } = order.checkout;
+  const field = page.getByRole("combobox", {
+    name: new RegExp(`^${coupon.label}`),
+  });
+  await field.fill("SAVE");
+  const submit = page.getByRole("button", { name: placeOrder });
+  await Promise.all([
+    page.waitForResponse("**/coupons/validate"),
+    field.press("Tab"),
+  ]);
+  await expect(submit).toBeEnabled();
+
+  await submit.click();
+  await expect.poll(() => idempotencyKeys.length).toBe(1);
+  await expect(submit).toBeEnabled();
+
+  await submit.click();
+  await expect(field).toHaveAccessibleDescription(message);
+  await expect(submit).toBeDisabled();
+  expect(new Set(idempotencyKeys).size).toBe(1);
 });
 
 test("pays cash at a dine-in table as a guest", async ({ page }) => {
