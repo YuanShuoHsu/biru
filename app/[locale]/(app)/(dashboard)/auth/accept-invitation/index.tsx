@@ -11,6 +11,7 @@ import StatusFormCard, {
 import { query } from "@/constants/query";
 
 import { useHref } from "@/hooks/useHref";
+import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
 
@@ -45,6 +46,7 @@ const AuthAcceptInvitation = ({
   invitationId,
 }: AuthAcceptInvitationProps) => {
   const [state, setState] = useState<{
+    errorCode?: string;
     errorMessage: string;
     status: AcceptStatus;
   }>({
@@ -56,6 +58,11 @@ const AuthAcceptInvitation = ({
   const redirectCountdown = items["accept-invitation-redirect"];
 
   const currentHref = useHref();
+  const signInHref = getHref("/auth/sign-in", {
+    [query.redirectTo]: currentHref,
+  });
+
+  const userId = useSession()?.user.id;
 
   const router = useRouter();
 
@@ -73,14 +80,13 @@ const AuthAcceptInvitation = ({
                 variant: "error",
               });
 
-              router.replace(
-                getHref("/auth/sign-in", { [query.redirectTo]: currentHref }),
-              );
+              router.replace(signInHref);
 
               return;
             }
 
             setState({
+              errorCode: code,
               errorMessage: message,
               status: ACCEPT_STATUS.FAILED,
             });
@@ -96,7 +102,10 @@ const AuthAcceptInvitation = ({
     };
 
     accept();
-  }, [currentHref, invitationId, router, startCountdown]);
+  }, [invitationId, router, signInHref, startCountdown, userId]);
+
+  const isWrongAccount =
+    state.errorCode === "YOU_ARE_NOT_THE_RECIPIENT_OF_THE_INVITATION";
 
   const configs: Record<AcceptStatus, StatusFormCardConfig> = {
     [ACCEPT_STATUS.ACCEPTED]: {
@@ -121,14 +130,26 @@ const AuthAcceptInvitation = ({
     },
     [ACCEPT_STATUS.FAILED]: {
       actions: (
-        <Button
-          fullWidth
-          size="large"
-          variant="contained"
-          onClick={() => router.replace("/")}
-        >
-          {tAuth("acceptInvitation.failed.actions")}
-        </Button>
+        <>
+          {isWrongAccount && (
+            <Button
+              fullWidth
+              size="large"
+              variant="contained"
+              onClick={() => router.push(signInHref)}
+            >
+              {tAuth("acceptInvitation.failed.signIn")}
+            </Button>
+          )}
+          <Button
+            fullWidth
+            size="large"
+            variant={isWrongAccount ? "text" : "contained"}
+            onClick={() => router.replace("/")}
+          >
+            {tAuth("acceptInvitation.failed.actions")}
+          </Button>
+        </>
       ),
       color: "error",
       icon: ReportGmailerrorred,
