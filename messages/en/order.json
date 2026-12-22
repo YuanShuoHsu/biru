@@ -84,7 +84,7 @@
       "Jkopay": "JKO Pay",
       "TWQR": "Mobile Payment",
       "unavailableReason": {
-        "cardUnavailableOnTablet": "On the store tablet, scan with your phone or pay cash",
+        "cardUnavailableOnTablet": "Not available on the store tablet",
         "cashUnavailableForMode": "Not available for online pickup"
       },
       "WeiXin": "WeChat Pay"

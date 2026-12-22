@@ -84,7 +84,7 @@
       "Jkopay": "街口Pay",
       "TWQR": "モバイル決済",
       "unavailableReason": {
-        "cardUnavailableOnTablet": "店内タブレットではスマホ決済か現金をご利用ください",
+        "cardUnavailableOnTablet": "店内タブレットではご利用いただけません",
         "cashUnavailableForMode": "オンライン受取ではご利用いただけません"
       },
       "WeiXin": "WeChat Pay"
