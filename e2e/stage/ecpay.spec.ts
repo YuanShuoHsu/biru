@@ -148,6 +148,7 @@ const fillCheckout = async (page: Page) => {
     .getByRole("combobox", { name: checkout.invoice.carrierType.label })
     .click();
   await page.getByRole("option", { name: checkout.invoice.none }).click();
+  await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 };
 
