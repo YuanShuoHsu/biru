@@ -157,7 +157,6 @@ const CouponAutocomplete = ({
   return (
     <>
       <StyledAutocomplete
-        autoHighlight
         autoSelect
         disablePortal
         disabled={disabled}
@@ -204,6 +203,9 @@ const CouponAutocomplete = ({
           }
         }}
         onKeyDown={(event) => {
+          // 代碼已套用時再按 Enter，瀏覽器會直接送出結帳表單
+          if (event.key === "Enter") event.preventDefault();
+
           if (event.key === "Tab" && hint.current) {
             event.preventDefault();
 
