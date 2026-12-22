@@ -445,7 +445,8 @@ const OrderModeOrganizationSlugCheckout = ({
     { onError: () => {}, shouldRetryOnError: false },
   );
 
-  const isCouponUnresolved = !!couponCode && (!coupon || !!couponError);
+  const appliedCoupon = (!couponError && coupon) || null;
+  const isCouponUnresolved = !!couponCode && !appliedCoupon;
 
   const cashUnavailableReason = isPickup
     ? tOrder("checkout.payment.pickupUnavailable")
@@ -530,7 +531,7 @@ const OrderModeOrganizationSlugCheckout = ({
               ).number
             : undefined,
         },
-        discountCode: coupon?.code,
+        discountCode: appliedCoupon?.code,
         invoice: {
           carrierType: carrier && carrier !== "none" ? carrier : undefined,
           carrierNum:
@@ -605,13 +606,13 @@ const OrderModeOrganizationSlugCheckout = ({
                 </Alert>
               )}
             <SharedCartList
-              coupon={coupon || null}
+              coupon={appliedCoupon}
               sharedCart={joinedSharedCart}
             />
           </StyledCardContent>
         ) : (
           <CartAccordion
-            coupon={coupon || null}
+            coupon={appliedCoupon}
             couponUnresolved={isCouponUnresolved}
             defaultExpanded={false}
             showExpectedPoints
@@ -636,6 +637,7 @@ const OrderModeOrganizationSlugCheckout = ({
             {...register("customer.remark")}
           />
           <CouponAutocomplete
+            disabled={!orderItems.length}
             error={!!couponError}
             helperText={couponError && getErrorMessage(couponError)}
             label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
