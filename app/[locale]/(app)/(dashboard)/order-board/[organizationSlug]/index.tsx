@@ -34,6 +34,8 @@ import { orderBoardStatusValues } from "@/types/api";
 import type { OrderBoardItem } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
+import { coalesce } from "@/utils/coalesce";
+
 const POLL_INTERVAL_MS = 15_000;
 
 const StyledContainerGrid = styled(Grid)(({ theme }) => ({
@@ -146,14 +148,13 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
       .then((joined) => mutate(joined, false))
       .catch(() => mutate());
 
-    const handleUpdate = () => {
-      mutate();
-    };
+    const coalescedUpdate = coalesce(() => void mutate());
 
-    menuSocket.on("orderBoardUpdated", handleUpdate);
+    menuSocket.on("orderBoardUpdated", coalescedUpdate.run);
 
     return () => {
-      menuSocket.off("orderBoardUpdated", handleUpdate);
+      menuSocket.off("orderBoardUpdated", coalescedUpdate.run);
+      coalescedUpdate.cancel();
       menuSocket.emit("leavePublicOrdersBoard", {
         organizationId: organization.id,
       });
