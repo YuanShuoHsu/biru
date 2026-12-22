@@ -135,6 +135,8 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                                 "enumeration",
                               ),
                             }),
+                          coupon.scope === "item" &&
+                            tAuth("coupons.limitedToItems"),
                           "source" in item &&
                             tAuth(`coupons.source.${item.source}`),
                           Number(coupon.minSubtotal) > 0 &&
