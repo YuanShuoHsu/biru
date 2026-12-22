@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import { useParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useEffect } from "react";
+import { useSWRConfig } from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
@@ -27,8 +28,11 @@ const MenuSocketInitializer = ({
   organizationId,
 }: MenuSocketInitializerProps) => {
   const locale = useLocale();
-  const { mode } = useParams<RouteParams<"mode">>();
+  const { mode, organizationSlug } =
+    useParams<RouteParams<"mode" | "organizationSlug">>();
   const apiMode = API_ORDER_MODE[mode];
+
+  const { mutate } = useSWRConfig();
 
   const { setMenu } = useMenuStore((state) => state);
 
@@ -52,15 +56,33 @@ const MenuSocketInitializer = ({
       }
     };
 
+    const handleMenuUpdated = () => {
+      initMenus();
+      void mutate(
+        (key) =>
+          Array.isArray(key) &&
+          key[0] === `/api/organizations/${organizationSlug}/coupons/validate`,
+      );
+    };
+
     initMenus();
 
-    menuSocket.on("menuUpdated", initMenus);
+    menuSocket.on("menuUpdated", handleMenuUpdated);
 
     return () => {
-      menuSocket.off("menuUpdated", initMenus);
+      menuSocket.off("menuUpdated", handleMenuUpdated);
       menuSocket.emit("leaveOrderMenu", { organizationId });
     };
-  }, [apiMode, enqueueSnackbar, isConnected, locale, organizationId, setMenu]);
+  }, [
+    apiMode,
+    enqueueSnackbar,
+    isConnected,
+    locale,
+    mutate,
+    organizationId,
+    organizationSlug,
+    setMenu,
+  ]);
 
   return null;
 };
