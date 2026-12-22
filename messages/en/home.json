@@ -29,7 +29,7 @@
         "question": "Can I cancel my order or get a refund?"
       },
       "waitlist": {
-        "answer": "Scan the waitlist QR code at the store and enter your party size to take a number. Leave an email to be notified when it's your turn, or check the progress on the calling board anytime.",
+        "answer": "Scan the waitlist QR code at the store and enter your name, phone number and party size to take a number. Allow browser notifications or leave an email to be notified when it's your turn, or check the progress on the calling board anytime.",
         "question": "How do I join the waitlist when the store is full?"
       }
     },
@@ -73,7 +73,7 @@
         "title": "In-store QR ordering"
       },
       "waitlist": {
-        "description": "When the store is full, scan to take a number. We'll email you when it's your turn, and you can follow the calling board.",
+        "description": "When the store is full, scan to take a number. We'll send you a browser notification or an email when it's your turn, and you can follow the calling board.",
         "title": "Waitlist"
       }
     },
