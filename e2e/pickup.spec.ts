@@ -94,6 +94,51 @@ test("doesn't take the order while the cart can't be priced", async ({
   ).toBeDisabled();
 });
 
+test("applies only the coupon code the customer picks or types", async ({
+  page,
+}) => {
+  await addLatteWithOatMilk(page);
+  await page.route("**/coupons/available", (route) =>
+    route.fulfill({
+      json: [
+        {
+          code: "SAVE10",
+          discountCurrency: "TWD",
+          discountType: "fixed",
+          discountValue: "10",
+          expiresAt: null,
+          id: "save10",
+          isActive: true,
+          scope: "order",
+          userCouponId: null,
+        },
+      ],
+    }),
+  );
+  await page.route("**/coupons/validate", (route) =>
+    route.fulfill({
+      json: { code: "SAVE", discount: "5", subtotal: "135", total: "130" },
+      status: 201,
+    }),
+  );
+  await page.goto(`${MENU_PATH}/checkout`);
+
+  const { label } = order.checkout.coupon;
+  const coupon = page.getByRole("combobox", { name: new RegExp(`^${label}`) });
+  await clickUntilVisible(coupon, page.getByRole("option", { name: "SAVE10" }));
+  await page.getByRole("heading", { name: order.checkout.title }).click();
+  await expect(page.getByRole("option")).toBeHidden();
+  await expect(coupon).toHaveValue("");
+
+  await coupon.fill("SAVE");
+  const [request] = await Promise.all([
+    page.waitForRequest("**/coupons/validate"),
+    coupon.press("Enter"),
+  ]);
+  expect(request.postDataJSON()).toMatchObject({ code: "SAVE" });
+  await expect(coupon).toHaveValue("SAVE");
+});
+
 test("offers to remove an item the store just took off the menu", async ({
   page,
 }) => {
