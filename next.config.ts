@@ -60,10 +60,6 @@ const nextConfig: NextConfig = {
         source: "/api/organizations/:organizationSlug/waitlist/qr",
         destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/organizations/:organizationSlug/waitlist/qr`,
       },
-      {
-        source: "/api/images/:path*",
-        destination: `${process.env.NEXT_PUBLIC_NEST_URL}/api/images/:path*`,
-      },
     ];
   },
   // 暫時的假資料記得刪掉
