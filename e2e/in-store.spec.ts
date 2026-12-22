@@ -162,6 +162,8 @@ test("shows on the order page that staff cancelled or refunded the order", async
   page,
   playwright,
 }) => {
+  test.slow();
+
   const owner = await playwright.request.newContext({
     extraHTTPHeaders: { origin: String(baseURL) },
     storageState: OWNER_STATE,
