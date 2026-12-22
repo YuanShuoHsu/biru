@@ -372,6 +372,7 @@
       "placeholder": "あなたの店舗を選択してください"
     }
   },
+  "ownCupNotice": "マイカップをカウンターにお渡しください。カップを受け取ってからそのドリンクをお作りします",
   "pickupPaymentNotice": "オンライン受取はオンライン決済のみで、現金はご利用いただけません。",
   "prepEstimate": {
     "label": "現在、提供まで約{minutes}分"

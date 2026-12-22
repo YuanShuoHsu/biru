@@ -215,7 +215,14 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
                           </StyledStack>
                         }
                         secondary={
-                          item.orderId === orderId ? tOrder("board.mine") : null
+                          [
+                            item.orderId === orderId && tOrder("board.mine"),
+                            item.customerProvidedCup &&
+                              item.orderStatus !== "OrderPickupAvailable" &&
+                              tOrder("ownCupNotice"),
+                          ]
+                            .filter(Boolean)
+                            .join(tCommon("delimiter")) || null
                         }
                         slotProps={{ primary: { component: "div" } }}
                       />

@@ -39,6 +39,7 @@ import {
   Storefront,
 } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -134,7 +135,7 @@ const SUCCESS_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderProcessing",
 ];
 
-const PUSH_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
+const UNREADY_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderPaymentDue",
   "OrderProcessing",
 ];
@@ -348,7 +349,9 @@ const OrderModeOrganizationSlugComplete = ({
     getServerNotificationPermission,
   );
   const pushOrderId =
-    order && PUSH_ORDER_STATUSES.includes(order.orderStatus) ? order.id : null;
+    order && UNREADY_ORDER_STATUSES.includes(order.orderStatus)
+      ? order.id
+      : null;
 
   useEffect(() => {
     if (!pushOrderId || notificationPermission !== "granted") return;
@@ -431,6 +434,10 @@ const OrderModeOrganizationSlugComplete = ({
                   {order.orderNumber}
                 </BoldTypography>
               </Stack>
+              {order.customerProvidedCup &&
+                UNREADY_ORDER_STATUSES.includes(order.orderStatus) && (
+                  <Alert severity="info">{tOrder("ownCupNotice")}</Alert>
+                )}
               <Button
                 onClick={() =>
                   router.push(
