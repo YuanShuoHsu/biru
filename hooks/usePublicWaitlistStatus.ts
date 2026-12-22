@@ -8,21 +8,23 @@ import { useSocketConnection } from "@/hooks/useSocketConnection";
 import type { OrganizationResponse } from "@/types/organizations";
 import type { WaitlistStatusResponse } from "@/types/waitlist";
 
+const POLL_INTERVAL_MS = 15_000;
+
 export const usePublicWaitlistStatus = (
   organization: OrganizationResponse,
   initialStatus: WaitlistStatusResponse,
 ) => {
+  const { isConnected } = useSocketConnection(menuSocket);
+
   const { data: status = initialStatus, mutate } =
     useSWR<WaitlistStatusResponse>(
       `/api/organizations/${organization.slug}/waitlist`,
       {
         fallbackData: initialStatus,
-        refreshInterval: 60_000,
+        refreshInterval: isConnected ? 60_000 : POLL_INTERVAL_MS,
         revalidateOnMount: false,
       },
     );
-
-  const { isConnected } = useSocketConnection(menuSocket);
 
   useEffect(() => {
     if (!isConnected) return;
