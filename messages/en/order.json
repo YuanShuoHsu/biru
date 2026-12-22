@@ -256,6 +256,7 @@
         }
       },
       "geneticallyModified": "Contains GMO",
+      "incomplete": "Label information is incomplete: some ingredients are not labeled yet. Please ask our staff about allergens and vegetarian options.",
       "origins": {
         "beef": "Beef origin",
         "pork": "Pork origin"
@@ -354,7 +355,7 @@
       "selectTable": "Select a table",
       "tableNumber": {
         "allergenFilter": {
-          "hint": "Items with the selected allergens, and items without label information yet, are hidden. Options you add may contain other allergens, so please check the item details.",
+          "hint": "Items with the selected allergens, and items with missing or incomplete label information, are hidden. Options you add may contain other allergens, so please check the item details.",
           "label": "Exclude allergens"
         },
         "frequent": "Your usuals",

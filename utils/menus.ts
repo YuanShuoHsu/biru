@@ -873,6 +873,7 @@ export const mergeMenuLabels = (
       parts.map(({ vegetarianCategory }) => vegetarianCategory),
     ),
     derivable: true,
+    complete: parts.every(({ complete }) => complete),
   };
 };
 
@@ -893,9 +894,9 @@ export const getSelectedLabels = (
 };
 
 export const isExcludedByAllergens = (
-  { allergens, derivable }: MenuLabels,
+  { allergens, complete }: MenuLabels,
   excludedAllergens: readonly string[],
 ) =>
   excludedAllergens.length > 0 &&
-  (!derivable ||
+  (!complete ||
     allergens.some((allergen) => excludedAllergens.includes(allergen)));
