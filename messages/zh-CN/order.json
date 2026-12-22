@@ -102,6 +102,18 @@
     "backToMenu": "继续点餐",
     "copied": "已复制订单编号",
     "copyFailed": "无法复制到剪贴板",
+    "embeddedPayment": {
+      "close": "关闭",
+      "invalid": "请确认付款信息是否填写正确",
+      "loadFailed": "付款表单加载失败，请刷新页面后再付款",
+      "loading": "付款表单加载中",
+      "pay": "确认付款",
+      "reload": "刷新页面",
+      "scan": "请在 10 分钟内用支持 TWQR 的银行或支付 App 扫描 QR code 付款，完成后本页会自动更新",
+      "submitted": "付款已送出，正在等待付款结果，确认后本页会自动更新，请勿重复付款。若长时间未更新，请刷新页面",
+      "subtitle": "订单已创建，请按下方说明完成付款",
+      "title": "完成付款"
+    },
     "error": {
       "subtitle": "交易未完成，请重新结账。若持续发生，请联系现场工作人员协助。",
       "title": "付款失败"
@@ -141,6 +153,7 @@
       "discount": "折扣",
       "earnedPoints": "本单获得 {points} 个猫罐头",
       "expectedPoints": "付款完成后可得 {points} 个猫罐头",
+      "refunded": "已退款",
       "title": "订单明细",
       "total": "总计"
     },
@@ -244,6 +257,7 @@
         }
       },
       "geneticallyModified": "含转基因",
+      "incomplete": "标示信息不完整：有食材还没填写标示，过敏原与素食请询问店员",
       "origins": {
         "beef": "牛肉产地",
         "pork": "猪肉产地"
@@ -342,7 +356,7 @@
       "selectTable": "选择桌号",
       "tableNumber": {
         "allergenFilter": {
-          "hint": "已隐藏含所选过敏原的品项，以及还没有标示信息的品项。加选的定制选项可能另含过敏原，请在品项详情确认。",
+          "hint": "已隐藏含所选过敏原的品项，以及标示信息不完整的品项。加选的定制选项可能另含过敏原，请在品项详情确认。",
           "label": "排除过敏原"
         },
         "frequent": "你常点的",

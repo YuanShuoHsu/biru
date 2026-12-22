@@ -53,8 +53,13 @@ const MenuItemLabels = ({ labels, title }: MenuItemLabelsProps) => {
       </Typography>
     );
 
-  const { allergens, animalOrigins, geneticallyModified, vegetarianCategory } =
-    labels;
+  const {
+    allergens,
+    animalOrigins,
+    complete,
+    geneticallyModified,
+    vegetarianCategory,
+  } = labels;
 
   const lines = [
     ...ANIMALS.flatMap((animal) => {
@@ -91,7 +96,7 @@ const MenuItemLabels = ({ labels, title }: MenuItemLabelsProps) => {
       : []),
   ];
 
-  if (!lines.length && !vegetarianCategory) return null;
+  if (complete && !lines.length && !vegetarianCategory) return null;
 
   return (
     <LabelsStack>
@@ -114,6 +119,11 @@ const MenuItemLabels = ({ labels, title }: MenuItemLabelsProps) => {
           size="small"
           variant="outlined"
         />
+      )}
+      {!complete && (
+        <Typography color="warning" variant="body2">
+          {tOrder("menuItem.labels.incomplete")}
+        </Typography>
       )}
     </LabelsStack>
   );

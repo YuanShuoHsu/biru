@@ -65,7 +65,7 @@ const pickupTimeDigits = () => {
   return `${parts.year}${parts.month}${parts.day}${parts.hour}30`;
 };
 
-const checkoutWithCreditCard = async (page: Page) => {
+const fillCreditCardCheckout = async (page: Page) => {
   await addLatteWithOatMilk(page);
   await page.goto(`${MENU_PATH}/checkout`);
 
@@ -93,6 +93,10 @@ const checkoutWithCreditCard = async (page: Page) => {
     page.getByRole("radio", { name: checkout.payment.Cash }),
   ).toBeDisabled();
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
+};
+
+const checkoutWithCreditCard = async (page: Page) => {
+  await fillCreditCardCheckout(page);
 
   await page.route(`${ECPAY_STAGE_URL}**`, (route) =>
     route.fulfill({ body: "", contentType: "text/html" }),
@@ -103,7 +107,7 @@ const checkoutWithCreditCard = async (page: Page) => {
         request.method() === "POST" && request.url() === `${API_URL}/api/ecpay`,
     ),
     page.waitForRequest((request) => request.url().startsWith(ECPAY_STAGE_URL)),
-    page.getByRole("button", { name: checkout.placeOrder }).click(),
+    page.getByRole("button", { name: order.checkout.placeOrder }).click(),
   ]);
 
   await page.waitForURL(`${ECPAY_STAGE_URL}**`);
@@ -182,6 +186,113 @@ const returnFromEcpay = async (
     { action: orderResultUrl, fields: form },
   );
 };
+
+// https://developers.ecpay.com.tw/8989/
+const mockEmbeddedPayment = async (page: Page) => {
+  const attempts = { count: 0 };
+
+  await page.route(
+    /\/api\/organizations\/[^/]+\/orders(\/|\?|$)/,
+    async (route) => {
+      const response = await route.fetch();
+      const body = await response.json().catch(() => null);
+
+      await (body?.orderStatus
+        ? route.fulfill({
+            json: { ...body, paymentIntegration: "embedded" },
+            response,
+          })
+        : route.fulfill({ response }));
+    },
+  );
+  await page.route("https://ecpg-stage.ecpay.com.tw/**", (route) =>
+    route.fulfill({
+      body: `window.ECPay = {
+        Language: { enUS: "en-US", zhTW: "zh-TW" },
+        initialize: (serverType, isLoading, callback) => callback(null),
+        createPayment: (token, language, callback) => {
+          document.getElementById("ECPayPayment").textContent = [token, language].join(" ");
+          callback(null);
+        },
+        getPayToken: (callback) => callback({ PayToken: "pay-token" }, null),
+      };`,
+      contentType: "text/javascript",
+    }),
+  );
+  await page.route(`${API_URL}/api/ecpay/embedded/token`, (route) => {
+    attempts.count += 1;
+
+    return route.fulfill({
+      json: {
+        expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+        merchantTradeNo: `PAY${attempts.count}`,
+        serverType: "Stage",
+        token: `token-${attempts.count}`,
+      },
+      status: 201,
+    });
+  });
+  await page.route(`${ECPAY_STAGE_URL}**`, (route) =>
+    route.fulfill({ body: "", contentType: "text/html" }),
+  );
+
+  return attempts;
+};
+
+test.describe("with the embedded ECPay form", () => {
+  // https://playwright.dev/docs/network#missing-network-events-and-service-workers
+  test.use({ serviceWorkers: "block" });
+
+  test("pays in the embedded ECPay form and opens the 3D verification page", async ({
+    page,
+  }) => {
+    const attempts = await mockEmbeddedPayment(page);
+    await page.route(`${API_URL}/api/ecpay/embedded/payment`, (route) =>
+      route.fulfill({
+        json: {
+          threeDUrl: `${ECPAY_STAGE_URL}3d`,
+          twqr: null,
+          unionPayUrl: null,
+        },
+        status: 201,
+      }),
+    );
+
+    await fillCreditCardCheckout(page);
+    await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+
+    await expect(page.getByText("token-1 zh-TW")).toBeVisible();
+    await expect(page).not.toHaveURL(/[?&]pay=/);
+
+    // 重新整理後伺服器端給的仍是未模擬的 aio，瀏覽器重抓訂單後才會是 embedded
+    await page.route(`${API_URL}/api/ecpay`, (route) =>
+      route.fulfill({ json: { message: "not embedded yet" }, status: 503 }),
+    );
+    await page.reload();
+    const retry = page.getByRole("button", {
+      name: order.complete.pending.retry,
+    });
+    await expect(async () => {
+      if (await retry.isVisible()) await retry.click();
+      await expect(page.getByText("token-2 zh-TW")).toBeVisible({
+        timeout: 2_000,
+      });
+    }).toPass({ timeout: 20_000 });
+    expect(attempts.count).toBe(2);
+
+    const [paymentRequest] = await Promise.all([
+      page.waitForRequest(`${API_URL}/api/ecpay/embedded/payment`),
+      page
+        .getByRole("button", { name: order.complete.embeddedPayment.pay })
+        .click(),
+    ]);
+    expect(paymentRequest.postDataJSON()).toMatchObject({
+      merchantTradeNo: "PAY2",
+      payToken: "pay-token",
+    });
+    await page.waitForURL(`${ECPAY_STAGE_URL}3d`);
+  });
+});
 
 test.describe("as a member", () => {
   test.use({ storageState: CUSTOMER_STATE });

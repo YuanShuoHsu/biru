@@ -201,6 +201,7 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
           const currency = order.items[0]?.priceCurrency;
           const discount = Number(order.discount || 0);
           const isExpanded = expanded === order.id;
+          const refundedAmount = Number(order.refundedAmount);
 
           return (
             <CustomizedAccordions
@@ -277,6 +278,16 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                     </Typography>
                     <AmountTypography color="primary" variant="body2">
                       -{formatMoney(discount, currency)}
+                    </AmountTypography>
+                  </ItemRowStack>
+                )}
+                {refundedAmount > 0 && (
+                  <ItemRowStack direction="row">
+                    <Typography variant="body2">
+                      {tOrder("complete.summary.refunded")}
+                    </Typography>
+                    <AmountTypography color="primary" variant="body2">
+                      -{formatMoney(refundedAmount, currency)}
                     </AmountTypography>
                   </ItemRowStack>
                 )}

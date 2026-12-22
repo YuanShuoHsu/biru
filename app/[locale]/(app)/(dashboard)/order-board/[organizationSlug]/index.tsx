@@ -14,6 +14,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
+import { useWakeLock } from "@/hooks/useWakeLock";
 
 import {
   Card,
@@ -27,12 +28,15 @@ import {
   ListItemText,
   Stack,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { styled, type Theme } from "@mui/material/styles";
 
 import { orderBoardStatusValues } from "@/types/api";
 import type { OrderBoardItem } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
+
+import { coalesce } from "@/utils/coalesce";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -125,6 +129,8 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
   const orderId = searchParams.get("orderId");
 
   const { isConnected } = useSocketConnection(menuSocket);
+  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down("sm"));
+  useWakeLock(!orderId && !isPhone);
 
   const { data: items = initialItems, mutate } = useSWR<OrderBoardItem[]>(
     `/api/organizations/${organization.slug}/orders/board`,
@@ -146,14 +152,13 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
       .then((joined) => mutate(joined, false))
       .catch(() => mutate());
 
-    const handleUpdate = () => {
-      mutate();
-    };
+    const coalescedUpdate = coalesce(() => void mutate());
 
-    menuSocket.on("orderBoardUpdated", handleUpdate);
+    menuSocket.on("orderBoardUpdated", coalescedUpdate.run);
 
     return () => {
-      menuSocket.off("orderBoardUpdated", handleUpdate);
+      menuSocket.off("orderBoardUpdated", coalescedUpdate.run);
+      coalescedUpdate.cancel();
       menuSocket.emit("leavePublicOrdersBoard", {
         organizationId: organization.id,
       });

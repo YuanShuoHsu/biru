@@ -567,6 +567,12 @@ const OrderModeOrganizationSlugCheckout = ({
         return;
       }
 
+      if (order.paymentIntegration === "embedded") {
+        router.replace(`${completePath}&pay=1`);
+
+        return;
+      }
+
       const baseUrl = process.env.NEXT_PUBLIC_NEXT_URL;
       const completeUrl = `${baseUrl}/${locale}${completePath}`;
 
