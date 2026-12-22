@@ -1,0 +1,20 @@
+{
+  "label": "Mini Game",
+  "canvas": "Mini game screen: the Biru cat jumps over coffee beans and drinks",
+  "score": "Score {score}",
+  "best": "Best {score}",
+  "action": {
+    "idle": "Start",
+    "loading": "Getting ready",
+    "over": "Play Again",
+    "paused": "Resume",
+    "running": "Jump"
+  },
+  "status": {
+    "idle": "Press Space or tap the screen to start",
+    "loading": "Getting the game ready",
+    "over": "Ouch! You scored {score}",
+    "paused": "Paused. Press Space or tap the screen to resume",
+    "running": "Press Space or the up arrow, or tap the screen, to jump"
+  }
+}

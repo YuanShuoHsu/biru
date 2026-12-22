@@ -265,6 +265,7 @@ const AccountMenu = () => {
             navItem("/auth/orders"),
             navItem("/auth/coupons"),
             navItem("/auth/points"),
+            navItem("/game"),
           ])}
         {session && <Divider />}
         {session && (
