@@ -10709,6 +10709,14 @@ export interface components {
       discountValue: string;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
+      /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定品項的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuItemNames?: string[] | null;
+      /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuSectionNames?: string[] | null;
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
       /** Format: date-time */
@@ -10796,6 +10804,14 @@ export interface components {
       discountValue: string;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
+      /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定品項的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuItemNames?: string[] | null;
+      /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuSectionNames?: string[] | null;
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
       /** Format: date-time */
@@ -10813,6 +10829,14 @@ export interface components {
       discountValue: string;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
+      /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定品項的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuItemNames?: string[] | null;
+      /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuSectionNames?: string[] | null;
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
       /** Format: date-time */
@@ -10844,6 +10868,14 @@ export interface components {
       discountValue: string;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
+      /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定品項的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuItemNames?: string[] | null;
+      /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuSectionNames?: string[] | null;
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
       /** Format: date-time */
@@ -15700,6 +15732,14 @@ export interface components {
       discountValue: string;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
+      /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
+      maxDiscountedQuantity?: number | null;
+      /** @description 指定品項的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuItemNames?: string[] | null;
+      /** @description 指定分類的名稱（依請求語言），略過已刪除的；scope 為 order 時不回傳 */
+      menuSectionNames?: string[] | null;
+      /** @description 需同時點購的分類名稱（依請求語言，點購其中之一即可），略過已刪除的；scope 為 order 時不回傳 */
+      requiredMenuSectionNames?: string[] | null;
       /** Format: date-time */
       validFrom?: string | null;
       /** Format: date-time */

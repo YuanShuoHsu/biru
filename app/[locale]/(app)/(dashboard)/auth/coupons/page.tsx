@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -28,8 +28,9 @@ export const generateMetadata = async ({
 };
 
 const AuthCouponsPage = async () => {
-  const reqHeaders = await headers();
+  const [locale, reqHeaders] = await Promise.all([getLocale(), headers()]);
   const requestHeaders = {
+    "Accept-Language": locale,
     cookie: reqHeaders.get("cookie") || "",
     ...(await clientIpHeaders()),
   };

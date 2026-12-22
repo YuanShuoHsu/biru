@@ -16,6 +16,7 @@ import useSWR from "swr";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
+import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { CheckCircle, LocalOffer } from "@mui/icons-material";
@@ -105,6 +106,8 @@ const filter = createFilterOptions<AvailableCoupon>({
   stringify: getOptionLabel,
 });
 
+const MAX_LIMIT_NAMES = 3;
+
 interface CouponAutocompleteProps
   extends Omit<TextFieldProps, "onBlur" | "onChange"> {
   loading: boolean;
@@ -132,6 +135,8 @@ const CouponAutocomplete = ({
   const { menu } = useMenuStore((state) => state);
 
   const format = useFormatter();
+
+  const couponLimits = useCouponLimits();
 
   const formatMoney = useFormatMoney();
 
@@ -318,8 +323,7 @@ const CouponAutocomplete = ({
                   </Typography>
                 }
                 secondary={[
-                  option.scope === "item" &&
-                    tOrder("checkout.coupon.limitedToItems"),
+                  ...couponLimits(option, MAX_LIMIT_NAMES),
                   Number(minSubtotal) > 0 &&
                     tOrder("checkout.coupon.minSubtotal", {
                       amount: formatMoney(Number(minSubtotal), menu?.currency),
