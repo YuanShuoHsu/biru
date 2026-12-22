@@ -84,7 +84,8 @@
       "TWQR": "Mobile Payment",
       "unavailableReason": {
         "cardUnavailableOnTablet": "Not available on the store tablet",
-        "cashUnavailableForMode": "Not available for online pickup"
+        "cashUnavailableForMode": "Not available for online pickup",
+        "cashUnavailableForStore": "Not accepted at this store right now"
       },
       "WeiXin": "WeChat Pay"
     },

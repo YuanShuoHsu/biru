@@ -15351,6 +15351,7 @@ export interface components {
       unavailableReason:
         | "cardUnavailableOnTablet"
         | "cashUnavailableForMode"
+        | "cashUnavailableForStore"
         | null;
     };
     PrepTimeResponseDto: {
@@ -16619,6 +16620,7 @@ export interface components {
     OrderErrorCode:
       | "cardUnavailableOnTablet"
       | "cashUnavailableForMode"
+      | "cashUnavailableForStore"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
       | "embeddedPaymentUnavailable"
@@ -41399,7 +41401,11 @@ export const paymentAvailabilityResponseDtoPaymentMethodValues: ReadonlyArray<
 > = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
 export const paymentAvailabilityResponseDtoUnavailableReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PaymentAvailabilityResponseDto"]["unavailableReason"]
-> = ["cardUnavailableOnTablet", "cashUnavailableForMode"];
+> = [
+  "cardUnavailableOnTablet",
+  "cashUnavailableForMode",
+  "cashUnavailableForStore",
+];
 export const orderReceiptResponseDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderReceiptResponseDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
@@ -41592,6 +41598,7 @@ export const orderErrorCodeValues: ReadonlyArray<
 > = [
   "cardUnavailableOnTablet",
   "cashUnavailableForMode",
+  "cashUnavailableForStore",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
   "embeddedPaymentUnavailable",
