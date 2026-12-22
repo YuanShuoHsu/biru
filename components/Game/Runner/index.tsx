@@ -13,6 +13,7 @@ import { styled, useColorScheme } from "@mui/material/styles";
 
 const StyledCard = styled(Card)({
   width: "100%",
+  outline: 0,
 });
 
 const ScoreStack = styled(Stack)(({ theme }) => ({
@@ -41,7 +42,11 @@ const StatusTypography = styled(Typography)({
   textAlign: "center",
 });
 
-const GameRunner = () => {
+interface GameRunnerProps {
+  autoFocus?: boolean;
+}
+
+const GameRunner = ({ autoFocus = false }: GameRunnerProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<GameEngine>(null);
@@ -63,10 +68,17 @@ const GameRunner = () => {
     gameRef.current = game;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      const { altKey, code, ctrlKey, metaKey, repeat, target } = event;
+      const { altKey, code, ctrlKey, metaKey, repeat, shiftKey, target } =
+        event;
+      const currentStatus = game.getStatus();
 
-      if (code !== "Space" && code !== "ArrowUp") return;
-      if (altKey || ctrlKey || metaKey) return;
+      if (currentStatus === "loading") return;
+      if (
+        code !== "Space" &&
+        (code !== "ArrowUp" || currentStatus !== "running")
+      )
+        return;
+      if (altKey || ctrlKey || metaKey || shiftKey) return;
       if (
         target !== document.body &&
         !cardRef.current?.contains(target as Node)
@@ -86,11 +98,15 @@ const GameRunner = () => {
   }, []);
 
   useEffect(() => {
+    if (autoFocus) cardRef.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
+
+  useEffect(() => {
     gameRef.current?.redraw();
   }, [colorScheme]);
 
   return (
-    <StyledCard ref={cardRef} variant="outlined">
+    <StyledCard ref={cardRef} tabIndex={-1} variant="outlined">
       <StyledCardContent>
         <ScoreStack direction="row">
           <ScoreTypography color="primary" variant="subtitle1">

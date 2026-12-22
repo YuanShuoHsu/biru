@@ -14,7 +14,7 @@ const StyledBox = styled(Box)(({ theme }) => ({
 
 const GameContent = () => (
   <StyledBox>
-    <Game />
+    <Game autoFocus />
   </StyledBox>
 );
 

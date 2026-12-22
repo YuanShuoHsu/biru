@@ -119,6 +119,11 @@ export const createGame = (
     emit();
   };
 
+  const recordBestScore = () => {
+    best = Math.max(best, score, readBestScore());
+    saveBestScore(best);
+  };
+
   const schedule = (callback: FrameRequestCallback) => {
     cancelAnimationFrame(frameId);
     frameId = requestAnimationFrame(callback);
@@ -226,8 +231,7 @@ export const createGame = (
 
     if (hasCollision()) {
       overAt = performance.now();
-      best = Math.max(best, score, readBestScore());
-      saveBestScore(best);
+      recordBestScore();
       setStatus("over");
     } else if (scoreChanged) emit();
   };
@@ -314,16 +318,19 @@ export const createGame = (
 
   resizeObserver.observe(canvas);
   document.addEventListener("visibilitychange", handleVisibilityChange);
+  emit();
   void loadSprites();
 
   return {
     act: () => (status === "running" ? jump() : start()),
     destroy: () => {
+      if (status === "paused" || status === "running") recordBestScore();
       destroyed = true;
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     },
+    getStatus: () => status,
     jump,
     redraw,
     start,
