@@ -121,14 +121,15 @@ const AuthSignIn = ({ redirectTo, rememberMe }: AuthSignInProps) => {
     };
 
   const completeSignIn = async (email: string) => {
-    const { data: session } = await authClient.getSession();
-    setSession(session);
+    const { data: session, error } = await authClient.getSession();
+    if (!error) setSession(session);
 
     enqueueSnackbar(tAuth("signIn.success", { email }), {
       variant: "success",
     });
 
     router.replace(redirectTo || "/");
+    if (error) router.refresh();
   };
 
   const passkeyErrorMessage = ({
