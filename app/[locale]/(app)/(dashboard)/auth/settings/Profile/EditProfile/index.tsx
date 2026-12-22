@@ -4,7 +4,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
-import { type BaseSyntheticEvent, useRef } from "react";
+import { type BaseSyntheticEvent, useMemo, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useSWRConfig } from "swr";
 
@@ -72,9 +72,9 @@ const EditProfile = () => {
   const {
     control,
     formState: { errors, isSubmitted },
-    getValues,
     handleSubmit,
     register,
+    setError,
     setValue,
   } = useForm<ProfileForm>({
     defaultValues: {
@@ -93,6 +93,11 @@ const EditProfile = () => {
     name: ["birthDate", "countryCode", "telephone", "emailSubscribed"],
   });
 
+  // DatePicker 收到新的物件時，會清空還沒組成有效日期的內容
+  const birthDatePickerValue = useMemo(
+    () => (birthDate ? dayjs(birthDate) : null),
+    [birthDate],
+  );
   const birthDateFieldRef = useRef<FieldRef<Dayjs | null>>(null);
 
   const { mask, placeholder } = getPhoneFormatting(countryCode);
@@ -101,6 +106,7 @@ const EditProfile = () => {
 
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
+  const tValidation = useTranslations("validation");
 
   const avatarSrc = useUploadAvatarSrc(
     PROFILE_UPLOAD_AVATAR_KEY,
@@ -117,6 +123,15 @@ const EditProfile = () => {
     telephone: telephoneValue,
     emailSubscribed: emailSubscribedValue,
   }: ProfileForm) => {
+    // 只填了部分年月日時，DatePicker 的值是 null，和清空無法區分
+    const isBirthDateIncomplete =
+      !birthDateValue &&
+      birthDateFieldRef.current?.getSections().some(({ value }) => value);
+    if (isBirthDateIncomplete)
+      return setError("birthDate", {
+        message: tValidation("birthDate.invalid"),
+      });
+
     const name = formatFullName(
       session?.user.lang ?? locale,
       firstName,
@@ -147,8 +162,8 @@ const EditProfile = () => {
             });
           },
           onSuccess: async () => {
-            const { data } = await authClient.getSession();
-            setSession(data);
+            const result = await authClient.getSession().catch(() => null);
+            if (result && !result.error) setSession(result.data);
 
             await mutate(isLeaderboardProfileKey);
 
@@ -167,16 +182,8 @@ const EditProfile = () => {
     setDialog({ confirmLoading: false });
   };
 
-  const onSubmit = (event: BaseSyntheticEvent) => {
-    // 只填了部分年月日時，DatePicker 的值是 null，和清空無法區分
-    const isBirthDateIncomplete =
-      !getValues("birthDate") &&
-      birthDateFieldRef.current?.getSections().some(({ value }) => value);
-
-    if (isBirthDateIncomplete) setValue("birthDate", INVALID_DATE);
-
-    return handleSubmit(onSubmitHandler)(event);
-  };
+  const onSubmit = (event: BaseSyntheticEvent) =>
+    handleSubmit(onSubmitHandler)(event);
 
   return (
     <FormBox id="edit-profile-form" onSubmit={onSubmit}>
@@ -215,12 +222,12 @@ const EditProfile = () => {
         slotProps={{
           field: { clearable: true, fieldRef: birthDateFieldRef },
           textField: {
-            error: !!errors.birthDate,
+            error: errors.birthDate ? true : undefined,
             fullWidth: true,
             helperText: errors.birthDate?.message || tAuth("birthDate.hint"),
           },
         }}
-        value={birthDate ? dayjs(birthDate) : null}
+        value={birthDatePickerValue}
         onChange={(date) =>
           setValue(
             "birthDate",
