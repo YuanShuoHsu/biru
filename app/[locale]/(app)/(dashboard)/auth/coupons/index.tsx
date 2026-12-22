@@ -11,6 +11,7 @@ import FormCard, {
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
+import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
@@ -48,6 +49,8 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
   const [, startRefresh] = useTransition();
 
   const format = useFormatter();
+
+  const couponLimits = useCouponLimits();
 
   const formatMoney = useFormatMoney();
 
@@ -135,8 +138,7 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                                 "enumeration",
                               ),
                             }),
-                          coupon.scope === "item" &&
-                            tAuth("coupons.limitedToItems"),
+                          ...couponLimits(coupon),
                           "source" in item &&
                             tAuth(`coupons.source.${item.source}`),
                           "source" in item &&

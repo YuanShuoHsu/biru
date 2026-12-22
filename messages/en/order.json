@@ -26,7 +26,6 @@
     "coupon": {
       "available": "Available coupons",
       "label": "Promo code",
-      "limitedToItems": "Specific items only",
       "minSubtotal": "Min. spend {amount}",
       "placeholder": "Please enter your promo code",
       "validUntil": "Valid until {date}",

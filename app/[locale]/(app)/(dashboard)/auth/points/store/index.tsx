@@ -10,6 +10,7 @@ import FormCard, {
   StyledListItem,
 } from "@/components/FormCard";
 
+import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
@@ -66,6 +67,8 @@ const Store = ({ points }: StoreProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
   const format = useFormatter();
+
+  const couponLimits = useCouponLimits();
 
   const formatMoney = useFormatMoney();
 
@@ -198,7 +201,7 @@ const Store = ({ points }: StoreProps) => {
                       "enumeration",
                     ),
                   }),
-                coupon.scope === "item" && tAuth("coupons.limitedToItems"),
+                ...couponLimits(coupon),
                 Number(coupon.minSubtotal) > 0 &&
                   tAuth("coupons.minSubtotal", {
                     amount: formatMoney(
