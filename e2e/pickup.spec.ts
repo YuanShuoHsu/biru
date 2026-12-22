@@ -137,6 +137,9 @@ test("applies only the coupon code the customer picks or types", async ({
   ]);
   expect(request.postDataJSON()).toMatchObject({ code: "SAVE" });
   await expect(coupon).toHaveValue("SAVE");
+  await expect(
+    page.getByRole("textbox", { name: order.checkout.customer.name.label }),
+  ).toHaveAttribute("aria-invalid", "false");
 });
 
 test("offers to remove an item the store just took off the menu", async ({
