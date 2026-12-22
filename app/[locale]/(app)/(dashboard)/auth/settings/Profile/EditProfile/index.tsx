@@ -1,6 +1,6 @@
 "use client";
 
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
@@ -34,7 +34,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import type { FieldRef, PickerValue } from "@mui/x-date-pickers/models";
+import type { FieldRef } from "@mui/x-date-pickers/models";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -93,7 +93,7 @@ const EditProfile = () => {
     name: ["birthDate", "countryCode", "telephone", "emailSubscribed"],
   });
 
-  const birthDateFieldRef = useRef<FieldRef<PickerValue>>(null);
+  const birthDateFieldRef = useRef<FieldRef<Dayjs | null>>(null);
 
   const { mask, placeholder } = getPhoneFormatting(countryCode);
 
