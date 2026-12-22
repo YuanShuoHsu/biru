@@ -195,6 +195,7 @@ const Store = ({ points }: StoreProps) => {
                       "enumeration",
                     ),
                   }),
+                coupon.scope === "item" && tAuth("coupons.limitedToItems"),
                 Number(coupon.minSubtotal) > 0 &&
                   tAuth("coupons.minSubtotal", {
                     amount: formatMoney(

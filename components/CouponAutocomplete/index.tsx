@@ -317,6 +317,8 @@ const CouponAutocomplete = ({
                   </Typography>
                 }
                 secondary={[
+                  option.scope === "item" &&
+                    tOrder("checkout.coupon.limitedToItems"),
                   Number(minSubtotal) > 0 &&
                     tOrder("checkout.coupon.minSubtotal", {
                       amount: formatMoney(Number(minSubtotal), cartCurrency),
