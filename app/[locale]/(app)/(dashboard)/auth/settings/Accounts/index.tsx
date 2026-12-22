@@ -61,10 +61,9 @@ const Accounts = () => {
           },
           onRequest: () => setLoading(true),
           onSuccess: async () => {
-            const { data } = await authClient
-              .getSession()
-              .catch(() => ({ data: null }));
-            setSession(data);
+            const result = await authClient.getSession().catch(() => null);
+            if (result) setSession(result.data);
+            else router.refresh();
 
             await mutate();
 
@@ -73,7 +72,7 @@ const Accounts = () => {
               { variant: "success" },
             );
 
-            if (!data) router.replace("/auth/sign-in");
+            if (result && !result.data) router.replace("/auth/sign-in");
           },
         },
       });
