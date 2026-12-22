@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import StatusFormCard, {
   type StatusFormCardConfig,
@@ -54,6 +54,8 @@ const AuthAcceptInvitation = ({
     status: ACCEPT_STATUS.VERIFYING,
   });
 
+  const acceptedRef = useRef(false);
+
   const { items, startCountdown } = useCountdownStore((state) => state);
   const redirectCountdown = items["accept-invitation-redirect"];
 
@@ -70,6 +72,8 @@ const AuthAcceptInvitation = ({
   const verifyingTitle = tAuth("acceptInvitation.verifying.title");
 
   useEffect(() => {
+    if (acceptedRef.current) return;
+
     const accept = async () => {
       await authClient.organization.acceptInvitation(
         { invitationId },
@@ -91,7 +95,11 @@ const AuthAcceptInvitation = ({
               status: ACCEPT_STATUS.FAILED,
             });
           },
+          onRequest: () => {
+            setState({ errorMessage: "", status: ACCEPT_STATUS.VERIFYING });
+          },
           onSuccess: () => {
+            acceptedRef.current = true;
             setState({ errorMessage: "", status: ACCEPT_STATUS.ACCEPTED });
             startCountdown("accept-invitation-redirect", 3, () => {
               router.replace(process.env.NEXT_PUBLIC_ADMIN_URL!);
