@@ -5,12 +5,10 @@ import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 
 import {
-  API_URL,
   COUNTER_PATH,
   CUSTOMER_STATE,
   DINE_IN_PATH,
   MENU_PATH,
-  STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
   dineInLabel,
@@ -105,17 +103,14 @@ test("drops the discount when the coupon runs out while placing the order", asyn
           },
     ),
   );
-  await page.route(
-    `${API_URL}/api/organizations/${STORE.slug}/orders`,
-    async (route) => {
-      idempotencyKeys.push(
-        (await route.request().headerValue("idempotency-key")) ?? "",
-      );
-      usedUp = true;
-      if (idempotencyKeys.length === 1) return route.abort();
-      return route.fulfill({ json: { message }, status: 400 });
-    },
-  );
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    idempotencyKeys.push(
+      (await route.request().headerValue("idempotency-key")) ?? "",
+    );
+    usedUp = true;
+    if (idempotencyKeys.length === 1) return route.abort();
+    return route.fulfill({ json: { message }, status: 400 });
+  });
 
   await page.goto(`${DINE_IN_PATH}/checkout${search}`);
   await fillCashCheckout(page);
