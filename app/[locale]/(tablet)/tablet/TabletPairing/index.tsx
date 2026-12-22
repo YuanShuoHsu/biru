@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import useSWRImmutable from "swr/immutable";
 
 import ErrorAlert from "@/components/ErrorAlert";
@@ -71,6 +71,8 @@ interface TabletPairingProps {
 }
 
 const TabletPairing = ({ confirmTablet }: TabletPairingProps) => {
+  const { cache } = useSWRConfig();
+
   const tCommon = useTranslations("common");
   const tTablet = useTranslations("tablet");
 
@@ -83,7 +85,15 @@ const TabletPairing = ({ confirmTablet }: TabletPairingProps) => {
     createPairing,
     {
       onError: () => undefined,
-      onErrorRetry: retryWithBackoff(CREATE_RETRY_INTERVAL_MS),
+      onErrorRetry: (error, key, config, revalidate, options) =>
+        retryWithBackoff(CREATE_RETRY_INTERVAL_MS)(
+          error,
+          key,
+          config,
+          async (retryOptions) =>
+            !!cache.get(key)?.data || revalidate(retryOptions),
+          options,
+        ),
     },
   );
 

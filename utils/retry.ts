@@ -1,6 +1,6 @@
 import type { SWRConfiguration } from "swr";
 
-const MAX_RETRY_DELAY_MS = 60_000;
+const MAX_RETRY_DELAY_MS = 30_000;
 
 export const retryWithBackoff =
   (intervalMs: number): NonNullable<SWRConfiguration["onErrorRetry"]> =>
