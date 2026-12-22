@@ -38,6 +38,11 @@ const reorderFromMyOrders = async (page: Page, orderNo: string) => {
     if (await orderNoText.isVisible()) break;
   }
   await expect(orderNoText).toBeVisible();
+  // 展開動畫中面板會位移，按下與放開落在不同元素上就不會觸發 click
+  // https://mui.com/material-ui/api/collapse/#classes
+  await expect(
+    page.locator(".MuiCollapse-entered").filter({ has: orderNoText }),
+  ).toBeVisible();
 
   const reorder = page.getByRole("button", {
     name: auth.orders.reorderAs.replace("{mode}", order.mode.pickup.label),
