@@ -34,29 +34,29 @@ const OtherSessionItem = ({ session }: OtherSessionItemProps) => {
   const tAuth = useTranslations("auth");
 
   const handleRevokeConfirm = async () => {
-    await authClient.revokeSession({
-      token: session.token,
-      fetchOptions: {
-        onError: ({ error: { message } }) => {
-          setLoading(false);
+    try {
+      await authClient.revokeSession({
+        token: session.token,
+        fetchOptions: {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onRequest: () => setLoading(true),
+          onSuccess: async () => {
+            await mutate(isSessionsKey);
 
-          enqueueSnackbar(message, { variant: "error" });
+            enqueueSnackbar(
+              tAuth("settings.sessions.revoke.success", {
+                email: authSession?.user.email || "",
+              }),
+              { variant: "success" },
+            );
+          },
         },
-        onRequest: () => setLoading(true),
-        onSuccess: async () => {
-          await mutate(isSessionsKey);
-
-          setLoading(false);
-
-          enqueueSnackbar(
-            tAuth("settings.sessions.revoke.success", {
-              email: authSession?.user.email || "",
-            }),
-            { variant: "success" },
-          );
-        },
-      },
-    });
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleRevokeDialog = () =>

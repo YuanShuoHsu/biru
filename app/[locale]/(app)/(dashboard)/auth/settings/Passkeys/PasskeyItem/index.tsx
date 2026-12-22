@@ -91,26 +91,26 @@ const PasskeyItem = ({
     });
 
   const handleDeleteConfirm = async () => {
-    await authClient.passkey.deletePasskey({
-      id,
-      fetchOptions: {
-        onError: ({ error: { message } }) => {
-          setLoading(false);
+    try {
+      await authClient.passkey.deletePasskey({
+        id,
+        fetchOptions: {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onRequest: () => setLoading(true),
+          onSuccess: async () => {
+            await mutate(isPasskeysKey);
 
-          enqueueSnackbar(message, { variant: "error" });
+            enqueueSnackbar(tAuth("settings.passkeys.delete.success"), {
+              variant: "success",
+            });
+          },
         },
-        onRequest: () => setLoading(true),
-        onSuccess: async () => {
-          await mutate(isPasskeysKey);
-
-          setLoading(false);
-
-          enqueueSnackbar(tAuth("settings.passkeys.delete.success"), {
-            variant: "success",
-          });
-        },
-      },
-    });
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDeleteDialog = () =>

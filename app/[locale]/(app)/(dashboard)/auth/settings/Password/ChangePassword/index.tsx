@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { useSWRConfig } from "swr";
 
 import {
   type ChangePasswordForm,
@@ -16,7 +15,6 @@ import PasswordRuleList from "@/components/PasswordRuleList";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { deviceSessionsKey } from "@/hooks/useDeviceSessions";
 import { usePasswordValidation } from "@/hooks/usePasswordValidation";
 
 import { authClient } from "@/lib/auth-client";
@@ -30,11 +28,11 @@ import {
   TextField,
 } from "@mui/material";
 
-import { useAuthStore } from "@/providers/auth-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import { isSessionsKey } from "../../Sessions";
+import useRefreshSession from "../../TwoFactor/useRefreshSession";
 
+import { getErrorMessage } from "@/utils/errors";
 import {
   handleMouseDownPassword,
   handleMouseUpPassword,
@@ -48,7 +46,8 @@ const ChangePassword = () => {
   });
 
   const { closeDialog, setDialog } = useDialogStore((state) => state);
-  const { setSession } = useAuthStore((state) => state);
+
+  const refreshSession = useRefreshSession();
 
   const changePasswordFormSchema = useChangePasswordFormSchema();
 
@@ -93,8 +92,6 @@ const ChangePassword = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const { mutate } = useSWRConfig();
-
   const tAuth = useTranslations("auth");
 
   const handleClickShowPassword =
@@ -109,35 +106,31 @@ const ChangePassword = () => {
     }: ChangePasswordForm) => {
       setDialog({ confirmLoading: true });
 
-      await authClient.changePassword({
-        currentPassword,
-        newPassword,
-        revokeOtherSessions,
-        fetchOptions: {
-          onError: ({ error: { message } }) => {
-            enqueueSnackbar(message, {
-              variant: "error",
-            });
+      try {
+        await authClient.changePassword({
+          currentPassword,
+          newPassword,
+          revokeOtherSessions,
+          fetchOptions: {
+            onError: ({ error: { message } }) => {
+              enqueueSnackbar(message, {
+                variant: "error",
+              });
+            },
+            onSuccess: async () => {
+              if (revokeOtherSessions) await refreshSession();
+
+              closeDialog();
+
+              enqueueSnackbar(tAuth("settings.password.success"), {
+                variant: "success",
+              });
+            },
           },
-          onSuccess: async () => {
-            if (revokeOtherSessions) {
-              const { data } = await authClient.getSession();
-              setSession(data);
-
-              await Promise.all([
-                mutate(isSessionsKey),
-                mutate(deviceSessionsKey),
-              ]);
-            }
-
-            closeDialog();
-
-            enqueueSnackbar(tAuth("settings.password.success"), {
-              variant: "success",
-            });
-          },
-        },
-      });
+        });
+      } catch (error) {
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      }
 
       setDialog({ confirmLoading: false });
     },

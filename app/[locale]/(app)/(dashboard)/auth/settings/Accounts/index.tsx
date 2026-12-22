@@ -52,32 +52,34 @@ const Accounts = () => {
   const handleRevokeCurrentConfirm = async () => {
     if (!session) return;
 
-    await authClient.multiSession.revoke({
-      sessionToken: session.session.token,
-      fetchOptions: {
-        onError: ({ error: { message } }) => {
-          setLoading(false);
+    try {
+      await authClient.multiSession.revoke({
+        sessionToken: session.session.token,
+        fetchOptions: {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onRequest: () => setLoading(true),
+          onSuccess: async () => {
+            const { data } = await authClient
+              .getSession()
+              .catch(() => ({ data: null }));
+            setSession(data);
 
-          enqueueSnackbar(message, { variant: "error" });
+            await mutate();
+
+            enqueueSnackbar(
+              tAuth("signOut.success", { email: session.user.email }),
+              { variant: "success" },
+            );
+
+            if (!data) router.replace("/auth/sign-in");
+          },
         },
-        onRequest: () => setLoading(true),
-        onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
-
-          await mutate();
-
-          setLoading(false);
-
-          enqueueSnackbar(
-            tAuth("signOut.success", { email: session.user.email }),
-            { variant: "success" },
-          );
-
-          if (!data) router.replace("/auth/sign-in");
-        },
-      },
-    });
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleRevokeCurrentDialog = () =>

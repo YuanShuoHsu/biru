@@ -14,8 +14,8 @@ const useRefreshSession = () => {
   const { mutate } = useSWRConfig();
 
   return async () => {
-    const { data } = await authClient.getSession();
-    setSession(data);
+    const result = await authClient.getSession().catch(() => null);
+    if (result) setSession(result.data);
 
     await Promise.all([mutate(isSessionsKey), mutate(deviceSessionsKey)]);
   };

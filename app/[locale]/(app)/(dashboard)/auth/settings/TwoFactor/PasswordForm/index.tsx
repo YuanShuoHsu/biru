@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSnackbar } from "notistack";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -20,6 +21,7 @@ import {
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage } from "@/utils/errors";
 import {
   handleMouseDownPassword,
   handleMouseUpPassword,
@@ -51,12 +53,18 @@ const TwoFactorPasswordForm = ({
     resolver: zodResolver(passwordFormSchema),
   });
 
+  const { enqueueSnackbar } = useSnackbar();
+
   const tAuth = useTranslations("auth");
 
   const onSubmit = handleSubmit(async ({ password }: PasswordForm) => {
     setDialog({ confirmLoading: true });
 
-    await onPasswordSubmit(password);
+    try {
+      await onPasswordSubmit(password);
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
 
     setDialog({ confirmLoading: false });
   });

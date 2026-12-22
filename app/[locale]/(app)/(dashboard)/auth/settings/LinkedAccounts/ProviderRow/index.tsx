@@ -51,19 +51,25 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
     const errorCallbackURL = new URL(callbackURL);
     errorCallbackURL.searchParams.set(query.oauth, id);
 
-    await authClient.linkSocial({
-      provider: id,
-      callbackURL,
-      errorCallbackURL: errorCallbackURL.toString(),
-      fetchOptions: {
-        onRequest: () => setLoading(true),
-        onError: ({ error: { message } }) => {
-          setLoading(false);
+    try {
+      await authClient.linkSocial({
+        provider: id,
+        callbackURL,
+        errorCallbackURL: errorCallbackURL.toString(),
+        fetchOptions: {
+          onRequest: () => setLoading(true),
+          onError: ({ error: { message } }) => {
+            setLoading(false);
 
-          enqueueSnackbar(message, { variant: "error" });
+            enqueueSnackbar(message, { variant: "error" });
+          },
         },
-      },
-    });
+      });
+    } catch (error) {
+      setLoading(false);
+
+      throw error;
+    }
   };
 
   const handleLinkDialog = () => {
@@ -85,27 +91,29 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
   const handleUnlinkConfirm = async () => {
     if (!linkedAccount) return;
 
-    await authClient.unlinkAccount(
-      { accountId: linkedAccount.id },
-      {
-        onRequest: () => setLoading(true),
-        onError: ({ error: { message } }) => {
-          setLoading(false);
+    try {
+      await authClient.unlinkAccount(
+        { accountId: linkedAccount.id },
+        {
+          onRequest: () => setLoading(true),
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onSuccess: () => {
+            mutate();
 
-          enqueueSnackbar(message, { variant: "error" });
+            enqueueSnackbar(
+              tAuth("settings.linkedAccounts.unlinkSuccess", {
+                provider: label,
+              }),
+              { variant: "success" },
+            );
+          },
         },
-        onSuccess: () => {
-          setLoading(false);
-
-          mutate();
-
-          enqueueSnackbar(
-            tAuth("settings.linkedAccounts.unlinkSuccess", { provider: label }),
-            { variant: "success" },
-          );
-        },
-      },
-    );
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleUnlinkDialog = () => {
