@@ -18,8 +18,10 @@ import type {
 } from "@/types/tablets";
 
 import { type FetchError, sendRequest } from "@/utils/fetcher";
+import { retryWithBackoff } from "@/utils/retry";
 
 const PAIRINGS_URL = "/api/tablet-pairings";
+const CREATE_RETRY_INTERVAL_MS = 5_000;
 const QR_CODE_SIZE = 240;
 
 const createPairing = (url: string) =>
@@ -65,10 +67,10 @@ const StepList = styled("ol")(({ theme }) => ({
 }));
 
 interface TabletPairingProps {
-  refreshTablet: () => Promise<CurrentTabletResponse | null | undefined>;
+  confirmTablet: () => Promise<CurrentTabletResponse | null | undefined>;
 }
 
-const TabletPairing = ({ refreshTablet }: TabletPairingProps) => {
+const TabletPairing = ({ confirmTablet }: TabletPairingProps) => {
   const tCommon = useTranslations("common");
   const tTablet = useTranslations("tablet");
 
@@ -79,16 +81,23 @@ const TabletPairing = ({ refreshTablet }: TabletPairingProps) => {
   } = useSWRImmutable<TabletPairingResponse, FetchError>(
     PAIRINGS_URL,
     createPairing,
-    { onError: () => undefined },
+    {
+      onError: () => undefined,
+      onErrorRetry: retryWithBackoff(CREATE_RETRY_INTERVAL_MS),
+    },
   );
+
+  const pollInterval = (pairing?.interval ?? 0) * 1000;
 
   const finishPairing = async () => {
     await mutatePairing(undefined, { revalidate: false });
 
-    if (!(await refreshTablet())) await mutatePairing();
+    try {
+      if (!(await confirmTablet())) await mutatePairing();
+    } catch {
+      setTimeout(finishPairing, pollInterval);
+    }
   };
-
-  const pollInterval = (pairing?.interval ?? 0) * 1000;
 
   // https://www.rfc-editor.org/rfc/rfc8628#section-3.5
   const { error: pollError } = useSWR<TabletPairingPollResponse, FetchError>(
@@ -98,8 +107,9 @@ const TabletPairing = ({ refreshTablet }: TabletPairingProps) => {
       onError: (error) => {
         if (error.status === 404) finishPairing();
       },
-      onErrorRetry: (error, _key, _config, revalidate, options) => {
-        if (error.status !== 404) setTimeout(revalidate, pollInterval, options);
+      onErrorRetry: (error, ...args) => {
+        if (error.status !== 404)
+          retryWithBackoff(pollInterval)(error, ...args);
       },
       onSuccess: ({ status }) => {
         if (status === "approved") finishPairing();

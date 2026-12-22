@@ -22,7 +22,7 @@ const StyledCircularProgress = styled(CircularProgress)({
 });
 
 const Tablet = () => {
-  const { error, mutate, tablet } = useCurrentTablet();
+  const { confirmTablet, error, mutate, tablet } = useCurrentTablet();
 
   const tCommon = useTranslations("common");
   const tTablet = useTranslations("tablet");
@@ -34,7 +34,7 @@ const Tablet = () => {
       <StyledCircularProgress aria-label={tCommon("loading")} />
     );
 
-  if (!tablet) return <TabletPairing refreshTablet={() => mutate()} />;
+  if (!tablet) return <TabletPairing confirmTablet={confirmTablet} />;
 
   return (
     <Card variant="outlined">

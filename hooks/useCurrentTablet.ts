@@ -8,15 +8,20 @@ import { useSocketConnection } from "@/hooks/useSocketConnection";
 import type { CurrentTabletResponse } from "@/types/tablets";
 
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import { retryWithBackoff } from "@/utils/retry";
 
+const CURRENT_TABLET_URL = "/api/tablets/current";
 const REFRESH_INTERVAL_MS = 5 * 60_000;
+const RETRY_INTERVAL_MS = 5_000;
 
-const fetchCurrentTablet = (url: string) =>
-  fetcher<CurrentTabletResponse>(url).catch((error: FetchError) => {
-    if (error.status === 401) return null;
+const fetchCurrentTablet = () =>
+  fetcher<CurrentTabletResponse>(CURRENT_TABLET_URL).catch(
+    (error: FetchError) => {
+      if (error.status === 401) return null;
 
-    throw error;
-  });
+      throw error;
+    },
+  );
 
 export const useCurrentTablet = () => {
   const {
@@ -24,9 +29,13 @@ export const useCurrentTablet = () => {
     error,
     mutate,
   } = useSWR<CurrentTabletResponse | null, FetchError>(
-    "/api/tablets/current",
+    CURRENT_TABLET_URL,
     fetchCurrentTablet,
-    { onError: () => undefined, refreshInterval: REFRESH_INTERVAL_MS },
+    {
+      onError: () => undefined,
+      onErrorRetry: retryWithBackoff(RETRY_INTERVAL_MS),
+      refreshInterval: REFRESH_INTERVAL_MS,
+    },
   );
 
   const { isConnected } = useSocketConnection(menuSocket);
@@ -55,5 +64,8 @@ export const useCurrentTablet = () => {
     };
   }, [accessToken, isConnected, mutate, tabletId]);
 
-  return { error, mutate, tablet };
+  const confirmTablet = () =>
+    mutate(fetchCurrentTablet(), { revalidate: false });
+
+  return { confirmTablet, error, mutate, tablet };
 };
