@@ -239,54 +239,59 @@ const mockEmbeddedPayment = async (page: Page) => {
   return attempts;
 };
 
-test("pays in the embedded ECPay form and opens the 3D verification page", async ({
-  page,
-}) => {
-  const attempts = await mockEmbeddedPayment(page);
-  await page.route(`${API_URL}/api/ecpay/embedded/payment`, (route) =>
-    route.fulfill({
-      json: {
-        threeDUrl: `${ECPAY_STAGE_URL}3d`,
-        twqr: null,
-        unionPayUrl: null,
-      },
-      status: 201,
-    }),
-  );
+test.describe("with the embedded ECPay form", () => {
+  // https://playwright.dev/docs/network#missing-network-events-and-service-workers
+  test.use({ serviceWorkers: "block" });
 
-  await fillCreditCardCheckout(page);
-  await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+  test("pays in the embedded ECPay form and opens the 3D verification page", async ({
+    page,
+  }) => {
+    const attempts = await mockEmbeddedPayment(page);
+    await page.route(`${API_URL}/api/ecpay/embedded/payment`, (route) =>
+      route.fulfill({
+        json: {
+          threeDUrl: `${ECPAY_STAGE_URL}3d`,
+          twqr: null,
+          unionPayUrl: null,
+        },
+        status: 201,
+      }),
+    );
 
-  await expect(page.getByText("token-1 zh-TW")).toBeVisible();
-  await expect(page).not.toHaveURL(/[?&]pay=/);
+    await fillCreditCardCheckout(page);
+    await page.getByRole("button", { name: order.checkout.placeOrder }).click();
 
-  // 重新整理後伺服器端給的仍是未模擬的 aio，瀏覽器重抓訂單後才會是 embedded
-  await page.route(`${API_URL}/api/ecpay`, (route) =>
-    route.fulfill({ json: { message: "not embedded yet" }, status: 503 }),
-  );
-  await page.reload();
-  const retry = page.getByRole("button", {
-    name: order.complete.pending.retry,
-  });
-  await expect(async () => {
-    if (await retry.isVisible()) await retry.click();
-    await expect(page.getByText("token-2 zh-TW")).toBeVisible({
-      timeout: 2_000,
+    await expect(page.getByText("token-1 zh-TW")).toBeVisible();
+    await expect(page).not.toHaveURL(/[?&]pay=/);
+
+    // 重新整理後伺服器端給的仍是未模擬的 aio，瀏覽器重抓訂單後才會是 embedded
+    await page.route(`${API_URL}/api/ecpay`, (route) =>
+      route.fulfill({ json: { message: "not embedded yet" }, status: 503 }),
+    );
+    await page.reload();
+    const retry = page.getByRole("button", {
+      name: order.complete.pending.retry,
     });
-  }).toPass({ timeout: 20_000 });
-  expect(attempts.count).toBe(2);
+    await expect(async () => {
+      if (await retry.isVisible()) await retry.click();
+      await expect(page.getByText("token-2 zh-TW")).toBeVisible({
+        timeout: 2_000,
+      });
+    }).toPass({ timeout: 20_000 });
+    expect(attempts.count).toBe(2);
 
-  const [paymentRequest] = await Promise.all([
-    page.waitForRequest(`${API_URL}/api/ecpay/embedded/payment`),
-    page
-      .getByRole("button", { name: order.complete.embeddedPayment.pay })
-      .click(),
-  ]);
-  expect(paymentRequest.postDataJSON()).toMatchObject({
-    merchantTradeNo: "PAY2",
-    payToken: "pay-token",
+    const [paymentRequest] = await Promise.all([
+      page.waitForRequest(`${API_URL}/api/ecpay/embedded/payment`),
+      page
+        .getByRole("button", { name: order.complete.embeddedPayment.pay })
+        .click(),
+    ]);
+    expect(paymentRequest.postDataJSON()).toMatchObject({
+      merchantTradeNo: "PAY2",
+      payToken: "pay-token",
+    });
+    await page.waitForURL(`${ECPAY_STAGE_URL}3d`);
   });
-  await page.waitForURL(`${ECPAY_STAGE_URL}3d`);
 });
 
 test.describe("as a member", () => {
