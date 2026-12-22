@@ -33,8 +33,7 @@ import { useDrawerStore } from "@/providers/drawer-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
-import useCartTotals from "@/hooks/useCartTotals";
-import { useFormatMoney } from "@/hooks/useFormatMoney";
+import useCartQuote from "@/hooks/useCartQuote";
 
 import type { RouteParams } from "@/types/routeParams";
 
@@ -82,15 +81,13 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 
 const CartAnchorTemporaryDrawer = () => {
   const { isCartEmpty } = useCartStore((state) => state);
-  const { cartCurrency, cartTotalAmount } = useCartTotals();
+  const { formatAmount, isQuoted, subtotal } = useCartQuote();
   const hasInvalidItems = useCartHasInvalidItems();
   const joinedSharedCart = useJoinedSharedCart();
   const { drawer } = useDrawerStore((state) => state);
   const open = drawer.cart;
   const toggleDrawer = useToggleDrawer();
   const handleClose = toggleDrawer("cart", false);
-
-  const formatMoney = useFormatMoney();
 
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
@@ -134,8 +131,12 @@ const CartAnchorTemporaryDrawer = () => {
             <Typography component="span" variant="subtitle1">
               {tCommon("subtotal")}
             </Typography>
-            <StyledTypography color="primary" component="span" variant="h6">
-              {formatMoney(cartTotalAmount, cartCurrency)}
+            <StyledTypography
+              color={isQuoted ? "primary" : "textDisabled"}
+              component="span"
+              variant="h6"
+            >
+              {formatAmount(subtotal)}
             </StyledTypography>
           </StyledStack>
         )}

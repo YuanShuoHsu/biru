@@ -16,7 +16,6 @@ import useSWR from "swr";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
-import useCartTotals from "@/hooks/useCartTotals";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { CheckCircle, LocalOffer } from "@mui/icons-material";
@@ -35,6 +34,8 @@ import {
   type TypographyProps,
 } from "@mui/material";
 import { darken, lighten, styled } from "@mui/material/styles";
+
+import { useMenuStore } from "@/providers/menu-store-provider";
 
 import type { AvailableCoupon } from "@/types/coupons";
 
@@ -128,7 +129,7 @@ const CouponAutocomplete = ({
 
   const inputValue = couponCode || code;
 
-  const { cartCurrency } = useCartTotals();
+  const { menu } = useMenuStore((state) => state);
 
   const format = useFormatter();
 
@@ -262,7 +263,7 @@ const CouponAutocomplete = ({
                               <Typography color="primary" variant="subtitle2">
                                 {value.discountType === "percentage"
                                   ? `-${format.number(Number(value.discountValue))}%`
-                                  : `-${formatMoney(Number(value.discountValue), cartCurrency)}`}
+                                  : `-${formatMoney(Number(value.discountValue), menu?.currency)}`}
                               </Typography>
                             )}
                             <CheckCircle color="success" fontSize="small" />
@@ -321,7 +322,7 @@ const CouponAutocomplete = ({
                     tOrder("checkout.coupon.limitedToItems"),
                   Number(minSubtotal) > 0 &&
                     tOrder("checkout.coupon.minSubtotal", {
-                      amount: formatMoney(Number(minSubtotal), cartCurrency),
+                      amount: formatMoney(Number(minSubtotal), menu?.currency),
                     }),
                   validUntil &&
                     tOrder("checkout.coupon.validUntil", {
@@ -334,7 +335,7 @@ const CouponAutocomplete = ({
               <Typography color="primary" variant="subtitle2">
                 {discountType === "percentage"
                   ? `-${format.number(Number(discountValue))}%`
-                  : `-${formatMoney(Number(discountValue), cartCurrency)}`}
+                  : `-${formatMoney(Number(discountValue), menu?.currency)}`}
               </Typography>
             </ListItem>
           );

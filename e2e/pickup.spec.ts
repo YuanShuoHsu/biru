@@ -63,6 +63,66 @@ test("shows the checkout form without placing the order", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("recalculates the cart when the quantity changes", async ({ page }) => {
+  await addLatteWithOatMilk(page);
+  await page.goto(`${MENU_PATH}/cart`);
+
+  const cart = page.getByRole("region", {
+    name: new RegExp(`^${common.subtotal}.*270$`),
+  });
+  const increase = page.getByRole("button", { name: common.increase });
+  await expect(cart).toBeHidden();
+  await increase.click();
+
+  await expect(cart).toBeVisible();
+});
+
+test("doesn't take the order while the cart can't be priced", async ({
+  page,
+}) => {
+  await addLatteWithOatMilk(page);
+  await page.route("**/orders/quote", (route) => route.abort());
+  await page.goto(`${MENU_PATH}/checkout`);
+
+  await expect(
+    page.getByRole("button", {
+      name: new RegExp(`^${common.subtotal}.*–$`),
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: order.checkout.placeOrder }),
+  ).toBeDisabled();
+});
+
+test("offers to remove an item the store just took off the menu", async ({
+  page,
+}) => {
+  const message = "Latte is no longer available";
+  await addLatteWithOatMilk(page);
+  await page.route("**/orders/quote", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            amount: null,
+            unavailable: { code: "menuItemUnavailable", message },
+            unitPrice: null,
+          },
+        ],
+        subtotal: "0.00",
+      },
+      status: 201,
+    }),
+  );
+  await page.goto(`${MENU_PATH}/cart`);
+
+  await expect(
+    page.getByRole("button", { name: order.cart.next }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: message }).click();
+  await expect(page.getByText(common.empty).first()).toBeVisible();
+});
+
 test("shows the not found page for an unknown store", async ({ page }) => {
   await page.goto("/zh-TW/order/pickup/no-such-store");
 
