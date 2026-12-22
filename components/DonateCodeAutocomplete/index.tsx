@@ -119,7 +119,7 @@ const DonateCodeAutocomplete = ({
   ...textFieldProps
 }: DonateCodeAutocompleteProps) => {
   // https://swr.vercel.app/docs/revalidation#disable-automatic-revalidations
-  const { data, error, mutate } =
+  const { data, error, isLoading, mutate } =
     useSWRImmutable<DonateCodeType[]>("/api/donate-codes");
   const options = useMemo(
     () =>
@@ -133,6 +133,14 @@ const DonateCodeAutocomplete = ({
   const [inputValue, setInputValue] = useState(currentInputValue);
 
   const hint = useRef("");
+
+  const handleSelect = (newValue: DonateCodeType | null) => {
+    setInputValue(newValue ? getOptionLabel(newValue) : "");
+
+    onChange?.({
+      target: { name: name || "", value: newValue?.donateCode ?? "" },
+    });
+  };
 
   if (error) return <ErrorAlert onRetry={() => mutate()} />;
 
@@ -154,13 +162,9 @@ const DonateCodeAutocomplete = ({
       isOptionEqualToValue={(option, selected) =>
         option.donateCode === selected.donateCode
       }
+      loading={isLoading}
       onBlur={onBlur}
-      onChange={(_, newValue) => {
-        setInputValue(newValue ? getOptionLabel(newValue) : "");
-
-        const value = newValue?.donateCode || "";
-        onChange?.({ target: { name: name || "", value } });
-      }}
+      onChange={(_, newValue) => handleSelect(newValue)}
       onClose={() => {
         hint.current = "";
       }}
@@ -175,10 +179,14 @@ const DonateCodeAutocomplete = ({
         setInputValue(newInputValue);
       }}
       onKeyDown={(event) => {
-        if (event.key === "Tab" && hint.current) {
+        if (event.key === "Tab" && !event.shiftKey && hint.current) {
           event.preventDefault();
 
-          setInputValue(hint.current);
+          handleSelect(
+            options.find((option) => getOptionLabel(option) === hint.current) ??
+              null,
+          );
+          hint.current = "";
         }
       }}
       options={options}
