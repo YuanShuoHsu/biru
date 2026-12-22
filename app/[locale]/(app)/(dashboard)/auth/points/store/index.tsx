@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
+  StyledListItem,
 } from "@/components/FormCard";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
@@ -22,7 +23,6 @@ import {
   Chip,
   DialogContentText,
   List,
-  ListItem,
   ListItemAvatar,
   ListItemText,
   Typography,
@@ -106,6 +106,7 @@ const Store = ({ points }: StoreProps) => {
           {tAuth.rich("points.redeem.confirmContentText", {
             bold: (chunks) => <strong>{chunks}</strong>,
             code: coupon.code,
+            count: coupon.pointsCost,
             points: format.number(coupon.pointsCost),
           })}
         </DialogContentText>
@@ -126,11 +127,12 @@ const Store = ({ points }: StoreProps) => {
       />
       <StyledCardContent>
         <List disablePadding>
-          <ListItem
-            disableGutters
+          <StyledListItem
+            disablePadding
             secondaryAction={
               <StyledTypography color="primary" variant="h5">
                 {tAuth("points.points", {
+                  count: points.balance,
                   points: format.number(points.balance),
                 })}
               </StyledTypography>
@@ -145,7 +147,7 @@ const Store = ({ points }: StoreProps) => {
               primary={tAuth("points.balance")}
               slotProps={{ primary: { variant: "subtitle2" } }}
             />
-          </ListItem>
+          </StyledListItem>
         </List>
         {points.expiringSoon.map((expiring) => (
           <Typography
@@ -154,6 +156,7 @@ const Store = ({ points }: StoreProps) => {
             variant="body2"
           >
             {tAuth("points.expiringSoon", {
+              count: expiring.points,
               date: format.dateTime(new Date(expiring.expiresAt), "date"),
               points: format.number(expiring.points),
             })}
@@ -218,6 +221,7 @@ const Store = ({ points }: StoreProps) => {
             <StyledCardActions disableSpacing>
               <StyledTypography color="primary" variant="h5">
                 {tAuth("points.points", {
+                  count: coupon.pointsCost,
                   points: format.number(coupon.pointsCost),
                 })}
               </StyledTypography>

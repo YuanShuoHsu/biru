@@ -98,6 +98,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
         <StyledProgressStack>
           <Typography id={qualifyingPointsId} variant="body2">
             {tAuth("points.tier.qualifyingPoints", {
+              count: qualifyingPoints,
               points: format.number(qualifyingPoints),
             })}
           </Typography>
@@ -117,6 +118,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
               />
               <Typography color="textSecondary" variant="body2">
                 {tAuth("points.tier.toNextTier", {
+                  count: pointsToNextTier,
                   points: format.number(pointsToNextTier),
                   tier: nextTierName ?? "",
                 })}
@@ -128,6 +130,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
           <Typography variant="body2">
             {pointsToRetain > 0
               ? tAuth("points.tier.toRetain", {
+                  count: pointsToRetain,
                   points: format.number(pointsToRetain),
                 })
               : tAuth("points.tier.retained")}
