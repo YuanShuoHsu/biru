@@ -597,7 +597,9 @@ const OrderModeOrganizationSlugCheckout = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
       refreshPurchasedToday();
-      refreshCoupons();
+      // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
+      if (!completePath && (error as FetchError).status === 400)
+        refreshCoupons();
 
       if (completePath) router.replace(completePath);
       else if (!joinedSharedCart && (error as FetchError).status === 409)

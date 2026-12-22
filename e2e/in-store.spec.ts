@@ -99,6 +99,7 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
 
   let usedUp = false;
+  const idempotencyKeys: string[] = [];
   await page.route("**/coupons/validate", (route) =>
     route.fulfill(
       usedUp
@@ -116,8 +117,12 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   );
   await page.route(
     `${API_URL}/api/organizations/${STORE.slug}/orders`,
-    (route) => {
+    async (route) => {
+      idempotencyKeys.push(
+        (await route.request().headerValue("idempotency-key")) ?? "",
+      );
       usedUp = true;
+      if (idempotencyKeys.length === 1) return route.abort();
       return route.fulfill({ json: { message }, status: 400 });
     },
   );
@@ -134,8 +139,13 @@ test("drops the discount when the coupon runs out while placing the order", asyn
     page.locator("form").getByTestId("CheckCircleIcon"),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: placeOrder }).click();
+  const submit = page.getByRole("button", { name: placeOrder });
+  await submit.click();
+  await expect.poll(() => idempotencyKeys.length).toBe(1);
+  await expect(submit).toBeEnabled();
 
+  await submit.click();
   await expect(field).toHaveAccessibleDescription(message);
-  await expect(page.getByRole("button", { name: placeOrder })).toBeDisabled();
+  await expect(submit).toBeDisabled();
+  expect(new Set(idempotencyKeys).size).toBe(1);
 });
