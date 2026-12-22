@@ -4,6 +4,7 @@ import { SWRConfig } from "swr";
 import MenuSocketInitializer from "./MenuSocketInitializer";
 
 import CartAnchorTemporaryDrawer from "@/components/CartAnchorTemporaryDrawer";
+import SharedCartNotice from "@/components/SharedCartNotice";
 import ErrorAlert from "@/components/ErrorAlert";
 
 import { MenuStoreProvider } from "@/providers/menu-store-provider";
@@ -53,6 +54,7 @@ const OrderModeOrganizationSlugLayout = async ({
       <MenuStoreProvider initialMenu={initialMenu}>
         <SharedCartProvider organizationId={organization.id}>
           <MenuSocketInitializer organizationId={organization.id} />
+          <SharedCartNotice />
           <CartAnchorTemporaryDrawer />
           {children}
         </SharedCartProvider>

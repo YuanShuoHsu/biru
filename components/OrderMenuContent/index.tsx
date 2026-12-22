@@ -10,7 +10,6 @@ import FeaturedSlider from "./FeaturedSlider";
 import MenuCard from "./MenuCard";
 import OrderBottomBar from "./OrderBottomBar";
 import ResponsiveGrid from "./ResponsiveGrid";
-import SharedCartRequestsAlert from "./SharedCartRequestsAlert";
 
 import OrderAllergenFilter from "@/components/OrderAllergenFilter";
 import OrderSearch from "@/components/OrderSearch";
@@ -318,7 +317,6 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
       {/* hook.js:608 Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element */}
       <MenuCard />
       <SharedCartActions />
-      <SharedCartRequestsAlert />
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />
