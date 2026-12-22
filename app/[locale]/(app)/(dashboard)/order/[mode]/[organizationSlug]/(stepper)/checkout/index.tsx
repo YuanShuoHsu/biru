@@ -41,6 +41,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
+import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useSession } from "@/hooks/useSession";
@@ -77,6 +78,7 @@ import type { TimeView } from "@mui/x-date-pickers/models";
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
+import { useTablet } from "@/providers/tablet-provider";
 
 import type {
   ValidateCouponDto,
@@ -121,6 +123,7 @@ import {
   getCheckoutHolder,
   toCartItem,
 } from "@/utils/sharedCarts";
+import { rememberTabletOrder } from "@/utils/tablet";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -166,7 +169,10 @@ const OrderModeOrganizationSlugCheckout = ({
   organization,
   paymentMethods,
 }: OrderModeOrganizationSlugCheckoutProps) => {
-  const session = useSession();
+  const tablet = useTablet();
+
+  const signedInSession = useSession();
+  const session = tablet ? null : signedInSession;
 
   const {
     cartItemsList,
@@ -292,6 +298,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
   const isPickup = mode === ORDER_MODE.Pickup;
+  const orderPath = useOrderPath();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const query = search ? `?${search}` : "";
@@ -568,12 +575,13 @@ const OrderModeOrganizationSlugCheckout = ({
 
       if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
       else setLastOrderId(order.id);
+      if (tablet) rememberTabletOrder(order.id);
       refreshPurchasedToday();
 
       const completeSearchParams = new URLSearchParams(search);
       completeSearchParams.set("orderId", order.id);
       completeSearchParams.set("accessToken", order.accessToken);
-      completePath = `/order/${mode}/${organizationSlug}/complete?${completeSearchParams}`;
+      completePath = `${orderPath}/complete?${completeSearchParams}`;
 
       setIsRedirecting(true);
 
@@ -637,7 +645,7 @@ const OrderModeOrganizationSlugCheckout = ({
             coupon={appliedCoupon}
             couponUnresolved={isCouponUnresolved}
             defaultExpanded={false}
-            showExpectedPoints
+            showExpectedPoints={!tablet}
             variant="elevation"
           />
         )}
@@ -676,7 +684,7 @@ const OrderModeOrganizationSlugCheckout = ({
             {tOrder("checkout.title")}
           </StyledTypography>
           <TextField
-            autoComplete="name"
+            autoComplete={tablet ? "off" : "name"}
             error={!!errors.customer?.name}
             fullWidth
             helperText={errors.customer?.name?.message}
@@ -702,7 +710,7 @@ const OrderModeOrganizationSlugCheckout = ({
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 {...register("customer.telephone")}
-                autoComplete="tel"
+                autoComplete={tablet ? "off" : "tel"}
                 error={!!errors.customer?.telephone}
                 fullWidth
                 helperText={errors.customer?.telephone?.message}
@@ -728,7 +736,7 @@ const OrderModeOrganizationSlugCheckout = ({
           </StyledGrid>
           <TextField
             {...register("customer.email")}
-            autoComplete="email"
+            autoComplete={tablet ? "off" : "email"}
             error={!!errors.customer?.email}
             fullWidth
             helperText={errors.customer?.email?.message}
@@ -1028,9 +1036,7 @@ const OrderModeOrganizationSlugCheckout = ({
       <StyledStack direction="row">
         <Button
           disabled={isSubmitting || isRedirecting}
-          onClick={() =>
-            router.push(`/order/${mode}/${organizationSlug}/cart${query}`)
-          }
+          onClick={() => router.push(`${orderPath}/cart${query}`)}
           startIcon={<ShoppingCart />}
           variant="outlined"
         >
@@ -1048,7 +1054,7 @@ const OrderModeOrganizationSlugCheckout = ({
           endIcon={<TaskAlt />}
           loading={isSubmitting || isRedirecting}
           loadingPosition="end"
-          onClick={enableAlerts}
+          onClick={tablet ? undefined : enableAlerts}
           type="submit"
           variant="contained"
         >

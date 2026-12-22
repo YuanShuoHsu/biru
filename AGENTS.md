@@ -82,6 +82,8 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 app/[locale]/(app)/(dashboard)/order/[mode]/[organizationSlug]/(stepper)/
 ```
 
+店內平板的 `(tablet)/tablet/` 底下轉出同一批頁面（`order/…` 與 `waitlist/…`），元件用 `useTablet()` 判斷是否在平板上，站內連結用 `useOrderPath()`。平板是共用裝置，客人填的內容由 `restartTablet()` 整頁清掉；新增會留下客人資料的功能時要確認它清得掉。
+
 路由參數型別定義在 `types/routeParams.ts`（`locale`、`mode`、`organizationSlug`）。`(stepper)` 目錄是共用 layout 的 route group，不影響 URL。
 
 **在 `(dashboard)` 裡新增路由時**，`@subheader` 與 `@toolbar` 已經有回傳 `null` 的 `[...segments]` catch-all，`@breadcrumb/default.tsx` 也會從 `hooks/useRoutes.ts` 組出麵包屑，所以新路由除非真的有 subheader／toolbar，否則不需要 slot 檔案，但必須註冊在 `hooks/useRoutes.ts`（若屬於 drawer，也要加進 `components/TemporaryDrawer/NestedList` 或 `hooks/useNavChildren.ts`）。
