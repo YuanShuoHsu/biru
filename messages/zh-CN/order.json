@@ -83,8 +83,11 @@
       "Credit": "信用卡",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口支付",
-      "pickupUnavailable": "线上自取不支持现金",
       "TWQR": "移动支付",
+      "unavailableReason": {
+        "cardUnavailableOnTablet": "店内平板无法使用",
+        "cashUnavailableForMode": "线上自取不支持现金"
+      },
       "WeiXin": "微信支付"
     },
     "paymentMethod": "付款方式",

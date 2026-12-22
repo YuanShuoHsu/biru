@@ -1,8 +1,15 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import order from "../messages/zh-TW/order.json";
 import tablet from "../messages/zh-TW/tablet.json";
 
-import { API_URL, OWNER_STATE, STORE } from "./fixtures";
+import {
+  API_URL,
+  MENU_PATH,
+  OWNER_STATE,
+  STORE,
+  addLatteWithOatMilk,
+} from "./fixtures";
 
 const TABLETS_URL = `${API_URL}/api/organizations/${STORE.slug}/tablets`;
 
@@ -24,7 +31,7 @@ const showsPairingCode = async (page: Page, show: () => Promise<unknown>) => {
   return code;
 };
 
-test("pairs a tablet and returns to a new code once it is revoked", async ({
+test("pairs a tablet, refuses card payments on it and returns to a new code once it is revoked", async ({
   baseURL,
   page,
   playwright,
@@ -52,6 +59,15 @@ test("pairs a tablet and returns to a new code once it is revoked", async ({
   await expect(
     page.getByText(tablet.purpose.order, { exact: true }),
   ).toBeVisible();
+
+  const { payment } = order.checkout;
+  await addLatteWithOatMilk(page);
+  await page.goto(`${MENU_PATH}/checkout`);
+  await expect(page.getByRole("radio", { name: payment.TWQR })).toBeEnabled();
+  for (const method of [payment.ApplePay, payment.Credit])
+    await expect(page.getByRole("radio", { name: method })).toBeDisabled();
+  await page.goto("/zh-TW/tablet");
+  await expect(page.getByText(tablet.paired)).toBeVisible();
 
   const nextCode = await showsPairingCode(page, async () => {
     const revoked = await owner.delete(`${TABLETS_URL}/${id}`);

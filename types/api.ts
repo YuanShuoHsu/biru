@@ -4355,6 +4355,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/payment-methods": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢各付款方式在這個裝置與點餐方式能否使用（公開） */
+    get: operations["OrdersController_findPaymentMethods"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/prep-times": {
     parameters: {
       query?: never;
@@ -14734,6 +14751,25 @@ export interface components {
       /** @description 計入估算的製作中訂單數 */
       queuedOrders: number;
     };
+    PaymentAvailabilityResponseDto: {
+      /** @enum {string} */
+      paymentMethod:
+        | "ApplePay"
+        | "Cash"
+        | "Credit"
+        | "iPASS"
+        | "Jkopay"
+        | "TWQR"
+        | "WeiXin";
+      /**
+       * @description 不能使用的原因，可以使用時為 null
+       * @enum {string|null}
+       */
+      unavailableReason:
+        | "cardUnavailableOnTablet"
+        | "cashUnavailableForMode"
+        | null;
+    };
     PrepTimeResponseDto: {
       menuItemId: string;
       name: components["schemas"]["LocalizedTextDto"];
@@ -15914,6 +15950,7 @@ export interface components {
      * @enum {string}
      */
     OrderErrorCode:
+      | "cardUnavailableOnTablet"
       | "cashUnavailableForMode"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
@@ -29623,6 +29660,36 @@ export interface operations {
       };
     };
   };
+  OrdersController_findPaymentMethods: {
+    parameters: {
+      query: {
+        mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaymentAvailabilityResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OrdersController_findPrepTimes: {
     parameters: {
       query?: never;
@@ -38092,6 +38159,9 @@ export const pathsApiOrganizationsOrganizationSlugOrderModesModePdfGetParameters
 export const pathsApiOrganizationsOrganizationSlugOrderModesModePdfGetParametersPathModeValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/order-modes/{mode}/pdf"]["get"]["parameters"]["path"]["mode"]
 > = ["counter", "driveThru"];
+export const pathsApiOrganizationsOrganizationSlugOrdersPaymentMethodsGetParametersQueryModeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/orders/payment-methods"]["get"]["parameters"]["query"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
 export const pathsApiOrganizationsOrganizationSlugOrdersTransitionsToStatusPatchParametersPathToStatusValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/orders/transitions/{toStatus}"]["patch"]["parameters"]["path"]["toStatus"]
 > = [
@@ -39965,6 +40035,12 @@ export const kitchenOrderResponseDtoOrderStatusValues: ReadonlyArray<
 export const prepEstimateResponseDtoBasisValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PrepEstimateResponseDto"]["basis"]
 > = ["observed", "leadTime"];
+export const paymentAvailabilityResponseDtoPaymentMethodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PaymentAvailabilityResponseDto"]["paymentMethod"]
+> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+export const paymentAvailabilityResponseDtoUnavailableReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PaymentAvailabilityResponseDto"]["unavailableReason"]
+> = ["cardUnavailableOnTablet", "cashUnavailableForMode"];
 export const orderReceiptResponseDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderReceiptResponseDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
@@ -40181,6 +40257,7 @@ export const createSharedCartDtoModeValues: ReadonlyArray<
 export const orderErrorCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderErrorCode"]
 > = [
+  "cardUnavailableOnTablet",
   "cashUnavailableForMode",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
