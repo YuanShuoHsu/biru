@@ -69,10 +69,15 @@ const ResultsStack = styled(Stack)(({ theme }) => ({
 
   "&[aria-busy='true']": {
     opacity: theme.vars.palette.action.disabledOpacity,
+    pointerEvents: "none",
   },
 }));
 
-const StyledListItemText = styled(ListItemText)({
+const RankListItem = styled(StyledListItem)({
+  paddingRight: 0,
+});
+
+const NameListItemText = styled(ListItemText)({
   overflowWrap: "anywhere",
 });
 
@@ -226,7 +231,7 @@ const Leaderboards = ({
             <StyledCardContent>
               <List disablePadding>
                 {myRanks.map((myRank) => (
-                  <StyledListItem
+                  <RankListItem
                     disableGutters
                     key={myRank.board}
                     secondaryAction={
@@ -242,14 +247,14 @@ const Leaderboards = ({
                         <Person fontSize="small" />
                       </StyledAvatar>
                     </ListItemAvatar>
-                    <StyledListItemText
+                    <NameListItemText
                       primary={tLeaderboards(`board.${myRank.board}`)}
                       secondary={[
                         formatValue(myRank.board, myRank.value),
                         tLeaderboards("mine.total", { total: myRank.total }),
                       ].join(tCommon("middleDot"))}
                     />
-                  </StyledListItem>
+                  </RankListItem>
                 ))}
               </List>
             </StyledCardContent>
@@ -271,7 +276,7 @@ const Leaderboards = ({
             ) : (
               <List disablePadding>
                 {leaderboard.data.map((entry, index) => (
-                  <StyledListItem
+                  <RankListItem
                     disableGutters
                     key={index}
                     secondaryAction={
@@ -289,11 +294,11 @@ const Leaderboards = ({
                         )}
                       </StyledAvatar>
                     </ListItemAvatar>
-                    <StyledListItemText
+                    <NameListItemText
                       primary={entry.name ?? tLeaderboards("anonymous")}
                       secondary={tLeaderboards("rank", { rank: entry.rank })}
                     />
-                  </StyledListItem>
+                  </RankListItem>
                 ))}
               </List>
             )}
@@ -312,8 +317,8 @@ const Leaderboards = ({
                 onRowsPerPageChange={(event) =>
                   replaceQuery({ pageSize: event.target.value })
                 }
-                page={page - 1}
-                rowsPerPage={pageSize}
+                page={Number(filters.page) - 1}
+                rowsPerPage={Number(filters.pageSize)}
                 rowsPerPageOptions={getPageSizeOptions(pageSize)}
               />
             )}
