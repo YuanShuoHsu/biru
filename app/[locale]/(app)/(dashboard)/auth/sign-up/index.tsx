@@ -53,6 +53,7 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useCountdownStore } from "@/providers/countdown-store-provider";
+import { useUploadAvatarStore } from "@/providers/upload-avatar-store-provider";
 
 import { formatFullName } from "@/utils/auth";
 import { getHref } from "@/utils/href";
@@ -142,6 +143,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
   const tCommon = useTranslations("common");
 
   const avatarSrc = useUploadAvatarSrc(SIGN_UP_AVATAR_KEY);
+  const { processing } = useUploadAvatarStore((state) => state);
 
   // const genderOptions = GENDER_VALUES.map((value) => ({
   //   label: tAuth("gender.options")[GENDER_LABELS[value]],
@@ -494,7 +496,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
       <StyledCardActions disableSpacing>
         <Button
           fullWidth
-          loading={isSubmitting}
+          loading={isSubmitting || processing}
           loadingPosition="end"
           size="large"
           type="submit"
