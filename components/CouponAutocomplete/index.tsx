@@ -203,9 +203,6 @@ const CouponAutocomplete = ({
           }
         }}
         onKeyDown={(event) => {
-          // 只套用代碼，不連帶送出結帳表單
-          if (event.key === "Enter") event.preventDefault();
-
           if (event.key === "Tab" && hint.current) {
             event.preventDefault();
 

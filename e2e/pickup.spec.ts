@@ -138,6 +138,9 @@ test("applies only the coupon code the customer picks or types", async ({
   expect(request.postDataJSON()).toMatchObject({ code: "SAVE" });
   await expect(coupon).toHaveValue("SAVE");
   await expect(
+    page.locator("form").getByTestId("CheckCircleIcon"),
+  ).toBeVisible();
+  await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
   ).toHaveAttribute("aria-invalid", "false");
 });
