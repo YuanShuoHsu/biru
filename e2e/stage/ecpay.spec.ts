@@ -1,4 +1,5 @@
 // https://developers.ecpay.com.tw/?p=2856
+// https://developers.ecpay.com.tw/8989/
 
 import {
   type BrowserContext,
@@ -12,7 +13,7 @@ import dialog from "../../messages/zh-TW/dialog.json";
 import order from "../../messages/zh-TW/order.json";
 
 const STORE_SLUG = process.env.E2E_STAGE_STORE;
-const ECPAY_STAGE_URL = "https://payment-stage.ecpay.com.tw/";
+const ECPAY_STAGE_HOST = /-stage\.ecpay\.com\.tw$/;
 const TEST_CARD = {
   cvv: "222",
   holder: "E2E TEST",
@@ -164,33 +165,23 @@ const clickText = (page: Page, text: string) =>
     .first()
     .click();
 
-// 綠界測試環境的付款頁與 3D 驗證頁；欄位以第一次實際執行的截圖與 HTML 為準
-const payWithTestCard = async (page: Page) => {
+// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment；欄位以第一次實際執行的截圖與 HTML 為準
+const fillTestCard = async (page: Page) => {
   const expiry = taipeiParts(Date.now() + 62 * 24 * 60 * 60 * 1000);
+  const form = page.locator("#ECPayPayment");
 
-  // 付款頁只在逐字輸入時驗證卡號，用 fill 會在送出時被當成沒填
-  for (const [index, part] of (
-    TEST_CARD.number.match(/\d{4}/g) ?? []
-  ).entries())
-    await page.locator(`#CCpart${index + 1}`).pressSequentially(part);
+  // 欄位有輸入遮罩，要逐字輸入
+  await form
+    .getByPlaceholder("0000 0000 0000 0000")
+    .pressSequentially(TEST_CARD.number);
+  await form
+    .getByPlaceholder("MM / YY")
+    .pressSequentially(`${expiry.month}${expiry.year.slice(-2)}`);
+  await form.locator("[name=credit-cvc]").pressSequentially(TEST_CARD.cvv);
+  await fillIfVisible(form.locator("#CardholderName"), TEST_CARD.holder);
+};
 
-  for (const [selector, value] of [
-    ["#creditMM", expiry.month],
-    ["#creditYY", expiry.year.slice(-2)],
-  ] as const) {
-    const field = page.locator(selector);
-    if ((await field.evaluate((element) => element.tagName)) === "SELECT")
-      await field.selectOption(value);
-    else await field.pressSequentially(value);
-  }
-
-  await page.locator("#CreditBackThree").pressSequentially(TEST_CARD.cvv);
-  await fillIfVisible(page.getByLabel("持卡人姓名"), TEST_CARD.holder);
-  await fillIfVisible(page.locator("#CellPhoneCheck"), CUSTOMER.telephone);
-
-  await page.locator("#CreditPaySubmit").click();
-  await clickText(page, "確定");
-
+const passThreeDVerification = async (page: Page) => {
   await clickText(page, "取得OTP服務密碼");
   await page
     .locator("input:is([type=text], [type=tel], [type=password])")
@@ -226,20 +217,32 @@ test("pays a guest pickup order with ECPay's test card and issues the invoice", 
     await fillCheckout(page);
   });
 
-  await test.step("goes to ECPay's test cashier", async () => {
-    await page.getByRole("button", { name: order.checkout.placeOrder }).click();
-    await page.waitForURL(
-      (url) =>
-        url.hostname === "payment.ecpay.com.tw" ||
-        url.href.startsWith(ECPAY_STAGE_URL),
-      { timeout: 60_000 },
-    );
+  await test.step("opens ECPay's embedded test form", async () => {
+    const [tokenResponse] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url().endsWith("/api/ecpay/embedded/token"),
+        { timeout: 60_000 },
+      ),
+      page.getByRole("button", { name: order.checkout.placeOrder }).click(),
+    ]);
     // stage 後端若被切成綠界正式環境，測試卡號不能送出
-    expect(page.url()).toMatch(new RegExp(`^${ECPAY_STAGE_URL}`));
+    expect(await tokenResponse.json()).toMatchObject({ serverType: "Stage" });
   });
 
   await test.step("pays with the test card", async () => {
-    await payWithTestCard(page);
+    const pay = page.getByRole("button", {
+      name: order.complete.embeddedPayment.pay,
+    });
+    await expect(pay).toBeVisible({ timeout: 60_000 });
+    await fillTestCard(page);
+    await pay.click();
+
+    await page.waitForURL((url) => ECPAY_STAGE_HOST.test(url.hostname), {
+      timeout: 60_000,
+    });
+    await passThreeDVerification(page);
     await page.waitForURL((url) => url.pathname === `${menuPath}/complete`, {
       timeout: 3 * 60_000,
     });
