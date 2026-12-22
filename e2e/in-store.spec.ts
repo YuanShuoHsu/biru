@@ -119,12 +119,13 @@ test("drops the discount when the coupon runs out while placing the order", asyn
     name: new RegExp(`^${coupon.label}`),
   });
   await field.fill("SAVE");
-  await field.press("Tab");
-  await expect(
-    page.locator("form").getByTestId("CheckCircleIcon"),
-  ).toBeVisible();
-
   const submit = page.getByRole("button", { name: placeOrder });
+  await Promise.all([
+    page.waitForResponse("**/coupons/validate"),
+    field.press("Tab"),
+  ]);
+  await expect(submit).toBeEnabled();
+
   await submit.click();
   await expect.poll(() => idempotencyKeys.length).toBe(1);
   await expect(submit).toBeEnabled();
