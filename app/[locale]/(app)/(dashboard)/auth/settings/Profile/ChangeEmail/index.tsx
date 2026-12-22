@@ -18,6 +18,8 @@ import { TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage } from "@/utils/errors";
+
 const ChangeEmail = () => {
   const session = useSession();
   const { closeDialog, setDialog } = useDialogStore((state) => state);
@@ -40,24 +42,28 @@ const ChangeEmail = () => {
   const onSubmit = handleSubmit(async ({ email }: EmailForm) => {
     setDialog({ confirmLoading: true });
 
-    await authClient.changeEmail({
-      newEmail: email,
-      callbackURL: "/auth/settings",
-      fetchOptions: {
-        onError: ({ error: { message } }) => {
-          enqueueSnackbar(message, {
-            variant: "error",
-          });
-        },
-        onSuccess: () => {
-          closeDialog();
+    try {
+      await authClient.changeEmail({
+        newEmail: email,
+        callbackURL: "/auth/settings",
+        fetchOptions: {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, {
+              variant: "error",
+            });
+          },
+          onSuccess: () => {
+            closeDialog();
 
-          enqueueSnackbar(tAuth("settings.email.success"), {
-            variant: "success",
-          });
+            enqueueSnackbar(tAuth("settings.email.success"), {
+              variant: "success",
+            });
+          },
         },
-      },
-    });
+      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
 
     setDialog({ confirmLoading: false });
   });

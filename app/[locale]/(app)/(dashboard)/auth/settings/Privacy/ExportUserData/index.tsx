@@ -26,6 +26,7 @@ import {
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage, toFetchError } from "@/utils/errors";
 import {
   handleMouseDownPassword,
   handleMouseUpPassword,
@@ -58,31 +59,33 @@ const ExportUserData = ({ hasCredential }: ExportUserDataProps) => {
   const onSubmit = handleSubmit(async ({ password }: ExportUserDataForm) => {
     setDialog({ confirmLoading: true });
 
-    const { data, error } = await authClient.$fetch("/export-user-data", {
-      body: hasCredential ? { password } : {},
-      method: "POST",
-    });
+    try {
+      const { data, error } = await authClient.$fetch("/export-user-data", {
+        body: hasCredential ? { password } : {},
+        method: "POST",
+      });
 
-    setDialog({ confirmLoading: false });
+      if (error) throw toFetchError(error);
 
-    if (error) {
-      enqueueSnackbar(error.message, { variant: "error" });
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "user-data.json";
+      link.click();
+      URL.revokeObjectURL(url);
 
-      return;
+      closeDialog();
+
+      enqueueSnackbar(tAuth("settings.privacy.success"), {
+        variant: "success",
+      });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
 
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "user-data.json";
-    link.click();
-    URL.revokeObjectURL(url);
-
-    closeDialog();
-
-    enqueueSnackbar(tAuth("settings.privacy.success"), { variant: "success" });
+    setDialog({ confirmLoading: false });
   });
 
   return (
