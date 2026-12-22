@@ -32,7 +32,3 @@ export const holdWaitlistTicket = (id: HeldTicket["id"]) => {
     { id, savedAt: Date.now() },
   ]);
 };
-
-export const releaseWaitlistTickets = (ids: HeldTicket["id"][]) => {
-  writeHeld(readHeld().filter((held) => !ids.includes(held.id)));
-};

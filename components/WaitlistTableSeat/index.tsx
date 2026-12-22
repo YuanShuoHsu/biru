@@ -14,10 +14,7 @@ import type {
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
-import {
-  heldWaitlistTicketIds,
-  releaseWaitlistTickets,
-} from "@/utils/waitlistTickets";
+import { heldWaitlistTicketIds } from "@/utils/waitlistTickets";
 
 interface WaitlistTableSeatProps {
   organizationSlug: Organization["slug"];
@@ -33,7 +30,6 @@ const WaitlistTableSeat = ({ organizationSlug }: WaitlistTableSeatProps) => {
     (tickets: SeatWaitlistTicketsResponse["tickets"]) => {
       if (!tickets.length) return;
 
-      releaseWaitlistTickets(tickets.map(({ id }) => id));
       enqueueSnackbar(
         tWaitlist("tableSeat.success", {
           ticketNumbers: format.list(
