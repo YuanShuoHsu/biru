@@ -2176,10 +2176,28 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** 取得品牌與本店獨家的目錄分類，附本店設定 */
+    get: operations["StoreCatalogController_findAllSections"];
     put?: never;
     /** 建立本店獨家目錄分類 */
     post: operations["StoreExclusiveCatalogController_createSection"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog/modifiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得品牌與本店獨家的目錄選項，附本店設定 */
+    get: operations["StoreCatalogController_findAllModifiers"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3595,6 +3613,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/catalog-modifiers/{catalogModifierId}/recipe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得目錄選項在本店的食譜 */
+    get: operations["OrganizationInventoryController_findCatalogModifierRecipe"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/ingredients/{ingredientId}": {
     parameters: {
       query?: never;
@@ -4545,6 +4580,23 @@ export interface paths {
     head?: never;
     /** 修改顧客資訊 */
     patch: operations["OrdersController_updateCustomer"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/detail/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印給客人的消費明細（送到發票印表機；付款後的訂單才可） */
+    post: operations["OrdersController_printDetail"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/orders/transitions/{toStatus}": {
@@ -5502,6 +5554,83 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/menu-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 在本店上架目錄品項
+     * @description 同時建立本店定價；售價省略或為 null 時跟隨品牌建議售價
+     */
+    post: operations["StoreMenuController_createListing"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog-sections/{catalogSectionId}/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 設定目錄分類在本店的出單與隱藏
+     * @description 沒送的欄位維持原值；本店還沒有設定時建立
+     */
+    put: operations["StoreMenuController_updateSectionSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog-modifiers/{catalogModifierId}/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * 設定目錄選項在本店的加價與點餐模式
+     * @description 沒送的欄位維持原值；本店還沒有設定時建立
+     */
+    put: operations["StoreMenuController_updateModifierSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog-modifiers/{catalogModifierId}/availability": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** 更新目錄選項在本店的供應狀態與剩餘數量 */
+    put: operations["StoreMenuController_updateModifierAvailability"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/shared-carts": {
     parameters: {
       query?: never;
@@ -5932,7 +6061,7 @@ export interface paths {
     put?: never;
     /**
      * 顧客掃內用桌號 QR code 後入座
-     * @description 須持有該門市的內用桌號點餐 QR session；只把已叫號的號碼牌標成入座
+     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座
      */
     post: operations["WaitlistController_seatAtTable"];
     delete?: never;
@@ -8946,6 +9075,8 @@ export interface components {
       teamId: string;
       teamName: string;
       staff: number;
+      /** @description 這小時已排的人數，以扣掉休息與已核准請假的排定工時計（在班半小時算 0.5 人） */
+      scheduledStaff: number;
     };
     AttendanceStaffingHourResponseDto: {
       /** Format: date-time */
@@ -8957,6 +9088,8 @@ export interface components {
       ordersPerStaff: number;
       capacitySource: components["schemas"]["StaffingDataSource"];
       requiredStaff: number;
+      /** @description 這小時已排的人數，以扣掉休息與已核准請假的排定工時計（在班半小時算 0.5 人）；含沒有指定團隊的班 */
+      scheduledStaff: number;
       teams: components["schemas"]["AttendanceStaffingTeamResponseDto"][];
     };
     AttendanceStaffingDayResponseDto: {
@@ -10992,7 +11125,6 @@ export interface components {
     };
     CatalogItemResponseDto: {
       id: string;
-      name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       suitableForDiet?:
@@ -11029,6 +11161,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      name: components["schemas"]["LocalizedTextDto"];
       /** @description 推薦的辣度；只在點餐時標示 */
       recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
       /** @description 不能調辣度的辣味品項的辣度 */
@@ -11209,13 +11342,13 @@ export interface components {
     };
     CatalogModifierResponseDto: {
       id: string;
-      displayName: components["schemas"]["LocalizedTextDto"];
       imageUrl: string | null;
       sortOrder: number;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      displayName: components["schemas"]["LocalizedTextDto"];
       catalogModifierGroupId: string;
       /**
        * @description 建議加價；null 代表不影響價格
@@ -11353,21 +11486,30 @@ export interface components {
       data: components["schemas"]["CatalogItemListingResponseDto"][];
       total: number;
     };
-    StoreCatalogListingResponseDto: {
-      menuItemId: string;
-      /** @description 上架＝offer 的 availability 不是 Discontinued；只有上架列、沒有 offer 也算上架 */
-      listed: boolean;
-      offer: components["schemas"]["OfferResponseDto"] | null;
-    };
     StoreCatalogItemResponseDto: {
       id: string;
-      name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      suitableForDiet?:
+        | (
+            | "DiabeticDiet"
+            | "GlutenFreeDiet"
+            | "HalalDiet"
+            | "HinduDiet"
+            | "KosherDiet"
+            | "LowCalorieDiet"
+            | "LowFatDiet"
+            | "LowLactoseDiet"
+            | "LowSaltDiet"
+            | "VeganDiet"
+            | "VegetarianDiet"
+          )[]
+        | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      name: components["schemas"]["LocalizedTextDto"];
       /** @description null 為品牌品項，有值為該門市的獨家品項 */
       ownerOrganizationId: string | null;
       catalogSectionId: string | null;
@@ -11378,10 +11520,38 @@ export interface components {
       sortOrder: number;
       catalogSectionName: components["schemas"]["LocalizedTextDto"] | null;
       /** @description 本店的上架列；null 代表本店沒有上架列 */
-      listing: components["schemas"]["StoreCatalogListingResponseDto"] | null;
+      listing:
+        | components["schemas"]["StoreCatalogItemListingResponseDto"]
+        | null;
     };
     StoreCatalogItemListResponseDto: {
       data: components["schemas"]["StoreCatalogItemResponseDto"][];
+      total: number;
+    };
+    StoreCatalogSectionSettingsDto: {
+      /** @description 在本店點餐菜單隱藏這個分類與其下所有品項 */
+      hidden: boolean;
+      /** @description 本店指定的工作站；null 時沿用上層分類 */
+      kitchenStationId: string | null;
+    };
+    StoreCatalogSectionResponseDto: {
+      id: string;
+      /** @description null 為品牌分類，有值為該門市的獨家分類 */
+      ownerOrganizationId: string | null;
+      parentCatalogSectionId: string | null;
+      name: components["schemas"]["LocalizedTextDto"];
+      description: components["schemas"]["LocalizedTextDto"] | null;
+      imageUrl: string | null;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** @description 本店設定；還沒設定過時是預設值 */
+      settings: components["schemas"]["StoreCatalogSectionSettingsDto"];
+    };
+    StoreCatalogSectionListResponseDto: {
+      data: components["schemas"]["StoreCatalogSectionResponseDto"][];
       total: number;
     };
     CreateStoreCatalogItemDto: {
@@ -12448,6 +12618,7 @@ export interface components {
      *     - invoiceOverdue：訂單已付款但發票遲遲沒開出來
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
+     *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
      * @enum {string}
      */
     EcpayAttentionType:
@@ -13244,7 +13415,10 @@ export interface components {
        */
       beef?: string[];
     };
-    /** @enum {string} */
+    /**
+     * @description 各原料過敏原的聯集
+     * @enum {string}
+     */
     Allergen:
       | "Crustacean"
       | "Mango"
@@ -13804,6 +13978,7 @@ export interface components {
       organizationId: string;
       menuItemId?: string | null;
       menuItemName?: components["schemas"]["LocalizedTextDto"] | null;
+      /** @description 對應的目錄選項 id */
       modifierId?: string | null;
       name: components["schemas"]["LocalizedTextDto"];
       recipeYield: number;
@@ -13837,7 +14012,7 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       /** @description 對應的菜單品項，一個品項只能有一份食譜 */
       menuItemId?: string | null;
-      /** @description 對應的客製選項，一個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
+      /** @description 對應的目錄選項 id，本店每個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
       modifierId?: string | null;
       /**
        * @description 份量
@@ -14097,8 +14272,12 @@ export interface components {
       row: number;
       /** @enum {string} */
       action: "create" | "update" | "error";
+      /** @description 檔案中的繁體中文名稱；該列欄位數不符或沒填名稱時省略 */
+      name?: string;
       /** @description 匯入食譜時，會因不在檔案裡而從既有食譜刪除的食材（繁體中文名稱） */
       removedIngredients?: string[];
+      /** @description 匯入食譜改綁客製選項時，原本綁定的選項（群組名稱=選項名稱） */
+      replacedModifier?: string;
       errors: components["schemas"]["ImportRowErrorDto"][];
     };
     ImportResultDto: {
@@ -14240,7 +14419,7 @@ export interface components {
       name?: components["schemas"]["LocalizedTextDto"];
       /** @description 對應的菜單品項，一個品項只能有一份食譜 */
       menuItemId?: string | null;
-      /** @description 對應的客製選項，一個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
+      /** @description 對應的目錄選項 id，本店每個選項只能有一份食譜；與 menuItemId 擇一，份量必須為 1 */
       modifierId?: string | null;
       /**
        * @description 份量
@@ -14892,6 +15071,8 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
@@ -15019,6 +15200,8 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
       refundable: boolean;
       /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
@@ -15661,11 +15844,15 @@ export interface components {
       id: string;
       menuId: string;
       parentSectionId?: string | null;
-      name: components["schemas"]["LocalizedTextDto"];
+      /** @description 本店分類設定列沒有名稱，名稱在 catalogSectionId 的目錄分類 */
+      name: components["schemas"]["LocalizedTextDto"] | null;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       /** @description 工作站；null 時沿用上層分類 */
       kitchenStationId: string | null;
+      catalogSectionId: string | null;
+      /** @description 在本店點餐菜單隱藏這個分類與其下所有品項 */
+      hidden: boolean;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -15688,6 +15875,50 @@ export interface components {
      * @enum {string}
      */
     OrderMode: "counter" | "dineIn" | "driveThru" | "pickup";
+    StoreCatalogModifierSettingsDto: {
+      /** @description true 代表系統因剩餘數量歸零而自動售完，補回數量後會自動恢復供應 */
+      autoSoldOut: boolean;
+      /** @description 可販售的點餐模式 */
+      availableModes: components["schemas"]["OrderMode"][];
+      /**
+       * @description 本店加價；null 代表跟隨目錄選項的建議加價
+       * @example 10.00
+       */
+      priceAdjustment: string | null;
+      availability: components["schemas"]["ItemAvailability"];
+      inventoryLevel: components["schemas"]["QuantitativeValueDto"] | null;
+      /** @description 每日限量；null 代表非每日限量 */
+      dailyLimit: number | null;
+      /** @description 限購；null 代表不限購 */
+      eligibleQuantity: components["schemas"]["EligibleQuantityDto"] | null;
+    };
+    StoreCatalogModifierResponseDto: {
+      id: string;
+      imageUrl: string | null;
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      displayName: components["schemas"]["LocalizedTextDto"];
+      catalogModifierGroupId: string;
+      /**
+       * @description 建議加價；null 代表不影響價格
+       * @example 10.00
+       */
+      priceAdjustment: string | null;
+      catalogModifierGroupName: components["schemas"]["LocalizedTextDto"];
+      /** @description null 為品牌選項，有值為該門市的獨家選項 */
+      ownerOrganizationId: string | null;
+      /** @description 加價的幣別；來自店家設定 */
+      priceCurrency: string;
+      /** @description 本店設定；還沒設定過時是預設值 */
+      settings: components["schemas"]["StoreCatalogModifierSettingsDto"];
+    };
+    StoreCatalogModifierListResponseDto: {
+      data: components["schemas"]["StoreCatalogModifierResponseDto"][];
+      total: number;
+    };
     QuantitativeValuePatchDto: {
       unitText?: string | null;
       value?: number | null;
@@ -15722,13 +15953,23 @@ export interface components {
       /** @description 有食譜，且每項原料（含自製半成品的原料）都填了標示；false 時其他欄位只是已知的部分，不代表不含沒列出的成分 */
       complete: boolean;
     };
+    StoreCatalogItemListingResponseDto: {
+      menuItemId: string;
+      /** @description 上架＝offer 的 availability 不是 Discontinued；只有上架列、沒有 offer 也算上架 */
+      listed: boolean;
+      offer: components["schemas"]["OfferResponseDto"] | null;
+      /** @description 由本店這個品項的食譜推算 */
+      labels: components["schemas"]["MenuLabelsDto"];
+    };
     MenuItemResponseDto: {
       id: string;
       menuId: string;
       menuSectionId?: string | null;
       /** @description 工作站；null 時沿用所屬分類 */
       kitchenStationId: string | null;
-      name: components["schemas"]["LocalizedTextDto"];
+      catalogItemId: string | null;
+      /** @description 本店上架列沒有名稱，名稱在 catalogItemId 的目錄品項 */
+      name: components["schemas"]["LocalizedTextDto"] | null;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       suitableForDiet?:
@@ -15810,8 +16051,11 @@ export interface components {
       total: number;
     };
     UpdateListingOfferDto: {
-      /** @example 150.00 */
-      price: string;
+      /**
+       * @description 本店售價；null 代表跟隨目錄品項的建議售價與品牌促銷價
+       * @example 150.00
+       */
+      price?: string | null;
       priceSpecification?:
         | components["schemas"]["PriceSpecificationDto"]
         | null;
@@ -15893,8 +16137,12 @@ export interface components {
     };
     ModifierResponseDto: {
       id: string;
-      modifierGroupId: string;
-      displayName: components["schemas"]["LocalizedTextDto"];
+      menuId: string | null;
+      catalogModifierId: string | null;
+      /** @description 本店覆寫列沒有群組，群組在 catalogModifierId 的目錄選項 */
+      modifierGroupId: string | null;
+      /** @description 本店覆寫列沒有名稱，名稱在 catalogModifierId 的目錄選項 */
+      displayName: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
@@ -16199,6 +16447,57 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    CreateListingOfferDto: {
+      availability?: components["schemas"]["ItemAvailability"];
+      /** @description 可供應時段，格式同組織營業時間（如 "Mo-Fr 07:00-11:00"）；null 代表全時段供應 */
+      availableHours?: string | null;
+      /**
+       * @description 預計準備時間（分鐘）
+       * @example 15
+       */
+      deliveryLeadTimeMinutes?: number | null;
+      /** @description 當日剩餘庫存數量；更新時只改有帶的欄位，欄位為 null 時移除，整個為 null 時清除 */
+      inventoryLevel?:
+        | components["schemas"]["QuantitativeValuePatchDto"]
+        | null;
+      /** @description 每日限量；每個營業日開始時（門市前一天打烊到當天開店的中點，沒有打烊空檔時為台灣時間 04:00）把剩餘數量恢復為此數。null 代表非每日限量 */
+      dailyLimit?: number | null;
+      /** @description 限購；登入會員以同門市同營業日累計，未登入以每筆訂單計。只有設了每日限量才可設，且不得大於每日限量。null 代表不限購 */
+      eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
+      priceSpecification?:
+        | components["schemas"]["PriceSpecificationDto"]
+        | null;
+      /**
+       * @description 本店售價；null 代表跟隨目錄品項的建議售價與品牌促銷價
+       * @example 150.00
+       */
+      price?: string | null;
+    };
+    CreateMenuItemListingDto: {
+      /** @description 可販售的點餐模式；省略代表四種全開 */
+      availableModes?: components["schemas"]["OrderMode"][];
+      /** @description 工作站；null 時沿用所屬分類 */
+      kitchenStationId?: string | null;
+      /** @description 要上架的品牌或本店獨家目錄品項 */
+      catalogItemId: string;
+      /** @description 省略時以跟隨品牌售價、供應中建立 */
+      offer?: components["schemas"]["CreateListingOfferDto"];
+    };
+    UpdateCatalogSectionSettingsDto: {
+      /** @description 工作站；null 時沿用上層分類 */
+      kitchenStationId?: string | null;
+      /** @description 在本店點餐菜單隱藏這個分類與其下所有品項 */
+      hidden?: boolean;
+    };
+    UpdateCatalogModifierSettingsDto: {
+      /** @description 可販售的點餐模式 */
+      availableModes?: components["schemas"]["OrderMode"][];
+      /**
+       * @description 本店加價；null 代表跟隨目錄選項的建議加價
+       * @example 10.00
+       */
+      priceAdjustment?: string | null;
+    };
     CreateSharedCartDto: {
       /** @description 未帶時：登入會員為 member，其他人隨機動物；member 只限登入會員 */
       avatar?: components["schemas"]["SharedCartAvatar"];
@@ -16248,6 +16547,8 @@ export interface components {
       | "idempotencyConflict"
       | "inStoreQrCodeRequired"
       | "invalidTable"
+      | "invoicePrinterNotConfigured"
+      | "invoicePrinterOffline"
       | "memberEligibleQuantityExceeded"
       | "menuChanged"
       | "menuItemInsufficientStock"
@@ -16260,6 +16561,8 @@ export interface components {
       | "modifierUnavailableForMode"
       | "notAwaitingPayment"
       | "onlinePaymentNotRequired"
+      | "orderAlreadyPaid"
+      | "orderDetailNotPrintable"
       | "orderExportTooLarge"
       | "orderItemNotFound"
       | "orderNotDelivered"
@@ -24829,6 +25132,34 @@ export interface operations {
       };
     };
   };
+  StoreCatalogController_findAllSections: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreCatalogSectionListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   StoreExclusiveCatalogController_createSection: {
     parameters: {
       query?: never;
@@ -24850,6 +25181,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CatalogSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreCatalogController_findAllModifiers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StoreCatalogModifierListResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -28112,6 +28471,35 @@ export interface operations {
       };
     };
   };
+  OrganizationInventoryController_findCatalogModifierRecipe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MenuItemRecipeDetailResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   IngredientsController_findOne: {
     parameters: {
       query?: never;
@@ -30342,6 +30730,33 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["OrderResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrdersController_printDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -32777,6 +33192,137 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrderMenuResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreMenuController_createListing: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateMenuItemListingDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MenuItemResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreMenuController_updateSectionSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogSectionId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogSectionSettingsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MenuSectionResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreMenuController_updateModifierSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCatalogModifierSettingsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModifierResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StoreMenuController_updateModifierAvailability: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogModifierId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateModifierAvailabilityDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModifierResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -40782,6 +41328,21 @@ export const orderModeValues: ReadonlyArray<
 export const menuLabelsDtoVegetarianCategoryValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuLabelsDto"]["vegetarianCategory"]
 > = ["Vegan", "Ovo", "Lacto", "OvoLacto", "FivePungent"];
+export const storeCatalogItemResponseDtoSuitableForDietValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StoreCatalogItemResponseDto"]["suitableForDiet"]
+> = [
+  "DiabeticDiet",
+  "GlutenFreeDiet",
+  "HalalDiet",
+  "HinduDiet",
+  "KosherDiet",
+  "LowCalorieDiet",
+  "LowFatDiet",
+  "LowLactoseDiet",
+  "LowSaltDiet",
+  "VeganDiet",
+  "VegetarianDiet",
+];
 export const menuItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuItemResponseDto"]["suitableForDiet"]
 > = [
@@ -40906,6 +41467,8 @@ export const orderErrorCodeValues: ReadonlyArray<
   "idempotencyConflict",
   "inStoreQrCodeRequired",
   "invalidTable",
+  "invoicePrinterNotConfigured",
+  "invoicePrinterOffline",
   "memberEligibleQuantityExceeded",
   "menuChanged",
   "menuItemInsufficientStock",
@@ -40918,6 +41481,8 @@ export const orderErrorCodeValues: ReadonlyArray<
   "modifierUnavailableForMode",
   "notAwaitingPayment",
   "onlinePaymentNotRequired",
+  "orderAlreadyPaid",
+  "orderDetailNotPrintable",
   "orderExportTooLarge",
   "orderItemNotFound",
   "orderNotDelivered",
