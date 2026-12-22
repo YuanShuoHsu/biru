@@ -91,7 +91,8 @@ const EmbeddedPayment = ({
   const [isReady, setIsReady] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [loadedCount, setLoadedCount] = useState(0);
-  const [qrCode, setQrCode] = useState<string | null>(null);
+  const [twqr, setTwqr] =
+    useState<CreateEmbeddedPaymentEcpayResponse["twqr"]>(null);
 
   const locale = useLocale();
 
@@ -198,7 +199,7 @@ const EmbeddedPayment = ({
     }
 
     try {
-      const { threeDUrl, twqr, unionPayUrl } = await sendRequest<
+      const payment = await sendRequest<
         CreateEmbeddedPaymentEcpayResponse,
         CreateEmbeddedPaymentEcpayDto
       >()("/api/ecpay/embedded/payment", {
@@ -209,17 +210,15 @@ const EmbeddedPayment = ({
         },
       });
 
-      if (twqr) setQrCode(twqr.qrCode);
-
-      const redirectUrl =
-        threeDUrl || unionPayUrl || (isTouch && twqr?.redirectUrl);
+      const redirectUrl = payment.threeDUrl || payment.unionPayUrl;
       if (redirectUrl) {
         window.location.assign(redirectUrl);
 
         return;
       }
 
-      if (!twqr) setIsSubmitted(true);
+      if (payment.twqr) setTwqr(payment.twqr);
+      else setIsSubmitted(true);
     } catch (paymentError) {
       const { status } = paymentError as FetchError;
 
@@ -234,7 +233,7 @@ const EmbeddedPayment = ({
     onOrderChange();
   };
 
-  if (qrCode)
+  if (twqr)
     return (
       <StyledStack>
         <Typography align="center" variant="body2">
@@ -247,8 +246,13 @@ const EmbeddedPayment = ({
           marginSize={4}
           size={QR_CODE_SIZE}
           title={tOrder("checkout.payment.TWQR")}
-          value={qrCode}
+          value={twqr.qrCode}
         />
+        {isTouch && twqr.redirectUrl && (
+          <Button href={twqr.redirectUrl} variant="contained">
+            {tOrder("complete.embeddedPayment.openApp")}
+          </Button>
+        )}
         <Button onClick={onClose} variant="outlined">
           {tOrder("complete.pending.retry")}
         </Button>

@@ -65,7 +65,10 @@ const pickupTimeDigits = () => {
   return `${parts.year}${parts.month}${parts.day}${parts.hour}30`;
 };
 
-const fillCreditCardCheckout = async (page: Page) => {
+const fillCheckout = async (
+  page: Page,
+  method: "Credit" | "Jkopay" | "TWQR",
+) => {
   await addLatteWithOatMilk(page);
   await page.goto(`${MENU_PATH}/checkout`);
 
@@ -92,11 +95,11 @@ const fillCreditCardCheckout = async (page: Page) => {
   await expect(
     page.getByRole("radio", { name: checkout.payment.Cash }),
   ).toBeDisabled();
-  await page.getByRole("radio", { name: checkout.payment.Credit }).check();
+  await page.getByRole("radio", { name: checkout.payment[method] }).check();
 };
 
-const checkoutWithCreditCard = async (page: Page) => {
-  await fillCreditCardCheckout(page);
+const checkoutWithJkopay = async (page: Page) => {
+  await fillCheckout(page, "Jkopay");
 
   await page.route(`${ECPAY_STAGE_URL}**`, (route) =>
     route.fulfill({ body: "", contentType: "text/html" }),
@@ -134,7 +137,7 @@ const paymentNotification = (
     MerchantID: checkoutFields.MerchantID,
     MerchantTradeNo: checkoutFields.MerchantTradeNo,
     PaymentDate: checkoutFields.MerchantTradeDate,
-    PaymentType: "Credit_CreditCard",
+    PaymentType: "DigitalPayment_Jkopay",
     PaymentTypeChargeFee: "3",
     RtnCode: "1",
     RtnMsg: "交易成功",
@@ -258,13 +261,13 @@ test.describe("with the embedded ECPay form", () => {
       }),
     );
 
-    await fillCreditCardCheckout(page);
+    await fillCheckout(page, "Credit");
     await page.getByRole("button", { name: order.checkout.placeOrder }).click();
 
     await expect(page.getByText("token-1 zh-TW")).toBeVisible();
     await expect(page).not.toHaveURL(/[?&]pay=/);
 
-    // 重新整理後伺服器端給的仍是未模擬的 aio，瀏覽器重抓訂單後才會是 embedded
+    // 伺服器端的訂單沒有模擬：後端給 aio 時，要等瀏覽器重抓訂單後才會是 embedded
     await page.route(`${API_URL}/api/ecpay`, (route) =>
       route.fulfill({ json: { message: "not embedded yet" }, status: 503 }),
     );
@@ -292,13 +295,43 @@ test.describe("with the embedded ECPay form", () => {
     });
     await page.waitForURL(`${ECPAY_STAGE_URL}3d`);
   });
+
+  test("shows the TWQR code before opening the payment app", async ({
+    page,
+  }) => {
+    await mockEmbeddedPayment(page);
+    await page.route(`${API_URL}/api/ecpay/embedded/payment`, (route) =>
+      route.fulfill({
+        json: {
+          threeDUrl: null,
+          twqr: { qrCode: "twqr-code", redirectUrl: `${ECPAY_STAGE_URL}twqr` },
+          unionPayUrl: null,
+        },
+        status: 201,
+      }),
+    );
+
+    await fillCheckout(page, "TWQR");
+    await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+    await page
+      .getByRole("button", { name: order.complete.embeddedPayment.pay })
+      .click();
+
+    await expect(
+      page.getByRole("img", { name: order.checkout.payment.TWQR }),
+    ).toBeVisible();
+    await page
+      .getByRole("link", { name: order.complete.embeddedPayment.openApp })
+      .click();
+    await page.waitForURL(`${ECPAY_STAGE_URL}twqr`);
+  });
 });
 
 test.describe("as a member", () => {
   test.use({ storageState: CUSTOMER_STATE });
 
   test("pays a pickup order online", async ({ page }) => {
-    const { ecpayUrl, fields, returnUrl } = await checkoutWithCreditCard(page);
+    const { ecpayUrl, fields, returnUrl } = await checkoutWithJkopay(page);
 
     expect(ecpayUrl).toBe(ECPAY_AIO_CHECKOUT_URL);
     expect(fields.TotalAmount).toBe(LATTE_WITH_OAT_MILK_TOTAL);
@@ -339,7 +372,7 @@ test.describe("as a member", () => {
 });
 
 test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
-  const { fields, returnUrl } = await checkoutWithCreditCard(page);
+  const { fields, returnUrl } = await checkoutWithJkopay(page);
 
   const notification = {
     ...paymentNotification(fields),
@@ -358,7 +391,7 @@ test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
 test("keeps the order unpaid and takes the payment for refund when the paid amount differs", async ({
   page,
 }) => {
-  const { fields, returnUrl } = await checkoutWithCreditCard(page);
+  const { fields, returnUrl } = await checkoutWithJkopay(page);
 
   expect(
     await notifyPayment(
@@ -378,7 +411,7 @@ test("keeps the order unpaid and takes the payment for refund when the paid amou
 });
 
 test("shows the payment failure when the payment fails", async ({ page }) => {
-  const { fields, returnUrl } = await checkoutWithCreditCard(page);
+  const { fields, returnUrl } = await checkoutWithJkopay(page);
 
   const notification = paymentNotification(fields, {
     RtnCode: "10100058",
