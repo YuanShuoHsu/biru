@@ -142,8 +142,9 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
       return;
     }
 
-    const { data: session } = await authClient.getSession();
-    setSession(session);
+    const { data: session, error: sessionError } =
+      await authClient.getSession();
+    if (!sessionError) setSession(session);
 
     enqueueSnackbar(
       tAuth("signIn.success", { email: session?.user.email ?? "" }),
@@ -151,6 +152,7 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     );
 
     router.replace(redirectTo || "/");
+    if (sessionError) router.refresh();
   });
 
   return (

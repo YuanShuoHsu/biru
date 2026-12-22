@@ -9,13 +9,14 @@
 
 import match from "autosuggest-highlight/match";
 import parse from "autosuggest-highlight/parse";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import React, { useRef, useState } from "react";
 import useSWR from "swr";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
+import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { CheckCircle, LocalOffer } from "@mui/icons-material";
@@ -105,6 +106,8 @@ const filter = createFilterOptions<AvailableCoupon>({
   stringify: getOptionLabel,
 });
 
+const MAX_LIMIT_NAMES = 3;
+
 interface CouponAutocompleteProps
   extends Omit<TextFieldProps, "onBlur" | "onChange"> {
   loading: boolean;
@@ -133,7 +136,11 @@ const CouponAutocomplete = ({
 
   const format = useFormatter();
 
+  const couponLimits = useCouponLimits();
+
   const formatMoney = useFormatMoney();
+
+  const locale = useLocale();
 
   const { organizationSlug } = useParams();
 
@@ -145,7 +152,7 @@ const CouponAutocomplete = ({
     error,
     mutate,
   } = useSWR<AvailableCoupon[]>(
-    `/api/organizations/${String(organizationSlug)}/coupons/available`,
+    `/api/organizations/${String(organizationSlug)}/coupons/available?lang=${locale}`,
   );
 
   const value =
@@ -157,7 +164,6 @@ const CouponAutocomplete = ({
   return (
     <>
       <StyledAutocomplete
-        autoHighlight
         autoSelect
         disablePortal
         disabled={disabled}
@@ -204,6 +210,9 @@ const CouponAutocomplete = ({
           }
         }}
         onKeyDown={(event) => {
+          // 代碼已套用時再按 Enter，瀏覽器會直接送出結帳表單
+          if (event.key === "Enter") event.preventDefault();
+
           if (event.key === "Tab" && hint.current) {
             event.preventDefault();
 
@@ -318,8 +327,7 @@ const CouponAutocomplete = ({
                   </Typography>
                 }
                 secondary={[
-                  option.scope === "item" &&
-                    tOrder("checkout.coupon.limitedToItems"),
+                  ...couponLimits(option, MAX_LIMIT_NAMES),
                   Number(minSubtotal) > 0 &&
                     tOrder("checkout.coupon.minSubtotal", {
                       amount: formatMoney(Number(minSubtotal), menu?.currency),

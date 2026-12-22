@@ -26,7 +26,6 @@
     "coupon": {
       "available": "Available coupons",
       "label": "Promo code",
-      "limitedToItems": "Specific items only",
       "minSubtotal": "Min. spend {amount}",
       "placeholder": "Please enter your promo code",
       "validUntil": "Valid until {date}",
@@ -84,7 +83,8 @@
       "TWQR": "Mobile Payment",
       "unavailableReason": {
         "cardUnavailableOnTablet": "Not available on the store tablet",
-        "cashUnavailableForMode": "Not available for online pickup"
+        "cashUnavailableForMode": "Not available for online pickup",
+        "cashUnavailableForStore": "Not accepted at this store right now"
       },
       "WeiXin": "WeChat Pay"
     },
@@ -98,6 +98,11 @@
   },
   "complete": {
     "backToMenu": "Order again",
+    "cashDue": {
+      "amount": "Amount due",
+      "subtitle": "Your order has been placed. We'll start preparing it once you've paid. Orders not paid within 1 hour are cancelled automatically.",
+      "title": "Please pay at the cash payment machine"
+    },
     "copied": "Order number copied",
     "copyFailed": "Couldn't copy to the clipboard",
     "embeddedPayment": {
@@ -209,6 +214,14 @@
         "cancelled": "The order had already been cancelled when the payment went through.",
         "duplicate": "This order had already been paid, so this was a second payment. Your order is not affected."
       }
+    },
+    "cancelled": {
+      "title": "Order cancelled",
+      "subtitle": "This order was cancelled, so the store will not prepare it. If you would still like to order, please place a new one."
+    },
+    "refunded": {
+      "title": "Order refunded",
+      "subtitle": "Everything on this order has been refunded and the order is closed. If you would still like to order, please place a new one."
     }
   },
   "label": "Order",

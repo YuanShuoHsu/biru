@@ -44,8 +44,9 @@ export const useLogout = () => {
           });
         },
         onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
+          const { data, error } = await authClient.getSession();
+          if (error) router.refresh();
+          else setSession(data);
 
           await mutate(deviceSessionsKey);
 
@@ -54,6 +55,7 @@ export const useLogout = () => {
           });
 
           if (
+            !error &&
             !data &&
             [
               "/auth/coupons",
