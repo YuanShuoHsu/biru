@@ -458,7 +458,10 @@ const OrderModeOrganizationSlugCheckout = ({
   const refreshCoupons = () =>
     void mutate(
       (key) =>
-        key === `/api/organizations/${organizationSlug}/coupons/available` ||
+        (typeof key === "string" &&
+          key.startsWith(
+            `/api/organizations/${organizationSlug}/coupons/available?`,
+          )) ||
         (Array.isArray(key) &&
           key[0] === `/api/organizations/${organizationSlug}/coupons/validate`),
     );
