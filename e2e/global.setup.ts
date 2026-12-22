@@ -23,7 +23,7 @@ import {
   STORE,
 } from "./fixtures";
 
-const DINE_IN_TABLE = "1";
+const DINE_IN_TABLES = { dineIn: "1", dineInOther: "2" };
 
 const credentialsOf = (role: "CUSTOMER" | "OWNER") => {
   const email = process.env[`E2E_${role}_EMAIL`];
@@ -98,7 +98,7 @@ setup("signs in as a member", async ({ page }) => {
   await page.context().storageState({ path: CUSTOMER_STATE });
 });
 
-// seed 沒開內用桌，由店主開一桌，再取得櫃檯與該桌印出的 QR code 網址
+// seed 沒開內用桌，由店主開兩桌，再取得櫃檯與各桌印出的 QR code 網址
 setup(
   "prints the in-store order QR codes as the owner",
   async ({ baseURL, request }) => {
@@ -126,7 +126,7 @@ setup(
     const organizationPath = `/api/organizations/${STORE.slug}`;
     const { id } = await getJson<{ id: string }>(organizationPath);
     const updated = await post("/api/auth/organization/update", {
-      data: { dineInTableCount: Number(DINE_IN_TABLE) },
+      data: { dineInTableCount: Object.keys(DINE_IN_TABLES).length },
       organizationId: id,
     });
     expect(updated.ok()).toBe(true);
@@ -134,17 +134,22 @@ setup(
     const counter = await getJson<{ token: string }>(
       `${organizationPath}/order-modes/counter/token`,
     );
-    const table = await getJson<{ token: string }>(
-      `${organizationPath}/dine-in-tables/${DINE_IN_TABLE}/token`,
-    );
+    const tableUrl = async (tableNumber: string) => {
+      const { token } = await getJson<{ token: string }>(
+        `${organizationPath}/dine-in-tables/${tableNumber}/token`,
+      );
+
+      return `/order/dine-in/${STORE.slug}?${new URLSearchParams({
+        tableNumber,
+        tableToken: token,
+      })}`;
+    };
     const urls: OrderQrUrls = {
       counter: `/order/counter/${STORE.slug}?${new URLSearchParams({
         modeToken: counter.token,
       })}`,
-      dineIn: `/order/dine-in/${STORE.slug}?${new URLSearchParams({
-        tableNumber: DINE_IN_TABLE,
-        tableToken: table.token,
-      })}`,
+      dineIn: await tableUrl(DINE_IN_TABLES.dineIn),
+      dineInOther: await tableUrl(DINE_IN_TABLES.dineInOther),
     };
 
     await mkdir(dirname(ORDER_QR_URLS), { recursive: true });

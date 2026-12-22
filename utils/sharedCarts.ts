@@ -56,9 +56,10 @@ export const canCheckOutSharedCart = (sharedCart: SharedCartResponse) => {
   );
 };
 
-export const isPersonalCartTarget = (
-  sharedCart: SharedCartResponse | null,
+export const getSharedCartInMode = (
+  sharedCart: SharedCartResponse | null | undefined,
   mode: OrderMode,
 ) =>
-  sharedCart?.me.status === "active" &&
-  sharedCart.mode === API_ORDER_MODE[mode];
+  sharedCart?.me.status === "active" && sharedCart.mode === API_ORDER_MODE[mode]
+    ? sharedCart
+    : null;
