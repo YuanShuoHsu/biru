@@ -88,6 +88,7 @@ const OrderModeOrganizationSlugCompletePage = async ({
 
   return (
     <OrderModeOrganizationSlugComplete
+      key={orderId}
       order={order ?? null}
       organization={organization}
       review={order?.orderStatus === "OrderDelivered" ? review : undefined}
