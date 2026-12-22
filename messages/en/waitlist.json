@@ -34,7 +34,7 @@
       "placeholder": "Select your party size",
       "value": "{count, plural, one {# guest} other {# guests}}"
     },
-    "notice": "The store may call you to confirm. Leave an email to be notified when it's your turn.",
+    "notice": "The store may call you to confirm. Allow browser notifications or leave an email to be notified when it's your turn.",
     "submit": "Get a number"
   },
   "ticket": {
