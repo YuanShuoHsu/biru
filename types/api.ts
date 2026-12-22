@@ -15702,6 +15702,8 @@ export interface components {
       imageUrl: string | null;
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
+      /** @description 選了這個自備杯選項時每杯折的金額，最多折到這杯 0 元；同一杯選了多個自備杯選項也只折一次。不是自備杯選項時為 null */
+      ownCupDiscount: number | null;
       /** @description priceAdjustment 的幣別；來自店家設定 */
       priceCurrency: string;
       availability?: components["schemas"]["ItemAvailability"] | null;

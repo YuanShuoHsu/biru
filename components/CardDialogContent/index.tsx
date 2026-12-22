@@ -368,18 +368,21 @@ const CardDialogContent = ({
     selectedAddOnIds.includes(id),
   );
 
-  const modifierExtraCost = getGroupsExtraCost(modifierGroups, choices);
+  const modifierExtraCost = getGroupsExtraCost(modifierGroups, choices, price);
 
-  const addOnExtraCost = selectedAddOnItems.reduce(
-    (sum, addOnItem) =>
+  const addOnExtraCost = selectedAddOnItems.reduce((sum, addOnItem) => {
+    const addOnPrice = getAddOnPrice(addOnItem);
+
+    return (
       sum +
-      getAddOnPrice(addOnItem) +
+      addOnPrice +
       getGroupsExtraCost(
         addOnItem.modifierGroups,
         addOnChoices[addOnItem.id] || {},
-      ),
-    0,
-  );
+        addOnPrice,
+      )
+    );
+  }, 0);
 
   const extraCost = modifierExtraCost + addOnExtraCost;
 
@@ -860,6 +863,7 @@ const CardDialogContent = ({
         displayName,
         id,
         imageUrl,
+        ownCupDiscount,
         priceAdjustment,
         spiceLevel,
       } = modifier;
@@ -894,7 +898,9 @@ const CardDialogContent = ({
         ) : undefined,
         label: displayName,
         secondary: [
-          formatPriceAdjustment(Number(priceAdjustment || 0)),
+          formatPriceAdjustment(
+            Number(priceAdjustment || 0) - (ownCupDiscount ?? 0),
+          ),
           ...getModifierLimitNotes(modifier),
           spiceLevel && spiceLevel === ruleItem.recommendedSpiceLevel
             ? tOrder("menuItem.recommended")

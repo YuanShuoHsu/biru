@@ -307,32 +307,32 @@ export const getAddOnPrice = (addOnItem: OrderMenuAddOnItem): number =>
 export const getGroupsExtraCost = (
   groups: OrderMenuModifierGroup[],
   selections: Record<string, string[]>,
-): number =>
-  groups.reduce((sum, { id, modifiers }) => {
-    const selected = selections[id] || [];
+  basePrice: number,
+): number => {
+  const selectedModifiers = groups.flatMap(({ id, modifiers }) =>
+    modifiers.filter((modifier) => selections[id]?.includes(modifier.id)),
+  );
+  const adjustment = selectedModifiers.reduce(
+    (sum, { priceAdjustment }) => sum + Number(priceAdjustment || 0),
+    0,
+  );
+  const ownCupDiscount =
+    selectedModifiers.find(({ ownCupDiscount }) => ownCupDiscount)
+      ?.ownCupDiscount ?? 0;
 
-    return (
-      sum +
-      modifiers.reduce(
-        (groupSum, { id, priceAdjustment }) =>
-          selected.includes(id)
-            ? groupSum + Number(priceAdjustment || 0)
-            : groupSum,
-        0,
-      )
-    );
-  }, 0);
+  return adjustment - Math.min(ownCupDiscount, basePrice + adjustment);
+};
 
 const calcCartItemExtraCost = (
-  menu: OrderMenu | null,
-  menuItemId: string,
+  item: OrderMenuItem,
   modifiers: Record<string, string[]>,
   addOns: CartAddOn[],
 ): number => {
-  const item = findItemById(menu, menuItemId);
-  if (!item) return 0;
-
-  const modifierExtraCost = getGroupsExtraCost(item.modifierGroups, modifiers);
+  const modifierExtraCost = getGroupsExtraCost(
+    item.modifierGroups,
+    modifiers,
+    getItemPrice(item.offers[0]),
+  );
 
   const addOnMap = new Map(addOns.map((a) => [a.menuItemId, a]));
   const selectedAddOnItems = getAddOnItems(item).filter(({ id }) =>
@@ -341,11 +341,12 @@ const calcCartItemExtraCost = (
 
   const addOnExtraCost = selectedAddOnItems.reduce((sum, addOnItem) => {
     const addOnModifiers = addOnMap.get(addOnItem.id)?.modifiers || {};
+    const addOnPrice = getAddOnPrice(addOnItem);
 
     return (
       sum +
-      getAddOnPrice(addOnItem) +
-      getGroupsExtraCost(addOnItem.modifierGroups, addOnModifiers)
+      addOnPrice +
+      getGroupsExtraCost(addOnItem.modifierGroups, addOnModifiers, addOnPrice)
     );
   }, 0);
 
@@ -362,7 +363,7 @@ export const calcCartItemAmount = (
 
   const offer = menuItem.offers[0];
   const price = getItemPrice(offer);
-  const extraCost = calcCartItemExtraCost(menu, menuItemId, modifiers, addOns);
+  const extraCost = calcCartItemExtraCost(menuItem, modifiers, addOns);
 
   return (price + extraCost) * quantity;
 };
