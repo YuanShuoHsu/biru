@@ -11,6 +11,7 @@ import FormCard, {
 import PaginationActions, {
   StyledTablePagination,
 } from "@/components/PaginationActions";
+import ReturnedPayments from "@/components/ReturnedPayments";
 
 import { MODE_COLORS, ORDER_MODE } from "@/constants/orderMode";
 import { STATUS_COLORS } from "@/constants/orders";
@@ -278,6 +279,12 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                       -{formatMoney(discount, currency)}
                     </AmountTypography>
                   </ItemRowStack>
+                )}
+                {!!order.returnedPayments.length && (
+                  <ReturnedPayments
+                    currency={currency}
+                    payments={order.returnedPayments}
+                  />
                 )}
                 {order.invoice?.invoiceNumber && (
                   <Typography color="textSecondary" variant="caption">

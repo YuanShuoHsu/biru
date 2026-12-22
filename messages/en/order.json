@@ -176,6 +176,23 @@
       "retry": "Pay again",
       "subtitle": "Your order was created but payment has not been received. If you have already paid, this page will update shortly; if not, please ask our staff for assistance.",
       "title": "Payment not completed"
+    },
+    "returned": {
+      "title": "Order not placed",
+      "subtitle": "This order was cancelled, so the store will not prepare it. See below for your payment, and place a new order if you would still like one."
+    },
+    "returnedPayment": {
+      "refunding": "We received your payment of {amount} and are refunding it",
+      "refunded": "Your payment of {amount} has been refunded",
+      "hint": {
+        "refunding": "You do not need to request it. If you left an email on the order, we will let you know once it is done.",
+        "refunded": "When it shows on your account depends on your card issuer or payment provider."
+      },
+      "reason": {
+        "amountMismatch": "The amount paid did not match the order total.",
+        "cancelled": "The order had already been cancelled when the payment went through.",
+        "duplicate": "This order had already been paid, so this was a second payment. Your order is not affected."
+      }
     }
   },
   "label": "Order",
