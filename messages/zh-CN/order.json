@@ -98,6 +98,11 @@
   },
   "complete": {
     "backToMenu": "继续点餐",
+    "cashDue": {
+      "amount": "应付金额",
+      "subtitle": "订单已提交，付款后才会开始制作。下单后 1 小时内未付款，订单会自动取消。",
+      "title": "请到现金付款机付款"
+    },
     "copied": "已复制订单编号",
     "copyFailed": "无法复制到剪贴板",
     "embeddedPayment": {
@@ -209,6 +214,14 @@
         "cancelled": "付款完成时订单已取消。",
         "duplicate": "这张订单先前已付款成功，这笔是重复付款，订单不受影响。"
       }
+    },
+    "cancelled": {
+      "title": "订单已取消",
+      "subtitle": "这张订单已取消，店家不会制作。如需餐点，请重新下单。"
+    },
+    "refunded": {
+      "title": "订单已退款",
+      "subtitle": "这张订单的商品已全部退款，订单已结束。如需餐点，请重新下单。"
     }
   },
   "label": "点餐",
