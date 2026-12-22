@@ -5,14 +5,17 @@ import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 
 import {
+  API_URL,
   COUNTER_PATH,
   CUSTOMER_STATE,
   DINE_IN_PATH,
   MENU_PATH,
+  STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
   dineInLabel,
   enterDineIn,
+  fillCashCheckout,
   placeCashOrder,
   scanOrderQr,
 } from "./fixtures";
@@ -86,4 +89,53 @@ test("pays cash at a dine-in table as a guest", async ({ page }) => {
   await expect(
     page.getByText(dineInLabel(tableNumber), { exact: true }),
   ).toBeVisible();
+});
+
+test("drops the discount when the coupon runs out while placing the order", async ({
+  page,
+}) => {
+  const message = "coupon used up";
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  let usedUp = false;
+  await page.route("**/coupons/validate", (route) =>
+    route.fulfill(
+      usedUp
+        ? { json: { message }, status: 400 }
+        : {
+            json: {
+              code: "SAVE",
+              discount: "35",
+              subtotal: "135",
+              total: "100",
+            },
+            status: 201,
+          },
+    ),
+  );
+  await page.route(
+    `${API_URL}/api/organizations/${STORE.slug}/orders`,
+    (route) => {
+      usedUp = true;
+      return route.fulfill({ json: { message }, status: 400 });
+    },
+  );
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  const { coupon, placeOrder } = order.checkout;
+  const field = page.getByRole("combobox", {
+    name: new RegExp(`^${coupon.label}`),
+  });
+  await field.fill("SAVE");
+  await field.press("Tab");
+  await expect(
+    page.locator("form").getByTestId("CheckCircleIcon"),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: placeOrder }).click();
+
+  await expect(field).toHaveAccessibleDescription(message);
+  await expect(page.getByRole("button", { name: placeOrder })).toBeDisabled();
 });

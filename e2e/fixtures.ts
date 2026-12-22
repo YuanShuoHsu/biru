@@ -50,7 +50,7 @@ export const scanOrderQr = async (page: Page, mode: keyof OrderQrUrls) => {
   await page.goto(urls[mode]);
 };
 
-export const submitCashCheckout = async (page: Page, menuPath: string) => {
+export const fillCashCheckout = async (page: Page) => {
   const { checkout } = order;
   const telephone = page.getByRole("textbox", {
     name: checkout.customer.telephone.label,
@@ -67,6 +67,10 @@ export const submitCashCheckout = async (page: Page, menuPath: string) => {
   await page.getByRole("option", { name: checkout.invoice.none }).click();
   await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
   await page.getByRole("radio", { name: checkout.payment.Cash }).check();
+};
+
+export const submitCashCheckout = async (page: Page, menuPath: string) => {
+  await fillCashCheckout(page);
 
   const [response] = await Promise.all([
     page.waitForResponse(
@@ -74,7 +78,7 @@ export const submitCashCheckout = async (page: Page, menuPath: string) => {
         response.request().method() === "POST" &&
         response.url() === `${API_URL}/api/organizations/${STORE.slug}/orders`,
     ),
-    page.getByRole("button", { name: checkout.placeOrder }).click(),
+    page.getByRole("button", { name: order.checkout.placeOrder }).click(),
   ]);
   expect(response.ok()).toBe(true);
   const { confirmationNumber, orderNumber } = (await response.json()) as {
