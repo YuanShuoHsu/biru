@@ -102,6 +102,18 @@
     "backToMenu": "Order again",
     "copied": "Order number copied",
     "copyFailed": "Couldn't copy to the clipboard",
+    "embeddedPayment": {
+      "close": "Close",
+      "invalid": "Please check that your payment details are correct",
+      "loadFailed": "The payment form could not be loaded. Refresh the page and pay again.",
+      "loading": "Loading the payment form",
+      "pay": "Pay now",
+      "reload": "Refresh",
+      "scan": "Scan the QR code within 10 minutes with a banking or payment app that supports TWQR. This page updates once the payment is complete.",
+      "submitted": "Your payment was sent and we are waiting for the result. This page updates once it is confirmed, so please do not pay again. If nothing changes after a while, refresh the page.",
+      "subtitle": "Your order was created. Follow the steps below to complete your payment.",
+      "title": "Complete your payment"
+    },
     "error": {
       "subtitle": "The transaction was not completed. Please try again, or ask our staff for assistance.",
       "title": "Payment failed"

@@ -8,6 +8,7 @@ import useSWR from "swr";
 
 import { emitMenuWithAck, menuSocket } from "@/app/socket";
 
+import EmbeddedPayment from "./EmbeddedPayment";
 import Review from "./Review";
 
 import { StyledCardContent } from "@/components/FormCard";
@@ -202,7 +203,21 @@ const OrderModeOrganizationSlugComplete = ({
   const menuSearchParams = new URLSearchParams(searchParams);
   menuSearchParams.delete("orderId");
   menuSearchParams.delete("accessToken");
+  menuSearchParams.delete("pay");
   const menuQuery = menuSearchParams.size ? `?${menuSearchParams}` : "";
+
+  const [paymentAttemptId, setPaymentAttemptId] = useState(
+    searchParams.has("pay") ? "checkout" : null,
+  );
+
+  // 重新整理不再自動取得新的付款代碼，每張訂單能建立的付款次數有限
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("pay")) return;
+
+    url.searchParams.delete("pay");
+    window.history.replaceState(null, "", url);
+  }, []);
 
   const { isConnected } = useSocketConnection(menuSocket);
 
@@ -244,6 +259,7 @@ const OrderModeOrganizationSlugComplete = ({
       if (!event.persisted) return;
 
       setIsPaying(false);
+      setPaymentAttemptId(null);
       mutate();
     };
 
@@ -284,6 +300,12 @@ const OrderModeOrganizationSlugComplete = ({
   const handleRetryPayment = async () => {
     if (!order) return;
 
+    if (order.paymentIntegration === "embedded") {
+      setPaymentAttemptId(crypto.randomUUID());
+
+      return;
+    }
+
     setIsPaying(true);
 
     try {
@@ -322,8 +344,15 @@ const OrderModeOrganizationSlugComplete = ({
         ? "pending"
         : "error";
   const StatusIcon = STATUS_ICON[status];
-  const statusText =
-    status === "error" && order?.returnedPayments.length ? "returned" : status;
+  const isEmbeddedPaymentOpen =
+    status === "pending" &&
+    order?.paymentIntegration === "embedded" &&
+    !!paymentAttemptId;
+  const statusText = isEmbeddedPaymentOpen
+    ? "embeddedPayment"
+    : status === "error" && order?.returnedPayments.length
+      ? "returned"
+      : status;
 
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;
@@ -401,15 +430,27 @@ const OrderModeOrganizationSlugComplete = ({
               {tOrder(`complete.${statusText}.subtitle`)}
             </Typography>
           </Stack>
-          {status === "pending" && order?.paymentMethod !== "Cash" && (
-            <Button
-              loading={isPaying}
-              onClick={handleRetryPayment}
-              variant="contained"
-            >
-              {tOrder("complete.pending.retry")}
-            </Button>
-          )}
+          {status === "pending" &&
+            order &&
+            order.paymentMethod !== "Cash" &&
+            (isEmbeddedPaymentOpen ? (
+              <EmbeddedPayment
+                accessToken={accessToken}
+                attemptId={paymentAttemptId}
+                key={paymentAttemptId}
+                onClose={() => setPaymentAttemptId(null)}
+                onOrderChange={() => mutate()}
+                orderId={order.id}
+              />
+            ) : (
+              <Button
+                loading={isPaying}
+                onClick={handleRetryPayment}
+                variant="contained"
+              >
+                {tOrder("complete.pending.retry")}
+              </Button>
+            ))}
           {!!order?.returnedPayments.length && (
             <ReturnedPayments
               currency={currency}
