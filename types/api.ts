@@ -9988,6 +9988,7 @@ export interface components {
       | "purchaseOrder"
       | "kitchenStation"
       | "tablet"
+      | "catalogItemComboGroup"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -11778,6 +11779,7 @@ export interface components {
       | "catalog_section"
       | "catalog_item"
       | "catalog_item_add_on"
+      | "catalog_item_combo_group"
       | "catalog_modifier_group"
       | "catalog_modifier"
       | "catalog_item_modifier_group"
@@ -39878,6 +39880,7 @@ export const auditResourceValues: ReadonlyArray<
   "purchaseOrder",
   "kitchenStation",
   "tablet",
+  "catalogItemComboGroup",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -40311,6 +40314,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "catalog_section",
   "catalog_item",
   "catalog_item_add_on",
+  "catalog_item_combo_group",
   "catalog_modifier_group",
   "catalog_modifier",
   "catalog_item_modifier_group",
