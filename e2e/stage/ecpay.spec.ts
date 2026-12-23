@@ -153,10 +153,6 @@ const fillCheckout = async (page: Page) => {
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 };
 
-const fillIfVisible = async (field: Locator, value: string) => {
-  if (await field.isVisible()) await field.fill(value);
-};
-
 // 3D 驗證頁的按鈕是沒有 role 的 <a>，只能用文字找
 const clickText = (page: Page, text: string) =>
   page
@@ -165,25 +161,30 @@ const clickText = (page: Page, text: string) =>
     .first()
     .click();
 
-// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment；有效期限和安全碼並排在 ecpay-cit-item-box 裡
-// https://developers.ecpay.com.tw/9118/
+// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment；遮罩和檢查都掛在按鍵事件上，要逐字輸入
+const typeInto = async (field: Locator, text: string) => {
+  await field.click();
+  await field.pressSequentially(text, { delay: 100 });
+};
+
 const fillTestCard = async (page: Page) => {
   const expiry = taipeiParts(Date.now() + 62 * 24 * 60 * 60 * 1000);
   const form = page.locator("#ECPayPayment");
 
-  // 欄位有輸入遮罩，要逐字輸入
-  await form
-    .getByPlaceholder("0000 0000 0000 0000")
-    .pressSequentially(TEST_CARD.number);
-  await form
-    .getByPlaceholder("MM / YY")
-    .pressSequentially(`${expiry.month}${expiry.year.slice(-2)}`);
-  await form
-    .locator('.ecpay-cit-item-box input:not([placeholder="MM / YY"])')
-    .filter({ visible: true })
-    .first()
-    .pressSequentially(TEST_CARD.cvv);
-  await fillIfVisible(form.locator("#CardholderName"), TEST_CARD.holder);
+  await typeInto(form.locator("#CardNo"), TEST_CARD.number);
+  await typeInto(
+    form.locator("#CardValid"),
+    `${expiry.month}${expiry.year.slice(-2)}`,
+  );
+  await typeInto(form.locator("#CardCV_V2"), TEST_CARD.cvv);
+  await typeInto(form.locator("#CardholderName"), TEST_CARD.holder);
+  for (const id of ["CardNo", "CardValid", "CardCV_V2", "CardholderName"])
+    console.log(
+      "[debug] value",
+      id,
+      JSON.stringify(await form.locator(`#${id}`).inputValue()),
+    );
+  console.log("[debug] form", JSON.stringify(await form.innerText()));
 };
 
 const passThreeDVerification = async (page: Page) => {
