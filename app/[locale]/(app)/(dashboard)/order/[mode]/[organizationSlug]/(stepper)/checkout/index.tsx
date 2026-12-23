@@ -62,6 +62,7 @@ import {
   Alert,
   Button,
   Card,
+  CircularProgress,
   Divider,
   Grid,
   MenuItem,
@@ -402,21 +403,25 @@ const OrderModeOrganizationSlugCheckout = ({
   const { cache, mutate } = useSWRConfig();
 
   // https://swr.vercel.app/docs/revalidation#disable-automatic-revalidations
-  const { data: businessInfo, error: businessInfoError } = useSWRImmutable<
-    BusinessInfoResponse,
-    FetchError
-  >(shouldFetch ? `/api/gcis/${customerIdentifier}` : null, {
-    onError: () => {
-      if (isSubmitted)
-        void triggerValidation([
-          "invoice.customerAddr",
-          "invoice.customerName",
-        ]);
+  const {
+    data: businessInfo,
+    error: businessInfoError,
+    isLoading: isBusinessInfoLoading,
+  } = useSWRImmutable<BusinessInfoResponse, FetchError>(
+    shouldFetch ? `/api/gcis/${customerIdentifier}` : null,
+    {
+      onError: () => {
+        if (isSubmitted)
+          void triggerValidation([
+            "invoice.customerAddr",
+            "invoice.customerName",
+          ]);
+      },
+      onSuccess: (data) =>
+        fillBusinessInfo(data, { shouldValidate: isSubmitted }),
+      shouldRetryOnError: false,
     },
-    onSuccess: (data) =>
-      fillBusinessInfo(data, { shouldValidate: isSubmitted }),
-    shouldRetryOnError: false,
-  });
+  );
 
   const businessInfoErrorMessage =
     !!businessInfoError &&
@@ -453,7 +458,10 @@ const OrderModeOrganizationSlugCheckout = ({
   const refreshCoupons = () =>
     void mutate(
       (key) =>
-        key === `/api/organizations/${organizationSlug}/coupons/available` ||
+        (typeof key === "string" &&
+          key.startsWith(
+            `/api/organizations/${organizationSlug}/coupons/available?`,
+          )) ||
         (Array.isArray(key) &&
           key[0] === `/api/organizations/${organizationSlug}/coupons/validate`),
     );
@@ -886,6 +894,9 @@ const OrderModeOrganizationSlugCheckout = ({
                 required
                 slotProps={{
                   input: {
+                    endAdornment: isBusinessInfoLoading && (
+                      <CircularProgress size={20} />
+                    ),
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     inputComponent: TextMaskCustom as any,
                     inputProps: {
