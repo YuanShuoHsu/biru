@@ -106,9 +106,12 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
         {purchases.map(
           ({
             catalogItem,
+            confirmationNumber,
             escrowExpiresOn,
+            isIssueOverdue,
             issuedAt,
             orderId,
+            organizationName,
             planName,
             purchasedAt,
             tickets,
@@ -138,7 +141,11 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
                   </Typography>
                   {!issuedAt && (
                     <Typography color="warning" variant="caption">
-                      {tPrepaid("tickets.issuing")}
+                      {tPrepaid(
+                        isIssueOverdue
+                          ? "tickets.issueOverdue"
+                          : "tickets.issuing",
+                      )}
                     </Typography>
                   )}
                 </SummaryStack>
@@ -150,6 +157,16 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
                     date: formatDate(purchasedAt),
                   })}
                 </Typography>
+                <Typography color="textSecondary" variant="caption">
+                  {tPrepaid("tickets.purchasedFrom", { organizationName })}
+                </Typography>
+                {confirmationNumber && (
+                  <Typography color="textSecondary" variant="caption">
+                    {tPrepaid("tickets.orderNumber", {
+                      orderNumber: confirmationNumber,
+                    })}
+                  </Typography>
+                )}
                 {escrowExpiresOn && (
                   <Typography color="textSecondary" variant="caption">
                     {tPrepaid("tickets.escrowExpiresOn", {
@@ -195,11 +212,6 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
             {tPrepaid.rich("tickets.refund", {
               email: (chunks) => (
                 <Link href="mailto:contact@birucoffee.com" underline="hover">
-                  {chunks}
-                </Link>
-              ),
-              orders: (chunks) => (
-                <Link href="/auth/orders" underline="hover">
                   {chunks}
                 </Link>
               ),
