@@ -16,7 +16,8 @@ const STORE_SLUG = process.env.E2E_STAGE_STORE;
 const ECPAY_STAGE_HOST = /-stage\.ecpay\.com\.tw$/;
 const TEST_CARD = {
   cvv: "222",
-  holder: "E2E TEST",
+  // 綠界只收英文字母，有數字會被擋下
+  holder: "TEST CARD",
   number: "4311952222222222",
   otp: "1234",
 };
