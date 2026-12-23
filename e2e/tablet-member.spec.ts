@@ -1,5 +1,17 @@
-import { expect, test } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type Page,
+  expect,
+  test,
+} from "@playwright/test";
+import {
+  BarcodeDetector,
+  ZXING_WASM_VERSION,
+  prepareZXingModule,
+} from "barcode-detector/ponyfill";
+import { readFile } from "node:fs/promises";
 
+import auth from "../messages/zh-TW/auth.json";
 import order from "../messages/zh-TW/order.json";
 
 import {
@@ -18,6 +30,26 @@ import { TABLETS_URL, TABLET_PATH, homeTitle, pairTablet } from "./tablets";
 const DISCOUNT = 20;
 const { checkout } = order;
 const { tabletMember } = checkout;
+const { tabletApproval } = auth;
+
+let admin: APIRequestContext;
+let owner: APIRequestContext;
+let member: APIRequestContext;
+
+test.beforeAll(async ({ baseURL, playwright }) => {
+  [admin, owner, member] = await Promise.all(
+    [PLATFORM_ADMIN_STATE, OWNER_STATE, CUSTOMER_STATE].map((storageState) =>
+      playwright.request.newContext({
+        extraHTTPHeaders: { origin: String(baseURL) },
+        storageState,
+      }),
+    ),
+  );
+});
+
+test.afterAll(() =>
+  Promise.all([admin, member, owner].map((context) => context.dispose())),
+);
 
 // 用畫布當平板的前鏡頭，畫出頁面上 id 為 e2e-phone 的圖
 const canvasAsCamera = () => {
@@ -39,22 +71,24 @@ const canvasAsCamera = () => {
   };
 };
 
-test("spends a member's coupon on a store tablet after scanning their barcode", async ({
-  baseURL,
-  page,
-  playwright,
-}, testInfo) => {
-  test.slow();
+// Node 沒有 DOMRectReadOnly，解碼套件回傳位置時會用到
+const readQrCode = async (image: Buffer) => {
+  Object.assign(globalThis, { DOMRectReadOnly: class {} });
+  prepareZXingModule({
+    overrides: {
+      wasmBinary: new Uint8Array(
+        await readFile(`public/zxing/${ZXING_WASM_VERSION}/zxing_reader.wasm`),
+      ).buffer,
+    },
+  });
+  const [code] = await new BarcodeDetector({ formats: ["qr_code"] }).detect(
+    new Blob([new Uint8Array(image)]),
+  );
 
-  const requestAs = (storageState: string) =>
-    playwright.request.newContext({
-      extraHTTPHeaders: { origin: String(baseURL) },
-      storageState,
-    });
-  const admin = await requestAs(PLATFORM_ADMIN_STATE);
-  const owner = await requestAs(OWNER_STATE);
-  const member = await requestAs(CUSTOMER_STATE);
+  return code.rawValue;
+};
 
+const giveMemberCoupon = async () => {
   const code = `E2E${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   const created = await admin.post(`${API_URL}/api/coupons`, {
     data: {
@@ -65,24 +99,67 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
     },
   });
   expect(created.ok()).toBe(true);
-  const { id: couponId } = (await created.json()) as { id: string };
+  const { id } = (await created.json()) as { id: string };
   const claimed = await member.post(
-    `${API_URL}/api/users/me/coupons/${couponId}/claim`,
+    `${API_URL}/api/users/me/coupons/${id}/claim`,
   );
   expect(claimed.ok()).toBe(true);
 
-  await page.addInitScript(canvasAsCamera);
-  const { id } = await pairTablet(
-    page,
-    owner,
-    `E2E member ${testInfo.project.name}`,
-    "order",
-  );
+  return code;
+};
+
+const openTabletCheckout = async (page: Page, name: string) => {
+  const { id } = await pairTablet(page, owner, name, "order");
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
   const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
   await addLatteWithOatMilk(page, menuPath);
   await page.goto(`${menuPath}/checkout`);
   await fillCashCheckout(page);
+
+  return id;
+};
+
+const expectMemberConfirmed = (page: Page) =>
+  expect(
+    page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
+  ).toBeVisible({ timeout: 30_000 });
+
+const placeMemberOrder = async (page: Page, code: string) => {
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url() === `${API_URL}/api/organizations/${STORE.slug}/orders`,
+    ),
+    page.getByRole("button", { name: checkout.placeOrder }).click(),
+  ]);
+  expect(response.ok()).toBe(true);
+  const { id, total } = (await response.json()) as {
+    id: string;
+    total: string;
+  };
+  expect(Number(total)).toBe(LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT);
+
+  const orders = await member.get(`${API_URL}/api/users/me/orders?limit=100`);
+  const { data } = (await orders.json()) as {
+    data: { discountCode: string | null; id: string }[];
+  };
+  expect(data).toContainEqual(
+    expect.objectContaining({ discountCode: code, id }),
+  );
+};
+
+test("spends a member's coupon on a store tablet after scanning their barcode", async ({
+  page,
+}, testInfo) => {
+  test.slow();
+
+  const code = await giveMemberCoupon();
+  await page.addInitScript(canvasAsCamera);
+  const tabletId = await openTabletCheckout(
+    page,
+    `E2E member ${testInfo.project.name}`,
+  );
 
   await clickUntilVisible(
     page.getByRole("button", { name: tabletMember.scan }),
@@ -97,9 +174,7 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
     phone.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
     document.body.append(phone);
   }, qrSvg);
-  await expect(
-    page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
-  ).toBeVisible({ timeout: 30_000 });
+  await expectMemberConfirmed(page);
 
   const option = page.getByRole("option", { name: code });
   await clickUntilVisible(
@@ -107,30 +182,49 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
     option,
   );
   await option.click();
+  await placeMemberOrder(page, code);
 
-  const [response] = await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" &&
-        response.url() === `${API_URL}/api/organizations/${STORE.slug}/orders`,
-    ),
-    page.getByRole("button", { name: checkout.placeOrder }).click(),
-  ]);
-  expect(response.ok()).toBe(true);
-  const { id: orderId, total } = (await response.json()) as {
-    id: string;
-    total: string;
-  };
-  expect(Number(total)).toBe(LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT);
+  await owner.delete(`${TABLETS_URL}/${tabletId}`);
+});
 
-  const orders = await member.get(`${API_URL}/api/users/me/orders?limit=100`);
-  const { data } = (await orders.json()) as {
-    data: { discountCode: string | null; id: string }[];
-  };
-  expect(data).toContainEqual(
-    expect.objectContaining({ discountCode: code, id: orderId }),
+test("spends a member's coupon on a store tablet after approving on their phone", async ({
+  browser,
+  page,
+}, testInfo) => {
+  test.slow();
+
+  const code = await giveMemberCoupon();
+  const tabletId = await openTabletCheckout(
+    page,
+    `E2E approval ${testInfo.project.name}`,
   );
 
-  await owner.delete(`${TABLETS_URL}/${id}`);
-  await Promise.all([admin, member, owner].map((context) => context.dispose()));
+  const qrCode = page.getByRole("img", { name: tabletMember.approvalQrCode });
+  await clickUntilVisible(
+    page.getByRole("button", { name: tabletMember.approveOnPhone }),
+    qrCode,
+  );
+  const { pathname, search } = new URL(
+    await readQrCode(await qrCode.screenshot({ animations: "disabled" })),
+  );
+
+  const phone = await browser.newPage({ storageState: CUSTOMER_STATE });
+  await phone.goto(`${pathname}${search}`);
+  await phone.getByRole("radio", { name: code }).check();
+  await expect(
+    phone.getByText(String(LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT)),
+  ).toBeVisible();
+  await phone
+    .getByRole("button", { exact: true, name: tabletApproval.approve })
+    .click();
+  await expect(phone.getByText(tabletApproval.approved)).toBeVisible();
+  await phone.close();
+
+  await expectMemberConfirmed(page);
+  await expect(
+    page.getByRole("combobox", { name: checkout.coupon.label }),
+  ).toHaveValue(code);
+  await placeMemberOrder(page, code);
+
+  await owner.delete(`${TABLETS_URL}/${tabletId}`);
 });

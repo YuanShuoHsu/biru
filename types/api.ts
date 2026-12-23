@@ -6064,6 +6064,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/me/tablet-approvals/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 會員在手機上查看平板等待核准的訂單內容 */
+    get: operations["MyTabletApprovalsController_find"];
+    put?: never;
+    /** 會員核准平板以自己的身分送出這筆訂單，只能用一次 */
+    post: operations["MyTabletApprovalsController_approve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-approvals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 點餐平板產生 QR code，讓會員用自己的手機核准目前的購物車 */
+    post: operations["TabletMemberApprovalsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-approvals/{approvalId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 點餐平板輪詢會員是否已在手機上核准 */
+    get: operations["TabletMemberApprovalsController_status"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/tablets/current/member-grants/{grantId}/benefits": {
     parameters: {
       query?: never;
@@ -17447,11 +17499,11 @@ export interface components {
       total: number;
     };
     RedeemMemberBarcodeDto: {
-      /** @description 掃到的會員條碼內容 */
-      token: string;
       items: components["schemas"]["CreateOrderItemDto"][];
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 掃到的會員條碼內容 */
+      token: string;
     };
     TabletMemberGrantResponseDto: {
       /** @description 下單時帶的會員授權，只能用一次 */
@@ -17483,6 +17535,48 @@ export interface components {
       usedAt: string | null;
       /** @description 使用這組條碼的門市 */
       organizationName: string | null;
+    };
+    TabletApprovalLineDto: {
+      name: string;
+      quantity: number;
+      amount: string;
+    };
+    TabletApprovalResponseDto: {
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      organizationSlug: string;
+      organizationName: string;
+      tabletName: string;
+      /** @description 這張單的品項與金額 */
+      lines: components["schemas"]["TabletApprovalLineDto"][];
+      /** @description 不用優惠券時的應付金額 */
+      total: string;
+      currency: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    ApproveTabletApprovalDto: {
+      /** @description 這張單要用的優惠券 */
+      couponCode?: string;
+    };
+    MemberGrantCartDto: {
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+    };
+    TabletMemberApprovalResponseDto: {
+      id: string;
+      /** @description 會員用手機掃描的核准頁網址（SVG） */
+      qrSvg: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    TabletMemberApprovalStatusResponseDto: {
+      /** @description 會員核准後的會員授權；還沒核准時為 null */
+      memberGrant: components["schemas"]["TabletMemberGrantResponseDto"] | null;
+      /** @description 會員在手機上選的優惠券代碼；沒有選時為 null */
+      couponCode: string | null;
     };
     TabletMemberBenefitsResponseDto: {
       /** @description 這間門市可用的優惠券：公開券與會員錢包裡還沒用的券 */
@@ -34451,6 +34545,122 @@ export interface operations {
       };
     };
   };
+  MyTabletApprovalsController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletApprovalResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyTabletApprovalsController_approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApproveTabletApprovalDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberApprovalsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MemberGrantCartDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberApprovalResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberApprovalsController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approvalId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberApprovalStatusResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   TabletMemberGrantsController_find: {
     parameters: {
       query?: never;
@@ -41764,6 +41974,12 @@ export const moderationStatusValues: ReadonlyArray<
 > = ["pending", "passed", "rejected"];
 export const redeemMemberBarcodeDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RedeemMemberBarcodeDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const tabletApprovalResponseDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TabletApprovalResponseDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const memberGrantCartDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MemberGrantCartDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const operatingCostFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OperatingCostFilterField"]
