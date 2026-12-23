@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-import { networkErrorMessages } from "../constants/errors";
+import {
+  networkErrorMessages,
+  tooManyRequestsMessages,
+} from "../constants/errors";
 import auth from "../messages/zh-TW/auth.json";
 
 import { API_URL, clickUntilVisible, CUSTOMER_STATE } from "./fixtures";
@@ -17,6 +20,21 @@ test("lets the member retry when the connection drops", async ({ page }) => {
   await expect(googleButton).toBeEnabled();
 
   await Promise.all([page.waitForRequest(signInUrl), googleButton.click()]);
+});
+
+test("translates the rate limit message", async ({ page }) => {
+  await page.route(`${API_URL}/api/auth/sign-in/social`, (route) =>
+    route.fulfill({
+      json: { message: "Too many requests. Please try again later." },
+      status: 429,
+    }),
+  );
+  await page.goto("/zh-TW/auth/sign-in");
+
+  await clickUntilVisible(
+    page.getByRole("button", { name: auth.google.signIn }),
+    page.getByText(tooManyRequestsMessages["zh-TW"]).first(),
+  );
 });
 
 test.describe("signed in", () => {
