@@ -1,5 +1,27 @@
 {
-  "paired": "This tablet is paired. Its features are not available yet.",
+  "complete": {
+    "board": "Watch the pickup board and collect your order when your number is called.",
+    "cash": {
+      "subtitle": "Enter your order number at the machine and pay in cash. We start preparing your order once it's paid.",
+      "title": "Please pay at the cash machine"
+    },
+    "done": "Done",
+    "home": "Back to start",
+    "paid": {
+      "subtitle": "We're preparing your order.",
+      "title": "Order placed"
+    }
+  },
+  "home": {
+    "back": "Back",
+    "tableNumber": "Choose the number on your table card",
+    "title": "Welcome! Start your order"
+  },
+  "idle": {
+    "continue": "Continue",
+    "description": "{seconds, plural, one {This screen will clear and start over in # second.} other {This screen will clear and start over in # seconds.}}",
+    "title": "Are you still there?"
+  },
   "pairing": {
     "expiry": "The pairing code refreshes automatically when it expires.",
     "qrCode": "QR code for pairing this tablet",
@@ -11,9 +33,11 @@
     },
     "title": "Pair this tablet"
   },
-  "purpose": {
-    "order": "Ordering",
-    "waitlist": "Waitlist tickets"
+  "restart": "Start over",
+  "ticket": {
+    "board": "Please remember your number and watch the waitlist board or listen for our staff.",
+    "done": "Done",
+    "title": "You're on the waitlist"
   },
   "title": "Tablet mode"
 }
