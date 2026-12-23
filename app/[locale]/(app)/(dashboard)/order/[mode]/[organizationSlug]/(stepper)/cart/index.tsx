@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useTransition } from "react";
 
@@ -11,6 +11,7 @@ import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
+import { useOrderPath } from "@/hooks/useOrderPath";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { useRouter } from "@/i18n/navigation";
@@ -40,10 +41,7 @@ const OrderModeOrganizationSlugCart = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const { mode, organizationSlug } = useParams<{
-    mode: string;
-    organizationSlug: string;
-  }>();
+  const orderPath = useOrderPath();
 
   const router = useRouter();
 
@@ -72,9 +70,7 @@ const OrderModeOrganizationSlugCart = () => {
           loading={isBackPending}
           loadingPosition="start"
           onClick={() =>
-            startBackTransition(() =>
-              router.push(`/order/${mode}/${organizationSlug}${query}`),
-            )
+            startBackTransition(() => router.push(`${orderPath}${query}`))
           }
           startIcon={<MenuBook />}
           variant="outlined"
@@ -103,9 +99,7 @@ const OrderModeOrganizationSlugCart = () => {
               }
 
               startNextTransition(() =>
-                router.push(
-                  `/order/${mode}/${organizationSlug}/checkout${query}`,
-                ),
+                router.push(`${orderPath}/checkout${query}`),
               );
             })
           }

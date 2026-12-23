@@ -16,7 +16,8 @@ const STORE_SLUG = process.env.E2E_STAGE_STORE;
 const ECPAY_STAGE_HOST = /-stage\.ecpay\.com\.tw$/;
 const TEST_CARD = {
   cvv: "222",
-  holder: "E2E TEST",
+  // 綠界只收英文字母，有數字會被擋下
+  holder: "TEST CARD",
   number: "4311952222222222",
   otp: "1234",
 };
@@ -153,42 +154,36 @@ const fillCheckout = async (page: Page) => {
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 };
 
-const fillIfVisible = async (field: Locator, value: string) => {
-  if (await field.isVisible()) await field.fill(value);
-};
+const digitsAndLetters = (text: string) => text.replace(/[\s/]/g, "");
 
-// 3D 驗證頁的按鈕是沒有 role 的 <a>，只能用文字找
-const clickText = (page: Page, text: string) =>
-  page
-    .getByText(text, { exact: true })
-    .filter({ visible: true })
-    .first()
-    .click();
+// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment。遮罩和檢查掛在按鍵事件上，要逐字輸入；
+// 表單剛出現時輸入的字偶爾會掉，所以填完要核對，不對就重填
+const typeInto = (field: Locator, text: string) =>
+  expect(async () => {
+    await field.clear();
+    await field.pressSequentially(text, { delay: 100 });
+    expect(digitsAndLetters(await field.inputValue())).toBe(
+      digitsAndLetters(text),
+    );
+  }).toPass({ timeout: 30_000 });
 
-// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment；欄位以第一次實際執行的截圖與 HTML 為準
 const fillTestCard = async (page: Page) => {
   const expiry = taipeiParts(Date.now() + 62 * 24 * 60 * 60 * 1000);
   const form = page.locator("#ECPayPayment");
 
-  // 欄位有輸入遮罩，要逐字輸入
-  await form
-    .getByPlaceholder("0000 0000 0000 0000")
-    .pressSequentially(TEST_CARD.number);
-  await form
-    .getByPlaceholder("MM / YY")
-    .pressSequentially(`${expiry.month}${expiry.year.slice(-2)}`);
-  await form.locator("[name=credit-cvc]").pressSequentially(TEST_CARD.cvv);
-  await fillIfVisible(form.locator("#CardholderName"), TEST_CARD.holder);
+  await typeInto(form.locator("#CardNo"), TEST_CARD.number);
+  await typeInto(
+    form.locator("#CardValid"),
+    `${expiry.month}${expiry.year.slice(-2)}`,
+  );
+  await typeInto(form.locator("#CardCV_V2"), TEST_CARD.cvv);
+  await typeInto(form.locator("#CardholderName"), TEST_CARD.holder);
 };
 
 const passThreeDVerification = async (page: Page) => {
-  await clickText(page, "取得OTP服務密碼");
-  await page
-    .locator("input:is([type=text], [type=tel], [type=password])")
-    .filter({ visible: true })
-    .first()
-    .fill(TEST_CARD.otp);
-  await clickText(page, "送出");
+  await page.locator("#GetOTPPwd").click();
+  await page.locator("#OTP").fill(TEST_CARD.otp);
+  await page.locator("#OTPSend").click();
 };
 
 test.afterEach(async ({ page }, testInfo) => {
