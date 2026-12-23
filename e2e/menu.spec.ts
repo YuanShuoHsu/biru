@@ -373,7 +373,7 @@ test.describe("as a member", () => {
   });
 });
 
-test("scrolls the page with Page Down while a carousel is on screen", async ({
+test("scrolls the page with Page Down and Page Up while a carousel is on screen", async ({
   page,
 }) => {
   for (let index = 0; index < 3; index += 1)
@@ -382,9 +382,12 @@ test("scrolls the page with Page Down while a carousel is on screen", async ({
   const carousel = page.locator(".swiper-initialized").first();
   await expect(carousel).toBeInViewport();
 
+  const scrollY = () => page.evaluate(() => window.scrollY);
   await page.keyboard.press("PageDown");
+  await expect.poll(scrollY).toBeGreaterThan(0);
 
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBeGreaterThan(0);
+  await page.evaluate(() => window.scrollTo(0, 100));
+  await expect(carousel).toBeInViewport();
+  await page.keyboard.press("PageUp");
+  await expect.poll(scrollY).toBe(0);
 });
