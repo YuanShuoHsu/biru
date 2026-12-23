@@ -114,7 +114,7 @@ const AuthVerifyEmail = ({
             const { data, error } = await authClient.getSession();
             if (!error) setSession(data);
 
-            // 連結已經用過時 better-auth 不會再建立 session
+            // 連結已經用過，或在沒登入的裝置完成更換信箱時，better-auth 不會建立 session
             if (!error && !data) {
               setVerifyState({
                 errorMessage: "",
