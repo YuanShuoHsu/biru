@@ -134,12 +134,19 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
     page.getByText(order.complete.pickupNumber, { exact: true }),
   ).toBeVisible();
   const completeUrl = page.url();
+  await page.evaluate(() => {
+    localStorage.setItem("e2e-previous-customer", "E2E");
+    sessionStorage.setItem("e2e-previous-customer", "E2E");
+  });
   await page.getByRole("button", { name: tablet.complete.done }).click();
 
   await expect(homeTitle(page)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("biru-cart"))).toBe(
-    null,
-  );
+  expect(
+    await page.evaluate(() => [
+      localStorage.getItem("e2e-previous-customer"),
+      sessionStorage.getItem("e2e-previous-customer"),
+    ]),
+  ).toEqual([null, null]);
   await page.goto(completeUrl);
   await expect(
     page.getByRole("button", { name: tablet.complete.home }),
