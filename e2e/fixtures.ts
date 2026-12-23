@@ -65,12 +65,16 @@ export const fillCustomer = async (page: Page) => {
 
 export const pickCarrier = async (page: Page, carrier: string) => {
   const { checkout } = order;
-  await page.getByRole("radio", { name: checkout.invoice.personal }).check();
-  const option = page.getByRole("option", { name: carrier });
+  const carrierType = page.getByRole("combobox", {
+    name: checkout.invoice.carrierType.label,
+  });
+  // 會員的預購券載入後會把下方的欄位往下推，點擊可能落空
   await clickUntilVisible(
-    page.getByRole("combobox", { name: checkout.invoice.carrierType.label }),
-    option,
+    page.getByRole("radio", { name: checkout.invoice.personal }),
+    carrierType,
   );
+  const option = page.getByRole("option", { name: carrier });
+  await clickUntilVisible(carrierType, option);
   await option.click();
   await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
 };
