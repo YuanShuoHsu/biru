@@ -40,6 +40,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 }));
 
 const VERIFY_STATUS = {
+  CHANGE_CONFIRMED: "changeConfirmed",
   DEFAULT: "default",
   FAILED: "failed",
   VERIFIED: "verified",
@@ -89,7 +90,17 @@ const AuthVerifyEmail = ({
               status: VERIFY_STATUS.FAILED,
             });
           },
-          onSuccess: async () => {
+          onSuccess: async (context) => {
+            // better-auth 的更換信箱第一步只回 status，其餘情況都帶 user（可能是 null）
+            if (context.data.user === undefined) {
+              setVerifyState({
+                errorMessage: "",
+                status: VERIFY_STATUS.CHANGE_CONFIRMED,
+              });
+
+              return;
+            }
+
             const { data, error } = await authClient.getSession();
             if (!error) setSession(data);
 
@@ -173,6 +184,22 @@ const AuthVerifyEmail = ({
   });
 
   const configs: Record<VerifyStatus, StatusFormCardConfig> = {
+    [VERIFY_STATUS.CHANGE_CONFIRMED]: {
+      actions: (
+        <Button
+          fullWidth
+          href="/auth/settings"
+          size="large"
+          variant="contained"
+        >
+          {tAuth("settings.label")}
+        </Button>
+      ),
+      color: "primary",
+      icon: MarkEmailUnread,
+      subtitle: tAuth("verifyEmail.changeConfirmed.subtitle"),
+      title: tAuth("verifyEmail.changeConfirmed.title"),
+    },
     [VERIFY_STATUS.DEFAULT]: {
       actions: (
         <>
