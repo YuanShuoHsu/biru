@@ -98,7 +98,7 @@ test("applies only the coupon code the customer picks or types", async ({
   page,
 }) => {
   await addLatteWithOatMilk(page);
-  await page.route("**/coupons/available", (route) =>
+  await page.route("**/coupons/available?*", (route) =>
     route.fulfill({
       json: [
         {
