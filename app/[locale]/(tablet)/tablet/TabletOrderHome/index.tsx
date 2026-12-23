@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ORDER_MODE } from "@/constants/orderMode";
+import { PARTY_SIZE_MAX } from "@/constants/partySize";
 import { TABLET_PATH } from "@/constants/tablet";
 
 import { LocalMall, Restaurant } from "@mui/icons-material";
@@ -48,10 +49,53 @@ const ModeCardContent = styled(CardContent)(({ theme }) => ({
   },
 }));
 
-const TableButton = styled(Button)(({ theme }) => ({
+const NumberButton = styled(Button)(({ theme }) => ({
   fontSize: theme.typography.h5.fontSize,
   paddingBlock: theme.spacing(2),
 }));
+
+interface NumberPickerProps {
+  count: number;
+  getLabel: (value: number) => string;
+  onBack: () => void;
+  onSelect: (value: number) => void;
+  title: string;
+}
+
+const NumberPicker = ({
+  count,
+  getLabel,
+  onBack,
+  onSelect,
+  title,
+}: NumberPickerProps) => {
+  const tTablet = useTranslations("tablet");
+
+  return (
+    <CenterStack>
+      <Typography align="center" component="h1" variant="h4">
+        {title}
+      </Typography>
+      <StyledGrid container spacing={2}>
+        {Array.from({ length: count }, (_, index) => index + 1).map((value) => (
+          <Grid key={value} size={{ xs: 4, sm: 3, md: 2 }}>
+            <NumberButton
+              aria-label={getLabel(value)}
+              fullWidth
+              onClick={() => onSelect(value)}
+              variant="outlined"
+            >
+              {value}
+            </NumberButton>
+          </Grid>
+        ))}
+      </StyledGrid>
+      <Button onClick={onBack} size="large">
+        {tTablet("home.back")}
+      </Button>
+    </CenterStack>
+  );
+};
 
 interface TabletOrderHomeProps {
   tablet: CurrentTabletResponse;
@@ -59,6 +103,7 @@ interface TabletOrderHomeProps {
 
 const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
   const [isSelectingTable, setIsSelectingTable] = useState(false);
+  const [tableNumber, setTableNumber] = useState<number | null>(null);
 
   const router = useRouter();
 
@@ -72,36 +117,43 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
       `${TABLET_PATH}/order/${mode}/${tablet.organizationSlug}${query}`,
     );
 
+  if (tableNumber !== null)
+    return (
+      <NumberPicker
+        count={PARTY_SIZE_MAX}
+        getLabel={(count) =>
+          tOrder("mode.dineIn.partySize.select.value", { count })
+        }
+        key="partySize"
+        onBack={() => setTableNumber(null)}
+        onSelect={(partySize) =>
+          openMenu(
+            ORDER_MODE.DineIn,
+            `?${new URLSearchParams({
+              partySize: String(partySize),
+              tableNumber: String(tableNumber),
+            })}`,
+          )
+        }
+        title={tOrder("mode.dineIn.partySize.select.placeholder")}
+      />
+    );
+
   if (isSelectingTable)
     return (
-      <CenterStack>
-        <Typography align="center" component="h1" variant="h4">
-          {tTablet("home.tableNumber")}
-        </Typography>
-        <StyledGrid container spacing={2}>
-          {Array.from({ length: tableCount }, (_, index) => index + 1).map(
-            (tableNumber) => (
-              <Grid key={tableNumber} size={{ xs: 4, sm: 3, md: 2 }}>
-                <TableButton
-                  aria-label={tOrder("mode.dineIn.tableNumber.value", {
-                    tableNumber,
-                  })}
-                  fullWidth
-                  onClick={() =>
-                    openMenu(ORDER_MODE.DineIn, `?tableNumber=${tableNumber}`)
-                  }
-                  variant="outlined"
-                >
-                  {tableNumber}
-                </TableButton>
-              </Grid>
-            ),
-          )}
-        </StyledGrid>
-        <Button onClick={() => setIsSelectingTable(false)} size="large">
-          {tTablet("home.back")}
-        </Button>
-      </CenterStack>
+      <NumberPicker
+        count={tableCount}
+        getLabel={(value) =>
+          tOrder("mode.dineIn.tableNumber.value", { tableNumber: value })
+        }
+        key="tableNumber"
+        onBack={() => setIsSelectingTable(false)}
+        onSelect={(value) => {
+          setTableNumber(value);
+          window.scrollTo(0, 0);
+        }}
+        title={tTablet("home.tableNumber")}
+      />
     );
 
   return (

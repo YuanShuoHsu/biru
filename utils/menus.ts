@@ -307,9 +307,15 @@ export const hasUnsatisfiableComboGroup = (
 
 export const hasVariableComboPrice = (
   comboGroups: OrderMenuComboGroup[],
+  mode: ApiOrderMode,
 ): boolean =>
   comboGroups.some(({ menuItems, minSelectionCount }) => {
-    const surcharges = menuItems.map(({ surcharge }) => Number(surcharge));
+    const surcharges = menuItems
+      .filter(
+        ({ availableModes, offers }) =>
+          availableModes.includes(mode) && getOfferStock(offers[0]) !== 0,
+      )
+      .map(({ surcharge }) => Number(surcharge));
     const included = minSelectionCount > 0 ? Math.min(...surcharges) : 0;
 
     return surcharges.some((surcharge) => surcharge > included);

@@ -10,6 +10,10 @@
     "paid": {
       "subtitle": "餐点准备中。",
       "title": "订单已成立"
+    },
+    "staffCash": {
+      "subtitle": "告诉店员取餐号码并付现金，付款后才会开始制作。",
+      "title": "请付现金给店员"
     }
   },
   "home": {

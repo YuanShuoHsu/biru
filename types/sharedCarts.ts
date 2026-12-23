@@ -16,4 +16,4 @@ export type SharedCartRequest =
   components["schemas"]["SharedCartRequestResponseDto"];
 export type SharedCartResponse = components["schemas"]["SharedCartResponseDto"];
 export type UpdateSharedCartItemDto =
-  components["schemas"]["CreateOrderItemDto"];
+  components["schemas"]["SharedCartItemDto"];

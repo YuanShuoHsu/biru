@@ -10,6 +10,10 @@
     "paid": {
       "subtitle": "We're preparing your order.",
       "title": "Order placed"
+    },
+    "staffCash": {
+      "subtitle": "Tell the staff your pickup number and pay in cash. We start preparing your order once it's paid.",
+      "title": "Please pay a staff member in cash"
     }
   },
   "home": {
