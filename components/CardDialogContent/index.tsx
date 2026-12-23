@@ -49,13 +49,13 @@ import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
-import { useMenuStore } from "@/providers/menu-store-provider";
 
 import type { CartItem } from "@/stores/cart-store";
 
 import { sweetnessLevelValues } from "@/types/api";
 import type {
   ItemAvailability,
+  OrderMenu,
   OrderMenuComboGroup,
   OrderMenuItem,
   OrderMenuModifier,
@@ -194,6 +194,8 @@ interface CardDialogContentProps {
   frequentItem?: FrequentItem;
   isLatest: boolean;
   isTopSold: boolean;
+  // 對話框掛在 MenuStoreProvider 外面，菜單要由開啟的元件傳入
+  menu: OrderMenu | null;
   menuItem: OrderMenuItem;
   upgradedItem?: CartItem;
 }
@@ -203,6 +205,7 @@ const CardDialogContent = ({
   frequentItem,
   isLatest,
   isTopSold,
+  menu,
   menuItem,
   upgradedItem,
 }: CardDialogContentProps) => {
@@ -246,7 +249,6 @@ const CardDialogContent = ({
 
   const { getModifierPurchasedToday, getPurchasedToday, isMember } =
     usePurchasedToday();
-  const { menu } = useMenuStore((state) => state);
   const { data: sharedCart } = useSharedCartData({ revalidateOnMount: false });
 
   const format = useFormatter();
@@ -641,6 +643,7 @@ const CardDialogContent = ({
           key={combo.id}
           isLatest={getLatestItems(menu).some(({ id }) => id === combo.id)}
           isTopSold={getTopSoldItems(menu).some(({ id }) => id === combo.id)}
+          menu={menu}
           menuItem={combo}
           upgradedItem={{
             addOns: [{ ...main, comboGroupId: mainGroupId }, ...addOns],

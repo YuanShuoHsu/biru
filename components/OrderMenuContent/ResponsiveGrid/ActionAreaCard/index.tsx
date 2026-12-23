@@ -27,6 +27,7 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useMenuStore } from "@/providers/menu-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 import { useViewStore } from "@/providers/view-store-provider";
 
@@ -184,6 +185,7 @@ const ActionAreaCard = ({
     ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItem.id)
     : personalCartItemQuantity;
   const { setDialog } = useDialogStore((state) => state);
+  const { menu } = useMenuStore((state) => state);
   const { getPurchasedToday, isMember } = usePurchasedToday();
   const { view } = useViewStore((state) => state);
 
@@ -246,6 +248,7 @@ const ActionAreaCard = ({
           frequentItem={frequentItem}
           isLatest={isLatest}
           isTopSold={isTopSold}
+          menu={menu}
           menuItem={menuItem}
         />
       ),

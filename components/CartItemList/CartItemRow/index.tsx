@@ -267,6 +267,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
           cartItem={item}
           isLatest={getLatestItems(menu).some(({ id }) => id === menuItemId)}
           isTopSold={getTopSoldItems(menu).some(({ id }) => id === menuItemId)}
+          menu={menu}
           menuItem={menuItem}
         />
       ),
