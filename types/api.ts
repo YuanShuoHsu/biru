@@ -16355,6 +16355,10 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    ComboSurchargeByModeDto: {
+      mode: components["schemas"]["OrderMode"];
+      surcharge: string;
+    };
     OrderMenuItemResponseDto: {
       id: string;
       menuId: string;
@@ -16409,6 +16413,8 @@ export interface components {
       comboGroups: components["schemas"]["OrderMenuComboGroupResponseDto"][];
       /** @description 套餐各必選群組選最便宜的品項時的加價合計，加在售價或促銷價上就是起價；不是套餐，或必選群組列出的品項不足時為 null */
       minComboSurcharge: string | null;
+      /** @description 同 minComboSurcharge，但只計入該點餐模式能點的品項；不列出選不齊必選群組的模式，不是套餐時為空陣列 */
+      minComboSurchargesByMode: components["schemas"]["ComboSurchargeByModeDto"][];
       modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
       /** @description 在這個品項停用的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；選項仍會列出但不可選 */
       excludedModifierIds: string[];
