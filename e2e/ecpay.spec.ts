@@ -17,6 +17,7 @@ import {
   MENU_PATH,
   addLatteWithOatMilk,
   infoRow,
+  pickCarrier,
   scanOrderQr,
 } from "./fixtures";
 
@@ -94,12 +95,7 @@ const fillCheckout = async (
       .click();
     await page.keyboard.type(pickupTimeDigits());
   }
-  await page.getByRole("radio", { name: checkout.invoice.personal }).check();
-  await page
-    .getByRole("combobox", { name: checkout.invoice.carrierType.label })
-    .click();
-  await page.getByRole("option", { name: checkout.invoice.none }).click();
-  await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
+  await pickCarrier(page, checkout.invoice.none);
   if (menuPath === MENU_PATH)
     await expect(
       page.getByRole("radio", { name: checkout.payment.Cash }),

@@ -283,12 +283,17 @@ test("rates a picked-up order, changes it and goes on to Google", async ({
   const stars = page.getByRole("radiogroup", { name: review.title });
   const comment = page.getByRole("textbox", { name: review.comment.label });
   const submit = page.getByRole("button", { name: review.submit });
+  const like = page.getByRole("button", { exact: true, name: review.like });
+  // 水合完成前送出會重新載入頁面，先等讚按得下去
+  await clickUntilVisible(
+    like,
+    like.and(page.getByRole("button", { pressed: true })),
+  );
   await submit.click();
   await expect(page.getByText(review.rating.required)).toBeVisible();
 
   // 星星的 radio 是隱藏的，點上面的標籤
   await stars.locator("label").nth(3).click();
-  await page.getByRole("button", { exact: true, name: review.like }).click();
   await comment.fill("E2E");
   await submit.click();
   await expect(page.getByText(review.sent)).toBeVisible();
@@ -301,9 +306,7 @@ test("rates a picked-up order, changes it and goes on to Google", async ({
   await expect(page.getByText(review.updated)).toBeVisible();
   await page.reload();
   await expect(comment).toHaveValue("E2E 2");
-  await expect(
-    page.getByRole("button", { exact: true, name: review.like }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(like).toHaveAttribute("aria-pressed", "true");
   await expect(stars.getByRole("radio", { checked: true })).toHaveValue("4");
 
   await owner.dispose();

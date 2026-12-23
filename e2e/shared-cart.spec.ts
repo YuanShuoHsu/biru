@@ -62,6 +62,10 @@ const approve = (host: Page) =>
     .getByRole("button", { name: sharedCart.requests.approve, exact: true })
     .click();
 
+// 收合的購物車抽屜也留在頁面上，內容和購物車頁一樣
+const shownText = (page: Page, text: string) =>
+  page.getByText(text).filter({ visible: true });
+
 const codeHeading = (page: Page, code: string) =>
   page.getByRole("heading", {
     name: sharedCart.code.current.replace("{code}", code),
@@ -247,7 +251,7 @@ test("joins with the code, is turned down, then cancels and joins with the new c
   );
   const nextCode = ((await heading.textContent()) ?? "").slice(-4);
   await expect(
-    host.getByText(sharedCart.codeChanged.replace("{code}", nextCode)),
+    shownText(host, sharedCart.codeChanged.replace("{code}", nextCode)),
   ).toBeVisible();
 
   await join(code);
@@ -326,7 +330,8 @@ test("only one person checks out at a time", async ({
   await host.getByRole("button", { name: order.cart.next }).click();
   await host.waitForURL(`${MENU_PATH}/checkout`);
 
-  const locked = guest.getByText(
+  const locked = shownText(
+    guest,
     sharedCart.checkoutLocked.replace("{nickname} ", ""),
   );
   await expect(locked).toBeVisible();
@@ -378,13 +383,13 @@ test("brings the personal cart along and retries what could not come", async ({
   await page.goto(`${MENU_PATH}/cart`);
   await expect(itemRow(page, available.name)).toBeVisible();
   await expect(subtotalRegion(page, 100)).toBeVisible();
-  await expect(page.getByText(sharedCart.carryOver.leftover)).toBeVisible();
+  await expect(shownText(page, sharedCart.carryOver.leftover)).toBeVisible();
 
   await setAvailability("InStock");
   await page.getByRole("button", { name: sharedCart.carryOver.retry }).click();
   await expect(itemRow(page, soldOut.name)).toBeVisible();
   await expect(subtotalRegion(page, 150)).toBeVisible();
-  await expect(page.getByText(sharedCart.carryOver.leftover)).toBeHidden();
+  await expect(shownText(page, sharedCart.carryOver.leftover)).toBeHidden();
 
   await admin.dispose();
 });
