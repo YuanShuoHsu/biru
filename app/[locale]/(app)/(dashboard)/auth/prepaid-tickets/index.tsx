@@ -207,7 +207,7 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
             </CustomizedAccordions>
           ),
         )}
-        {purchases.length > 0 && (
+        {purchases.some(({ issuedAt }) => issuedAt) && (
           <Typography color="textSecondary" variant="body2">
             {tPrepaid.rich("tickets.refund", {
               email: (chunks) => (
