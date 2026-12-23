@@ -7,6 +7,7 @@ import {
   API_URL,
   COUNTER_PATH,
   STORE,
+  clickUntilVisible,
   fillCustomer,
   infoRow,
   pickCarrier,
@@ -40,18 +41,23 @@ test("tells the customer what is missing or malformed before ordering", async ({
       requests.push(request.url());
   });
   await startCounterCheckout(page);
-  const telephone = page.getByRole("textbox", {
-    name: checkout.customer.telephone.label,
+  const placeOrderButton = page.getByRole("button", {
+    name: checkout.placeOrder,
   });
-  await expect(telephone).toBeEditable();
-  await telephone.fill("123");
+  await clickUntilVisible(
+    placeOrderButton,
+    page.getByText(validation.name.required, { exact: true }),
+  );
+  await page
+    .getByRole("textbox", { name: checkout.customer.telephone.label })
+    .fill("123");
   await page
     .getByRole("textbox", {
       name: new RegExp(`^${checkout.customer.email.label}`),
     })
     .fill("not-an-email");
 
-  await page.getByRole("button", { name: checkout.placeOrder }).click();
+  await placeOrderButton.click();
 
   for (const message of [
     validation.name.required,
@@ -161,7 +167,10 @@ test("orders with a donated invoice", async ({ page }) => {
   await expect(infoRow(page, invoice.donateCode.label)).toContainText("919");
 });
 
-test("copies the order number", async ({ page }) => {
+test("copies the order number", async ({ browserName, context, page }) => {
+  // https://playwright.dev/docs/api/class-browsercontext#browser-context-grant-permissions
+  if (browserName === "chromium")
+    await context.grantPermissions(["clipboard-write"]);
   await startCounterCheckout(page);
   await fillCustomer(page);
   await pickCarrier(page, invoice.none);

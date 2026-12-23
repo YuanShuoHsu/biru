@@ -84,7 +84,7 @@ const pickFromWallet = async (page: Page, code: string) => {
 };
 
 const expectDiscounted = async (page: Page, code: string) => {
-  await expect(page.getByText(`-TWD ${DISCOUNT}`)).toBeVisible();
+  await expect(page.getByText(`-TWD ${DISCOUNT}`).first()).toBeVisible();
   await expect(page.getByText(new RegExp(code)).first()).toBeVisible();
   await expect(infoRow(page, complete.cashDue.amount).last()).toContainText(
     `TWD ${LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT}`,
@@ -211,7 +211,11 @@ test.describe("as a member", () => {
       couponCard(page, code).getByRole("button", { name: redeem.label }),
       confirm,
     );
-    await confirm.getByRole("button", { name: dialog.confirm }).click();
+    // 換完會重新整理頁面，等它跑完再離開，不然會蓋掉下一次換頁
+    await Promise.all([
+      page.waitForResponse(/\/auth\/points\/store\?.*_rsc=/),
+      confirm.getByRole("button", { name: dialog.confirm }).click(),
+    ]);
     await expect(
       page.getByText(redeem.success.replace("{code}", code)),
     ).toBeVisible();

@@ -66,10 +66,12 @@ export const fillCustomer = async (page: Page) => {
 export const pickCarrier = async (page: Page, carrier: string) => {
   const { checkout } = order;
   await page.getByRole("radio", { name: checkout.invoice.personal }).check();
-  await page
-    .getByRole("combobox", { name: checkout.invoice.carrierType.label })
-    .click();
-  await page.getByRole("option", { name: carrier }).click();
+  const option = page.getByRole("option", { name: carrier });
+  await clickUntilVisible(
+    page.getByRole("combobox", { name: checkout.invoice.carrierType.label }),
+    option,
+  );
+  await option.click();
   await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
 };
 
@@ -100,9 +102,12 @@ export const placeOrder = async (page: Page, menuPath: string) => {
   return { id, orderNo: confirmationNumber || orderNumber };
 };
 
-// 訂單完成頁的一列：標籤和值在同一個容器
+// 訂單完成頁的一列：標籤和值在同一個容器，隱藏的是 Next.js 保留的上一頁
 export const infoRow = (page: Page, label: string) =>
-  page.getByText(label, { exact: true }).locator("..");
+  page
+    .getByText(label, { exact: true })
+    .filter({ visible: true })
+    .locator("..");
 
 export const submitCashCheckout = async (page: Page, menuPath: string) => {
   await fillCashCheckout(page);
