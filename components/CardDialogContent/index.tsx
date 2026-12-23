@@ -91,6 +91,7 @@ import {
   getSelectedLabels,
   getSelectedModifierIds,
   getSelectedOptions,
+  hasRequiredComboGroup,
   getServingTemperatureLevels,
   hasUnsatisfiableModifierGroup,
   isModifierOnItem,
@@ -1152,15 +1153,17 @@ const CardDialogContent = ({
           ))}
         </DietStack>
       )}
-      {(comboGroups.length === 0 || menuItem.labels.derivable) && (
+      {(!hasRequiredComboGroup(comboGroups) || menuItem.labels.derivable) && (
         <MenuItemLabels labels={getSelectedLabels(menuItem, choices)} />
       )}
-      {comboGroups.length > 0 &&
-        !selectedOptions.some(({ comboGroupId }) => comboGroupId) && (
-          <Typography color="textSecondary" variant="caption">
-            {tOrder("menuItem.labels.comboUnselected")}
-          </Typography>
-        )}
+      {comboGroups.some(
+        ({ id, minSelectionCount }) =>
+          (comboChoices[id]?.length ?? 0) < minSelectionCount,
+      ) && (
+        <Typography color="textSecondary" variant="caption">
+          {tOrder("menuItem.labels.comboUnselected")}
+        </Typography>
+      )}
       {selectedOptions.map(({ item, key }) => (
         <MenuItemLabels
           key={key}
