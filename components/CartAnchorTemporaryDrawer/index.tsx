@@ -1,11 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  useParams,
-  useSearchParams,
-  useSelectedLayoutSegments,
-} from "next/navigation";
+import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
 import CartItemList from "@/components/CartItemList";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
@@ -34,8 +30,7 @@ import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
-
-import type { RouteParams } from "@/types/routeParams";
+import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { useToggleDrawer } from "@/utils/drawer";
 
@@ -89,8 +84,7 @@ const CartAnchorTemporaryDrawer = () => {
   const toggleDrawer = useToggleDrawer();
   const handleClose = toggleDrawer("cart", false);
 
-  const { mode, organizationSlug } =
-    useParams<RouteParams<"mode" | "organizationSlug">>();
+  const basePath = useOrderPath();
   const step = useSelectedLayoutSegments().at(-1);
 
   const searchParams = useSearchParams();
@@ -105,7 +99,6 @@ const CartAnchorTemporaryDrawer = () => {
   const isCheckoutPage = step === "checkout";
   const isCartPage = step === "cart";
 
-  const basePath = `/order/${mode}/${organizationSlug}`;
   const menuHref = `${basePath}${query}`;
   const cartHref = `${basePath}/cart${query}`;
   const checkoutHref = `${basePath}/checkout${query}`;

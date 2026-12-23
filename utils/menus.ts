@@ -1008,10 +1008,35 @@ export const getSelectedLabels = (
   );
 };
 
-export const isExcludedByAllergens = (
+const isExcludedByAllergens = (
   { allergens, complete }: MenuLabels,
   excludedAllergens: readonly string[],
 ) =>
   excludedAllergens.length > 0 &&
   (!complete ||
     allergens.some((allergen) => excludedAllergens.includes(allergen)));
+
+export const isMenuItemExcludedByAllergens = (
+  { comboGroups, labels }: OrderMenuItem,
+  excludedAllergens: readonly string[],
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): boolean => {
+  if (excludedAllergens.length === 0) return false;
+
+  return (
+    isExcludedByAllergens(labels, excludedAllergens) ||
+    hasUnsatisfiableComboGroup(
+      comboGroups.map((group) => ({
+        ...group,
+        menuItems: group.menuItems.filter(
+          ({ labels }) => !isExcludedByAllergens(labels, excludedAllergens),
+        ),
+      })),
+      mode,
+      isOutsideAvailableHours,
+    )
+  );
+};

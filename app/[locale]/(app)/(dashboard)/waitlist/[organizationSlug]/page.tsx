@@ -13,6 +13,7 @@ import type {
 } from "@/types/waitlist";
 
 import { clientIpHeaders } from "@/utils/clientIp";
+import { getCurrentTablet } from "@/utils/currentTablet";
 import { fetcher, settle } from "@/utils/fetcher";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
 
@@ -79,9 +80,18 @@ const WaitlistPage = async ({ params }: WaitlistPageProps) => {
   if (statusError || (qrSessionError && qrSessionError.status !== 404))
     return <ErrorAlert />;
 
+  const { data: tablet, error: tabletError } = qrSession
+    ? { data: null, error: undefined }
+    : await settle(getCurrentTablet());
+  if (tabletError) return <ErrorAlert />;
+
   return (
     <Waitlist
-      hasQrSession={!!qrSession}
+      hasQrSession={
+        !!qrSession ||
+        (tablet?.purpose === "waitlist" &&
+          tablet.organizationSlug === organization.slug)
+      }
       organization={organization}
       status={status}
     />
