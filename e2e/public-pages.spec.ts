@@ -69,6 +69,10 @@ test("shows a store's hours, phone and closures on the home page and takes order
       { intervals: [5_000], timeout: 120_000 },
     )
     .toBe(true);
+  // iPhone 的安裝提示會蓋住門市選單下方
+  await page.addInitScript(() =>
+    localStorage.setItem("installPromptDismissed", "true"),
+  );
   await page.goto("/zh-TW");
   await chooseStore(page, stores.selectOrganization.label, store.name);
   const card = page
@@ -92,9 +96,10 @@ test("shows a store's hours, phone and closures on the home page and takes order
     await expect(page).toHaveURL(menuPath, { timeout: 5_000 });
   }).toPass();
 
-  // 其他測試剛刪掉門市時，這頁會暫時顯示錯誤
+  // 這頁的清單也有快取，其他測試剛刪掉門市時還會暫時顯示錯誤
   await expect(async () => {
     await page.goto("/zh-TW/company/about");
+    expect(await page.content()).toContain(store.slug);
     await expect(
       page.getByRole("combobox", { name: location.selectOrganization.label }),
     ).toBeVisible({ timeout: 2_000 });
