@@ -222,6 +222,10 @@
     "refunded": {
       "title": "Order refunded",
       "subtitle": "Everything on this order has been refunded and the order is closed. If you would still like to order, please place a new one."
+    },
+    "staffCashDue": {
+      "subtitle": "Tell the staff at the counter your pickup number, or pay at the window for Meow-thru. We'll start preparing your order once you've paid. Orders not paid within 1 hour are cancelled automatically.",
+      "title": "Please pay a staff member in cash"
     }
   },
   "label": "Order",

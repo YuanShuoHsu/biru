@@ -34,7 +34,8 @@ const TabletOrderNumber = ({ order }: TabletOrderNumberProps) => {
   const tTablet = useTranslations("tablet");
 
   const isCashDue = order.orderStatus === "OrderPaymentDue";
-  const step = isCashDue ? "cash" : "paid";
+  const isStaffCash = isCashDue && order.cashCollector === "staff";
+  const step = isStaffCash ? "staffCash" : isCashDue ? "cash" : "paid";
 
   return (
     <Card variant="outlined">
@@ -49,12 +50,16 @@ const TabletOrderNumber = ({ order }: TabletOrderNumberProps) => {
         </Stack>
         {isCashDue && (
           <Stack>
-            <Typography color="textSecondary" variant="body2">
-              {tOrder("complete.transaction.orderNo")}
-            </Typography>
-            <BoldTypography variant="h3">
-              {order.confirmationNumber || order.orderNumber}
-            </BoldTypography>
+            {!isStaffCash && (
+              <>
+                <Typography color="textSecondary" variant="body2">
+                  {tOrder("complete.transaction.orderNo")}
+                </Typography>
+                <BoldTypography variant="h3">
+                  {order.confirmationNumber || order.orderNumber}
+                </BoldTypography>
+              </>
+            )}
             <Typography variant="h5">
               {formatMoney(Number(order.total), order.items[0]?.priceCurrency)}
             </Typography>

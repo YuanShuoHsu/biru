@@ -10412,6 +10412,8 @@ export interface components {
       claimed: boolean;
       /** @description 這個列表端點對應的發放端點目前會接受（啟用、未過期、未發完） */
       grantable: boolean;
+      /** @description 已在會員錢包、未使用且未過券自己到期日的張數；和 usedCount 一起計入 totalLimit */
+      reservedCount: number;
     };
     CouponListResponseDto: {
       data: components["schemas"]["CouponListItemDto"][];
@@ -10496,6 +10498,15 @@ export interface components {
       userEmail: string;
       /** Format: date-time */
       usedAt?: string | null;
+      /**
+       * Format: date-time
+       * @description 實際到期時間：券自己的到期日與優惠券使用期限取較早者；都沒有時為 null
+       */
+      expiresAt: string | null;
+      /** @description 使用這張券的訂單的訂單編號；未使用或訂單已刪除時為 null */
+      confirmationNumber: string | null;
+      /** @description 使用這張券的訂單所屬門市；未使用或訂單已刪除時為 null */
+      organizationSlug: string | null;
       /** Format: date-time */
       createdAt: string;
     };
@@ -15001,6 +15012,11 @@ export interface components {
       updatedAt: string;
     };
     /**
+     * @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null
+     * @enum {string}
+     */
+    CashCollector: "cashDevice" | "staff";
+    /**
      * @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null
      * @enum {string}
      */
@@ -15076,6 +15092,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
+      cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
@@ -15493,6 +15511,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
+      cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
@@ -15656,6 +15676,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
+      cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
@@ -40785,6 +40807,9 @@ export const sharedCartAvatarValues: ReadonlyArray<
   "koala",
   "member",
 ];
+export const cashCollectorValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CashCollector"]
+> = ["cashDevice", "staff"];
 export const ecpayIntegrationValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayIntegration"]
 > = ["aio", "embedded"];
