@@ -1,46 +1,31 @@
-import { type Page, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import auth from "../messages/zh-TW/auth.json";
 import dialogMessages from "../messages/zh-TW/dialog.json";
 
 import {
+  SETTINGS_PATH,
   expectRejected,
   expectSignedIn,
   newAccount,
+  openSettingsDialog,
   postAuth,
   readMailCode,
   readMailLink,
   registerMember,
   secretOf,
   signIn,
+  signOut,
   submitAuth,
   submitSignIn,
   totpOf,
 } from "./accounts";
-import { API_URL, OWNER_STATE, STORE, clickUntilVisible } from "./fixtures";
+import { API_URL, OWNER_STATE, STORE } from "./fixtures";
 
 const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL ?? "http://localhost:3002";
-const SETTINGS_PATH = "/zh-TW/auth/settings";
 
 // 登入、註冊和重設密碼的限流要排隊等
 test.describe.configure({ timeout: 180_000 });
-
-const openSettingsDialog = async (
-  page: Page,
-  button: string,
-  title = button,
-) => {
-  await page.goto(SETTINGS_PATH);
-  const dialog = page.getByRole("dialog", { name: title });
-  await clickUntilVisible(
-    page.getByRole("button", { name: button, exact: true }),
-    dialog,
-  );
-
-  return dialog;
-};
-
-const signOut = (page: Page) => page.context().clearCookies();
 
 test("signs up, verifies the email and signs in", async ({ page }) => {
   const account = newAccount();
