@@ -154,19 +154,21 @@ const CartAccordion = ({
       </CustomizedAccordions>
       {staffDiscount && (
         <ChipBox>
-          <Chip
-            color={coupon ? "default" : "primary"}
-            icon={<Badge />}
-            label={
-              coupon
-                ? tOrder("cart.staffDiscountReplaced")
-                : tOrder("cart.staffDiscount", {
-                    amount: formatAmount(staffDiscount),
-                  })
-            }
-            size="small"
-            variant="outlined"
-          />
+          {coupon ? (
+            <Typography color="textSecondary" variant="caption">
+              {tOrder("cart.staffDiscountReplaced")}
+            </Typography>
+          ) : (
+            <Chip
+              color="primary"
+              icon={<Badge />}
+              label={tOrder("cart.staffDiscount", {
+                amount: formatAmount(staffDiscount),
+              })}
+              size="small"
+              variant="outlined"
+            />
+          )}
         </ChipBox>
       )}
       {showExpectedPoints && !!expectedPoints && !couponUnresolved && (
