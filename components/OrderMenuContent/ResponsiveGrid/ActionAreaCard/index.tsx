@@ -38,9 +38,8 @@ import type { ViewDirection } from "@/types/view";
 import {
   getActivePromo,
   getOfferPurchaseLimit,
-  hasUnsatisfiableComboGroup,
-  hasUnsatisfiableModifierGroup,
   hasVariableComboPrice,
+  isMenuItemOrderable,
   isStockLeftShown,
 } from "@/utils/menus";
 import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
@@ -199,14 +198,11 @@ const ActionAreaCard = ({
 
   const isModeUnavailable = !availableModes.includes(apiMode);
   const isOutsideHours = isOutsideAvailableHours(offer.availableHours);
-  const isItemOutOfStock =
-    isModeUnavailable ||
-    isOutsideHours ||
-    stock === 0 ||
-    availability === "SoldOut" ||
-    availability === "Discontinued" ||
-    hasUnsatisfiableModifierGroup(menuItem.modifierGroups, apiMode) ||
-    hasUnsatisfiableComboGroup(comboGroups, apiMode, isOutsideAvailableHours);
+  const isItemOutOfStock = !isMenuItemOrderable(
+    menuItem,
+    apiMode,
+    isOutsideAvailableHours,
+  );
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,

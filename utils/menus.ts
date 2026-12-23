@@ -321,6 +321,19 @@ export const hasVariableComboPrice = (
     return surcharges.some((surcharge) => surcharge > included);
   });
 
+export const isMenuItemOrderable = (
+  { availableModes, comboGroups, modifierGroups, offers }: OrderMenuItem,
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): boolean =>
+  availableModes.includes(mode) &&
+  !isOutsideAvailableHours(offers[0]?.availableHours) &&
+  getOfferStock(offers[0]) !== 0 &&
+  !hasUnsatisfiableModifierGroup(modifierGroups, mode) &&
+  !hasUnsatisfiableComboGroup(comboGroups, mode, isOutsideAvailableHours);
+
 export const ADD_ON_OPTION_ID = "addOns";
 
 const getAddOnItems = (item: OrderMenuItem): OrderMenuAddOnItem[] => {
@@ -428,6 +441,58 @@ export const getOptionCost = (
     )
   );
 };
+
+export interface ComboUpgrade {
+  combo: OrderMenuItem;
+  extraCost: number;
+  hasVariablePrice: boolean;
+  mainGroupId: string;
+}
+
+export const getComboUpgrades = (
+  menu: OrderMenu | null,
+  menuItem: OrderMenuItem,
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): ComboUpgrade[] =>
+  (menu?.sections ?? [])
+    .flatMap(({ menuItems }) => menuItems)
+    .flatMap((combo) => {
+      // 套餐的第一個群組是主餐；飲料等配餐不列升級，否則每杯飲料都會列出所有套餐
+      const [mainGroup, ...sideGroups] = combo.comboGroups;
+      const main = mainGroup?.menuItems.find(({ id }) => id === menuItem.id);
+
+      if (!main || !isMenuItemOrderable(combo, mode, isOutsideAvailableHours))
+        return [];
+
+      const sideCost = sideGroups
+        .flatMap(({ menuItems, minSelectionCount }) =>
+          menuItems
+            .filter(
+              ({ availableModes, offers }) =>
+                availableModes.includes(mode) && getOfferStock(offers[0]) !== 0,
+            )
+            .map(({ surcharge }) => Number(surcharge))
+            .sort((a, b) => a - b)
+            .slice(0, minSelectionCount),
+        )
+        .reduce((sum, surcharge) => sum + surcharge, 0);
+
+      return [
+        {
+          combo,
+          extraCost:
+            getItemPrice(combo.offers[0]) +
+            Number(main.surcharge) +
+            sideCost -
+            getItemPrice(menuItem.offers[0]),
+          hasVariablePrice: hasVariableComboPrice(sideGroups, mode),
+          mainGroupId: mainGroup.id,
+        },
+      ];
+    });
 
 const getCartMenuItems = (
   menu: OrderMenu | null,

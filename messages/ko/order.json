@@ -244,6 +244,10 @@
     "addOn": "추가 옵션",
     "availableHours": "제공 시간 {value}",
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names}은(는) 이 세트에 추가할 수 없어 선택이 해제되었습니다",
+      "label": "세트로 변경"
+    },
     "customizationChanged": "지난번 옵션이 변경되었습니다. 확인 후 장바구니에 담아 주세요.",
     "dailyLimit": "일일 한정",
     "diet": {
