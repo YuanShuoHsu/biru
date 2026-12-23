@@ -311,7 +311,10 @@ export const hasVariableComboPrice = (
 ): boolean =>
   comboGroups.some(({ menuItems, minSelectionCount }) => {
     const surcharges = menuItems
-      .filter(({ availableModes }) => availableModes.includes(mode))
+      .filter(
+        ({ availableModes, offers }) =>
+          availableModes.includes(mode) && getOfferStock(offers[0]) !== 0,
+      )
       .map(({ surcharge }) => Number(surcharge));
     const included = minSelectionCount > 0 ? Math.min(...surcharges) : 0;
 
