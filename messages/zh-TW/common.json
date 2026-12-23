@@ -15,6 +15,11 @@
     "retry": "重試",
     "title": "載入失敗"
   },
+  "image": {
+    "remove": "移除圖片",
+    "restore": "還原圖片",
+    "upload": "上傳圖片"
+  },
   "imageProcessingFailed": "圖片處理失敗",
   "increase": "增加",
   "loading": "載入中...",

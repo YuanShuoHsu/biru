@@ -379,9 +379,11 @@
         "frequent": "Your usuals",
         "latest": "New arrivals",
         "search": {
+          "clear": "Clear search",
           "noResults": "No matching items found",
           "placeholder": "Please enter your menu name"
         },
+        "sections": "Menu categories",
         "stepper": {
           "cart": {
             "label": "Cart"
@@ -393,7 +395,11 @@
             "label": "Complete"
           }
         },
-        "topSold": "Best sellers"
+        "topSold": "Best sellers",
+        "view": {
+          "list": "List view",
+          "module": "Grid view"
+        }
       }
     }
   },

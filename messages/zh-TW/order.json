@@ -379,9 +379,11 @@
         "frequent": "你常點的",
         "latest": "新品上架",
         "search": {
+          "clear": "清除搜尋",
           "noResults": "查無符合的品項",
           "placeholder": "請輸入您的菜單名稱"
         },
+        "sections": "菜單分類",
         "stepper": {
           "cart": {
             "label": "購物車"
@@ -393,7 +395,11 @@
             "label": "完成"
           }
         },
-        "topSold": "人氣商品"
+        "topSold": "人氣商品",
+        "view": {
+          "list": "清單檢視",
+          "module": "格狀檢視"
+        }
       }
     }
   },

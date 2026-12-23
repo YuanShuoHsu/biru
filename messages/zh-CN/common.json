@@ -15,6 +15,11 @@
     "retry": "重试",
     "title": "加载失败"
   },
+  "image": {
+    "remove": "移除图片",
+    "restore": "还原图片",
+    "upload": "上传图片"
+  },
   "imageProcessingFailed": "图片处理失败",
   "increase": "增加",
   "loading": "加载中...",
