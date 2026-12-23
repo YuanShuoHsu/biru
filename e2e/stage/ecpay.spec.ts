@@ -197,11 +197,48 @@ const passThreeDVerification = async (page: Page) => {
 };
 
 test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status !== testInfo.expectedStatus)
+  if (testInfo.status !== testInfo.expectedStatus) {
+    // 暫時：把畫面上的欄位印進 log，開 PR 前移除
+    const { hostname, pathname } = new URL(page.url());
+    console.log("[debug] page", hostname, pathname);
+    for (const frame of page.frames())
+      console.log(
+        "[debug] fields",
+        new URL(frame.url() || "about:blank").hostname,
+        JSON.stringify(
+          await frame
+            .evaluate(() => ({
+              fields: [
+                ...document.querySelectorAll(
+                  "input:not([type=hidden]), select, button, a",
+                ),
+              ]
+                .filter((element) => element.getClientRects().length > 0)
+                .slice(0, 60)
+                .map((element) =>
+                  [
+                    element.tagName,
+                    element.id,
+                    element.getAttribute("name"),
+                    element.getAttribute("type"),
+                    element.getAttribute("placeholder"),
+                    element.className,
+                    element.parentElement?.className,
+                    element.tagName === "INPUT"
+                      ? ""
+                      : element.textContent?.trim().slice(0, 30),
+                  ].join("|"),
+                ),
+              text: document.body.innerText.slice(0, 1500),
+            }))
+            .catch((error: unknown) => String(error)),
+        ),
+      );
     await testInfo.attach("page.html", {
       body: await page.content(),
       contentType: "text/html",
     });
+  }
 });
 
 test("pays a guest pickup order with ECPay's test card and issues the invoice", async ({
