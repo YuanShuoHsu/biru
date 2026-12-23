@@ -58,8 +58,18 @@ const MenuSocketInitializer = ({
             if (!retrying)
               enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           },
-          onJoined: (response) =>
-            setMenu({ menu: response && scopeMenuToMode(response, apiMode) }),
+          onJoined: (response) => {
+            setMenu({ menu: response && scopeMenuToMode(response, apiMode) });
+            void mutate(
+              (key) =>
+                Array.isArray(key) &&
+                REPRICED_ENDPOINTS.some(
+                  (endpoint) =>
+                    key[0] ===
+                    `/api/organizations/${organizationSlug}/${endpoint}`,
+                ),
+            );
+          },
         },
       );
 
@@ -68,14 +78,6 @@ const MenuSocketInitializer = ({
     const handleMenuUpdated = () => {
       stopJoining();
       stopJoining = joinOrderMenu();
-      void mutate(
-        (key) =>
-          Array.isArray(key) &&
-          REPRICED_ENDPOINTS.some(
-            (endpoint) =>
-              key[0] === `/api/organizations/${organizationSlug}/${endpoint}`,
-          ),
-      );
     };
 
     menuSocket.on("menuUpdated", handleMenuUpdated);
