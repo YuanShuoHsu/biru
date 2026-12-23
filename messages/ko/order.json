@@ -36,6 +36,7 @@
         "label": "국가 코드",
         "placeholder": "국가 코드를 선택해 주세요"
       },
+      "eitherContactAccepted": "전화번호와 이메일 중 하나만 입력하시면 됩니다",
       "email": {
         "label": "이메일",
         "placeholder": "귀하의 이메일을 입력해 주세요"
@@ -93,6 +94,12 @@
       "label": "픽업 시간"
     },
     "placeOrder": "주문하기",
+    "prepaidTickets": {
+      "description": "선불권은 상품의 기본 가격에 적용됩니다. 추가 요금이 있는 옵션은 따로 결제합니다.",
+      "label": "선불권 사용",
+      "max": "최대 {count}장",
+      "ownCupCoupon": "개인 컵 할인 {count}잔은 이 주문에서 할인할 금액이 없어 쿠폰으로 계정에 넣어 드립니다."
+    },
     "title": "고객 정보",
     "tradeDesc": "식사 결제"
   },
@@ -412,6 +419,7 @@
   },
   "ownCupNotice": "개인 컵을 카운터에 전달해 주세요. 컵을 받은 뒤 해당 음료를 만들어 드립니다",
   "pickupPaymentNotice": "온라인 픽업은 온라인 결제만 가능하며 현금은 받지 않습니다.",
+  "prepaidUsed": "선불권 {count}장 사용",
   "prepEstimate": {
     "label": "현재 준비 시간 약 {minutes}분"
   },

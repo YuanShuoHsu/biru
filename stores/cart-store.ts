@@ -39,6 +39,7 @@ interface CartState {
   checkoutKey: string | null;
   checkoutKeys: Record<string, string>;
   lastOrderId: string | null;
+  prepaidQuantities: Record<string, number>;
 }
 
 interface CartActions {
@@ -60,6 +61,7 @@ interface CartActions {
     slug: Organization["slug"] | null,
   ) => void;
   setLastOrderId: (orderId: string | null) => void;
+  setPrepaidQuantity: (item: CartItem, quantity: number) => void;
   updateCartItem: (oldItem: CartItem, newItem: CartItem) => void;
 }
 
@@ -88,6 +90,7 @@ const defaultInitState: CartState = {
   checkoutKey: null,
   checkoutKeys: {},
   lastOrderId: null,
+  prepaidQuantities: {},
 };
 
 export const createCartStore = (initState: CartState = defaultInitState) => {
@@ -136,7 +139,10 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
               setActiveCart({ [itemKey]: item, ...cartItemsMap });
             }
           },
-          clearCart: () => setActiveCart({}),
+          clearCart: () => {
+            set({ prepaidQuantities: {} });
+            setActiveCart({});
+          },
           deleteCartItem: (item) => {
             const newMap = { ...get().cartItemsMap };
             delete newMap[getItemKey(item)];
@@ -189,13 +195,22 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
           setCartKey: (mode, slug) => {
             const key = slug && mode && getCartKey(mode, slug);
 
-            set(({ carts, checkoutKeys }) => ({
+            set(({ cartKey, carts, checkoutKeys, prepaidQuantities }) => ({
               cartKey: key,
+              prepaidQuantities: cartKey === key ? prepaidQuantities : {},
               checkoutKey: (key && checkoutKeys[key]) || null,
               ...deriveCartState((key && carts[key]) || {}),
             }));
           },
           setLastOrderId: (orderId) => set({ lastOrderId: orderId }),
+          setPrepaidQuantity: (item, quantity) =>
+            set(({ prepaidQuantities }) => ({
+              ...nextCheckoutKey(),
+              prepaidQuantities: {
+                ...prepaidQuantities,
+                [getItemKey(item)]: quantity,
+              },
+            })),
           updateCartItem: (oldItem, newItem) => {
             const { cartItemsMap } = get();
             const oldKey = getItemKey(oldItem);

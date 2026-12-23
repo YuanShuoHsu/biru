@@ -36,6 +36,7 @@
     "required": "確認密碼為必填。"
   },
   "contact": {
+    "required": "電子信箱與電話請至少填寫一項。",
     "requiredForInvoice": "開立發票需要聯絡方式，電子信箱與電話請至少填寫一項。"
   },
   "countryCode": {

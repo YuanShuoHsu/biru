@@ -51,6 +51,8 @@ jobs:
       ECPAY_INVOICE_MERCHANT_ID: e2e
       ECPAY_INVOICE_HASH_KEY: e2e
       ECPAY_INVOICE_HASH_IV: e2e
+      ECPAY_TICKET_HASH_KEY: e2ee2ee2ee2ee2e1
+      ECPAY_TICKET_HASH_IV: e2ee2ee2ee2ee2e2
       MAIL_PREVIEW: "true"
       S3_ENDPOINT: https://storage.invalid/s3
       S3_REGION: e2e

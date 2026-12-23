@@ -1,0 +1,55 @@
+{
+  "complete": {
+    "subtitle": "Vouchers are usually ready within 5 minutes of payment. After that, choose how many to use when you check out.",
+    "title": "Payment successful"
+  },
+  "description": "Buy several servings now and use them when you order later. Valid at every store, with no expiry date.",
+  "empty": "This store is not selling prepaid vouchers right now",
+  "label": "Prepaid vouchers",
+  "plan": {
+    "buy": "Buy",
+    "quantity": "{paid, plural, one {# voucher} other {# vouchers}}",
+    "quantityWithGift": "Buy {paid}, get {gift} free",
+    "redeems": "Each voucher is good for one {name}",
+    "unitPrice": "{amount} each"
+  },
+  "purchase": {
+    "credit": "Credit card only. We issue the invoice once you pay.",
+    "label": "Buy vouchers",
+    "notice": {
+      "escrow": "Your payment is held in custody at Bank SinoPac through ECPay for at least one year. After that, unused vouchers can still be used or refunded.",
+      "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. Unused free vouchers become invalid after a refund.",
+      "terms": "See the full rules in our <terms>Terms of Service</terms>.",
+      "title": "Before you buy",
+      "use": "Vouchers are kept in your account. Choose how many to use at checkout. A voucher covers the item’s regular price; options that cost extra are paid separately."
+    },
+    "submit": "Continue to payment"
+  },
+  "tickets": {
+    "details": "Voucher details",
+    "empty": "No prepaid vouchers yet",
+    "escrowExpiresOn": "Payment held in custody until {date}; vouchers stay valid after that",
+    "issuing": "Being issued, usually within 5 minutes",
+    "label": "My prepaid vouchers",
+    "purchasedAt": "Bought {date}",
+    "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. Ask our store staff or email <email>contact@birucoffee.com</email> with your order number, which is in your <orders>order history</orders>.",
+    "status": {
+      "invalid": "Invalid",
+      "redeemed": "Used",
+      "refunded": "Refunded",
+      "refunding": "Refund in progress",
+      "reserved": "In use by an order",
+      "unused": "Available"
+    },
+    "ticketNo": "No. {ticketNo}",
+    "type": {
+      "gift": "Free",
+      "paid": "Paid",
+      "replacement": "Reissued"
+    },
+    "usable": "{count, plural, one {# voucher left} other {# vouchers left}}",
+    "use": "Order now"
+  },
+  "title": "Prepaid vouchers at {organizationName}",
+  "viewPlans": "View plans"
+}

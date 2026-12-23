@@ -13,6 +13,7 @@ import OrderPartySizeTextField from "@/components/OrderPartySizeTextField";
 import OrderPickupPaymentSnackbar from "@/components/OrderPickupPaymentSnackbar";
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
+import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -31,6 +32,7 @@ import { buildCafeOrCoffeeShop } from "@/utils/jsonLd";
 import { buildMetadata } from "@/utils/metadata";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
+import { getPrepaidPlans } from "@/utils/prepaidPlans";
 import { getSession } from "@/utils/session";
 
 interface OrderModeOrganizationSlugPageProps {
@@ -116,15 +118,20 @@ const OrderModeOrganizationSlugPage = async ({
   );
   if (organization.closedAt) return notFound();
 
-  const [{ data: canOrder, error: accessError }, prepEstimate, frequentItems] =
-    await Promise.all([
-      settle(hasOrderAccess(organization.slug, mode, tableNumber)),
-      fetcher<PrepEstimate>(
-        `/api/organizations/${organization.slug}/orders/prep-estimate`,
-        { headers: await clientIpHeaders() },
-      ).catch(() => null),
-      getFrequentItems(organization.slug, mode),
-    ]);
+  const [
+    { data: canOrder, error: accessError },
+    prepEstimate,
+    frequentItems,
+    prepaidPlans,
+  ] = await Promise.all([
+    settle(hasOrderAccess(organization.slug, mode, tableNumber)),
+    fetcher<PrepEstimate>(
+      `/api/organizations/${organization.slug}/orders/prep-estimate`,
+      { headers: await clientIpHeaders() },
+    ).catch(() => null),
+    getFrequentItems(organization.slug, mode),
+    getPrepaidPlans(organization.slug).catch(() => []),
+  ]);
   if (accessError) return <ErrorAlert />;
   if (!canOrder) return notFound();
 
@@ -133,6 +140,10 @@ const OrderModeOrganizationSlugPage = async ({
       initialEstimate={prepEstimate}
       organizationSlug={organization.slug}
     />
+  );
+
+  const prepaidPlansCard = prepaidPlans.length > 0 && (
+    <PrepaidPlansCard organizationSlug={organization.slug} />
   );
 
   if (mode !== ORDER_MODE.DineIn)
@@ -146,6 +157,7 @@ const OrderModeOrganizationSlugPage = async ({
           </>
         )}
         {prepEstimateChip}
+        {prepaidPlansCard}
         <OrderMenuContent frequentItems={frequentItems} />
       </>
     );
@@ -181,6 +193,7 @@ const OrderModeOrganizationSlugPage = async ({
         <OrderPartySizeTextField partySize={partySize} />
         {prepEstimateChip}
       </StyledStack>
+      {prepaidPlansCard}
       <OrderMenuContent frequentItems={frequentItems} />
     </>
   );

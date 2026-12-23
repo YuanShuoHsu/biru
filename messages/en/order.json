@@ -36,6 +36,7 @@
         "label": "Country code",
         "placeholder": "Please select your country code"
       },
+      "eitherContactAccepted": "Enter either a phone number or an email",
       "email": {
         "label": "Email",
         "placeholder": "Please enter your email"
@@ -93,6 +94,12 @@
       "label": "Pickup time"
     },
     "placeOrder": "Place order",
+    "prepaidTickets": {
+      "description": "A voucher covers the item’s regular price. Options that cost extra are paid separately.",
+      "label": "Use prepaid vouchers",
+      "max": "Up to {count, plural, one {# voucher} other {# vouchers}}",
+      "ownCupCoupon": "This order has nothing left to discount for {count, plural, one {# own-cup drink} other {# own-cup drinks}}, so you will get the discount as coupons in your account."
+    },
     "title": "Customer info",
     "tradeDesc": "Meal payment"
   },
@@ -412,6 +419,7 @@
   },
   "ownCupNotice": "Please hand your cup to the counter. We'll make that drink once we have it.",
   "pickupPaymentNotice": "Online pickup orders must be paid online; cash is not accepted.",
+  "prepaidUsed": "{count, plural, one {# prepaid voucher used} other {# prepaid vouchers used}}",
   "prepEstimate": {
     "label": "Currently ready in about {minutes} min"
   },

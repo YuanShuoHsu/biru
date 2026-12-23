@@ -19,6 +19,7 @@ import {
   AccountCircle,
   Apartment,
   Campaign,
+  CardGiftcard,
   ConfirmationNumber,
   DeleteForever,
   DirectionsCar,
@@ -170,6 +171,24 @@ const routes: Route[] = [
     segment: "waitlist-board",
   },
   {
+    children: [
+      {
+        children: [
+          {
+            icon: CardGiftcard,
+            label: "prepaid.purchase.label",
+            segment: "[prepaidPlanId]",
+          },
+        ],
+        icon: Storefront,
+        segment: "[organizationSlug]",
+      },
+    ],
+    icon: CardGiftcard,
+    label: "prepaid.label",
+    segment: "prepaid",
+  },
+  {
     icon: EmojiEvents,
     label: "leaderboards.label",
     segment: "leaderboards",
@@ -221,6 +240,11 @@ const routes: Route[] = [
         label: "auth.points.label",
         segment: "points",
         to: "/auth/points/transactions",
+      },
+      {
+        icon: CardGiftcard,
+        label: "prepaid.tickets.label",
+        segment: "prepaid-tickets",
       },
       {
         icon: LockReset,

@@ -9,6 +9,7 @@ import leaderboards from "./en/leaderboards.json";
 import maintenance from "./en/maintenance.json";
 import metadata from "./en/metadata.json";
 import order from "./en/order.json";
+import prepaid from "./en/prepaid.json";
 import tablet from "./en/tablet.json";
 import validation from "./en/validation.json";
 import waitlist from "./en/waitlist.json";
@@ -25,6 +26,7 @@ const messages = {
   maintenance,
   metadata,
   order,
+  prepaid,
   tablet,
   validation,
   waitlist,
