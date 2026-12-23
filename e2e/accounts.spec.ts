@@ -1,0 +1,313 @@
+import { type Page, expect, test } from "@playwright/test";
+
+import auth from "../messages/zh-TW/auth.json";
+import dialogMessages from "../messages/zh-TW/dialog.json";
+
+import {
+  expectRejected,
+  expectSignedIn,
+  newAccount,
+  postAuth,
+  readMailCode,
+  readMailLink,
+  registerMember,
+  secretOf,
+  signIn,
+  submitAuth,
+  submitSignIn,
+  totpOf,
+} from "./accounts";
+import { API_URL, OWNER_STATE, STORE, clickUntilVisible } from "./fixtures";
+
+const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL ?? "http://localhost:3002";
+const SETTINGS_PATH = "/zh-TW/auth/settings";
+
+// 登入、註冊和重設密碼的限流要排隊等
+test.describe.configure({ timeout: 180_000 });
+
+const openSettingsDialog = async (
+  page: Page,
+  button: string,
+  title = button,
+) => {
+  await page.goto(SETTINGS_PATH);
+  const dialog = page.getByRole("dialog", { name: title });
+  await clickUntilVisible(
+    page.getByRole("button", { name: button, exact: true }),
+    dialog,
+  );
+
+  return dialog;
+};
+
+const signOut = (page: Page) => page.context().clearCookies();
+
+test("signs up, verifies the email and signs in", async ({ page }) => {
+  const account = newAccount();
+
+  await page.goto("/zh-TW/auth/sign-up");
+  const signedUp = await submitAuth(page, "sign-up/email", auth.signUp.label, {
+    [auth.firstName.label]: "E2E",
+    [auth.email.label]: account.email,
+    [auth.password.label]: account.password,
+    [auth.confirmPassword.label]: account.password,
+  });
+  expect(signedUp.ok()).toBe(true);
+  await expect(page.getByText(auth.verifyEmail.default.title)).toBeVisible();
+
+  const unverified = await postAuth(page.request, "sign-in/email", account);
+  expect(unverified.status()).toBe(403);
+
+  await page.goto(await readMailLink(account.email, "verify-email"));
+  await expect(page.getByText(auth.verifyEmail.verified.title)).toBeVisible();
+
+  await signOut(page);
+  expect((await signIn(page, account)).ok()).toBe(true);
+  await expectSignedIn(page, account);
+});
+
+test("resets a forgotten password from the emailed link", async ({ page }) => {
+  const account = await registerMember(page);
+  const renewed = { ...newAccount(), email: account.email };
+  await signOut(page);
+
+  await page.goto("/zh-TW/auth/forgot-password");
+  const requested = await submitAuth(
+    page,
+    "request-password-reset",
+    auth.sendPasswordResetLink,
+    { [auth.email.label]: account.email },
+  );
+  expect(requested.ok()).toBe(true);
+  await expect(page.getByText(auth.forgotPassword.success)).toBeVisible();
+
+  const link = await readMailLink(account.email, "reset-password");
+  await page.goto(link);
+  const reset = await submitAuth(
+    page,
+    "reset-password",
+    auth.resetPassword.label,
+    {
+      [auth.newPassword.label]: renewed.password,
+      [auth.confirmNewPassword.label]: renewed.password,
+    },
+  );
+  expect(reset.ok()).toBe(true);
+  await expect(page.getByText(auth.resetPassword.success)).toBeVisible();
+
+  await expectRejected(page, await signIn(page, account));
+  expect((await signIn(page, renewed)).ok()).toBe(true);
+  await expectSignedIn(page, account);
+
+  const reused = await postAuth(page.request, "reset-password", {
+    newPassword: account.password,
+    token: new URL(link).searchParams.get("token"),
+  });
+  expect(reused.status()).toBe(400);
+});
+
+test("changes the password and signs out the other devices", async ({
+  browser,
+  page,
+}) => {
+  const { password: settings } = auth.settings;
+  const account = await registerMember(page);
+  const renewed = { ...newAccount(), email: account.email };
+
+  const otherContext = await browser.newContext();
+  const otherPage = await otherContext.newPage();
+  const signedIn = await postAuth(
+    otherContext.request,
+    "sign-in/email",
+    account,
+  );
+  expect(signedIn.ok()).toBe(true);
+  await otherPage.goto(SETTINGS_PATH);
+  await expect(otherPage).toHaveURL(SETTINGS_PATH);
+
+  const dialog = await openSettingsDialog(page, settings.changeLabel);
+  await dialog
+    .getByRole("textbox", { name: settings.currentLabel, exact: true })
+    .fill(account.password);
+  await dialog
+    .getByRole("textbox", { name: auth.newPassword.label, exact: true })
+    .fill(renewed.password);
+  await dialog
+    .getByRole("textbox", { name: auth.confirmNewPassword.label, exact: true })
+    .fill(renewed.password);
+  await dialog
+    .getByRole("checkbox", { name: settings.revokeOtherSessions })
+    .check();
+  const changed = await submitAuth(page, "change-password", settings.update);
+  expect(changed.ok()).toBe(true);
+  await expect(page.getByText(settings.success)).toBeVisible();
+
+  await otherPage.reload();
+  await expect(otherPage).toHaveURL(/\/zh-TW\/auth\/sign-in\?/);
+  await otherContext.close();
+  await page.reload();
+  await expect(page).toHaveURL(SETTINGS_PATH);
+
+  await signOut(page);
+  await expectRejected(page, await signIn(page, account));
+  expect((await signIn(page, renewed)).ok()).toBe(true);
+  await expectSignedIn(page, account);
+});
+
+test("turns on two-step verification and uses each backup code once", async ({
+  page,
+}) => {
+  const { backupCodes, enable } = auth.settings.twoFactor;
+  const { backupCode } = auth.twoFactor;
+  const account = await registerMember(page);
+
+  const dialog = await openSettingsDialog(page, enable.label, enable.title);
+  await dialog
+    .getByRole("textbox", {
+      name: auth.settings.password.currentLabel,
+      exact: true,
+    })
+    .fill(account.password);
+  expect(
+    (await submitAuth(page, "two-factor/enable", enable.continue)).ok(),
+  ).toBe(true);
+  const totpURI = await dialog
+    .getByRole("link", { name: enable.openInApp })
+    .getAttribute("href");
+  const secret = secretOf(String(totpURI));
+  await dialog
+    .getByRole("textbox", { name: auth.twoFactor.code.label })
+    .fill(totpOf(secret));
+  const verified = await submitAuth(
+    page,
+    "two-factor/verify-totp",
+    auth.twoFactor.verify,
+  );
+  expect(verified.ok()).toBe(true);
+
+  const codesDialog = page.getByRole("dialog", { name: backupCodes.title });
+  await expect(codesDialog).toBeVisible();
+  const codes = await codesDialog.getByRole("listitem").allTextContents();
+  expect(codes).toHaveLength(10);
+  await codesDialog.getByRole("button", { name: backupCodes.done }).click();
+  await expect(codesDialog).toBeHidden();
+  await expect(
+    page.getByText(auth.settings.twoFactor.authenticator.enabled),
+  ).toBeVisible();
+
+  const signInWithBackupCode = async (code: string) => {
+    await signOut(page);
+    expect((await signIn(page, account)).ok()).toBe(true);
+    await page.waitForURL(/\/auth\/two-factor\?/);
+    await page.getByRole("button", { name: backupCode.switch }).click();
+    await page.getByRole("textbox", { name: backupCode.label }).fill(code);
+
+    return submitAuth(
+      page,
+      "two-factor/verify-backup-code",
+      auth.twoFactor.verify,
+    );
+  };
+
+  expect((await signInWithBackupCode(codes[0])).ok()).toBe(true);
+  await expectSignedIn(page, account);
+  await expectRejected(page, await signInWithBackupCode(codes[0]));
+  expect((await signInWithBackupCode(codes[1])).ok()).toBe(true);
+  await expectSignedIn(page, account);
+});
+
+test("signs in with the emailed two-step code", async ({ page }) => {
+  const { otp } = auth.twoFactor;
+  const account = await registerMember(page);
+  const enabled = await postAuth(page.request, "two-factor/enable", {
+    password: account.password,
+  });
+  const { totpURI } = (await enabled.json()) as { totpURI: string };
+  const verified = await postAuth(page.request, "two-factor/verify-totp", {
+    code: totpOf(secretOf(totpURI)),
+  });
+  expect(verified.ok()).toBe(true);
+
+  await signOut(page);
+  expect((await signIn(page, account)).ok()).toBe(true);
+  await page.waitForURL(/\/auth\/two-factor\?/);
+  await page.getByRole("button", { name: otp.switch }).click();
+  const sent = await submitAuth(page, "two-factor/send-otp", otp.actions);
+  expect(sent.ok()).toBe(true);
+  await expect(page.getByText(otp.sent)).toBeVisible();
+  await page
+    .getByRole("textbox", { name: auth.twoFactor.code.label })
+    .fill(await readMailCode(account.email));
+  const signedIn = await submitAuth(
+    page,
+    "two-factor/verify-otp",
+    auth.twoFactor.verify,
+  );
+  expect(signedIn.ok()).toBe(true);
+  await expectSignedIn(page, account);
+});
+
+test("deletes the account from the emailed link", async ({ page }) => {
+  const { danger } = auth.settings;
+  const account = await registerMember(page);
+
+  const dialog = await openSettingsDialog(page, danger.action);
+  await expect(dialog).toContainText(account.email);
+  const requested = await submitAuth(
+    page,
+    "delete-user",
+    dialogMessages.confirm,
+  );
+  expect(requested.ok()).toBe(true);
+  await expect(page.getByText(danger.success)).toBeVisible();
+
+  await page.goto(await readMailLink(account.email, "delete-account"));
+  await expect(page.getByText(auth.deleteAccount.deleted.title)).toBeVisible();
+
+  await signOut(page);
+  await expectRejected(page, await signIn(page, account));
+});
+
+test("joins the store from the emailed invitation", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  const account = await registerMember(page);
+  await signOut(page);
+
+  const owner = await playwright.request.newContext({
+    extraHTTPHeaders: { origin: String(baseURL) },
+    storageState: OWNER_STATE,
+  });
+  const organization = await owner.get(
+    `${API_URL}/api/organizations/${STORE.slug}`,
+  );
+  const { id } = (await organization.json()) as { id: string };
+  const invited = await postAuth(owner, "organization/invite-member", {
+    email: account.email,
+    organizationId: id,
+    role: "member",
+  });
+  expect(invited.ok()).toBe(true);
+  await owner.dispose();
+
+  // 接受後會跳到後台，這裡沒有啟動後台
+  await page.route(`${ADMIN_URL}/**`, (route) =>
+    route.fulfill({ body: "admin", contentType: "text/html" }),
+  );
+  await page.goto(await readMailLink(account.email, "accept-invitation"));
+  await page.waitForURL(/\/auth\/sign-in\?/);
+  expect((await submitSignIn(page, account)).ok()).toBe(true);
+  await expect(
+    page.getByText(auth.acceptInvitation.accepted.title).first(),
+  ).toBeVisible();
+  await page.waitForURL(`${ADMIN_URL}/**`);
+
+  const organizations = await page.request.get(
+    `${API_URL}/api/auth/organization/list`,
+  );
+  expect(await organizations.json()).toEqual([
+    expect.objectContaining({ slug: STORE.slug }),
+  ]);
+});
