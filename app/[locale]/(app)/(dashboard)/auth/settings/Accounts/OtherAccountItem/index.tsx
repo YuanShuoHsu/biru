@@ -67,9 +67,9 @@ const OtherAccountItem = ({ token, user }: OtherAccountItemProps) => {
             const result = await authClient.getSession().catch(() => null);
             const refreshed = !!result && !result.error;
             if (refreshed) setSession(result.data);
-            else router.refresh();
 
-            await mutate(deviceSessionsKey);
+            router.refresh();
+            await mutate(() => true);
 
             enqueueSnackbar(
               tAuth("settings.accounts.setActive.success", {
