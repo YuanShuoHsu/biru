@@ -16,6 +16,7 @@ export const useAccountNavItems = (divider: Slot): NavItem[] => {
   const logoutItem = useLogoutNavItem();
 
   return [
+    navItem("/auth/member-barcode"),
     navItem("/auth/orders"),
     navItem("/auth/coupons"),
     navItem("/auth/prepaid-tickets"),

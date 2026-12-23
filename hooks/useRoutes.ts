@@ -37,6 +37,7 @@ import {
   PersonAdd,
   Pets,
   Policy,
+  QrCode2,
   QrCodeScanner,
   ReceiptLong,
   Restaurant,
@@ -219,6 +220,11 @@ const routes: Route[] = [
         icon: HelpOutlined,
         label: "auth.forgotPassword.label",
         segment: "forgot-password",
+      },
+      {
+        icon: QrCode2,
+        label: "auth.memberBarcode.label",
+        segment: "member-barcode",
       },
       {
         icon: ReceiptLong,
