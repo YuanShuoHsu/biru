@@ -14,12 +14,17 @@ import order from "../messages/zh-TW/order.json";
 import tablet from "../messages/zh-TW/tablet.json";
 import waitlist from "../messages/zh-TW/waitlist.json";
 
+import { mockEmbeddedPayment } from "./embeddedPayment";
 import {
   API_URL,
   OWNER_STATE,
   STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
+  dineInLabel,
+  fillCashCheckout,
+  fillCustomer,
+  pickCarrier,
 } from "./fixtures";
 
 const TABLET_PATH = "/zh-TW/tablet";
@@ -84,6 +89,31 @@ const openCheckout = async (page: Page) => {
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
   ).toBeEditable();
+};
+
+const sitAtTable = async (page: Page) => {
+  const table = page.getByRole("button", {
+    exact: true,
+    name: order.mode.dineIn.tableNumber.value.replace("{tableNumber}", "1"),
+  });
+  await clickUntilVisible(modeButton(page, "dineIn"), table);
+  await table.click();
+  const { select: partySize } = order.mode.dineIn.partySize;
+  await page
+    .getByRole("button", {
+      exact: true,
+      name: partySize.value.replace("{count}", "2"),
+    })
+    .click();
+  const menuPath = `${TABLET_PATH}/order/dine-in/${STORE.slug}`;
+  await page.waitForURL(
+    ({ pathname, searchParams }) =>
+      pathname === menuPath &&
+      searchParams.get("tableNumber") === "1" &&
+      searchParams.get("partySize") === "2",
+  );
+
+  return { menuPath, search: "?tableNumber=1&partySize=2" };
 };
 
 test("opens tablet mode from the home screen icon", async ({ page }) => {
@@ -186,34 +216,18 @@ test("picks a table on the tablet and clears everything after it is left idle", 
   await pairTablet(page, `E2E idle ${testInfo.project.name}`, "order");
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
 
-  const table = page.getByRole("button", {
-    exact: true,
-    name: order.mode.dineIn.tableNumber.value.replace("{tableNumber}", "1"),
-  });
-  await clickUntilVisible(modeButton(page, "dineIn"), table);
-  await table.click();
-  const { select: partySize } = order.mode.dineIn.partySize;
-  await page
-    .getByRole("button", {
-      exact: true,
-      name: partySize.value.replace("{count}", "2"),
-    })
-    .click();
-  const menuPath = `${TABLET_PATH}/order/dine-in/${STORE.slug}`;
-  await page.waitForURL(
-    ({ pathname, searchParams }) =>
-      pathname === menuPath &&
-      searchParams.get("tableNumber") === "1" &&
-      searchParams.get("partySize") === "2",
-  );
-
-  await page.goto(`${menuPath}/cart?tableNumber=1&partySize=2`);
+  const { menuPath, search } = await sitAtTable(page);
+  await page.goto(`${menuPath}/cart${search}`);
   await expect(
     page.getByText(order.mode.dineIn.tableNumber.label, { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("combobox", { name: partySize.label }),
-  ).toHaveText(partySize.value.replace("{count}", "2"));
+    page.getByRole("combobox", {
+      name: order.mode.dineIn.partySize.select.label,
+    }),
+  ).toHaveText(
+    order.mode.dineIn.partySize.select.value.replace("{count}", "2"),
+  );
 
   await page.clock.install();
   await page.goto(`${TABLET_PATH}/order/counter/${STORE.slug}`);
@@ -268,4 +282,67 @@ test("takes a waitlist number on the waitlist tablet", async ({
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
   ).toHaveValue("");
+});
+
+test.describe("at a table", () => {
+  // https://playwright.dev/docs/network#missing-network-events-and-service-workers
+  test.use({ serviceWorkers: "block" });
+
+  test("orders for the table, then takes a payment scanned with the guest's own phone", async ({
+    page,
+  }, testInfo) => {
+    test.slow();
+
+    await mockEmbeddedPayment(page);
+    await page.route(`${API_URL}/api/ecpay/embedded/payment`, (route) =>
+      route.fulfill({
+        json: {
+          threeDUrl: null,
+          twqr: { qrCode: "twqr-code", redirectUrl: "https://example.com/" },
+          unionPayUrl: null,
+        },
+        status: 201,
+      }),
+    );
+    await pairTablet(page, `E2E table ${testInfo.project.name}`, "order");
+    await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+    const checkOut = async () => {
+      const { menuPath, search } = await sitAtTable(page);
+      await addLatteWithOatMilk(page, `${menuPath}${search}`);
+      await page.goto(`${menuPath}/checkout${search}`);
+    };
+    const { placeOrder, invoice, payment } = order.checkout;
+    const submit = page.getByRole("button", { name: placeOrder });
+
+    await checkOut();
+    await fillCashCheckout(page);
+    await submit.click();
+    await expect(
+      page.getByRole("heading", { name: tablet.complete.cash.title }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(dineInLabel("1"), { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: tablet.complete.done }).click();
+    await expect(homeTitle(page)).toBeVisible();
+
+    await checkOut();
+    await fillCustomer(page);
+    await pickCarrier(page, invoice.none);
+    await page.getByRole("radio", { name: payment.TWQR }).check();
+    await submit.click();
+    await page
+      .getByRole("button", { name: order.complete.embeddedPayment.pay })
+      .click();
+    await expect(page.getByRole("img", { name: payment.TWQR })).toBeVisible();
+    // 平板不是客人的手機，不能在平板上打開付款 App
+    await expect(
+      page.getByRole("link", { name: order.complete.embeddedPayment.openApp }),
+    ).toHaveCount(0);
+
+    await page.getByRole("button", { name: tablet.restart }).click();
+    await expect(homeTitle(page)).toBeVisible();
+    await page.goto(`${TABLET_PATH}/order/counter/${STORE.slug}/cart`);
+    await expect(page.getByText("Oat milk")).toHaveCount(0);
+  });
 });

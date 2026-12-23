@@ -10,13 +10,15 @@ import {
   CUSTOMER_STATE,
   DINE_IN_PATH,
   MENU_PATH,
-  OWNER_STATE,
   STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
   dineInLabel,
   enterDineIn,
   fillCashCheckout,
+  moveOrder,
+  newOwner,
+  orderIdOf,
   placeCashOrder,
   scanOrderQr,
 } from "./fixtures";
@@ -197,45 +199,112 @@ test("shows on the order page that staff cancelled or refunded the order", async
 }) => {
   test.slow();
 
-  const owner = await playwright.request.newContext({
-    extraHTTPHeaders: { origin: String(baseURL) },
-    storageState: OWNER_STATE,
-  });
-  const ordersUrl = `${API_URL}/api/organizations/${STORE.slug}/orders`;
-  const moveTo = async (orderId: string, status: string) => {
-    const response = await owner.patch(`${ordersUrl}/transitions/${status}`, {
-      data: { orderIds: [orderId] },
-    });
-    expect(response.ok()).toBe(true);
-  };
+  const owner = await newOwner(playwright, baseURL);
   const placeOrder = async () => {
     await scanOrderQr(page, "counter");
     await page.waitForURL(COUNTER_PATH);
     await addLatteWithOatMilk(page, COUNTER_PATH);
     await placeCashOrder(page, COUNTER_PATH);
 
-    return new URL(page.url()).searchParams.get("orderId") ?? "";
+    return orderIdOf(page);
   };
 
-  await moveTo(await placeOrder(), "OrderCancelled");
+  await moveOrder(owner, await placeOrder(), "OrderCancelled");
   await page.reload();
   await expect(
     page.getByRole("heading", { name: order.complete.cancelled.title }),
   ).toBeVisible();
 
   const refundedId = await placeOrder();
-  await moveTo(refundedId, "OrderProcessing");
+  await moveOrder(owner, refundedId, "OrderProcessing");
   await expect(
     page.getByRole("heading", { name: order.complete.success.title }),
   ).toBeVisible({ timeout: 20_000 });
-  const refund = await owner.post(`${ordersUrl}/${refundedId}/refunds`, {
-    data: { reasonCode: "outOfStock" },
-  });
+  const refund = await owner.post(
+    `${API_URL}/api/organizations/${STORE.slug}/orders/${refundedId}/refunds`,
+    { data: { reasonCode: "outOfStock" } },
+  );
   expect(refund.ok()).toBe(true);
   await page.reload();
   await expect(
     page.getByRole("heading", { name: order.complete.refunded.title }),
   ).toBeVisible();
+
+  await owner.dispose();
+});
+
+test("does not show someone else's order", async ({ browser, page }) => {
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+  await addLatteWithOatMilk(page, COUNTER_PATH);
+  await placeCashOrder(page, COUNTER_PATH);
+
+  // 只有訂單編號，沒有下單的人才有的憑證
+  const stranger = await (await browser.newContext()).newPage();
+  await stranger.goto(`${MENU_PATH}/complete?orderId=${orderIdOf(page)}`);
+  await expect(
+    stranger.getByRole("heading", { name: order.complete.notFound.title }),
+  ).toBeVisible();
+  await expect(stranger.getByText("Oat milk")).toHaveCount(0);
+  await stranger.context().close();
+});
+
+test("rates a picked-up order, changes it and goes on to Google", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  test.slow();
+
+  const { review } = order.complete;
+  const googleReviewUrl = "https://g.page/r/e2e/review";
+  const owner = await newOwner(playwright, baseURL);
+  const settings = await owner.patch(
+    `${API_URL}/api/organizations/${STORE.slug}/review-settings`,
+    { data: { googleReviewUrl } },
+  );
+  expect(settings.ok()).toBe(true);
+
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+  await addLatteWithOatMilk(page, COUNTER_PATH);
+  await placeCashOrder(page, COUNTER_PATH);
+  const title = page.getByText(review.title, { exact: true });
+  await expect(title).toBeHidden();
+  for (const status of [
+    "OrderProcessing",
+    "OrderPickupAvailable",
+    "OrderDelivered",
+  ])
+    await moveOrder(owner, orderIdOf(page), status);
+  await page.reload();
+  await expect(title).toBeVisible();
+
+  const stars = page.getByRole("radiogroup", { name: review.title });
+  const comment = page.getByRole("textbox", { name: review.comment.label });
+  const submit = page.getByRole("button", { name: review.submit });
+  await submit.click();
+  await expect(page.getByText(review.rating.required)).toBeVisible();
+
+  // 星星的 radio 是隱藏的，點上面的標籤
+  await stars.locator("label").nth(3).click();
+  await page.getByRole("button", { exact: true, name: review.like }).click();
+  await comment.fill("E2E");
+  await submit.click();
+  await expect(page.getByText(review.sent)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: review.google.action }),
+  ).toHaveAttribute("href", googleReviewUrl);
+
+  await comment.fill("E2E 2");
+  await page.getByRole("button", { name: review.update }).click();
+  await expect(page.getByText(review.updated)).toBeVisible();
+  await page.reload();
+  await expect(comment).toHaveValue("E2E 2");
+  await expect(
+    page.getByRole("button", { exact: true, name: review.like }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(stars.getByRole("radio", { checked: true })).toHaveValue("4");
 
   await owner.dispose();
 });

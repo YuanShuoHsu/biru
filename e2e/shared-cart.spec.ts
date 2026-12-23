@@ -1,4 +1,10 @@
-import { type Page, expect, test } from "@playwright/test";
+import {
+  type Browser,
+  type Page,
+  type PlaywrightWorkerArgs,
+  expect,
+  test,
+} from "@playwright/test";
 
 import common from "../messages/zh-TW/common.json";
 import dialog from "../messages/zh-TW/dialog.json";
@@ -15,6 +21,7 @@ import {
   scanOrderQr,
   submitCashCheckout,
 } from "./fixtures";
+import { addToCart, createMenuItem, newAdmin, openMenuItem } from "./menuItems";
 
 const { sharedCart } = order;
 
@@ -40,6 +47,69 @@ const startSharedCart = async (page: Page) => {
   const { code } = (await created.json()) as { code: string };
 
   return code;
+};
+
+const newGuest = async (browser: Browser) =>
+  (await browser.newContext()).newPage();
+
+const requestToJoin = async (guest: Page, code: string) => {
+  await guest.goto(`${MENU_PATH}?sharedCartCode=${code}`);
+  await submitDialog(guest, sharedCart.join.title, sharedCart.join.confirm);
+};
+
+const approve = (host: Page) =>
+  host
+    .getByRole("button", { name: sharedCart.requests.approve, exact: true })
+    .click();
+
+const codeHeading = (page: Page, code: string) =>
+  page.getByRole("heading", {
+    name: sharedCart.code.current.replace("{code}", code),
+  });
+
+// 購物車裡這個品項的那一列
+const itemRow = (page: Page, name: string) =>
+  page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("textbox", { name: common.quantity }) })
+    .filter({ hasText: name });
+
+const quantityOf = (page: Page, name: string) =>
+  itemRow(page, name).getByRole("textbox", { name: common.quantity });
+
+const subtotalRegion = (page: Page, total: number) =>
+  page.getByRole("region", {
+    name: new RegExp(`^${common.subtotal}.*${total}$`),
+  });
+
+// 兩個人都在同一張單的購物車頁，各點一項
+const orderTogether = async (
+  browser: Browser,
+  playwright: PlaywrightWorkerArgs["playwright"],
+  host: Page,
+) => {
+  const admin = await newAdmin(playwright);
+  const hostItem = await createMenuItem(admin, { offer: { price: "100" } });
+  const guestItem = await createMenuItem(admin, { offer: { price: "50" } });
+  await admin.dispose();
+
+  await host.goto(MENU_PATH);
+  const code = await startSharedCart(host);
+  await openMenuItem(host, hostItem.name);
+  await addToCart(host, hostItem.name);
+  await host.goto(`${MENU_PATH}/cart`);
+
+  const guest = await newGuest(browser);
+  await requestToJoin(guest, code);
+  await approve(host);
+  await expect(
+    guest.getByRole("button", { name: sharedCart.leave.title }),
+  ).toBeVisible();
+  await openMenuItem(guest, guestItem.name);
+  await addToCart(guest, guestItem.name);
+  await guest.goto(`${MENU_PATH}/cart`);
+
+  return { guest, guestItem: guestItem.name, hostItem: hostItem.name };
 };
 
 test("tells a guest when they are removed but not when they leave", async ({
@@ -134,4 +204,240 @@ test("puts items in the personal cart while in another order mode", async ({
       .getByRole("region", { name: new RegExp(`^${common.subtotal}`) })
       .getByText("Oat milk"),
   ).toBeVisible();
+});
+
+test("joins with the code, is turned down, then cancels and joins with the new code", async ({
+  browser,
+  page: host,
+}) => {
+  test.slow();
+
+  await host.goto(MENU_PATH);
+  const code = await startSharedCart(host);
+  await host.goto(`${MENU_PATH}/cart`);
+
+  const guest = await newGuest(browser);
+  await guest.goto(MENU_PATH);
+  const joinDialog = guest.getByRole("dialog", { name: sharedCart.join.title });
+  const join = async (value: string) => {
+    await clickUntilVisible(
+      guest.getByRole("button", { name: sharedCart.join.title }),
+      joinDialog,
+    );
+    await joinDialog
+      .getByRole("textbox", { name: sharedCart.code.label })
+      .fill(value);
+    await joinDialog
+      .getByRole("button", { name: sharedCart.join.confirm })
+      .click();
+  };
+  const reject = host.getByRole("button", {
+    exact: true,
+    name: sharedCart.requests.reject,
+  });
+
+  await join(code);
+  await expect(joinDialog).toBeHidden();
+  await reject.click();
+  await expect(guest.getByText(sharedCart.notice.requestEnded)).toBeVisible();
+  // 拒絕後單號換新，被拒絕的人不能再用舊單號
+  const heading = host.getByRole("heading", { name: /^單號 \d{4}$/ });
+  await expect(heading).not.toHaveText(
+    sharedCart.code.current.replace("{code}", code),
+  );
+  const nextCode = ((await heading.textContent()) ?? "").slice(-4);
+  await expect(
+    host.getByText(sharedCart.codeChanged.replace("{code}", nextCode)),
+  ).toBeVisible();
+
+  await join(code);
+  await expect(
+    joinDialog.getByText("找不到這張共享點餐單，請確認單號與點餐模式"),
+  ).toBeVisible();
+  await joinDialog
+    .getByRole("textbox", { name: sharedCart.code.label })
+    .fill(nextCode);
+  await joinDialog
+    .getByRole("button", { name: sharedCart.join.confirm })
+    .click();
+  await expect(joinDialog).toBeHidden();
+  await expect(reject).toBeVisible();
+
+  await guest.getByRole("button", { name: sharedCart.cancelRequest }).click();
+  await expect(reject).toBeHidden();
+  await expect(codeHeading(host, nextCode)).toBeVisible();
+
+  await join(nextCode);
+  await approve(host);
+  await expect(
+    guest.getByRole("button", { name: sharedCart.leave.title }),
+  ).toBeVisible();
+
+  await guest.context().close();
+});
+
+test("everyone sees and changes the same items", async ({
+  browser,
+  page: host,
+  playwright,
+}) => {
+  test.slow();
+
+  const { guest, guestItem, hostItem } = await orderTogether(
+    browser,
+    playwright,
+    host,
+  );
+  for (const page of [host, guest]) {
+    await expect(itemRow(page, hostItem)).toBeVisible();
+    await expect(itemRow(page, guestItem)).toBeVisible();
+    await expect(subtotalRegion(page, 150)).toBeVisible();
+  }
+
+  await itemRow(host, guestItem)
+    .getByRole("button", { name: common.increase })
+    .click();
+  await expect(quantityOf(guest, guestItem)).toHaveValue("2");
+  await expect(subtotalRegion(guest, 200)).toBeVisible();
+
+  await itemRow(guest, hostItem)
+    .getByRole("button", { name: common.delete })
+    .click();
+  await expect(itemRow(host, hostItem)).toBeHidden();
+  await expect(subtotalRegion(host, 100)).toBeVisible();
+
+  await guest.context().close();
+});
+
+test("only one person checks out at a time", async ({
+  browser,
+  page: host,
+  playwright,
+}) => {
+  test.slow();
+
+  const { guest, guestItem, hostItem } = await orderTogether(
+    browser,
+    playwright,
+    host,
+  );
+  const guestNext = guest.getByRole("button", { name: order.cart.next });
+  await expect(guestNext).toBeEnabled();
+  await host.getByRole("button", { name: order.cart.next }).click();
+  await host.waitForURL(`${MENU_PATH}/checkout`);
+
+  const locked = guest.getByText(
+    sharedCart.checkoutLocked.replace("{nickname} ", ""),
+  );
+  await expect(locked).toBeVisible();
+  await expect(guestNext).toBeDisabled();
+  await expect(quantityOf(guest, guestItem)).toBeDisabled();
+
+  // 回到購物車就讓其他人改
+  await host.goBack();
+  await expect(locked).toBeHidden();
+  await expect(guestNext).toBeEnabled();
+  await itemRow(guest, guestItem)
+    .getByRole("button", { name: common.increase })
+    .click();
+  await expect(quantityOf(host, guestItem)).toHaveValue("2");
+  await expect(itemRow(host, hostItem)).toBeVisible();
+
+  await guest.context().close();
+});
+
+test("brings the personal cart along and retries what could not come", async ({
+  page,
+  playwright,
+}) => {
+  test.slow();
+
+  const admin = await newAdmin(playwright);
+  const available = await createMenuItem(admin, { offer: { price: "100" } });
+  const soldOut = await createMenuItem(admin, { offer: { price: "50" } });
+  const setAvailability = (availability: "InStock" | "SoldOut") =>
+    admin.send("patch", `/offers/${soldOut.offerId}/availability`, {
+      availability,
+    });
+
+  await page.goto(MENU_PATH);
+  for (const { name } of [available, soldOut]) {
+    await openMenuItem(page, name);
+    await addToCart(page, name);
+  }
+  await setAvailability("SoldOut");
+  await startSharedCart(page);
+  await expect(
+    page.getByText(
+      sharedCart.carryOver.failed
+        .replace("{count}", "1")
+        .replace("{names}", soldOut.name),
+    ),
+  ).toBeVisible();
+
+  await page.goto(`${MENU_PATH}/cart`);
+  await expect(itemRow(page, available.name)).toBeVisible();
+  await expect(subtotalRegion(page, 100)).toBeVisible();
+  await expect(page.getByText(sharedCart.carryOver.leftover)).toBeVisible();
+
+  await setAvailability("InStock");
+  await page.getByRole("button", { name: sharedCart.carryOver.retry }).click();
+  await expect(itemRow(page, soldOut.name)).toBeVisible();
+  await expect(subtotalRegion(page, 150)).toBeVisible();
+  await expect(page.getByText(sharedCart.carryOver.leftover)).toBeHidden();
+
+  await admin.dispose();
+});
+
+test("changes the nickname and avatar, and shares the link", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const copied: string[] = [];
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text: string) => copied.push(text) },
+    });
+    Object.assign(window, { copied });
+  });
+  await page.goto(MENU_PATH);
+  const code = await startSharedCart(page);
+  await page.goto(`${MENU_PATH}/cart`);
+
+  const profile = page.getByRole("dialog", { name: sharedCart.profile.title });
+  await clickUntilVisible(
+    page.getByRole("button", { name: sharedCart.profile.title }),
+    profile,
+  );
+  await profile
+    .getByRole("textbox", { name: sharedCart.nickname.label })
+    .fill("小明");
+  await profile.getByRole("button", { name: sharedCart.avatars.panda }).click();
+  await profile
+    .getByRole("button", { name: sharedCart.profile.confirm })
+    .click();
+  await expect(profile).toBeHidden();
+  const me = page.getByRole("listitem").filter({ hasText: "小明" });
+  await expect(me).toContainText("🐼");
+
+  await page
+    .getByRole("button", { exact: true, name: sharedCart.share.title })
+    .click();
+  const share = page.getByRole("dialog", { name: sharedCart.share.title });
+  await expect(
+    share.getByText(sharedCart.code.current.replace("{code}", code)),
+  ).toBeVisible();
+  await expect(
+    share.getByRole("img", { name: sharedCart.share.qrCodeTitle }),
+  ).toBeVisible();
+  const link = await share
+    .getByRole("textbox", { name: sharedCart.share.link })
+    .inputValue();
+  expect(new URL(link).searchParams.get("sharedCartCode")).toBe(code);
+  await share.getByRole("button", { name: sharedCart.share.copy }).click();
+  await expect(page.getByText(sharedCart.share.copied)).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { copied: string[] }).copied,
+    ),
+  ).toEqual([link]);
 });

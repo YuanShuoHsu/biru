@@ -1,6 +1,11 @@
 import { readFile } from "node:fs/promises";
 
-import { type Locator, type Page, expect } from "@playwright/test";
+import {
+  type Locator,
+  type Page,
+  type PlaywrightWorkerArgs,
+  expect,
+} from "@playwright/test";
 
 import common from "../messages/zh-TW/common.json";
 import dialog from "../messages/zh-TW/dialog.json";
@@ -188,3 +193,27 @@ export const startCounterCheckout = async (page: Page) => {
   await addLatteWithOatMilk(page, COUNTER_PATH);
   await page.goto(`${COUNTER_PATH}/checkout`);
 };
+
+export const newOwner = (
+  playwright: PlaywrightWorkerArgs["playwright"],
+  baseURL: string | undefined,
+) =>
+  playwright.request.newContext({
+    extraHTTPHeaders: { origin: String(baseURL) },
+    storageState: OWNER_STATE,
+  });
+
+export const moveOrder = async (
+  owner: Awaited<ReturnType<typeof newOwner>>,
+  orderId: string,
+  status: string,
+) => {
+  const response = await owner.patch(
+    `${API_URL}/api/organizations/${STORE.slug}/orders/transitions/${status}`,
+    { data: { orderIds: [orderId] } },
+  );
+  expect(response.ok()).toBe(true);
+};
+
+export const orderIdOf = (page: Page) =>
+  new URL(page.url()).searchParams.get("orderId") ?? "";
