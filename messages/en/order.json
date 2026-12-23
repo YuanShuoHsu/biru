@@ -290,6 +290,7 @@
     "modifiersDeselectedByRules": "The conditions for {names} no longer hold, so they were removed",
     "outsideAvailableHours": "Outside serving hours",
     "preparationTime": "Ready in about {value} min",
+    "priceFrom": "from {price}",
     "promoUntil": "Offer ends {date}",
     "recommended": "Recommended",
     "selectAtLeast": "Select at least {count}",

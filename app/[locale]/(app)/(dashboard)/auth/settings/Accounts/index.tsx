@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
+import { useSWRConfig } from "swr";
 
 import AccountItem from "./AccountItem";
 import OtherAccountItem from "./OtherAccountItem";
@@ -21,7 +22,9 @@ import { Logout, SwitchAccount } from "@mui/icons-material";
 import { Button, DialogContentText, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import useDeviceSessions from "@/hooks/useDeviceSessions";
+import useDeviceSessions, {
+  deviceSessionsKey,
+} from "@/hooks/useDeviceSessions";
 import { useSession } from "@/hooks/useSession";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
@@ -42,7 +45,12 @@ const Accounts = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const { data: accounts = [], error, mutate } = useDeviceSessions();
+  const { mutate } = useSWRConfig();
+  const {
+    data: accounts = [],
+    error,
+    mutate: mutateAccounts,
+  } = useDeviceSessions();
   const otherAccounts = accounts.filter(
     ({ session: { token } }) => token !== session?.session.token,
   );
@@ -63,10 +71,11 @@ const Accounts = () => {
           onSuccess: async () => {
             const result = await authClient.getSession().catch(() => null);
             const refreshed = !!result && !result.error;
+            const hasNextAccount = refreshed && !!result.data;
             if (refreshed) setSession(result.data);
-            else router.refresh();
+            if (!refreshed || hasNextAccount) router.refresh();
 
-            await mutate();
+            await mutate((key) => hasNextAccount || key === deviceSessionsKey);
 
             enqueueSnackbar(
               tAuth("signOut.success", { email: session.user.email }),
@@ -126,7 +135,7 @@ const Accounts = () => {
             user={session.user}
           />
         )}
-        {error && <ErrorAlert onRetry={() => mutate()} />}
+        {error && <ErrorAlert onRetry={() => mutateAccounts()} />}
         {otherAccounts.map(({ session: { token }, user }) => (
           <OtherAccountItem key={token} token={token} user={user} />
         ))}

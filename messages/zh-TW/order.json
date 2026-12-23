@@ -290,6 +290,7 @@
     "modifiersDeselectedByRules": "{names}的搭配條件已不成立，已取消選取",
     "outsideAvailableHours": "非供應時間",
     "preparationTime": "預計準備約 {value} 分鐘",
+    "priceFrom": "{price} 起",
     "promoUntil": "優惠至 {date}",
     "recommended": "推薦",
     "selectAtLeast": "請至少選擇 {count} 項",

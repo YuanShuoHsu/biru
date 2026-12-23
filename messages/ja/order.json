@@ -290,6 +290,7 @@
     "modifiersDeselectedByRules": "条件を満たさなくなったため、{names}の選択を解除しました",
     "outsideAvailableHours": "提供時間外",
     "preparationTime": "提供まで約{value}分",
+    "priceFrom": "{price}から",
     "promoUntil": "{date}まで",
     "recommended": "おすすめ",
     "selectAtLeast": "{count}個以上お選びください",

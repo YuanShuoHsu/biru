@@ -14,3 +14,5 @@ export type PointTransactionFilterField =
 export type PointTransactionSortField =
   (typeof pointTransactionSortFieldValues)[number];
 export type PointsCoupon = components["schemas"]["PointsCouponDto"];
+
+export type RedeemPointsDto = components["schemas"]["RedeemPointsDto"];

@@ -362,11 +362,13 @@ const OrderModeOrganizationSlugCheckout = ({
   const { trigger: triggerEcpay } = useSWRMutation(
     "/api/ecpay",
     sendRequest<CheckoutEcpayResponse, CheckoutEcpayDto>(),
+    { onError: () => {} },
   );
 
   const { trigger: triggerCheckBarcode } = useSWRMutation(
     "/api/ecpay/check-barcode",
     sendRequest<CheckBarcodeEcpayResponse, CheckBarcodeEcpayDto>(),
+    { onError: () => {} },
   );
 
   const { trigger: triggerOrder } = useSWRMutation(
@@ -374,6 +376,7 @@ const OrderModeOrganizationSlugCheckout = ({
     sendRequest<CreateOrderResponse, CreateOrderDto>({
       ...(orderKey && { headers: { "Idempotency-Key": orderKey } }),
     }),
+    { onError: () => {} },
   );
 
   const shouldFetch =

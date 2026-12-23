@@ -1,4 +1,4 @@
-# https://playwright.dev/docs/ci-intro
+# https://playwright.dev/docs/ci#via-containers
 # https://docs.github.com/en/actions/use-cases-and-examples/using-containerized-services/creating-postgresql-service-containers
 name: E2E
 
@@ -19,21 +19,22 @@ jobs:
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001 --ipc=host
     services:
       postgres:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: biru_e2e
-        ports:
-          - 5432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/biru_e2e
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/biru_e2e
       BETTER_AUTH_SECRET: e2e-secret-e2e-secret-e2e-secret
       FIELD_ENCRYPTION_KEYS: v2:ZTJlLXNlY3JldC1lMmUtc2VjcmV0LWUyZS1zZWNyZXQ=
       BETTER_AUTH_URL: http://localhost:3001
@@ -64,6 +65,7 @@ jobs:
       NEXT_PUBLIC_MAINTENANCE: "false"
     defaults:
       run:
+        shell: bash
         working-directory: storefront
     steps:
       - uses: actions/checkout@v7
@@ -104,7 +106,6 @@ jobs:
           exit 1
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -20,6 +20,12 @@ import type { RouteParams } from "@/types/routeParams";
 import { getErrorMessage } from "@/utils/errors";
 import { scopeMenuToMode } from "@/utils/menus";
 
+const REPRICED_ENDPOINTS = [
+  "coupons/validate",
+  "orders/expected-points",
+  "orders/quote",
+];
+
 interface MenuSocketInitializerProps {
   organizationId: string;
 }
@@ -52,8 +58,18 @@ const MenuSocketInitializer = ({
             if (!retrying)
               enqueueSnackbar(getErrorMessage(error), { variant: "error" });
           },
-          onJoined: (response) =>
-            setMenu({ menu: response && scopeMenuToMode(response, apiMode) }),
+          onJoined: (response) => {
+            setMenu({ menu: response && scopeMenuToMode(response, apiMode) });
+            void mutate(
+              (key) =>
+                Array.isArray(key) &&
+                REPRICED_ENDPOINTS.some(
+                  (endpoint) =>
+                    key[0] ===
+                    `/api/organizations/${organizationSlug}/${endpoint}`,
+                ),
+            );
+          },
         },
       );
 
@@ -62,11 +78,6 @@ const MenuSocketInitializer = ({
     const handleMenuUpdated = () => {
       stopJoining();
       stopJoining = joinOrderMenu();
-      void mutate(
-        (key) =>
-          Array.isArray(key) &&
-          key[0] === `/api/organizations/${organizationSlug}/coupons/validate`,
-      );
     };
 
     menuSocket.on("menuUpdated", handleMenuUpdated);

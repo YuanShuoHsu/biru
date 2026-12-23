@@ -3,7 +3,7 @@
 import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type WaitlistFormValues, useWaitlistFormSchema } from "./definitions";
@@ -50,7 +50,12 @@ import type {
   WaitlistTicketResponse,
 } from "@/types/waitlist";
 
-import { enableAlerts, subscribePush } from "@/utils/alerts";
+import {
+  enableAlerts,
+  getNotificationPermission,
+  subscribeNotificationPermission,
+  subscribePush,
+} from "@/utils/alerts";
 import { formatFullName } from "@/utils/auth";
 import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
 import { getErrorMessage } from "@/utils/errors";
@@ -185,6 +190,12 @@ const Waitlist = ({
   );
 
   const unavailable = getWaitlistUnavailable(status);
+
+  const isPushUnavailable = useSyncExternalStore(
+    subscribeNotificationPermission,
+    () => ["denied", "unsupported"].includes(getNotificationPermission()),
+    () => false,
+  );
 
   const openTicket = (ticketId: string) => {
     subscribePush({
@@ -425,7 +436,11 @@ const Waitlist = ({
               {...register("email")}
             />
             <Typography color="textSecondary" variant="body2">
-              {tWaitlist("form.notice")}
+              {tWaitlist(
+                tablet || isPushUnavailable
+                  ? "form.noticeWithoutPush"
+                  : "form.notice",
+              )}
             </Typography>
             <Button
               fullWidth

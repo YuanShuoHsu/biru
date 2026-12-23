@@ -8,6 +8,10 @@ export type OrderMenuOffer = components["schemas"]["OrderMenuOfferResponseDto"];
 export type OrderMenuAddOn = components["schemas"]["OrderMenuAddOnResponseDto"];
 export type OrderMenuAddOnItem =
   components["schemas"]["OrderMenuAddOnItemResponseDto"];
+export type OrderMenuComboGroup =
+  components["schemas"]["OrderMenuComboGroupResponseDto"];
+export type OrderMenuComboChoice =
+  components["schemas"]["OrderMenuComboChoiceResponseDto"];
 export type OrderMenuModifierGroup =
   components["schemas"]["OrderMenuModifierGroupResponseDto"];
 export type OrderMenuModifier =

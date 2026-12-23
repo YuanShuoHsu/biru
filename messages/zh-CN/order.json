@@ -290,6 +290,7 @@
     "modifiersDeselectedByRules": "{names}的搭配条件已不成立，已取消选择",
     "outsideAvailableHours": "非供应时间",
     "preparationTime": "预计准备约 {value} 分钟",
+    "priceFrom": "{price} 起",
     "promoUntil": "优惠至 {date}",
     "recommended": "推荐",
     "selectAtLeast": "请至少选择 {count} 项",
