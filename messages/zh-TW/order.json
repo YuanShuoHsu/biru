@@ -246,6 +246,10 @@
     "addOn": "加購",
     "availableHours": "供應時段 {value}",
     "calories": "熱量 {value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "套餐不能加購{names}，已取消選取",
+      "label": "升級套餐"
+    },
     "customizationChanged": "上次的客製選項有變動，請確認後再加入購物車",
     "dailyLimit": "每日限量",
     "diet": {

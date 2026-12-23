@@ -246,6 +246,10 @@
     "addOn": "追加",
     "availableHours": "提供時間 {value}",
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names}はこのセットに追加できないため、選択を解除しました",
+      "label": "セットに変更"
+    },
     "customizationChanged": "前回のカスタマイズ内容が変更されています。ご確認のうえカートに追加してください。",
     "dailyLimit": "1日数量限定",
     "diet": {

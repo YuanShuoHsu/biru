@@ -7,6 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { type AddToCartFormInput, useAddToCartFormSchema } from "./definitions";
 
+import ComboUpgradeList from "@/components/ComboUpgradeList";
 import FormBox from "@/components/FormBox";
 import ListCheckboxGroup from "@/components/ListCheckboxGroup";
 import ListRadioGroup from "@/components/ListRadioGroup";
@@ -54,6 +55,7 @@ import type { CartItem } from "@/stores/cart-store";
 import { sweetnessLevelValues } from "@/types/api";
 import type {
   ItemAvailability,
+  OrderMenu,
   OrderMenuComboGroup,
   OrderMenuItem,
   OrderMenuModifier,
@@ -71,11 +73,14 @@ import { getErrorMessage } from "@/utils/errors";
 import {
   ADD_ON_OPTION_ID,
   allowsServingTemperatureLevel,
+  type ComboUpgrade,
   getActivePromo,
   getAddOnsCap,
+  getComboUpgrades,
   getGroupsExtraCost,
   getItemKey,
   getItemModifiers,
+  getLatestItems,
   getMenuItemOptions,
   getModifiersCap,
   getModifierServings,
@@ -92,6 +97,7 @@ import {
   getSelectedModifierIds,
   getSelectedOptions,
   getServingTemperatureLevels,
+  getTopSoldItems,
   hasUnsatisfiableModifierGroup,
   isModifierOnItem,
   isStockLeftShown,
@@ -188,7 +194,10 @@ interface CardDialogContentProps {
   frequentItem?: FrequentItem;
   isLatest: boolean;
   isTopSold: boolean;
+  // 對話框掛在 MenuStoreProvider 外面，菜單要由開啟的元件傳入
+  menu: OrderMenu | null;
   menuItem: OrderMenuItem;
+  upgradedItem?: CartItem;
 }
 
 const CardDialogContent = ({
@@ -196,7 +205,9 @@ const CardDialogContent = ({
   frequentItem,
   isLatest,
   isTopSold,
+  menu,
   menuItem,
+  upgradedItem,
 }: CardDialogContentProps) => {
   const {
     id,
@@ -285,7 +296,7 @@ const CardDialogContent = ({
   const addOnOptions = options.filter(({ comboGroupId }) => !comboGroupId);
   const itemModifiers = useMemo(() => getItemModifiers(menuItem), [menuItem]);
 
-  const initialItem = cartItem ?? frequentItem;
+  const initialItem = cartItem ?? upgradedItem ?? frequentItem;
   const initialAddOns = (initialItem?.addOns ?? []).filter((addOn) => {
     const option = options.find(({ key }) => key === getOptionKey(addOn));
     return (
@@ -311,7 +322,7 @@ const CardDialogContent = ({
     formState: { errors, isSubmitted },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
-      quantity: cartItem?.quantity || 1,
+      quantity: (cartItem ?? upgradedItem)?.quantity || 1,
       servingTemperatureLevel: initialItem?.servingTemperatureLevel || null,
       sweetnessLevel: initialItem?.sweetnessLevel || null,
       choices: initialItem
@@ -592,66 +603,101 @@ const CardDialogContent = ({
         shouldValidate: isSubmitted,
       });
 
-  const onSubmit = handleSubmit(
-    async ({
-      servingTemperatureLevel,
-      sweetnessLevel,
-      choices,
-      addOnChoices,
-    }) => {
-      if (quantity <= 0) return;
+  const newItem: CartItem = {
+    addOns: selectedOptions.map(({ comboGroupId, item, key }) => ({
+      ...(comboGroupId && { comboGroupId }),
+      menuItemId: item.id,
+      modifiers: addOnChoices[key] || {},
+      servingTemperatureLevel: addOnServingTemperatureLevels[key] || null,
+      // 只有可調才存客人所選；固定甜度下單時由後端帶入
+      sweetnessLevel:
+        item.sweetness === "Adjustable"
+          ? addOnSweetnessLevels[key] || null
+          : null,
+    })),
+    menuItemId: id,
+    modifiers: Object.fromEntries(
+      Object.entries(choices).filter(([key]) => key !== ADD_ON_OPTION_ID),
+    ),
+    quantity,
+    servingTemperatureLevel,
+    sweetnessLevel: sweetness === "Adjustable" ? sweetnessLevel : null,
+  };
 
-      const modifiers = Object.fromEntries(
-        Object.entries(choices).filter(([key]) => key !== ADD_ON_OPTION_ID),
+  const comboUpgrades = cartItem
+    ? []
+    : getComboUpgrades(menu, menuItem, apiMode, isOutsideAvailableHours);
+
+  const handleComboUpgrade = ({ combo, mainGroupId }: ComboUpgrade) => {
+    const { addOns, quantity, ...main } = newItem;
+    const comboOptionKeys = new Set(
+      getMenuItemOptions(combo).map(({ key }) => key),
+    );
+    const removedAddOns = selectedOptions.filter(
+      ({ key }) => !comboOptionKeys.has(key),
+    );
+
+    setDialog({
+      content: (
+        <CardDialogContent
+          key={combo.id}
+          isLatest={getLatestItems(menu).some(({ id }) => id === combo.id)}
+          isTopSold={getTopSoldItems(menu).some(({ id }) => id === combo.id)}
+          menu={menu}
+          menuItem={combo}
+          upgradedItem={{
+            addOns: [{ ...main, comboGroupId: mainGroupId }, ...addOns],
+            menuItemId: combo.id,
+            modifiers: {},
+            quantity,
+            servingTemperatureLevel: null,
+            sweetnessLevel: null,
+          }}
+        />
+      ),
+      title: combo.name,
+    });
+
+    if (removedAddOns.length > 0)
+      enqueueSnackbar(
+        tOrder("menuItem.comboUpgrade.addOnsRemoved", {
+          names: removedAddOns
+            .map(({ item }) => item.name)
+            .join(tCommon("delimiter")),
+        }),
+        { variant: "info" },
       );
-      const addOns = selectedOptions.map(({ comboGroupId, item, key }) => ({
-        ...(comboGroupId && { comboGroupId }),
-        menuItemId: item.id,
-        modifiers: addOnChoices[key] || {},
-        servingTemperatureLevel: addOnServingTemperatureLevels[key] || null,
-        // 只有可調才存客人所選；固定甜度下單時由後端帶入
-        sweetnessLevel:
-          item.sweetness === "Adjustable"
-            ? addOnSweetnessLevels[key] || null
-            : null,
-      }));
+  };
 
-      const newItem = {
-        addOns,
-        menuItemId: id,
-        modifiers,
-        quantity,
-        servingTemperatureLevel,
-        sweetnessLevel: sweetness === "Adjustable" ? sweetnessLevel : null,
-      };
+  const onSubmit = handleSubmit(async () => {
+    if (quantity <= 0) return;
 
-      if (joinedSharedCart) {
-        setDialog({ confirmLoading: true });
+    if (joinedSharedCart) {
+      setDialog({ confirmLoading: true });
 
-        try {
-          await sendAction("POST", "items", { items: [newItem] });
-          closeDialog();
-          enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
-            variant: "success",
-          });
-        } catch (error) {
-          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-        } finally {
-          setDialog({ confirmLoading: false });
-        }
-
-        return;
+      try {
+        await sendAction("POST", "items", { items: [newItem] });
+        closeDialog();
+        enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
+          variant: "success",
+        });
+      } catch (error) {
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      } finally {
+        setDialog({ confirmLoading: false });
       }
 
-      if (cartItem) {
-        updateCartItem(cartItem, newItem);
-      } else {
-        addCartItem(newItem);
-      }
+      return;
+    }
 
-      closeDialog();
-    },
-  );
+    if (cartItem) {
+      updateCartItem(cartItem, newItem);
+    } else {
+      addCartItem(newItem);
+    }
+
+    closeDialog();
+  });
 
   const formatPriceAdjustment = (adjustment: number) =>
     adjustment === 0
@@ -1194,6 +1240,12 @@ const CardDialogContent = ({
       )}
       {customizationChanged && (
         <Alert severity="info">{tOrder("menuItem.customizationChanged")}</Alert>
+      )}
+      {comboUpgrades.length > 0 && (
+        <ComboUpgradeList
+          onSelect={handleComboUpgrade}
+          upgrades={comboUpgrades}
+        />
       )}
       <Divider flexItem />
       {servingTemperatures.length > 0 &&
