@@ -154,16 +154,17 @@ const fillCheckout = async (page: Page) => {
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 };
 
+const digitsAndLetters = (text: string) => text.replace(/[\s/]/g, "");
+
 // 綠界 SDK 把付款欄位直接寫進 #ECPayPayment。遮罩和檢查掛在按鍵事件上，要逐字輸入；
 // 表單剛出現時輸入的字偶爾會掉，所以填完要核對，不對就重填
 const typeInto = (field: Locator, text: string) =>
   expect(async () => {
     await field.clear();
     await field.pressSequentially(text, { delay: 100 });
-    const value = await field.inputValue();
-    if (value.replace(/[\s/]/g, "") !== text.replace(/\s/g, ""))
-      console.log("[debug] retype", await field.getAttribute("id"), value);
-    expect(value.replace(/[\s/]/g, "")).toBe(text.replace(/\s/g, ""));
+    expect(digitsAndLetters(await field.inputValue())).toBe(
+      digitsAndLetters(text),
+    );
   }).toPass({ timeout: 30_000 });
 
 const fillTestCard = async (page: Page) => {
@@ -177,98 +178,20 @@ const fillTestCard = async (page: Page) => {
   );
   await typeInto(form.locator("#CardCV_V2"), TEST_CARD.cvv);
   await typeInto(form.locator("#CardholderName"), TEST_CARD.holder);
-  for (const id of ["CardNo", "CardValid", "CardCV_V2", "CardholderName"])
-    console.log(
-      "[debug] value",
-      id,
-      JSON.stringify(await form.locator(`#${id}`).inputValue()),
-    );
-  console.log("[debug] form", JSON.stringify(await form.innerText()));
 };
 
 const passThreeDVerification = async (page: Page) => {
-  page.on("dialog", (dialog) => {
-    console.log("[debug] dialog", dialog.type(), dialog.message());
-    void dialog.accept();
-  });
   await page.locator("#GetOTPPwd").click();
-  const otp = page
-    .locator(
-      "input:is([type=text], [type=tel], [type=password], [type=number])",
-    )
-    .filter({ visible: true })
-    .first();
-  await otp.fill(TEST_CARD.otp);
-  console.log(
-    "[debug] otp",
-    JSON.stringify(
-      await page.evaluate(() =>
-        [...document.querySelectorAll("input, a, button")]
-          .filter((element) => element.getClientRects().length > 0)
-          .map((element) =>
-            [
-              element.tagName,
-              element.id,
-              element.getAttribute("name"),
-              element.getAttribute("type"),
-              element.className,
-              element.textContent?.trim(),
-            ].join("|"),
-          ),
-      ),
-    ),
-  );
-  // 按鈕是沒有 role 的 <a>，只能用文字找
-  await page
-    .getByText(/^\s*送出/)
-    .filter({ visible: true })
-    .first()
-    .click();
+  await page.locator("#OTP").fill(TEST_CARD.otp);
+  await page.locator("#OTPSend").click();
 };
 
 test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status !== testInfo.expectedStatus) {
-    // 暫時：把畫面上的欄位印進 log，開 PR 前移除
-    const { hostname, pathname } = new URL(page.url());
-    console.log("[debug] page", hostname, pathname);
-    for (const frame of page.frames())
-      console.log(
-        "[debug] fields",
-        new URL(frame.url() || "about:blank").hostname,
-        JSON.stringify(
-          await frame
-            .evaluate(() => ({
-              fields: [
-                ...document.querySelectorAll(
-                  "input:not([type=hidden]), select, button, a",
-                ),
-              ]
-                .filter((element) => element.getClientRects().length > 0)
-                .slice(0, location.hostname.includes("ecpay") ? 60 : 0)
-                .map((element) =>
-                  [
-                    element.tagName,
-                    element.id,
-                    element.getAttribute("name"),
-                    element.getAttribute("type"),
-                    element.getAttribute("placeholder"),
-                    element.className,
-                    element.parentElement?.className,
-                    element.tagName === "INPUT"
-                      ? ""
-                      : element.textContent?.trim().slice(0, 30),
-                  ].join("|"),
-                ),
-              text: document.body.innerText.slice(0, 1500),
-            }))
-            .catch((error: unknown) => String(error)),
-        ),
-      );
+  if (testInfo.status !== testInfo.expectedStatus)
     await testInfo.attach("page.html", {
       body: await page.content(),
       contentType: "text/html",
     });
-  }
 });
 
 test("pays a guest pickup order with ECPay's test card and issues the invoice", async ({
