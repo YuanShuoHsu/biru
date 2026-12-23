@@ -368,7 +368,9 @@ const OrderModeOrganizationSlugComplete = ({
     ? "embeddedPayment"
     : isCashDue
       ? order.cashCollector === "staff"
-        ? "staffCashDue"
+        ? order.mode === "driveThru"
+          ? "windowCashDue"
+          : "staffCashDue"
         : "cashDue"
       : order?.orderStatus === "OrderReturned"
         ? "refunded"
