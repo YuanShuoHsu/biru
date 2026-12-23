@@ -45,9 +45,12 @@ const Accounts = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const { data: accounts = [], error } = useDeviceSessions();
-
   const { mutate } = useSWRConfig();
+  const {
+    data: accounts = [],
+    error,
+    mutate: mutateAccounts,
+  } = useDeviceSessions();
   const otherAccounts = accounts.filter(
     ({ session: { token } }) => token !== session?.session.token,
   );
@@ -132,7 +135,7 @@ const Accounts = () => {
             user={session.user}
           />
         )}
-        {error && <ErrorAlert onRetry={() => mutate()} />}
+        {error && <ErrorAlert onRetry={() => mutateAccounts()} />}
         {otherAccounts.map(({ session: { token }, user }) => (
           <OtherAccountItem key={token} token={token} user={user} />
         ))}
