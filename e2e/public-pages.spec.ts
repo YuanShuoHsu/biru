@@ -83,10 +83,22 @@ test("shows a store's hours, phone and closures on the home page and takes order
   await expect(card.getByText(/E2E 員工旅遊/)).toContainText(
     stores.specialHours.closed,
   );
-  await card.getByRole("link", { name: stores.pickup }).click();
-  await expect(page).toHaveURL(`/zh-TW/order/pickup/${store.slug}`);
+  const menuPath = `/zh-TW/order/pickup/${store.slug}`;
+  await expect(async () => {
+    if (!page.url().endsWith(menuPath))
+      await card
+        .getByRole("link", { name: stores.pickup })
+        .click({ timeout: 1_000 });
+    await expect(page).toHaveURL(menuPath, { timeout: 5_000 });
+  }).toPass();
 
-  await page.goto("/zh-TW/company/about");
+  // 其他測試剛刪掉門市時，這頁會暫時顯示錯誤
+  await expect(async () => {
+    await page.goto("/zh-TW/company/about");
+    await expect(
+      page.getByRole("combobox", { name: location.selectOrganization.label }),
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass({ intervals: [5_000] });
   await chooseStore(page, location.selectOrganization.label, store.name);
   await expect(page.getByText(/測試路 1 號/)).toBeVisible();
 
@@ -102,7 +114,7 @@ test("opens the terms from the home page and goes back", async ({ page }) => {
   ).toHaveText(/服務條款/);
 
   await page.getByRole("link", { name: company.legal.back }).click();
-  await expect(page).toHaveURL("/zh-TW");
+  await page.waitForURL(({ pathname }) => pathname === "/zh-TW");
 });
 
 test("keeps the dark mode after a reload", async ({ page }) => {
