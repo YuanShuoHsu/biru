@@ -14993,6 +14993,11 @@ export interface components {
       updatedAt: string;
     };
     /**
+     * @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null
+     * @enum {string}
+     */
+    CashCollector: "cashDevice" | "staff";
+    /**
      * @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null
      * @enum {string}
      */
@@ -15066,6 +15071,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
+      cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
@@ -15469,6 +15476,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
+      cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
@@ -15628,6 +15637,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
+      cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
@@ -40731,6 +40742,9 @@ export const sharedCartAvatarValues: ReadonlyArray<
   "koala",
   "member",
 ];
+export const cashCollectorValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CashCollector"]
+> = ["cashDevice", "staff"];
 export const ecpayIntegrationValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayIntegration"]
 > = ["aio", "embedded"];
