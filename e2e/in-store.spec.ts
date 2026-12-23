@@ -177,7 +177,10 @@ test("shows one error when the order is refused and none when the barcode check 
   await page
     .getByRole("textbox", { name: invoice.carrierNum })
     .fill("/ABC1234");
-  await page.getByRole("button", { name: placeOrder }).click();
+  await Promise.all([
+    page.waitForResponse("**/api/ecpay/check-barcode"),
+    page.getByRole("button", { name: placeOrder }).click(),
+  ]);
 
   await expect(page.getByText(orderError).first()).toBeVisible();
   await expect(page.getByText(orderError)).toHaveCount(1);
