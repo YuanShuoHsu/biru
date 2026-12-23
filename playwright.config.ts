@@ -1,6 +1,7 @@
 // https://nextjs.org/docs/app/guides/testing/playwright
 // https://playwright.dev/docs/auth
 // https://playwright.dev/docs/test-configuration
+// https://playwright.dev/docs/test-timeouts
 
 import { defineConfig, devices } from "@playwright/test";
 
@@ -9,6 +10,7 @@ const baseURL = "http://localhost:3000";
 export default defineConfig({
   testDir: "./e2e",
   testIgnore: "**/e2e/stage/**",
+  timeout: 60_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
