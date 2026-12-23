@@ -338,7 +338,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
           <ViewToggleButtons />
         </ControlsBox>
         <StyledTabs
-          aria-label="menu category tabs"
+          aria-label={tOrder("mode.storeSlug.tableNumber.sections")}
           onChange={handleChange}
           scrollButtons="auto"
           value={displayIndex}

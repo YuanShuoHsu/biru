@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ViewList, ViewModule } from "@mui/icons-material";
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -13,6 +15,8 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
 }));
 
 const ViewToggleButtons = () => {
+  const tOrder = useTranslations("order");
+
   const { view, setView } = useViewStore((state) => state);
 
   const handleChange = (
@@ -24,10 +28,18 @@ const ViewToggleButtons = () => {
 
   return (
     <StyledToggleButtonGroup exclusive onChange={handleChange} value={view}>
-      <ToggleButton aria-label="list" size="small" value="list">
+      <ToggleButton
+        aria-label={tOrder("mode.storeSlug.tableNumber.view.list")}
+        size="small"
+        value="list"
+      >
         <ViewList />
       </ToggleButton>
-      <ToggleButton aria-label="module" size="small" value="module">
+      <ToggleButton
+        aria-label={tOrder("mode.storeSlug.tableNumber.view.module")}
+        size="small"
+        value="module"
+      >
         <ViewModule />
       </ToggleButton>
     </StyledToggleButtonGroup>

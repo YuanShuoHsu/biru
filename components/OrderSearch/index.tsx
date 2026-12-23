@@ -57,7 +57,7 @@ const OrderSearch = () => {
           endAdornment: (
             <InputAdornment position="end">
               <StyledIconButton
-                aria-label="clear search"
+                aria-label={tOrder("mode.storeSlug.tableNumber.search.clear")}
                 edge="end"
                 onClick={handleClick}
                 onMouseDown={handleMouseDown}
