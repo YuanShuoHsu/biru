@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 
 import { clientIpHeaders } from "./clientIp";
+import { getCurrentTablet } from "./currentTablet";
 import { type FetchError, fetcher } from "./fetcher";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -46,10 +47,22 @@ export const hasOrderAccess = async (
     return false;
 
   const qrSession = await getOrderQrSession(organizationSlug);
-
-  return (
+  if (
     qrSession?.mode === API_ORDER_MODE[mode] &&
     (mode !== ORDER_MODE.DineIn ||
       qrSession.tableNumber === Number(tableNumber))
+  )
+    return true;
+
+  if (mode === ORDER_MODE.DriveThru) return false;
+
+  const tablet = await getCurrentTablet();
+
+  return (
+    tablet?.purpose === "order" &&
+    tablet.organizationSlug === organizationSlug &&
+    (mode === ORDER_MODE.Counter ||
+      (Number(tableNumber) >= 1 &&
+        Number(tableNumber) <= (tablet.dineInTableCount ?? 0)))
   );
 };

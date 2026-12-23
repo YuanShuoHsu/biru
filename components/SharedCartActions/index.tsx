@@ -24,6 +24,8 @@ import {
   useSharedCartContext,
 } from "@/providers/shared-cart-provider";
 
+import { useTablet } from "@/providers/tablet-provider";
+
 import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
 
@@ -45,6 +47,8 @@ const SharedCartActions = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   const [isCancelPending, startCancelTransition] = useTransition();
+
+  const tablet = useTablet();
 
   const linkHandled = useRef(false);
 
@@ -74,6 +78,8 @@ const SharedCartActions = () => {
     if (loadedSharedCart?.code !== linkedCode)
       openSharedCartDialog("join", { code: linkedCode });
   }, [linkedCode, loadedSharedCart, openSharedCartDialog]);
+
+  if (tablet) return null;
 
   if (!sharedCart) {
     return (

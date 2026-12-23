@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
 
 import HorizontalLinearStepper from "@/components/HorizontalLinearStepper";
+
+import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { Container } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -19,14 +20,10 @@ interface StepperLayoutProps {
 }
 
 const StepperLayout = ({ children }: StepperLayoutProps) => {
-  const { mode, organizationSlug } = useParams<{
-    mode: string;
-    organizationSlug: string;
-  }>();
+  const base = useOrderPath();
 
   const tOrder = useTranslations("order");
 
-  const base = `/order/${mode}/${organizationSlug}`;
   const steps = [
     {
       label: tOrder("mode.storeSlug.tableNumber.stepper.cart.label"),

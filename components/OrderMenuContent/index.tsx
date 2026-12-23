@@ -4,6 +4,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import FeaturedSlider from "./FeaturedSlider";
@@ -21,8 +22,11 @@ import {
   APP_BAR_TOOLBAR_HEIGHT_SM_UP,
   APP_BAR_TOOLBAR_HEIGHT_XS_UP_LANDSCAPE,
 } from "@/constants/appBar";
+import { API_ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 import { FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
+
+import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 
 import {
   Badge,
@@ -40,12 +44,13 @@ import { useOrderSearchStore } from "@/providers/order-search-store-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
 import type { FrequentItem } from "@/types/orders";
+import type { RouteParams } from "@/types/routeParams";
 
 import {
   findItemById,
   getLatestItems,
   getTopSoldItems,
-  isExcludedByAllergens,
+  isMenuItemExcludedByAllergens,
 } from "@/utils/menus";
 
 const TABS_HEIGHT = 48;
@@ -143,6 +148,9 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     timer?: ReturnType<typeof setTimeout>;
   }>({ id: "" });
 
+  const { mode } = useParams<RouteParams<"mode">>();
+  const isOutsideAvailableHours = useOutsideAvailableHours();
+
   const { cartItemsList } = useCartStore((state) => state);
 
   const { menu } = useMenuStore((state) => state);
@@ -208,7 +216,13 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     .map((section) => ({
       ...section,
       menuItems: section.menuItems.filter(
-        ({ labels }) => !isExcludedByAllergens(labels, excludedAllergens),
+        (item) =>
+          !isMenuItemExcludedByAllergens(
+            item,
+            excludedAllergens,
+            API_ORDER_MODE[mode],
+            isOutsideAvailableHours,
+          ),
       ),
     }))
     .filter(({ menuItems }) => menuItems.length > 0)

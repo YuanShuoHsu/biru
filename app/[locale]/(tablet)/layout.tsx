@@ -1,30 +1,28 @@
-"use client";
+import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 
-import { Container, CssBaseline } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import TabletShell from "./TabletShell";
 
-const StyledMain = styled("main")(({ theme }) => ({
-  flex: 1,
-  display: "flex",
-  backgroundColor: theme.vars.palette.background.default,
-}));
+import { routing } from "@/i18n/routing";
 
-const StyledContainer = styled(Container)(({ theme }) => ({
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "center",
-  paddingBlock: theme.spacing(2),
-}));
+export const generateMetadata = async ({
+  params,
+}: LayoutProps<"/[locale]">): Promise<Metadata> => {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
 
-interface TabletLayoutProps {
-  children: React.ReactNode;
-}
+  const tTablet = await getTranslations({ locale, namespace: "tablet" });
 
-const TabletLayout = ({ children }: TabletLayoutProps) => (
-  <StyledMain>
-    <CssBaseline />
-    <StyledContainer maxWidth="sm">{children}</StyledContainer>
-  </StyledMain>
+  return {
+    robots: { follow: false, index: false },
+    title: tTablet("title"),
+  };
+};
+
+const TabletLayout = ({ children }: LayoutProps<"/[locale]">) => (
+  <TabletShell>{children}</TabletShell>
 );
 
 export default TabletLayout;

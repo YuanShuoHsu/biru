@@ -1152,8 +1152,17 @@ const CardDialogContent = ({
           ))}
         </DietStack>
       )}
-      {(comboGroups.length === 0 || menuItem.labels.derivable) && (
-        <MenuItemLabels labels={getSelectedLabels(menuItem, choices)} />
+      <MenuItemLabels
+        labels={getSelectedLabels(menuItem, choices)}
+        title={comboGroups.length > 0 ? name : undefined}
+      />
+      {comboGroups.some(
+        ({ id, minSelectionCount }) =>
+          (comboChoices[id]?.length ?? 0) < minSelectionCount,
+      ) && (
+        <Typography color="warning" variant="body2">
+          {tOrder("menuItem.labels.comboUnselected")}
+        </Typography>
       )}
       {selectedOptions.map(({ item, key }) => (
         <MenuItemLabels
