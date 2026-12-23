@@ -338,8 +338,21 @@ test("only one person checks out at a time", async ({
   await expect(guestNext).toBeDisabled();
   await expect(quantityOf(guest, guestItem)).toBeDisabled();
 
-  // 回到購物車就讓其他人改
-  await host.goBack();
+  // 結帳頁載入完才會在離開時解除鎖定
+  await expect(
+    host.getByRole("textbox", {
+      name: order.checkout.customer.telephone.label,
+    }),
+  ).toBeEditable();
+  const [released] = await Promise.all([
+    host.waitForResponse(
+      (response) =>
+        response.request().method() === "DELETE" &&
+        response.url().endsWith("/checkout"),
+    ),
+    host.goBack(),
+  ]);
+  expect(released.ok()).toBe(true);
   await expect(locked).toBeHidden();
   await expect(guestNext).toBeEnabled();
   await itemRow(guest, guestItem)
@@ -416,7 +429,11 @@ test("changes the nickname and avatar, and shares the link", async ({
   await profile
     .getByRole("textbox", { name: sharedCart.nickname.label })
     .fill("小明");
-  await profile.getByRole("button", { name: sharedCart.avatars.panda }).click();
+  // 頭像是隨機的，抽到熊貓時再按一次會取消選取
+  const panda = profile.getByRole("button", { name: sharedCart.avatars.panda });
+  if ((await panda.getAttribute("aria-pressed")) !== "true")
+    await panda.click();
+  await expect(panda).toHaveAttribute("aria-pressed", "true");
   await profile
     .getByRole("button", { name: sharedCart.profile.confirm })
     .click();

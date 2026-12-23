@@ -213,6 +213,8 @@ test("turns on two-step verification and uses each backup code once", async ({
 
   expect((await signInWithBackupCode(codes[0])).ok()).toBe(true);
   await expectSignedIn(page, account);
+  // 登入後還在跳轉時再開登入頁，Safari 會中斷載入
+  await page.waitForURL((url) => !url.pathname.includes("/auth/two-factor"));
   await expectRejected(page, await signInWithBackupCode(codes[0]));
   expect((await signInWithBackupCode(codes[1])).ok()).toBe(true);
   await expectSignedIn(page, account);
