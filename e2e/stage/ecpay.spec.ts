@@ -154,14 +154,6 @@ const fillCheckout = async (page: Page) => {
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 };
 
-// 3D 驗證頁的按鈕是沒有 role 的 <a>，只能用文字找
-const clickText = (page: Page, text: string) =>
-  page
-    .getByText(text, { exact: true })
-    .filter({ visible: true })
-    .first()
-    .click();
-
 // 綠界 SDK 把付款欄位直接寫進 #ECPayPayment；遮罩和檢查都掛在按鍵事件上，要逐字輸入
 const typeInto = async (field: Locator, text: string) => {
   await field.click();
@@ -189,13 +181,43 @@ const fillTestCard = async (page: Page) => {
 };
 
 const passThreeDVerification = async (page: Page) => {
-  await clickText(page, "取得OTP服務密碼");
+  page.on("dialog", (dialog) => {
+    console.log("[debug] dialog", dialog.type(), dialog.message());
+    void dialog.accept();
+  });
+  await page.locator("#GetOTPPwd").click();
+  const otp = page
+    .locator(
+      "input:is([type=text], [type=tel], [type=password], [type=number])",
+    )
+    .filter({ visible: true })
+    .first();
+  await otp.fill(TEST_CARD.otp);
+  console.log(
+    "[debug] otp",
+    JSON.stringify(
+      await page.evaluate(() =>
+        [...document.querySelectorAll("input, a, button")]
+          .filter((element) => element.getClientRects().length > 0)
+          .map((element) =>
+            [
+              element.tagName,
+              element.id,
+              element.getAttribute("name"),
+              element.getAttribute("type"),
+              element.className,
+              element.textContent?.trim(),
+            ].join("|"),
+          ),
+      ),
+    ),
+  );
+  // 按鈕是沒有 role 的 <a>，只能用文字找
   await page
-    .locator("input:is([type=text], [type=tel], [type=password])")
+    .getByText(/^\s*送出/)
     .filter({ visible: true })
     .first()
-    .fill(TEST_CARD.otp);
-  await clickText(page, "送出");
+    .click();
 };
 
 test.afterEach(async ({ page }, testInfo) => {
