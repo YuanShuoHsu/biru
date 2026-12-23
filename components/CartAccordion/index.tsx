@@ -106,7 +106,6 @@ const CartAccordion = ({
       }),
     {
       onError: () => {},
-      revalidateIfStale: false,
       revalidateOnFocus: false,
       shouldRetryOnError: false,
     },

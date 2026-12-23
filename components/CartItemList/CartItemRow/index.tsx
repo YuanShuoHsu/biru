@@ -200,16 +200,22 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
     addOnCapLeft,
   );
 
-  const unavailableLabel =
-    menuItem &&
-    (!menuItem.availableModes.includes(apiMode) ||
-      hasInvalidChoices(menu, item, apiMode))
-      ? tOrder(`mode.${apiMode}.unavailable`)
-      : getCartAvailableHours(menu, [item]).some(({ availableHours }) =>
-            isOutsideAvailableHours(availableHours),
-          )
-        ? tOrder("menuItem.outsideAvailableHours")
-        : (availableToAdd >= 0 && price?.unavailable?.message) || "";
+  const getUnavailableLabel = () => {
+    if (menuItem && !menuItem.availableModes.includes(apiMode))
+      return tOrder(`mode.${apiMode}.unavailable`);
+
+    if (hasInvalidChoices(menu, item, apiMode))
+      return price?.unavailable?.message ?? tCommon("unavailable");
+
+    if (
+      getCartAvailableHours(menu, [item]).some(({ availableHours }) =>
+        isOutsideAvailableHours(availableHours),
+      )
+    )
+      return tOrder("menuItem.outsideAvailableHours");
+
+    return (availableToAdd >= 0 && price?.unavailable?.message) || "";
+  };
 
   const formHelperText =
     perItemCapLeft === availableToAdd
@@ -275,7 +281,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
         itemStockCapLeft={itemStockCapLeft}
         limitingAddOnsLabel={limitingAddOnsLabel}
         purchaseLimitReached={purchaseLimit === 0}
-        unavailableLabel={unavailableLabel}
+        unavailableLabel={getUnavailableLabel()}
       />
       <ContentStack>
         <InfoStack direction="row">
