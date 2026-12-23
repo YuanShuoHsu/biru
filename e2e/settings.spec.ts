@@ -441,6 +441,8 @@ test("sends the verification email again", async ({ page }) => {
 
   await page.goto(await readMailLink(account.email, "verify-email"));
   await expect(page.getByText(auth.verifyEmail.verified.title)).toBeVisible();
+
+  await signOut(page);
   expect((await signIn(page, account)).ok()).toBe(true);
   await expectSignedIn(page, account);
 });
