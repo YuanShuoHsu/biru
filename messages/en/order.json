@@ -268,7 +268,7 @@
           "Sulfite": "Sulfites"
         }
       },
-      "comboUnselected": "Allergens and origins for each item appear once you choose what goes into the set",
+      "comboUnselected": "Label information does not cover set items you have not chosen yet. Their allergens and origins appear once you choose them.",
       "geneticallyModified": "Contains GMO",
       "incomplete": "Label information is incomplete: some ingredients are not labeled yet. Please ask our staff about allergens and vegetarian options.",
       "origins": {

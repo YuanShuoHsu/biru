@@ -268,7 +268,7 @@
           "Sulfite": "亞硫酸鹽"
         }
       },
-      "comboUnselected": "選好套餐內容後，會顯示各品項的過敏原與產地",
+      "comboUnselected": "標示不含還沒選的套餐品項，選好後會顯示各品項的過敏原與產地",
       "geneticallyModified": "含基因改造",
       "incomplete": "標示資料不完整：有食材還沒填標示，過敏原與素食請洽店員",
       "origins": {

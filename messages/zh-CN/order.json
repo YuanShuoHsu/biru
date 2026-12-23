@@ -268,7 +268,7 @@
           "Sulfite": "亚硫酸盐"
         }
       },
-      "comboUnselected": "选好套餐内容后，会显示各品项的过敏原与产地",
+      "comboUnselected": "标示不含还没选的套餐品项，选好后会显示各品项的过敏原与产地",
       "geneticallyModified": "含转基因",
       "incomplete": "标示信息不完整：有食材还没填写标示，过敏原与素食请询问店员",
       "origins": {

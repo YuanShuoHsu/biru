@@ -305,11 +305,6 @@ export const hasUnsatisfiableComboGroup = (
       ).length < minSelectionCount,
   );
 
-export const hasRequiredComboGroup = (
-  comboGroups: OrderMenuComboGroup[],
-): boolean =>
-  comboGroups.some(({ minSelectionCount }) => minSelectionCount > 0);
-
 export const hasVariableComboPrice = (
   comboGroups: OrderMenuComboGroup[],
 ): boolean =>
@@ -1032,8 +1027,7 @@ export const isMenuItemExcludedByAllergens = (
   if (excludedAllergens.length === 0) return false;
 
   return (
-    ((labels.derivable || !hasRequiredComboGroup(comboGroups)) &&
-      isExcludedByAllergens(labels, excludedAllergens)) ||
+    isExcludedByAllergens(labels, excludedAllergens) ||
     hasUnsatisfiableComboGroup(
       comboGroups.map((group) => ({
         ...group,
