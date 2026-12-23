@@ -373,6 +373,17 @@ const WaitlistTicket = ({
               />
             </TilesStack>
           )}
+          {ticket.rejoinUntil && (
+            <TilesStack direction="row">
+              <WaitlistStatTile
+                icon={AccessTime}
+                label={tWaitlist("ticket.stats.deadline")}
+                value={format.dateTime(new Date(ticket.rejoinUntil), "time", {
+                  timeZone: STORE_TIMEZONE,
+                })}
+              />
+            </TilesStack>
+          )}
           {ticket.status === "called" && ticket.holdUntil && (
             <TilesStack direction="row">
               <WaitlistStatTile
@@ -413,7 +424,9 @@ const WaitlistTicket = ({
           </Stepper>
           {ticket.status !== "called" && (
             <Typography align="center" color="textSecondary" variant="body2">
-              {tWaitlist(`ticket.message.${ticket.status}`)}
+              {tWaitlist(
+                `ticket.message.${ticket.rejoinUntil ? "rejoin" : ticket.status}`,
+              )}
             </Typography>
           )}
           {isActive ? (
@@ -453,7 +466,8 @@ const WaitlistTicket = ({
               </Button>
             </>
           ) : (
-            isVoided && (
+            (isVoided ||
+              (ticket.status === "noShow" && !ticket.rejoinUntil)) && (
               <Button
                 onClick={() => router.push(`/waitlist/${organization.slug}`)}
                 startIcon={<Replay />}
