@@ -35,6 +35,7 @@
       "value": "{count, plural, one {# guest} other {# guests}}"
     },
     "notice": "The store may call you to confirm. Allow browser notifications or leave an email to be notified when it's your turn.",
+    "noticeOnTablet": "The store may call you to confirm. Leave an email to be notified when it's your turn, and watch the waitlist board and listen for your number.",
     "noticeWithoutPush": "The store may call you to confirm. This browser can't receive notifications right now, so leave an email or keep your ticket page open.",
     "submit": "Get a number"
   },

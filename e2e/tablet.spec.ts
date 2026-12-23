@@ -174,14 +174,28 @@ test("picks a table on the tablet and clears everything after it is left idle", 
   });
   await clickUntilVisible(modeButton(page, "dineIn"), table);
   await table.click();
+  const { select: partySize } = order.mode.dineIn.partySize;
+  await page
+    .getByRole("button", {
+      exact: true,
+      name: partySize.value.replace("{count}", "2"),
+    })
+    .click();
+  const menuPath = `${TABLET_PATH}/order/dine-in/${STORE.slug}`;
   await page.waitForURL(
-    ({ searchParams }) => searchParams.get("tableNumber") === "1",
+    ({ pathname, searchParams }) =>
+      pathname === menuPath &&
+      searchParams.get("tableNumber") === "1" &&
+      searchParams.get("partySize") === "2",
   );
+
+  await page.goto(`${menuPath}/cart?tableNumber=1&partySize=2`);
   await expect(
-    page.getByRole("combobox", {
-      name: order.mode.dineIn.partySize.select.label,
-    }),
+    page.getByText(order.mode.dineIn.tableNumber.label, { exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: partySize.label }),
+  ).toHaveText(partySize.value.replace("{count}", "2"));
 
   await page.clock.install();
   await page.goto(`${TABLET_PATH}/order/counter/${STORE.slug}`);
