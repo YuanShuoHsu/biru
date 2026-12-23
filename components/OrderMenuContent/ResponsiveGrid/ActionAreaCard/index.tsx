@@ -227,10 +227,14 @@ const ActionAreaCard = ({
               : tCommon("soldOut")
             : "";
 
-  const getPriceLabel = (value: number) => {
-    const label = `${priceCurrency} ${value + Number(menuItem.minComboSurcharge ?? 0)}`;
+  const comboSurcharge =
+    menuItem.minComboSurchargesByMode.find(({ mode }) => mode === apiMode)
+      ?.surcharge ?? menuItem.minComboSurcharge;
 
-    return hasVariableComboPrice(comboGroups)
+  const getPriceLabel = (value: number) => {
+    const label = `${priceCurrency} ${value + Number(comboSurcharge ?? 0)}`;
+
+    return hasVariableComboPrice(comboGroups, apiMode)
       ? tOrder("menuItem.priceFrom", { price: label })
       : label;
   };
