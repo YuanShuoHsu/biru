@@ -165,7 +165,8 @@ const clickText = (page: Page, text: string) =>
     .first()
     .click();
 
-// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment；欄位以第一次實際執行的截圖與 HTML 為準
+// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment；有效期限和安全碼並排在 ecpay-cit-item-box 裡
+// https://developers.ecpay.com.tw/9118/
 const fillTestCard = async (page: Page) => {
   const expiry = taipeiParts(Date.now() + 62 * 24 * 60 * 60 * 1000);
   const form = page.locator("#ECPayPayment");
@@ -177,7 +178,11 @@ const fillTestCard = async (page: Page) => {
   await form
     .getByPlaceholder("MM / YY")
     .pressSequentially(`${expiry.month}${expiry.year.slice(-2)}`);
-  await form.locator("[name=credit-cvc]").pressSequentially(TEST_CARD.cvv);
+  await form
+    .locator('.ecpay-cit-item-box input:not([placeholder="MM / YY"])')
+    .filter({ visible: true })
+    .first()
+    .pressSequentially(TEST_CARD.cvv);
   await fillIfVisible(form.locator("#CardholderName"), TEST_CARD.holder);
 };
 
