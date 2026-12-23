@@ -14,9 +14,10 @@ import {
 
 import auth from "../messages/zh-TW/auth.json";
 
-import { API_URL } from "./fixtures";
+import { API_URL, clickUntilVisible } from "./fixtures";
 
-const ORIGIN = "http://localhost:3000";
+export const ORIGIN = "http://localhost:3000";
+export const SETTINGS_PATH = "/zh-TW/auth/settings";
 const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 export interface Account {
@@ -106,6 +107,23 @@ export const submitAuth = (
     }
   });
 
+export const openSettingsDialog = async (
+  page: Page,
+  button: string,
+  title = button,
+) => {
+  await page.goto(SETTINGS_PATH);
+  const dialog = page.getByRole("dialog", { name: title });
+  await clickUntilVisible(
+    page.getByRole("button", { name: button, exact: true }),
+    dialog,
+  );
+
+  return dialog;
+};
+
+export const signOut = (page: Page) => page.context().clearCookies();
+
 const decodeEntities = (html: string) =>
   html
     .replaceAll("&quot;", '"')
@@ -115,7 +133,7 @@ const decodeEntities = (html: string) =>
 
 // biru-api 設 MAIL_PREVIEW=true 時不寄信，把每封信寫成暫存資料夾裡的 HTML
 // https://github.com/forwardemail/preview-email
-const readMail = async (email: string, pattern: RegExp) => {
+export const readMail = async (email: string, pattern: RegExp) => {
   let found = "";
   await expect(async () => {
     const names = await readdir(tmpdir());
