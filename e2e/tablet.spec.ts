@@ -5,7 +5,11 @@ import {
   test,
 } from "@playwright/test";
 
-import { TABLET_IDLE_COUNTDOWN_MS, TABLET_IDLE_MS } from "../constants/tablet";
+import {
+  TABLET_IDLE_COUNTDOWN_MS,
+  TABLET_IDLE_MS,
+  TABLET_MANIFEST_PATH,
+} from "../constants/tablet";
 import order from "../messages/zh-TW/order.json";
 import tablet from "../messages/zh-TW/tablet.json";
 import waitlist from "../messages/zh-TW/waitlist.json";
@@ -81,6 +85,20 @@ const openCheckout = async (page: Page) => {
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
   ).toBeEditable();
 };
+
+test("opens tablet mode from the home screen icon", async ({ page }) => {
+  await page.goto(TABLET_PATH);
+  const manifest = page.locator('link[rel="manifest"]');
+  await expect(manifest).toHaveCount(1);
+  await expect(manifest).toHaveAttribute("href", TABLET_MANIFEST_PATH);
+
+  const response = await page.request.get(TABLET_MANIFEST_PATH);
+  expect(await response.json()).toMatchObject({
+    display: "standalone",
+    name: tablet.title,
+    start_url: TABLET_PATH,
+  });
+});
 
 test("takes a takeout order without a QR code, keeps the pickup number until done and returns to a new code once it is revoked", async ({
   page,

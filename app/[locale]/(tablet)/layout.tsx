@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 
 import TabletShell from "./TabletShell";
 
+import { TABLET_MANIFEST_PATH } from "@/constants/tablet";
+
 import { routing } from "@/i18n/routing";
 
 export const generateMetadata = async ({
@@ -16,6 +18,7 @@ export const generateMetadata = async ({
   const tTablet = await getTranslations({ locale, namespace: "tablet" });
 
   return {
+    manifest: TABLET_MANIFEST_PATH,
     robots: { follow: false, index: false },
     title: tTablet("title"),
   };
