@@ -39,6 +39,7 @@ const fetchQuote = async (key: QuoteKey) => {
     ),
     requested: JSON.stringify(key),
     ownCupCouponQuantity: quote.ownCupCouponQuantity,
+    staffDiscount: quote.staffDiscount,
     subtotal: quote.subtotal,
     total: quote.total,
   };
@@ -88,6 +89,7 @@ const useCartQuote = () => {
     getItemPrice: (item: CartItem) => quote?.prices.get(getItemKey(item)),
     isQuoted,
     ownCupCouponQuantity: isCartEmpty ? 0 : (quote?.ownCupCouponQuantity ?? 0),
+    staffDiscount: isCartEmpty ? null : quote?.staffDiscount,
     subtotal: isCartEmpty ? "0" : quote?.subtotal,
     total: isCartEmpty ? "0" : quote?.total,
   };
