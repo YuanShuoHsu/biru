@@ -39,6 +39,7 @@
       "eitherContactAccepted": "Enter either a phone number or an email",
       "email": {
         "label": "Email",
+        "memberPoints": "Members: enter your account email to earn Cat Treats after payment",
         "placeholder": "Please enter your email"
       },
       "name": {
@@ -99,6 +100,16 @@
       "label": "Use prepaid vouchers",
       "max": "Up to {count, plural, one {# voucher} other {# vouchers}}",
       "ownCupCoupon": "This order has nothing left to discount for {count, plural, one {# own-cup drink} other {# own-cup drinks}}, so you will get the discount as coupons in your account."
+    },
+    "tabletMember": {
+      "camera": "Camera view",
+      "cameraUnavailable": "The camera isn't available. Allow camera access in this tablet's browser, then try again.",
+      "cartChanged": "The items have changed. Scan the member barcode again.",
+      "confirmed": "Member {name}",
+      "description": "Show the member barcode on your phone to use your coupons and Cat Treats. Find it in the account menu after signing in on our website.",
+      "remove": "Remove",
+      "scan": "Scan member barcode",
+      "scanHint": "Hold the member barcode on your phone up to the tablet's front camera."
     },
     "title": "Customer info",
     "tradeDesc": "Meal payment"
