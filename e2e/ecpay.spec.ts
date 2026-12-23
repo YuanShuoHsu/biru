@@ -51,6 +51,7 @@ const checkMacValue = (fields: Record<string, string>) => {
   return createHash("sha256").update(encoded).digest("hex").toUpperCase();
 };
 
+// 還沒做完的訂單越多，最早可取餐時間越晚，選明天才不受其他測試的訂單影響
 const pickupTimeDigits = () => {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
@@ -61,7 +62,7 @@ const pickupTimeDigits = () => {
       timeZone: "Asia/Taipei",
       year: "numeric",
     })
-      .formatToParts(Date.now() + 2 * 60 * 60 * 1000)
+      .formatToParts(Date.now() + 24 * 60 * 60 * 1000)
       .map(({ type, value }) => [type, value]),
   );
 

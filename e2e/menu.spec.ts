@@ -340,7 +340,7 @@ test.describe("as a member", () => {
   test("earns the points shown before ordering", async ({ page }) => {
     await openCounterMenu(page);
     await addLatteWithOatMilk(page, COUNTER_PATH);
-    await page.goto(`${COUNTER_PATH}/cart`);
+    await page.goto(`${COUNTER_PATH}/checkout`);
     const pattern = new RegExp(
       `^${order.cart.expectedPoints.replace("{points}", "(\\d+)")}$`,
     );
