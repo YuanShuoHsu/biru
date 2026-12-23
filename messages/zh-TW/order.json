@@ -18,6 +18,8 @@
     "next": "前往結帳",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
     "signInForPoints": "登入可得 {points} 個貓罐頭",
+    "staffDiscount": "員工 85 折，已折 {amount}",
+    "staffDiscountReplaced": "使用優惠碼時不套用員工 85 折",
     "title": "購物車",
     "view": "查看購物車"
   },

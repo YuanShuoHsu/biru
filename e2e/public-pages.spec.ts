@@ -1,0 +1,237 @@
+import { type Page, expect, test } from "@playwright/test";
+
+import appBar from "../messages/zh-TW/appBar.json";
+import common from "../messages/zh-TW/common.json";
+import company from "../messages/zh-TW/company.json";
+import home from "../messages/zh-TW/home.json";
+import leaderboards from "../messages/zh-TW/leaderboards.json";
+import order from "../messages/zh-TW/order.json";
+
+import { registerMember } from "./accounts";
+import {
+  COUNTER_PATH,
+  STORE,
+  addLatteWithOatMilk,
+  clickUntilVisible,
+  moveOrder,
+  newOwner,
+  orderIdOf,
+  placeCashOrder,
+  scanOrderQr,
+} from "./fixtures";
+import { createStore } from "./stores";
+
+const ALWAYS_OPEN = "Mo-Su 00:00-00:00";
+
+const orderLatteAtCounter = async (page: Page) => {
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+  await addLatteWithOatMilk(page, COUNTER_PATH);
+  await placeCashOrder(page, COUNTER_PATH);
+
+  return orderIdOf(page);
+};
+
+const chooseStore = async (page: Page, label: string, store: string) => {
+  const option = page.getByRole("option", { name: store, exact: true });
+  await clickUntilVisible(page.getByRole("combobox", { name: label }), option);
+  await option.click();
+};
+
+test("shows a store's hours, phone and closures on the home page and takes orders from there", async ({
+  page,
+  playwright,
+}) => {
+  // 門市清單快取一分鐘，新開的門市要等它更新
+  test.slow();
+
+  const { stores } = home;
+  const { location } = company.about;
+  const store = await createStore(playwright, {
+    openingHours: ALWAYS_OPEN,
+    telephone: "+886912345678",
+  });
+  // 店家時區的一週後
+  const closure = new Date(Date.now() + (7 * 24 + 8) * 60 * 60 * 1_000)
+    .toISOString()
+    .slice(0, 10);
+  await store.send("post", `/organizations/${store.slug}/special-hours`, {
+    note: "E2E 員工旅遊",
+    openingHours: null,
+    validFrom: closure,
+    validThrough: closure,
+  });
+
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get("/zh-TW")).text()).includes(store.slug),
+      { intervals: [5_000], timeout: 120_000 },
+    )
+    .toBe(true);
+  // iPhone 的安裝提示會蓋住門市選單下方
+  await page.addInitScript(() =>
+    localStorage.setItem("installPromptDismissed", "true"),
+  );
+  await page.goto("/zh-TW");
+  await chooseStore(page, stores.selectOrganization.label, store.name);
+  const card = page
+    .locator(".MuiCard-root")
+    .filter({ has: page.getByRole("heading", { name: store.name }) });
+  await expect(card.getByText(stores.open, { exact: true })).toBeVisible();
+  await expect(card.getByText(/測試路 1 號/)).toBeVisible();
+  await expect(
+    card.getByText(common.location.openingHours.allDay),
+  ).toBeVisible();
+  await expect(card.getByRole("link", { name: /912 345 678/ })).toBeVisible();
+  await expect(card.getByText(/E2E 員工旅遊/)).toContainText(
+    stores.specialHours.closed,
+  );
+  const menuPath = `/zh-TW/order/pickup/${store.slug}`;
+  await expect(async () => {
+    if (!page.url().endsWith(menuPath))
+      await card
+        .getByRole("link", { name: stores.pickup })
+        .click({ timeout: 1_000 });
+    await expect(page).toHaveURL(menuPath, { timeout: 5_000 });
+  }).toPass();
+
+  // 這頁的清單也有快取，其他測試剛刪掉門市時還會暫時顯示錯誤
+  await expect(async () => {
+    await page.goto("/zh-TW/company/about");
+    expect(await page.content()).toContain(store.slug);
+    await expect(
+      page.getByRole("combobox", { name: location.selectOrganization.label }),
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass({ intervals: [5_000] });
+  await chooseStore(page, location.selectOrganization.label, store.name);
+  await expect(page.getByText(/測試路 1 號/)).toBeVisible();
+
+  await store.remove();
+});
+
+test("opens the terms from the home page and goes back", async ({ page }) => {
+  await page.goto("/zh-TW");
+  await page.locator("footer").getByRole("link", { name: "服務條款" }).click();
+  await expect(page).toHaveURL(/\/zh-TW\/company\/terms/);
+  await expect(
+    page.getByRole("heading", { level: 1 }).filter({ visible: true }),
+  ).toHaveText(/服務條款/);
+
+  await page.getByRole("link", { name: company.legal.back }).click();
+  await page.waitForURL(({ pathname }) => pathname === "/zh-TW");
+});
+
+test("keeps the dark mode after a reload", async ({ page }) => {
+  await page.goto("/zh-TW");
+  await clickUntilVisible(
+    page.getByRole("button", { name: appBar.switchToDarkMode }),
+    page.getByRole("button", { name: appBar.switchToLightMode }),
+  );
+  const background = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const dark = await background();
+
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: appBar.switchToLightMode }),
+  ).toBeVisible();
+  expect(await background()).toBe(dark);
+
+  await clickUntilVisible(
+    page.getByRole("button", { name: appBar.switchToLightMode }),
+    page.getByRole("button", { name: appBar.switchToDarkMode }),
+  );
+  await expect.poll(background).not.toBe(dark);
+});
+
+test("sends the old address of a renamed store to its new address", async ({
+  page,
+  playwright,
+}) => {
+  const store = await createStore(playwright, { openingHours: ALWAYS_OPEN });
+  const slug = `${store.slug}-new`;
+  await store.update({ slug });
+
+  await page.goto(`/zh-TW/order/pickup/${store.slug}?from=qr`);
+  await expect(page).toHaveURL(
+    ({ pathname, searchParams }) =>
+      pathname === `/zh-TW/order/pickup/${slug}` &&
+      searchParams.get("from") === "qr",
+  );
+
+  await store.remove();
+});
+
+test("moves the customer's number across the order board without a reload", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  test.slow();
+
+  const { board } = order;
+  const owner = await newOwner(playwright, baseURL);
+  const orderId = await orderLatteAtCounter(page);
+
+  await page.goto(`/zh-TW/order-board/${STORE.slug}?orderId=${orderId}`);
+  const mineIn = (status: keyof typeof board.status) =>
+    page
+      .locator(".MuiCard-root")
+      .filter({
+        has: page.getByRole("heading", { name: board.status[status] }),
+      })
+      .getByText(board.mine);
+  await expect(mineIn("OrderPaymentDue")).toBeVisible();
+
+  await moveOrder(owner, orderId, "OrderProcessing");
+  await expect(mineIn("OrderProcessing")).toBeVisible({ timeout: 20_000 });
+  await moveOrder(owner, orderId, "OrderPickupAvailable");
+  await expect(mineIn("OrderPickupAvailable")).toBeVisible({ timeout: 20_000 });
+  await moveOrder(owner, orderId, "OrderDelivered");
+  await expect(page.getByText(board.mine)).toBeHidden({ timeout: 20_000 });
+
+  await owner.dispose();
+});
+
+test("ranks a member by spending after the order is picked up", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  // 名次快取一分鐘
+  test.slow();
+
+  await page.goto("/zh-TW/leaderboards");
+  await expect(page.getByText(leaderboards.mine.signIn)).toBeVisible();
+
+  await registerMember(page);
+  const owner = await newOwner(playwright, baseURL);
+  const orderId = await orderLatteAtCounter(page);
+  for (const status of [
+    "OrderProcessing",
+    "OrderPickupAvailable",
+    "OrderDelivered",
+  ])
+    await moveOrder(owner, orderId, status);
+  await owner.dispose();
+
+  const mine = page
+    .locator(".MuiCard-root")
+    .filter({ hasText: leaderboards.mine.label });
+  const spending = mine
+    .getByRole("listitem")
+    .filter({ hasText: leaderboards.board.spending });
+  await expect(async () => {
+    await page.goto(
+      `/zh-TW/leaderboards?${new URLSearchParams({ organizationSlug: STORE.slug, scope: "store" })}`,
+    );
+    await expect(spending).toContainText("135", { timeout: 2_000 });
+  }).toPass({ intervals: [5_000] });
+  await expect(spending).toContainText(/第 \d+ 名/);
+  await expect(
+    mine.getByRole("listitem").filter({ hasText: leaderboards.board.visits }),
+  ).toContainText("1 天");
+  // 沒有同意公開的會員只會顯示匿名
+  await expect(page.getByText(leaderboards.anonymous).first()).toBeVisible();
+});
