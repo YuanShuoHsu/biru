@@ -1,4 +1,5 @@
 export const TABLET_PATH = "/tablet";
+export const TABLET_MANIFEST_PATH = "/tablet.webmanifest";
 export const TABLET_WAITLIST_PATH = `${TABLET_PATH}/waitlist`;
 
 export const TABLET_IDLE_MS = 90_000;
