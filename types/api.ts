@@ -15191,6 +15191,8 @@ export interface components {
       ownCupCouponQuantity: number;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
+      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount */
+      total: string;
     };
     /** @enum {string} */
     OrderFilterField:
@@ -16506,6 +16508,8 @@ export interface components {
     OrderMenuItemResponseDto: {
       id: string;
       menuId: string;
+      /** @description 品牌目錄品項 id，用來對應預購券能換的品項 */
+      catalogItemId: string;
       menuSectionId?: string | null;
       name: string;
       description?: string | null;

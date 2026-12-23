@@ -36,6 +36,7 @@
     "required": "Confirm password is required."
   },
   "contact": {
+    "required": "Provide either an email or a phone number.",
     "requiredForInvoice": "An invoice needs a contact method — provide either an email or a phone number."
   },
   "countryCode": {

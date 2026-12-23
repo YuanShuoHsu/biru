@@ -1,0 +1,55 @@
+{
+  "complete": {
+    "subtitle": "券は通常、お支払い後5分以内に発行されます。その後のお会計で使用枚数を選べます。",
+    "title": "決済が完了しました"
+  },
+  "description": "まとめて購入し、次回以降のご注文でご利用いただけます。全店舗で使え、有効期限はありません。",
+  "empty": "この店舗では現在、前売り券を販売していません",
+  "label": "前売り券",
+  "plan": {
+    "buy": "購入する",
+    "quantity": "{paid}枚",
+    "quantityWithGift": "{paid}枚購入で{gift}枚プレゼント",
+    "redeems": "1枚につき「{name}」1点と交換",
+    "unitPrice": "1枚 {amount}"
+  },
+  "purchase": {
+    "credit": "お支払いはクレジットカードのみです。お支払い後にインボイスを発行します。",
+    "label": "前売り券の購入",
+    "notice": {
+      "escrow": "お支払い代金は ECPay（緑界科技）を通じて永豊商業銀行が1年以上保管します。保管期間が過ぎても、未使用の券は引き続き利用・返金できます。",
+      "refund": "未使用の有料券は、購入価格の全額を手数料なしで返金します。返金後、未使用の特典券は無効になります。",
+      "terms": "詳しくは<terms>利用規約</terms>をご覧ください。",
+      "title": "ご購入の前に",
+      "use": "券は会員アカウントに保存され、お会計時に使用枚数を選べます。券で支払えるのは商品の基本価格です。有料のカスタマイズやトッピングは別途お支払いください。"
+    },
+    "submit": "お支払いへ進む"
+  },
+  "tickets": {
+    "details": "券の明細",
+    "empty": "前売り券はありません",
+    "escrowExpiresOn": "代金の保管は {date} まで。その後も券は使えます",
+    "issuing": "発行中です。通常5分以内に完了します",
+    "label": "マイ前売り券",
+    "purchasedAt": "{date} 購入",
+    "refund": "未使用の有料券は、購入価格の全額を手数料なしで返金します。店舗スタッフにお申し付けいただくか、<orders>注文履歴</orders>にある注文番号を添えて <email>contact@birucoffee.com</email> までご連絡ください。",
+    "status": {
+      "invalid": "無効",
+      "redeemed": "使用済み",
+      "refunded": "返金済み",
+      "refunding": "返金処理中",
+      "reserved": "注文で使用中",
+      "unused": "利用可能"
+    },
+    "ticketNo": "番号 {ticketNo}",
+    "type": {
+      "gift": "特典券",
+      "paid": "有料券",
+      "replacement": "再発行券"
+    },
+    "usable": "残り{count}枚",
+    "use": "注文する"
+  },
+  "title": "{organizationName}の前売り券",
+  "viewPlans": "プランを見る"
+}

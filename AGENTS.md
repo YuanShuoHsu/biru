@@ -123,23 +123,25 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 - `lib/auth-client.ts` 設定 better-auth client 與自訂的使用者欄位
 - auth 狀態在伺服器端透過 `AuthStoreProvider` 的 `initialSession` 初始化
-- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,orders,points,settings}`）的登入檢查
+- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,orders,points,prepaid-tickets,settings}`）的登入檢查
 
 ### 主要工具位置（Key Utility Locations）
 
-| 用途                     | 位置                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| URL／路徑產生            | `utils/href.ts`、`hooks/useHref.ts`                                            |
-| 菜單資料 helper          | `utils/menus.ts`（品項查找、庫存計算）                                         |
-| 金額格式化               | `hooks/useFormatMoney.ts`（唯一的格式化工具，不要另加 util 或直接呼叫 `Intl`） |
-| 購物車金額               | `hooks/useCartQuote.ts`（由後端計價，不要在前台加總）                          |
-| 點餐模式 + 桌號          | `hooks/useOrderModeLabel.ts`（單一合併標籤）                                   |
-| 點餐 QR session          | `utils/orderQrSession.ts`（只在伺服器端，每個 request 快取）                   |
-| Auth 工具                | `utils/auth.ts`                                                                |
-| 錯誤擷取                 | `utils/errors.ts`                                                              |
-| 國家資料                 | `utils/countries.ts`、`constants/countries.ts`                                 |
-| 只在 client 端的 UI 切換 | `utils/useSsr.ts`（只給主題切換用，絕不用它在 hydration 時把內容清空）         |
-| 後端 API 型別            | `types/api.ts`（由 openapi-typescript 自動產生，不要編輯）                     |
+| 用途                     | 位置                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| URL／路徑產生            | `utils/href.ts`、`hooks/useHref.ts`                                                                      |
+| 菜單資料 helper          | `utils/menus.ts`（品項查找、庫存計算）                                                                   |
+| 金額格式化               | `hooks/useFormatMoney.ts`（唯一的格式化工具，不要另加 util 或直接呼叫 `Intl`）                           |
+| 購物車金額               | `hooks/useCartQuote.ts`（由後端計價，不要在前台加總）                                                    |
+| 購物車送出的品項         | `hooks/useCartOrderItems.ts`（帶上要用的預購券張數；計價、驗券與下單都用它）                             |
+| 聯絡資料與發票欄位       | `utils/customerInvoice.ts`、`components/ContactFields`、`components/InvoiceFields`（結帳與買預購券共用） |
+| 點餐模式 + 桌號          | `hooks/useOrderModeLabel.ts`（單一合併標籤）                                                             |
+| 點餐 QR session          | `utils/orderQrSession.ts`（只在伺服器端，每個 request 快取）                                             |
+| Auth 工具                | `utils/auth.ts`                                                                                          |
+| 錯誤擷取                 | `utils/errors.ts`                                                                                        |
+| 國家資料                 | `utils/countries.ts`、`constants/countries.ts`                                                           |
+| 只在 client 端的 UI 切換 | `utils/useSsr.ts`（只給主題切換用，絕不用它在 hydration 時把內容清空）                                   |
+| 後端 API 型別            | `types/api.ts`（由 openapi-typescript 自動產生，不要編輯）                                               |
 
 ### 元件慣例（Component Conventions）
 
@@ -164,7 +166,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 2. **其他所有鏡像檔案** — 若 biru-admin 有同路徑的檔案，判斷內容不同是因為它只是 biru 的舊版（可以直接 `cp`），還是有刻意的後台差異（只移植 hunk）。
 
-3. **同路徑、不同檔案** — `utils/menus.ts`、`utils/orders.ts`、`utils/banners.ts`、`utils/openingHours.ts`、`utils/storePhotos.ts`、`types/banners.ts`、`types/storePhotos.ts` 是後台各自的實作；只手動合併相關的改動，絕不 `cp`。
+3. **同路徑、不同檔案** — `utils/menus.ts`、`utils/orders.ts`、`utils/banners.ts`、`utils/openingHours.ts`、`utils/storePhotos.ts`、`utils/locale.ts`、`types/banners.ts`、`types/locale.ts`、`types/storePhotos.ts` 是後台各自的實作；只手動合併相關的改動，絕不 `cp`。
 
 4. **改名或刪除的檔案** — 在 biru-admin 做同樣的操作（改目錄名、刪檔案）。
 

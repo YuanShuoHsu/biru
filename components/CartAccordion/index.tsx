@@ -22,11 +22,13 @@ import { styled } from "@mui/material/styles";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
+import {
+  type OrderCartItem,
+  useCartOrderItems,
+} from "@/hooks/useCartOrderItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useSession } from "@/hooks/useSession";
-
-import { useCartStore } from "@/providers/cart-store-provider";
 
 import type { ValidateCouponResponse } from "@/types/coupons";
 import type { ExpectedPointsDto, ExpectedPointsResponse } from "@/types/orders";
@@ -74,8 +76,15 @@ const CartAccordion = ({
   showExpectedPoints = false,
   ...props
 }: CartAccordionProps) => {
-  const { formatAmount, isQuoted, subtotal } = useCartQuote();
-  const { cartItemsList } = useCartStore((state) => state);
+  const {
+    formatAmount,
+    isQuoted,
+    subtotal,
+    total: quotedTotal,
+  } = useCartQuote();
+  const total = coupon ? coupon.total : quotedTotal;
+  const isDiscounted = !!coupon || total !== subtotal;
+  const { orderItems } = useCartOrderItems();
 
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
@@ -87,17 +96,17 @@ const CartAccordion = ({
   const tOrder = useTranslations("order");
 
   const { data } = useSWR<ExpectedPointsResponse>(
-    showExpectedPoints && cartItemsList.length
+    showExpectedPoints && orderItems.length
       ? [
           `/api/organizations/${String(organizationSlug)}/orders/expected-points`,
-          cartItemsList,
+          orderItems,
           API_ORDER_MODE[mode],
           coupon?.code,
         ]
       : null,
     ([url, items, mode, discountCode]: [
       string,
-      ExpectedPointsDto["items"],
+      OrderCartItem[],
       ExpectedPointsDto["mode"],
       string | undefined,
     ]) =>
@@ -119,10 +128,10 @@ const CartAccordion = ({
         summary={
           <>
             <LabelTypography component="span" variant="subtitle1">
-              {tCommon(coupon ? "total" : "subtotal")}
+              {tCommon(isDiscounted ? "total" : "subtotal")}
             </LabelTypography>
             <StyledStack direction="row">
-              {coupon && (
+              {isDiscounted && (
                 <OriginalPriceTypography color="textDisabled" variant="caption">
                   {formatAmount(subtotal)}
                 </OriginalPriceTypography>
@@ -132,7 +141,7 @@ const CartAccordion = ({
                 component="span"
                 variant="h6"
               >
-                {formatAmount(coupon ? coupon.total : subtotal)}
+                {formatAmount(total)}
               </AmountTypography>
             </StyledStack>
             <StyledBox />

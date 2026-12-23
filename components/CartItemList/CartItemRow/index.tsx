@@ -10,6 +10,7 @@ import NumberSpinner from "@/components/NumberSpinner";
 import { MAX_QUANTITY } from "@/constants/cart";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
+import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useChoiceNames } from "@/hooks/useChoiceNames";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
@@ -38,6 +39,7 @@ import type { RouteParams } from "@/types/routeParams";
 import {
   findItemById,
   getCartAvailableHours,
+  getItemKey,
   getItemPurchaseLimit,
   getItemStock,
   getLatestItems,
@@ -130,6 +132,10 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const { addOns, menuItemId, quantity } = item;
 
   const { formatAmount, getItemPrice, isQuoted } = useCartQuote();
+  const { orderItems } = useCartOrderItems();
+  const prepaidQuantity = orderItems.find(
+    (orderItem) => getItemKey(orderItem) === getItemKey(item),
+  )?.prepaidQuantity;
 
   const { mode } = useParams<RouteParams<"mode">>();
   const apiMode = API_ORDER_MODE[mode];
@@ -301,7 +307,16 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
               )}
             </ImageBox>
           </StyledListItemAvatar>
-          <StyledListItemText primary={itemName} secondary={choiceNames} />
+          <StyledListItemText
+            primary={itemName}
+            secondary={[
+              choiceNames,
+              prepaidQuantity &&
+                tOrder("prepaidUsed", { count: prepaidQuantity }),
+            ]
+              .filter(Boolean)
+              .join("\n")}
+          />
         </InfoStack>
         <ControlsStack compact={compact} direction={compact ? "row" : "column"}>
           <StyledTypography

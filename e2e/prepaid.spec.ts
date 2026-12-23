@@ -1,0 +1,112 @@
+import { expect, test } from "@playwright/test";
+
+import common from "../messages/zh-TW/common.json";
+import order from "../messages/zh-TW/order.json";
+import prepaid from "../messages/zh-TW/prepaid.json";
+
+import {
+  API_URL,
+  COUNTER_PATH,
+  CUSTOMER_STATE,
+  LATTE_WITH_OAT_MILK_TOTAL,
+  MENU_PATH,
+  STORE,
+  fillCashCheckout,
+  infoRow,
+  pickCarrier,
+  placeOrder,
+  startCounterCheckout,
+} from "./fixtures";
+
+const { checkout, complete } = order;
+const PLANS_PATH = `/zh-TW/prepaid/${STORE.slug}`;
+// biru-api scripts/seed-e2e.ts 建立的方案與會員已經買好的券
+const PLAN_NAME = "Latte prepaid 5 + 1";
+const LATTE_PRICE = 120;
+
+test("asks for a sign-in before buying a plan", async ({ page }) => {
+  await page.goto(MENU_PATH);
+  await page.getByRole("link", { name: prepaid.viewPlans }).click();
+  await page.waitForURL(({ pathname }) => pathname === PLANS_PATH);
+
+  await page
+    .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
+    .click();
+
+  await page.waitForURL(
+    ({ pathname, searchParams }) =>
+      pathname === "/zh-TW/auth/sign-in" &&
+      !!searchParams.get("redirectTo")?.startsWith(`/prepaid/${STORE.slug}/`),
+  );
+});
+
+test.describe("as a member", () => {
+  test.use({ storageState: CUSTOMER_STATE });
+
+  test("orders a plan and goes on to payment", async ({ page }) => {
+    await page.goto(PLANS_PATH);
+    await page
+      .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
+      .click();
+    await expect(
+      page.getByText(prepaid.purchase.notice.refund).filter({ visible: true }),
+    ).toBeVisible();
+    await pickCarrier(page, checkout.invoice.none);
+
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url().startsWith(`${API_URL}/api/organizations/`) &&
+          response.url().endsWith("/orders"),
+      ),
+      page.getByRole("button", { name: prepaid.purchase.submit }).click(),
+    ]);
+
+    expect(response.ok()).toBe(true);
+    await page.waitForURL(
+      ({ pathname }) => pathname === `${MENU_PATH}/complete`,
+    );
+  });
+
+  test("uses a voucher at checkout and pays only for the extra", async ({
+    page,
+  }) => {
+    await startCounterCheckout(page);
+    await fillCashCheckout(page);
+    const vouchers = page
+      .locator(".MuiFormControl-root")
+      .filter({ hasText: /^Latte.*Oat milk/ });
+    const extra = `TWD ${LATTE_WITH_OAT_MILK_TOTAL - LATTE_PRICE}`;
+    await expect(async () => {
+      await vouchers
+        .getByRole("button", { name: common.increase })
+        .click({ timeout: 1_000 });
+      await expect(vouchers.getByRole("textbox")).toHaveValue("1", {
+        timeout: 1_000,
+      });
+    }).toPass();
+    await expect(page.getByText(extra).first()).toBeVisible();
+
+    await placeOrder(page, COUNTER_PATH);
+
+    await expect(infoRow(page, complete.cashDue.amount).last()).toContainText(
+      extra,
+    );
+    await expect(
+      page
+        .getByText(order.prepaidUsed.replace("{count}", "1"), { exact: true })
+        .filter({ visible: true }),
+    ).toBeVisible();
+  });
+
+  test("lists the vouchers bought earlier", async ({ page }) => {
+    await page.goto("/zh-TW/auth/prepaid-tickets");
+
+    await expect(
+      page.getByRole("button", {
+        name: new RegExp(PLAN_NAME.replace("+", "\\+")),
+      }),
+    ).toBeVisible();
+  });
+});

@@ -48,6 +48,7 @@ export const proxy = async (request: NextRequest) => {
     `/${locale}/auth/delete-account`,
     `/${locale}/auth/orders`,
     `/${locale}/auth/points`,
+    `/${locale}/auth/prepaid-tickets`,
     `/${locale}/auth/settings`,
   ].some((prefix) => pathname.startsWith(prefix));
 

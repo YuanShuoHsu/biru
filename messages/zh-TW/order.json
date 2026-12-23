@@ -93,6 +93,12 @@
       "label": "取餐時間"
     },
     "placeOrder": "下單",
+    "prepaidTickets": {
+      "description": "券抵品項原本的價格，加價的客製和配料要另外付。",
+      "label": "使用預購券",
+      "max": "最多用 {count} 張",
+      "ownCupCoupon": "有 {count} 杯的自備杯優惠這張單折不到，會改成優惠券存進您的帳號。"
+    },
     "title": "顧客資訊",
     "tradeDesc": "餐點付款"
   },
@@ -412,6 +418,7 @@
   },
   "ownCupNotice": "請把自備杯交給櫃檯，收到杯子才會製作這杯飲品",
   "pickupPaymentNotice": "線上自取僅支援線上付款，不收現金",
+  "prepaidUsed": "已用 {count} 張預購券",
   "prepEstimate": {
     "label": "目前出餐約需 {minutes} 分鐘"
   },

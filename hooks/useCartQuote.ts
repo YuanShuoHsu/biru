@@ -6,6 +6,10 @@ import useSWR from "swr";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
+import {
+  type OrderCartItem,
+  useCartOrderItems,
+} from "@/hooks/useCartOrderItems";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useCartStore } from "@/providers/cart-store-provider";
@@ -21,7 +25,7 @@ import { getItemKey } from "@/utils/menus";
 
 const QUOTE_DEBOUNCE_MS = 300;
 
-type QuoteKey = [string, CartItem[], OrderQuoteDto["mode"]];
+type QuoteKey = [string, OrderCartItem[], OrderQuoteDto["mode"]];
 
 const fetchQuote = async (key: QuoteKey) => {
   const [url, items, mode] = key;
@@ -34,12 +38,15 @@ const fetchQuote = async (key: QuoteKey) => {
       items.map((item, index) => [getItemKey(item), quote.items[index]]),
     ),
     requested: JSON.stringify(key),
+    ownCupCouponQuantity: quote.ownCupCouponQuantity,
     subtotal: quote.subtotal,
+    total: quote.total,
   };
 };
 
 const useCartQuote = () => {
-  const { cartItemsList, isCartEmpty } = useCartStore((state) => state);
+  const { isCartEmpty } = useCartStore((state) => state);
+  const { orderItems } = useCartOrderItems();
   const { menu } = useMenuStore((state) => state);
 
   const { mode, organizationSlug } =
@@ -47,18 +54,18 @@ const useCartQuote = () => {
 
   const formatMoney = useFormatMoney();
 
-  const [debouncedItems, setDebouncedItems] = useState(cartItemsList);
+  const [debouncedItems, setDebouncedItems] = useState(orderItems);
 
   useEffect(() => {
     const timer = setTimeout(
-      () => setDebouncedItems(cartItemsList),
+      () => setDebouncedItems(orderItems),
       QUOTE_DEBOUNCE_MS,
     );
 
     return () => clearTimeout(timer);
-  }, [cartItemsList]);
+  }, [orderItems]);
 
-  const keyOf = (items: CartItem[]): QuoteKey => [
+  const keyOf = (items: OrderCartItem[]): QuoteKey => [
     `/api/organizations/${organizationSlug}/orders/quote`,
     items,
     API_ORDER_MODE[mode],
@@ -71,7 +78,7 @@ const useCartQuote = () => {
   );
 
   const isQuoted =
-    isCartEmpty || data?.requested === JSON.stringify(keyOf(cartItemsList));
+    isCartEmpty || data?.requested === JSON.stringify(keyOf(orderItems));
   // 等新金額時先留著上一次的，算失敗就拿掉，不讓客人看到對不上的金額
   const quote = isQuoted || !error ? data : undefined;
 
@@ -80,7 +87,9 @@ const useCartQuote = () => {
       amount ? formatMoney(Number(amount), menu?.currency) : "–",
     getItemPrice: (item: CartItem) => quote?.prices.get(getItemKey(item)),
     isQuoted,
+    ownCupCouponQuantity: isCartEmpty ? 0 : (quote?.ownCupCouponQuantity ?? 0),
     subtotal: isCartEmpty ? "0" : quote?.subtotal,
+    total: isCartEmpty ? "0" : quote?.total,
   };
 };
 

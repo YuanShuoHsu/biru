@@ -294,6 +294,7 @@ const OrderModeOrganizationSlugComplete = ({
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
+  const tPrepaid = useTranslations("prepaid");
   const tTablet = useTranslations("tablet");
 
   const isCashDue =
@@ -309,7 +310,8 @@ const OrderModeOrganizationSlugComplete = ({
   const totalAmount = Number(order?.total || 0);
 
   const invoice = order?.invoice;
-  const showPickupInfo = mode === ORDER_MODE.Pickup;
+  const isPrepaidPurchase = !!order?.prepaidPlanId;
+  const showPickupInfo = mode === ORDER_MODE.Pickup && !isPrepaidPurchase;
 
   const handleRetryPayment = async () => {
     if (!order) return;
@@ -403,7 +405,10 @@ const OrderModeOrganizationSlugComplete = ({
     getServerNotificationPermission,
   );
   const pushOrderId =
-    !tablet && order && UNREADY_ORDER_STATUSES.includes(order.orderStatus)
+    !tablet &&
+    order &&
+    !isPrepaidPurchase &&
+    UNREADY_ORDER_STATUSES.includes(order.orderStatus)
       ? order.id
       : null;
 
@@ -454,10 +459,14 @@ const OrderModeOrganizationSlugComplete = ({
         />
         <Stack>
           <BoldTypography align="center" gutterBottom variant="h5">
-            {tOrder(`complete.${statusText}.title`)}
+            {isPrepaidPurchase && isSuccess
+              ? tPrepaid("complete.title")
+              : tOrder(`complete.${statusText}.title`)}
           </BoldTypography>
           <Typography align="center" color="textSecondary" variant="body2">
-            {tOrder(`complete.${statusText}.subtitle`)}
+            {isPrepaidPurchase && isSuccess
+              ? tPrepaid("complete.subtitle")
+              : tOrder(`complete.${statusText}.subtitle`)}
           </Typography>
         </Stack>
         {status === "pending" &&
@@ -481,6 +490,11 @@ const OrderModeOrganizationSlugComplete = ({
               {tOrder("complete.pending.retry")}
             </Button>
           ))}
+        {isPrepaidPurchase && isSuccess && (
+          <Button href="/auth/prepaid-tickets" variant="contained">
+            {tPrepaid("tickets.label")}
+          </Button>
+        )}
         {!!order?.returnedPayments.length && (
           <ReturnedPayments
             currency={currency}
@@ -521,62 +535,64 @@ const OrderModeOrganizationSlugComplete = ({
       {statusCard}
       {order && isPlaced && (
         <>
-          <Card variant="outlined">
-            <StyledCardContent>
-              <Stack>
-                <Typography
-                  align="center"
-                  color="textSecondary"
-                  variant="caption"
-                >
-                  {tOrder("complete.pickupNumber")}
-                </Typography>
-                <BoldTypography align="center" color="primary" variant="h2">
-                  {order.orderNumber}
-                </BoldTypography>
-              </Stack>
-              {isCashDue && (
+          {!isPrepaidPurchase && (
+            <Card variant="outlined">
+              <StyledCardContent>
                 <Stack>
                   <Typography
                     align="center"
                     color="textSecondary"
                     variant="caption"
                   >
-                    {tOrder("complete.cashDue.amount")}
+                    {tOrder("complete.pickupNumber")}
                   </Typography>
-                  <BoldTypography align="center" variant="h4">
-                    {formatMoney(totalAmount, currency)}
+                  <BoldTypography align="center" color="primary" variant="h2">
+                    {order.orderNumber}
                   </BoldTypography>
                 </Stack>
-              )}
-              {order.customerProvidedCup &&
-                UNREADY_ORDER_STATUSES.includes(order.orderStatus) && (
-                  <Alert severity="info">{tOrder("ownCupNotice")}</Alert>
+                {isCashDue && (
+                  <Stack>
+                    <Typography
+                      align="center"
+                      color="textSecondary"
+                      variant="caption"
+                    >
+                      {tOrder("complete.cashDue.amount")}
+                    </Typography>
+                    <BoldTypography align="center" variant="h4">
+                      {formatMoney(totalAmount, currency)}
+                    </BoldTypography>
+                  </Stack>
                 )}
-              <Button
-                onClick={() =>
-                  router.push(
-                    `/order-board/${organizationSlug}?${new URLSearchParams({
-                      orderId: order.id,
-                    })}`,
-                  )
-                }
-                startIcon={<Storefront />}
-                variant="outlined"
-              >
-                {tOrder("board.link")}
-              </Button>
-              {pushOrderId && notificationPermission === "default" && (
+                {order.customerProvidedCup &&
+                  UNREADY_ORDER_STATUSES.includes(order.orderStatus) && (
+                    <Alert severity="info">{tOrder("ownCupNotice")}</Alert>
+                  )}
                 <Button
-                  onClick={enableAlerts}
-                  startIcon={<NotificationsActive />}
+                  onClick={() =>
+                    router.push(
+                      `/order-board/${organizationSlug}?${new URLSearchParams({
+                        orderId: order.id,
+                      })}`,
+                    )
+                  }
+                  startIcon={<Storefront />}
                   variant="outlined"
                 >
-                  {tOrder("ready.enable")}
+                  {tOrder("board.link")}
                 </Button>
-              )}
-            </StyledCardContent>
-          </Card>
+                {pushOrderId && notificationPermission === "default" && (
+                  <Button
+                    onClick={enableAlerts}
+                    startIcon={<NotificationsActive />}
+                    variant="outlined"
+                  >
+                    {tOrder("ready.enable")}
+                  </Button>
+                )}
+              </StyledCardContent>
+            </Card>
+          )}
           {showPickupInfo && (
             <Card variant="outlined">
               <StyledCardContent>
@@ -603,10 +619,17 @@ const OrderModeOrganizationSlugComplete = ({
               </BoldTypography>
               {order.items.map((item) => (
                 <SummaryRowStack direction="row" key={item.id}>
-                  <Typography variant="body2">
-                    {getOrderItemName(item)} {tCommon("multiply")}{" "}
-                    {item.orderQuantity}
-                  </Typography>
+                  <Stack>
+                    <Typography variant="body2">
+                      {getOrderItemName(item)} {tCommon("multiply")}{" "}
+                      {item.orderQuantity}
+                    </Typography>
+                    {item.prepaidUnitPrice && (
+                      <Typography color="textSecondary" variant="caption">
+                        {tOrder("prepaidUsed", { count: item.orderQuantity })}
+                      </Typography>
+                    )}
+                  </Stack>
                   <AmountTypography variant="body2">
                     {formatMoney(
                       Number(item.unitPrice) * item.orderQuantity,
@@ -665,7 +688,7 @@ const OrderModeOrganizationSlugComplete = ({
               )}
             </StyledCardContent>
           </Card>
-          {order.orderStatus === "OrderDelivered" && (
+          {order.orderStatus === "OrderDelivered" && !isPrepaidPurchase && (
             <Review
               accessToken={accessToken}
               googleReviewUrl={organization.googleReviewUrl}
@@ -707,10 +730,12 @@ const OrderModeOrganizationSlugComplete = ({
                 label={tOrder("complete.transaction.orderNo")}
                 value={orderNo}
               />
-              <InfoRow
-                label={tOrder("complete.transaction.mode")}
-                value={getOrderModeLabel(order.mode, order.tableNumber)}
-              />
+              {!isPrepaidPurchase && (
+                <InfoRow
+                  label={tOrder("complete.transaction.mode")}
+                  value={getOrderModeLabel(order.mode, order.tableNumber)}
+                />
+              )}
               {order.pickupTime && (
                 <InfoRow
                   label={tOrder("complete.transaction.pickupTime")}
@@ -739,10 +764,12 @@ const OrderModeOrganizationSlugComplete = ({
                   value={order.tradeNo}
                 />
               )}
-              <InfoRow
-                label={tOrder("complete.transaction.paymentMethod")}
-                value={`${tOrder(`checkout.payment.${order.paymentMethod}`)}${order.paymentMethodId ? ` •••• ${order.paymentMethodId}` : ""}`}
-              />
+              {totalAmount > 0 && (
+                <InfoRow
+                  label={tOrder("complete.transaction.paymentMethod")}
+                  value={`${tOrder(`checkout.payment.${order.paymentMethod}`)}${order.paymentMethodId ? ` •••• ${order.paymentMethodId}` : ""}`}
+                />
+              )}
               {order.paymentDate && (
                 <InfoRow
                   label={tOrder("complete.transaction.paymentDate")}

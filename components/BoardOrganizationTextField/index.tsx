@@ -15,7 +15,7 @@ export const StyledTextField = styled(TextField)(({ theme }) => ({
 }));
 
 interface BoardOrganizationTextFieldProps {
-  board: "order-board" | "waitlist-board";
+  board: "order-board" | "prepaid" | "waitlist-board";
   organizations: OrganizationResponse[];
   organizationSlug: string;
 }

@@ -36,6 +36,7 @@
     "required": "비밀번호 확인은 필수입니다."
   },
   "contact": {
+    "required": "이메일 또는 전화번호 중 하나를 입력해 주세요.",
     "requiredForInvoice": "영수증 발행에는 연락처가 필요합니다. 이메일 또는 전화번호 중 하나를 입력해 주세요."
   },
   "countryCode": {

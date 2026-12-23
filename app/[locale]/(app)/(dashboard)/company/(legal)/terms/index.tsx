@@ -68,7 +68,7 @@ interface TermsContent {
 const termsByLocale: Record<Locale, TermsContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 會員服務條款",
-    lastUpdated: "最近更新：2026/12/22",
+    lastUpdated: "最近更新：2026/12/23",
     intro:
       "本條款（「本條款」）適用於您使用 Biru Coffee 的網站、行動裝置介面與相關服務（合稱「本服務」）。當您建立帳號、登入、下單或以其他方式使用本服務，即表示您已閱讀、理解並同意受本條款拘束。",
     tocTitle: "本頁目錄",
@@ -123,8 +123,25 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "prepaid-vouchers",
+        heading: "6. 寄杯與餐券",
+        paragraphs: [
+          "寄杯與餐券（合稱「預購券」）由碧露咖啡有限公司發行，以每張的售價為面額，每張可兌換一份方案指定的品項。購買日期與每張付費券的序號，可在會員帳號的「我的預購券」查詢。",
+        ],
+        bullets: [
+          "使用方式：登入會員，在結帳頁選擇要使用的張數，可在所有供應該品項的 Biru Coffee 門市使用。每張券抵一份品項原本的價格，加價的客製與配料另外付費；預購券不能改換其他品項。",
+          "使用期限：預購券沒有使用期限。",
+          "贈送券：隨方案贈送的券，使用方式與付費券相同，但不能退款，兌換飲料時也不適用自備杯優惠。",
+          "自備杯：以付費券兌換飲料並自備環保杯時，自備杯優惠先折抵同一筆訂單；訂單沒有金額可折時，改發等值的優惠券到您的會員帳號。",
+          "履約保證：您支付的價金，由綠界科技股份有限公司的票券服務交付永豐商業銀行價金保管，專款專用，保管期間自售出日起至少一年，到期日可在「我的預購券」查詢。保管期間屆滿後，我們對沒用的預購券仍負兌換與退款的責任。",
+          "退款：您可以隨時申請退款，不需要理由。我們會退還該次購買中所有沒用的付費券，依售價全額計算，不收手續費，退回原付款的信用卡；無法退回原信用卡時，以其他合理方式退還。退款後，該次購買中沒用的贈送券一併失效。",
+          "申請方式：向門市人員提出，或寄信到 contact@birucoffee.com 並附上訂單編號。使用上有任何問題，也可以透過相同方式聯繫我們。",
+          "刪除帳號：預購券存放在您的會員帳號，刪除帳號前請先用完或申請退款。",
+        ],
+      },
+      {
         id: "cat-treats",
-        heading: "6. 貓罐頭",
+        heading: "7. 貓罐頭",
         paragraphs: [
           "貓罐頭是 Biru Coffee 的會員點數。登入會員下單並完成付款後，可取得結帳頁面顯示數量的貓罐頭；未登入時下的訂單不累積貓罐頭。",
           "貓罐頭可用於兌換優惠券，兌換時先扣除最早到期的貓罐頭；兌換後扣除的貓罐頭無法退還。貓罐頭不得兌換現金，也不得轉讓給他人。",
@@ -134,7 +151,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "7. 會員等級",
+        heading: "8. 會員等級",
         paragraphs: [
           "會員等級依您最近 12 個月下單取得的貓罐頭（扣除因取消或退款收回的部分）評定；門市手動調整的貓罐頭不計入，兌換優惠券用掉的貓罐頭也不影響等級。各等級的門檻如下：",
         ],
@@ -151,7 +168,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "8. 訂單回饋",
+        heading: "9. 訂單回饋",
         paragraphs: [
           "訂單完成後，下單的人可以對該筆訂單留下評分（1 至 5 分）、留言（最多 1,000 字）與對各品項的喜好，並可在首次送出後 7 天內修改。",
           "訂單回饋只提供給該訂單的門市與我們閱讀，不會公開顯示。門市可以回覆您的回饋，並可修改或刪除回覆；門市回覆時，我們會寄 email 到訂單上的信箱通知您。",
@@ -161,7 +178,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "9. 合理使用與禁止行為",
+        heading: "10. 合理使用與禁止行為",
         paragraphs: ["您同意不進行以下行為："],
         bullets: [
           "以任何方式干擾、破壞或過度負載本服務（例如：爬蟲、暴力嘗試登入、散佈惡意程式）。",
@@ -172,7 +189,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "10. 智慧財產權",
+        heading: "11. 智慧財產權",
         paragraphs: [
           "本服務與其內容之智慧財產權（包括但不限於著作權、商標、營業秘密）屬我們或授權人所有。",
           "我們授予您一個可撤回、不可轉讓、非專屬且僅供個人使用之有限授權，以使用本服務。除本條款明示允許外，您不得重製、改作、散布、公開傳輸或以其他方式利用本服務內容。",
@@ -180,14 +197,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "11. 第三方服務與連結",
+        heading: "12. 第三方服務與連結",
         paragraphs: [
           "本服務可能包含第三方服務（如金流、分析、地圖）或外部連結。第三方服務之內容與作法由其自行負責，並受其條款與政策約束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "12. 免責聲明與責任限制",
+        heading: "13. 免責聲明與責任限制",
         paragraphs: [
           "本服務依「現況」提供。我們不保證本服務不間斷、完全無誤或符合您特定需求。",
           "在法律允許的最大範圍內，對於任何間接、附帶、特殊、衍生或懲罰性損害（包括但不限於營業損失、資料遺失）我們不負責；對於直接損害之賠償責任，以相關交易中您已實際支付之金額為上限（除非法律另有強制規定）。",
@@ -195,7 +212,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "13. 變更、終止與其他",
+        heading: "14. 變更、終止與其他",
         paragraphs: [
           "我們可能基於營運、法規或安全需要更新本條款並於本頁公告。若您於條款更新後持續使用本服務，即視為同意更新內容。",
           "若本條款任何部分被認定無效，不影響其餘部分之效力。",
@@ -208,7 +225,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
-    lastUpdated: "最近更新：2026/12/22",
+    lastUpdated: "最近更新：2026/12/23",
     intro:
       "本条款（“本条款”）适用于您使用 Biru Coffee 的网站、移动端界面与相关服务（合称“本服务”）。当您注册账号、登录、下单或以其他方式使用本服务，即表示您已阅读、理解并同意受本条款约束。",
     tocTitle: "本页目录",
@@ -263,8 +280,25 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "prepaid-vouchers",
+        heading: "6. 寄杯与餐券",
+        paragraphs: [
+          "寄杯与餐券（合称“预购券”）由碧露咖啡有限公司发行，以每张的售价为面额，每张可兑换一份方案指定的商品。购买日期与每张付费券的序号，可在会员账号的“我的预购券”查询。",
+        ],
+        bullets: [
+          "使用方式：登录会员，在结账页选择要使用的张数，可在所有供应该商品的 Biru Coffee 门店使用。每张券抵一份商品原本的价格，加价的定制与配料另外付费；预购券不能改换其他商品。",
+          "使用期限：预购券没有使用期限。",
+          "赠送券：随方案赠送的券，使用方式与付费券相同，但不能退款，兑换饮料时也不适用自带杯优惠。",
+          "自带杯：以付费券兑换饮料并自带环保杯时，自带杯优惠先折抵同一笔订单；订单没有金额可折时，改发等值的优惠券到您的会员账号。",
+          "履约保证：您支付的价款，由绿界科技股份有限公司的票券服务交付永丰商业银行保管，专款专用，保管期间自售出日起至少一年，到期日可在“我的预购券”查询。保管期间届满后，我们对没用的预购券仍负兑换与退款的责任。",
+          "退款：您可以随时申请退款，不需要理由。我们会退还该次购买中所有没用的付费券，按售价全额计算，不收手续费，退回原付款的信用卡；无法退回原信用卡时，以其他合理方式退还。退款后，该次购买中没用的赠送券一并失效。",
+          "申请方式：向门店人员提出，或发邮件到 contact@birucoffee.com 并附上订单编号。使用上有任何问题，也可以通过相同方式联系我们。",
+          "删除账号：预购券存放在您的会员账号，删除账号前请先用完或申请退款。",
+        ],
+      },
+      {
         id: "cat-treats",
-        heading: "6. 猫罐头",
+        heading: "7. 猫罐头",
         paragraphs: [
           "猫罐头是 Biru Coffee 的会员积分。登录会员下单并完成支付后，可获得结算页显示数量的猫罐头；未登录时下的订单不累积猫罐头。",
           "猫罐头可用于兑换优惠券，兑换时先扣除最早到期的猫罐头；兑换后扣除的猫罐头无法退还。猫罐头不可兑换现金，也不可转让给他人。",
@@ -274,7 +308,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "7. 会员等级",
+        heading: "8. 会员等级",
         paragraphs: [
           "会员等级根据您最近 12 个月下单获得的猫罐头（扣除因取消或退款收回的部分）评定；门店手动调整的猫罐头不计入，兑换优惠券用掉的猫罐头也不影响等级。各等级的门槛如下：",
         ],
@@ -291,7 +325,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "8. 订单反馈",
+        heading: "9. 订单反馈",
         paragraphs: [
           "订单完成后，下单的人可以对该笔订单留下评分（1 至 5 分）、留言（最多 1,000 字）与对各品项的喜好，并可在首次提交后 7 天内修改。",
           "订单反馈仅提供给该订单的门店与我们阅读，不会公开显示。门店可以回复您的反馈，并可修改或删除回复；门店回复时，我们会发送邮件到订单上的邮箱通知您。",
@@ -301,7 +335,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "9. 合理使用与禁止行为",
+        heading: "10. 合理使用与禁止行为",
         paragraphs: ["您同意不进行以下行为："],
         bullets: [
           "以任何方式干扰、破坏或过度负载本服务（例如爬虫、暴力尝试登录、传播恶意程序）。",
@@ -312,7 +346,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "10. 知识产权",
+        heading: "11. 知识产权",
         paragraphs: [
           "本服务及其内容的知识产权（包括但不限于著作权、商标、商业秘密）归我们或授权方所有。",
           "我们授予您可撤回、不可转让、非独占且仅供个人使用的有限许可。除本条款明示允许外，您不得复制、改编、传播、公开传输或以其他方式利用本服务内容。",
@@ -320,14 +354,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "11. 第三方服务与链接",
+        heading: "12. 第三方服务与链接",
         paragraphs: [
           "本服务可能包含第三方服务（如支付、分析、地图）或外部链接。第三方的内容与做法由其自行负责，并受其条款与政策约束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "12. 免责声明与责任限制",
+        heading: "13. 免责声明与责任限制",
         paragraphs: [
           "本服务按“现状”提供。我们不保证服务不间断、完全无误或满足您的特定需求。",
           "在法律允许的最大范围内，我们不对任何间接、附带、特殊、衍生或惩罚性损失负责（包括但不限于营业损失、数据丢失）；对直接损失的赔偿责任以相关交易中您实际支付的金额为上限（法律另有强制规定的除外）。",
@@ -335,7 +369,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "13. 变更、终止与其他",
+        heading: "14. 变更、终止与其他",
         paragraphs: [
           "我们可能因运营、法规或安全需要更新本条款并在本页公告。若您在更新后继续使用本服务，即视为同意更新内容。",
           "如本条款任何部分被认定无效，不影响其余部分效力。",
@@ -348,7 +382,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
-    lastUpdated: "Last updated: 2026/12/22",
+    lastUpdated: "Last updated: 2026/12/23",
     intro:
       "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
     tocTitle: "On this page",
@@ -403,8 +437,25 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "prepaid-vouchers",
+        heading: "6. Prepaid vouchers",
+        paragraphs: [
+          "Prepaid vouchers are issued by 碧露咖啡有限公司 (Biru Coffee). The face value of each voucher is the price you paid for it, and each voucher is good for one serving of the item named in the plan. You can see the purchase date and the number of each paid voucher under “My prepaid vouchers” in your Account.",
+        ],
+        bullets: [
+          "How to use: sign in and choose how many vouchers to use at checkout. They are valid at every Biru Coffee store that serves the item. Each voucher covers the regular price of one serving; options that cost extra are paid separately. Vouchers cannot be exchanged for a different item.",
+          "Expiry: prepaid vouchers do not expire.",
+          "Free vouchers: vouchers included free with a plan work the same way as paid vouchers, but they cannot be refunded and do not qualify for the own-cup discount.",
+          "Own cup: when you use a paid voucher for a drink and bring your own cup, the own-cup discount is first taken off the same order. If there is nothing left to discount, we add a coupon of the same value to your Account.",
+          "Performance guarantee: the money you pay is placed in custody at Bank SinoPac through the voucher service of ECPay (綠界科技股份有限公司) and used only for these vouchers, for at least one year from the date of sale. The end date is shown under “My prepaid vouchers”. After that date we remain responsible for honoring or refunding unused vouchers.",
+          "Refunds: you can ask for a refund at any time without giving a reason. We refund all unused paid vouchers from that purchase in full at the price you paid, with no fee, to the credit card you used, or by another reasonable method if that is not possible. Unused free vouchers from that purchase become invalid after the refund.",
+          "How to ask: talk to our store staff, or email contact@birucoffee.com with your order number. You can reach us the same way with any question about your vouchers.",
+          "Deleting your Account: vouchers are kept in your Account, so please use them or ask for a refund before you delete it.",
+        ],
+      },
+      {
         id: "cat-treats",
-        heading: "6. Cat Treats",
+        heading: "7. Cat Treats",
         paragraphs: [
           "Cat Treats are Biru Coffee’s member points. When you place an order while signed in as a member and complete payment, you earn the number of Cat Treats shown at checkout. Orders placed without signing in do not earn Cat Treats.",
           "You can redeem Cat Treats for coupons; the Cat Treats that expire soonest are used first, and Cat Treats spent on a redemption cannot be returned. Cat Treats cannot be exchanged for cash or transferred to anyone else.",
@@ -414,7 +465,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "7. Member tiers",
+        heading: "8. Member tiers",
         paragraphs: [
           "Your member tier is based on the Cat Treats you earned from orders in the last 12 months (minus any taken back after a cancellation or refund). Manual adjustments by a store do not count, and Cat Treats spent on coupons do not affect your tier. The thresholds are:",
         ],
@@ -431,7 +482,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "8. Order feedback",
+        heading: "9. Order feedback",
         paragraphs: [
           "After an order is completed, the person who placed it can leave a rating (1 to 5), a comment (up to 1,000 characters), and whether they liked each item, and can edit it within 7 days of first submitting it.",
           "Order feedback is only available to the store that handled the order and to us; it is not shown publicly. The store can reply to your feedback and edit or delete its reply. When the store replies, we email you at the address on the order.",
@@ -441,7 +492,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "9. Acceptable use",
+        heading: "10. Acceptable use",
         paragraphs: ["You agree not to:"],
         bullets: [
           "Interfere with or disrupt the Service (e.g., scraping, brute-force login attempts, or malware).",
@@ -452,7 +503,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "10. Intellectual property",
+        heading: "11. Intellectual property",
         paragraphs: [
           "The Service and Content are owned by us or our licensors and are protected by intellectual property laws.",
           "We grant you a limited, revocable, non-exclusive, non-transferable license to use the Service for personal use only. Except as expressly permitted, you may not copy, modify, distribute, or otherwise exploit the Content.",
@@ -460,14 +511,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "11. Third-party services",
+        heading: "12. Third-party services",
         paragraphs: [
           "The Service may rely on third-party services (such as payments, analytics, or maps) or include external links. Those third parties are responsible for their own services and policies.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "12. Disclaimers and limitation of liability",
+        heading: "13. Disclaimers and limitation of liability",
         paragraphs: [
           "The Service is provided “as is”. We do not guarantee uninterrupted or error-free operation or fitness for a particular purpose.",
           "To the maximum extent permitted by law, we are not liable for indirect, incidental, special, consequential, or punitive damages (including loss of profits or data). Our liability for direct damages is limited to the amount you actually paid for the relevant transaction, unless mandatory law provides otherwise.",
@@ -475,7 +526,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "13. Changes, termination, and misc.",
+        heading: "14. Changes, termination, and misc.",
         paragraphs: [
           "We may update these Terms for operational, legal, or security reasons and post updates on this page. Continued use after updates means you accept the updated Terms.",
           "If any part of these Terms is held invalid, the remainder remains in effect.",
@@ -488,7 +539,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
-    lastUpdated: "最終更新日：2026/12/22",
+    lastUpdated: "最終更新日：2026/12/23",
     intro:
       "本利用規約（「本規約」）は、Biru Coffee のウェブサイト、モバイル画面および関連サービス（総称して「本サービス」）の利用に適用されます。アカウント作成、ログイン、注文、その他本サービスを利用することで、本規約に同意したものとみなされます。",
     tocTitle: "目次",
@@ -543,8 +594,25 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "prepaid-vouchers",
+        heading: "6. 前売り券",
+        paragraphs: [
+          "前売り券は碧露咖啡有限公司（Biru Coffee）が発行します。1枚あたりの販売価格を額面とし、1枚につきプランで指定された商品1点と交換できます。購入日と有料券の番号は、会員アカウントの「マイ前売り券」で確認できます。",
+        ],
+        bullets: [
+          "使い方：ログインのうえ、お会計画面で使用枚数を選んでください。対象商品を提供しているすべての Biru Coffee 店舗で利用できます。1枚で商品1点の基本価格を支払えます。有料のカスタマイズやトッピングは別途お支払いください。ほかの商品への変更はできません。",
+          "有効期限：前売り券に有効期限はありません。",
+          "特典券：プランに付く特典券の使い方は有料券と同じですが、返金の対象外で、ドリンクと交換する際のマイカップ割引も適用されません。",
+          "マイカップ：有料券でドリンクと交換し、マイカップを持参された場合、マイカップ割引はまず同じ注文から差し引きます。値引きできる金額がない場合は、同額のクーポンを会員アカウントに追加します。",
+          "履行保証：お支払い代金は、緑界科技股份有限公司（ECPay）のチケットサービスを通じて永豊商業銀行が保管し、前売り券の目的にのみ使用されます。保管期間は販売日から1年以上で、期限は「マイ前売り券」で確認できます。保管期間の終了後も、未使用の前売り券について当社は交換と返金の責任を負います。",
+          "返金：理由を問わず、いつでも返金を申請できます。該当の購入に含まれる未使用の有料券すべてを、購入価格の全額で、手数料なしでお支払いのクレジットカードに返金します。カードへの返金ができない場合は、ほかの合理的な方法で返金します。返金後、同じ購入の未使用の特典券は無効になります。",
+          "申請方法：店舗スタッフにお申し付けいただくか、注文番号を添えて contact@birucoffee.com までご連絡ください。ご利用に関するお問い合わせも同じ方法で承ります。",
+          "アカウントの削除：前売り券は会員アカウントに保存されています。アカウントを削除する前に、使い切るか返金を申請してください。",
+        ],
+      },
+      {
         id: "cat-treats",
-        heading: "6. ねこ缶",
+        heading: "7. ねこ缶",
         paragraphs: [
           "ねこ缶は Biru Coffee の会員ポイントです。会員としてログインして注文し、お支払いが完了すると、決済画面に表示された数のねこ缶を獲得できます。ログインせずに行った注文ではねこ缶は貯まりません。",
           "ねこ缶はクーポンと交換でき、交換時は有効期限の早いものから使われます。交換に使ったねこ缶は返還できません。ねこ缶は現金と交換できず、他の方に譲渡することもできません。",
@@ -554,7 +622,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "7. 会員ランク",
+        heading: "8. 会員ランク",
         paragraphs: [
           "会員ランクは、直近 12 か月に注文で獲得したねこ缶（キャンセルまたは返金で回収された分を除く）で決まります。店舗による手動調整分は含まれず、クーポンとの交換に使ったねこ缶もランクに影響しません。各ランクの基準は次のとおりです。",
         ],
@@ -571,7 +639,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "8. 注文へのコメント",
+        heading: "9. 注文へのコメント",
         paragraphs: [
           "注文が完了すると、注文した方はその注文に評価（1〜5）、コメント（1,000 文字まで）、各商品の好みを残すことができ、最初の送信から 7 日以内であれば修正できます。",
           "注文へのコメントは、その注文を受けた店舗と当社だけが閲覧でき、公開されません。店舗はコメントに返信し、返信を修正・削除できます。店舗が返信すると、注文に登録されたメールアドレスにお知らせを送ります。",
@@ -581,7 +649,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "9. 禁止事項",
+        heading: "10. 禁止事項",
         paragraphs: ["お客様は以下の行為をしないものとします。"],
         bullets: [
           "スクレイピングや不正アクセス等により本サービスを妨害・過負荷にする行為。",
@@ -592,7 +660,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "10. 知的財産権",
+        heading: "11. 知的財産権",
         paragraphs: [
           "本サービスおよびコンテンツに関する知的財産権は当社またはライセンサーに帰属します。",
           "当社は、個人利用に限り、撤回可能・非独占・譲渡不可の限定的利用許諾を付与します。明示的に許可されない限り、複製、改変、配布等はできません。",
@@ -600,14 +668,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "11. 第三者サービス",
+        heading: "12. 第三者サービス",
         paragraphs: [
           "本サービスは第三者サービス（決済、分析、地図等）を利用する場合があります。第三者のサービス内容は各社の規約・方針に従います。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "12. 免責および責任制限",
+        heading: "13. 免責および責任制限",
         paragraphs: [
           "本サービスは現状有姿で提供されます。当社は中断や不具合がないこと等を保証しません。",
           "法令で許される最大限の範囲で、間接損害・特別損害等について当社は責任を負いません。当社の直接損害に対する責任は、当該取引でお客様が実際に支払った金額を上限とします（強行法規がある場合を除きます）。",
@@ -615,7 +683,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "13. 改定・終了・その他",
+        heading: "14. 改定・終了・その他",
         paragraphs: [
           "当社は運営上・法令上・安全上の必要に応じて本規約を変更し、本ページに掲載します。変更後の利用継続により、変更に同意したものとみなされます。",
           "本規約の一部が無効となっても、残りは有効に存続します。",
@@ -628,7 +696,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
-    lastUpdated: "최종 업데이트: 2026/12/22",
+    lastUpdated: "최종 업데이트: 2026/12/23",
     intro:
       "본 이용약관(“본 약관”)은 Biru Coffee 웹사이트, 모바일 인터페이스 및 관련 서비스(총칭 “본 서비스”) 이용에 적용됩니다. 계정 생성, 로그인, 주문 또는 기타 방식으로 본 서비스를 이용하는 경우 본 약관에 동의한 것으로 간주됩니다.",
     tocTitle: "목차",
@@ -683,8 +751,25 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "prepaid-vouchers",
+        heading: "6. 선불권",
+        paragraphs: [
+          "선불권은 碧露咖啡有限公司(Biru Coffee)가 발행합니다. 1장당 판매 가격이 액면가이며, 1장으로 상품에 지정된 메뉴 1개를 교환할 수 있습니다. 구매일과 유료 선불권의 번호는 회원 계정의 '내 선불권'에서 확인할 수 있습니다.",
+        ],
+        bullets: [
+          "사용 방법: 로그인한 뒤 결제 화면에서 사용할 수량을 선택하세요. 해당 메뉴를 판매하는 모든 Biru Coffee 매장에서 사용할 수 있습니다. 1장으로 메뉴 1개의 기본 가격을 결제하며, 추가 요금이 있는 옵션은 따로 결제합니다. 다른 메뉴로 바꿀 수 없습니다.",
+          "사용 기한: 선불권에는 사용 기한이 없습니다.",
+          "증정권: 상품에 포함된 증정권은 유료 선불권과 같은 방법으로 사용하지만, 환불되지 않으며 음료 교환 시 개인 컵 할인도 적용되지 않습니다.",
+          "개인 컵: 유료 선불권으로 음료를 교환하면서 개인 컵을 가져오시면 개인 컵 할인을 먼저 같은 주문에서 할인합니다. 할인할 금액이 없으면 같은 금액의 쿠폰을 회원 계정에 넣어 드립니다.",
+          "이행 보증: 결제하신 금액은 ECPay(綠界科技股份有限公司)의 선불권 서비스를 통해 융펑상업은행(Bank SinoPac)이 보관하며 선불권 용도로만 사용됩니다. 보관 기간은 판매일부터 1년 이상이고, 종료일은 '내 선불권'에서 확인할 수 있습니다. 보관 기간이 끝난 뒤에도 사용하지 않은 선불권의 교환과 환불은 당사가 책임집니다.",
+          "환불: 이유와 관계없이 언제든지 환불을 신청할 수 있습니다. 해당 구매에서 사용하지 않은 유료 선불권 전부를 구매 금액 전액으로, 수수료 없이 결제한 신용카드로 환불합니다. 신용카드로 환불할 수 없으면 다른 합리적인 방법으로 돌려드립니다. 환불 후 같은 구매의 사용하지 않은 증정권은 무효가 됩니다.",
+          "신청 방법: 매장 직원에게 말씀하시거나 주문 번호를 적어 contact@birucoffee.com으로 보내 주세요. 이용 중 궁금한 점도 같은 방법으로 문의하실 수 있습니다.",
+          "계정 삭제: 선불권은 회원 계정에 보관되므로, 계정을 삭제하기 전에 모두 사용하거나 환불을 신청해 주세요.",
+        ],
+      },
+      {
         id: "cat-treats",
-        heading: "6. 고양이 캔",
+        heading: "7. 고양이 캔",
         paragraphs: [
           "고양이 캔은 Biru Coffee의 회원 포인트입니다. 회원으로 로그인하여 주문하고 결제를 완료하면 결제 화면에 표시된 수만큼 고양이 캔이 적립됩니다. 로그인하지 않고 한 주문에는 고양이 캔이 적립되지 않습니다.",
           "고양이 캔은 쿠폰으로 교환할 수 있으며, 교환 시 소멸일이 가장 빠른 고양이 캔부터 차감됩니다. 교환에 사용한 고양이 캔은 돌려받을 수 없습니다. 고양이 캔은 현금으로 바꾸거나 다른 사람에게 양도할 수 없습니다.",
@@ -694,7 +779,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "7. 회원 등급",
+        heading: "8. 회원 등급",
         paragraphs: [
           "회원 등급은 최근 12개월간 주문으로 적립한 고양이 캔(취소나 환불로 회수된 부분 제외)으로 정해집니다. 매장의 수동 조정분은 포함되지 않으며, 쿠폰 교환에 사용한 고양이 캔도 등급에 영향을 주지 않습니다. 등급별 기준은 다음과 같습니다.",
         ],
@@ -711,7 +796,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "8. 주문 의견",
+        heading: "9. 주문 의견",
         paragraphs: [
           "주문이 완료되면 주문한 사람은 해당 주문에 평점(1~5), 댓글(최대 1,000자), 품목별 선호를 남길 수 있으며, 처음 제출한 후 7일 이내에 수정할 수 있습니다.",
           "주문 의견은 해당 주문을 처리한 매장과 당사만 볼 수 있으며 공개되지 않습니다. 매장은 의견에 답글을 달고 답글을 수정하거나 삭제할 수 있으며, 매장이 답글을 달면 주문에 기재된 이메일로 알려 드립니다.",
@@ -721,7 +806,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "9. 금지행위",
+        heading: "10. 금지행위",
         paragraphs: ["이용자는 다음 행위를 하지 않습니다."],
         bullets: [
           "스크래핑, 무차별 로그인 시도, 악성코드 배포 등으로 본 서비스를 방해하거나 과부하를 유발하는 행위.",
@@ -732,7 +817,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "10. 지식재산권",
+        heading: "11. 지식재산권",
         paragraphs: [
           "본 서비스와 콘텐츠에 대한 지식재산권은 당사 또는 라이선서에게 귀속됩니다.",
           "당사는 개인 이용 목적에 한해 철회 가능, 비독점, 양도 불가한 제한적 이용권을 부여합니다. 명시적으로 허용되지 않는 한 복제·수정·배포 등은 금지됩니다.",
@@ -740,14 +825,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "11. 제3자 서비스",
+        heading: "12. 제3자 서비스",
         paragraphs: [
           "본 서비스는 결제, 분석, 지도 등 제3자 서비스를 사용할 수 있습니다. 제3자 서비스는 각 사의 약관과 정책이 적용됩니다.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "12. 면책 및 책임 제한",
+        heading: "13. 면책 및 책임 제한",
         paragraphs: [
           "본 서비스는 “있는 그대로” 제공되며, 중단 없음 또는 무오류를 보장하지 않습니다.",
           "법령이 허용하는 최대 범위에서 당사는 간접·부수·특별·결과적·징벌적 손해에 대해 책임을 지지 않습니다. 직접 손해에 대한 책임은 관련 거래에서 이용자가 실제로 지불한 금액을 한도로 합니다(강행규정이 있는 경우 제외).",
@@ -755,7 +840,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "13. 변경·종료 및 기타",
+        heading: "14. 변경·종료 및 기타",
         paragraphs: [
           "당사는 운영, 법령, 보안상 필요에 따라 본 약관을 변경하고 본 페이지에 게시할 수 있습니다. 변경 후 계속 이용 시 변경에 동의한 것으로 봅니다.",
           "약관의 일부가 무효가 되더라도 나머지 조항은 유효합니다.",
