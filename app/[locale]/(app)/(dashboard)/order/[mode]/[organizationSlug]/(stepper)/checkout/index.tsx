@@ -603,7 +603,14 @@ const OrderModeOrganizationSlugCheckout = ({
         TradeDesc: tOrder("checkout.tradeDesc"),
       };
 
-      submitEcpayCheckout(await triggerEcpay(dto));
+      const ecpayCheckout = await triggerEcpay(dto);
+      const restoredPath = completePath;
+
+      // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
+      window.addEventListener("pageshow", () => router.replace(restoredPath), {
+        once: true,
+      });
+      submitEcpayCheckout(ecpayCheckout);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
