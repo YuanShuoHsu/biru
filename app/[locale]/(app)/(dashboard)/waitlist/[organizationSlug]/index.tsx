@@ -437,9 +437,11 @@ const Waitlist = ({
             />
             <Typography color="textSecondary" variant="body2">
               {tWaitlist(
-                tablet || isPushUnavailable
-                  ? "form.noticeWithoutPush"
-                  : "form.notice",
+                tablet
+                  ? "form.noticeOnTablet"
+                  : isPushUnavailable
+                    ? "form.noticeWithoutPush"
+                    : "form.notice",
               )}
             </Typography>
             <Button

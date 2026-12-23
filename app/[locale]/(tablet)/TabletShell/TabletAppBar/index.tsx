@@ -68,7 +68,6 @@ const TabletAppBar = () => {
                 color="inherit"
                 onClick={tablet?.restart}
                 startIcon={<RestartAlt />}
-                variant="outlined"
               >
                 {tTablet("restart")}
               </Button>
