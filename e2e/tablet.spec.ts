@@ -26,30 +26,13 @@ import {
   fillCustomer,
   pickCarrier,
 } from "./fixtures";
-
-const TABLET_PATH = "/zh-TW/tablet";
-const TABLETS_URL = `${API_URL}/api/organizations/${STORE.slug}/tablets`;
-
-const showsPairingCode = async (page: Page, show: () => Promise<unknown>) => {
-  const [response] = await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" &&
-        response.url() === `${API_URL}/api/tablet-pairings`,
-    ),
-    show(),
-  ]);
-  const { code } = (await response.json()) as { code: string };
-  await expect(
-    page.getByRole("heading", { name: tablet.pairing.title }),
-  ).toBeVisible();
-  await expect(page.getByText(code, { exact: true })).toBeVisible();
-
-  return code;
-};
-
-const homeTitle = (page: Page) =>
-  page.getByRole("heading", { name: tablet.home.title });
+import {
+  TABLETS_URL,
+  TABLET_PATH,
+  homeTitle,
+  pairTablet,
+  showsPairingCode,
+} from "./tablets";
 
 const modeButton = (page: Page, mode: "counter" | "dineIn") =>
   page.getByRole("button", { name: order.mode[mode].label });
@@ -64,25 +47,6 @@ test.beforeEach(async ({ baseURL, playwright }) => {
 });
 
 test.afterEach(() => owner.dispose());
-
-const pairTablet = async (
-  page: Page,
-  name: string,
-  purpose: "order" | "waitlist",
-) => {
-  const code = await showsPairingCode(page, () => page.goto(TABLET_PATH));
-  await expect(
-    page.getByRole("img", { name: tablet.pairing.qrCode }),
-  ).toBeVisible();
-
-  const approved = await owner.post(TABLETS_URL, {
-    data: { code, name, purpose },
-  });
-  expect(approved.ok()).toBe(true);
-  const { id } = (await approved.json()) as { id: string };
-
-  return { code, id };
-};
 
 const openCheckout = async (page: Page) => {
   await page.goto(`${new URL(page.url()).pathname}/checkout`);
@@ -135,6 +99,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
 }, testInfo) => {
   const { code, id } = await pairTablet(
     page,
+    owner,
     `E2E order ${testInfo.project.name}`,
     "order",
   );
@@ -208,7 +173,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
 test("picks a table on the tablet and clears everything after it is left idle", async ({
   page,
 }, testInfo) => {
-  await pairTablet(page, `E2E idle ${testInfo.project.name}`, "order");
+  await pairTablet(page, owner, `E2E idle ${testInfo.project.name}`, "order");
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
 
   const { menuPath, search } = await sitAtTable(page);
@@ -245,7 +210,12 @@ test("picks a table on the tablet and clears everything after it is left idle", 
 test("takes a waitlist number on the waitlist tablet", async ({
   page,
 }, testInfo) => {
-  await pairTablet(page, `E2E waitlist ${testInfo.project.name}`, "waitlist");
+  await pairTablet(
+    page,
+    owner,
+    `E2E waitlist ${testInfo.project.name}`,
+    "waitlist",
+  );
   await page.waitForURL(
     ({ pathname }) => pathname === `${TABLET_PATH}/waitlist/${STORE.slug}`,
     { timeout: 15_000 },
@@ -299,7 +269,12 @@ test.describe("at a table", () => {
         status: 201,
       }),
     );
-    await pairTablet(page, `E2E table ${testInfo.project.name}`, "order");
+    await pairTablet(
+      page,
+      owner,
+      `E2E table ${testInfo.project.name}`,
+      "order",
+    );
     await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
     const checkOut = async () => {
       const { menuPath, search } = await sitAtTable(page);

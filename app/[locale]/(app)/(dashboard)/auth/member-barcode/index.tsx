@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
-import { useState } from "react";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import FormCard, {
@@ -67,8 +66,6 @@ const ActionsStack = styled(Stack)(({ theme }) => ({
 }));
 
 const MemberBarcode = () => {
-  const [resetting, setResetting] = useState(false);
-
   const {
     barcode,
     dismissUsage,
@@ -91,19 +88,10 @@ const MemberBarcode = () => {
   useWakeLock();
 
   const handleResetConfirm = async () => {
-    setResetting(true);
-
-    try {
-      await reset();
-      enqueueSnackbar(tAuth("memberBarcode.reset.success"), {
-        variant: "success",
-      });
-    } catch (error) {
-      if (error instanceof Error)
-        enqueueSnackbar(error.message, { variant: "error" });
-    } finally {
-      setResetting(false);
-    }
+    await reset();
+    enqueueSnackbar(tAuth("memberBarcode.reset.success"), {
+      variant: "success",
+    });
   };
 
   const handleResetDialog = () =>
@@ -173,12 +161,7 @@ const MemberBarcode = () => {
           >
             {tAuth("memberBarcode.refresh")}
           </Button>
-          <Button
-            color="error"
-            loading={resetting}
-            onClick={handleResetDialog}
-            variant="outlined"
-          >
+          <Button color="error" onClick={handleResetDialog} variant="outlined">
             {tAuth("memberBarcode.reset.label")}
           </Button>
         </ActionsStack>

@@ -2,7 +2,6 @@ import { type Page, expect, test } from "@playwright/test";
 
 import auth from "../messages/zh-TW/auth.json";
 import dialog from "../messages/zh-TW/dialog.json";
-import tablet from "../messages/zh-TW/tablet.json";
 
 import { registerMember } from "./accounts";
 import {
@@ -12,6 +11,7 @@ import {
   STORE,
   clickUntilVisible,
 } from "./fixtures";
+import { TABLETS_URL, homeTitle, pairTablet } from "./tablets";
 
 const { memberBarcode } = auth;
 const MEMBER_BARCODE_PATH = "/zh-TW/auth/member-barcode";
@@ -93,24 +93,17 @@ test.describe("as a member", () => {
     playwright,
   }) => {
     const tabletPage = await browser.newPage();
-    const [pairing] = await Promise.all([
-      tabletPage.waitForResponse(`${API_URL}/api/tablet-pairings`),
-      tabletPage.goto("/zh-TW/tablet"),
-    ]);
-    const { code } = (await pairing.json()) as { code: string };
     const owner = await playwright.request.newContext({
       extraHTTPHeaders: { origin: String(baseURL) },
       storageState: OWNER_STATE,
     });
-    const tabletsUrl = `${API_URL}/api/organizations/${STORE.slug}/tablets`;
-    const approved = await owner.post(tabletsUrl, {
-      data: { code, name: "E2E member barcode", purpose: "order" },
-    });
-    expect(approved.ok()).toBe(true);
-    const { id } = (await approved.json()) as { id: string };
-    await expect(
-      tabletPage.getByRole("heading", { name: tablet.home.title }),
-    ).toBeVisible({ timeout: 15_000 });
+    const { id } = await pairTablet(
+      tabletPage,
+      owner,
+      "E2E member barcode",
+      "order",
+    );
+    await expect(homeTitle(tabletPage)).toBeVisible({ timeout: 15_000 });
 
     const { token } = await nextBarcode(page, () =>
       page.goto(MEMBER_BARCODE_PATH),
@@ -134,7 +127,7 @@ test.describe("as a member", () => {
       page.getByText(memberBarcode.used.replace("{organization}", STORE.name)),
     ).toBeVisible();
 
-    await owner.delete(`${tabletsUrl}/${id}`);
+    await owner.delete(`${TABLETS_URL}/${id}`);
     await owner.dispose();
     await tabletPage.close();
   });
