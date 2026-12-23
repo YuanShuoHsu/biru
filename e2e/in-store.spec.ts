@@ -157,6 +157,39 @@ test("pays cash at a dine-in table as a guest", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("shows one error when the order is refused and none when the barcode check is down", async ({
+  page,
+}) => {
+  const barcodeError = "barcode check is down";
+  const orderError = "order refused";
+  await page.route("**/api/ecpay/check-barcode", (route) =>
+    route.fulfill({ json: { message: barcodeError }, status: 500 }),
+  );
+  await page.route("**/api/organizations/*/orders", (route) =>
+    route.fulfill({ json: { message: orderError }, status: 400 }),
+  );
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+  await addLatteWithOatMilk(page, COUNTER_PATH);
+  await page.goto(`${COUNTER_PATH}/checkout`);
+  await fillCashCheckout(page);
+
+  const { invoice, placeOrder } = order.checkout;
+  await page.getByRole("combobox", { name: invoice.carrierType.label }).click();
+  await page.getByRole("option", { name: invoice.mobile }).click();
+  await page
+    .getByRole("textbox", { name: invoice.carrierNum })
+    .fill("/ABC1234");
+  await Promise.all([
+    page.waitForResponse("**/api/ecpay/check-barcode"),
+    page.getByRole("button", { name: placeOrder }).click(),
+  ]);
+
+  await expect(page.getByText(orderError).first()).toBeVisible();
+  await expect(page.getByText(orderError)).toHaveCount(1);
+  await expect(page.getByText(barcodeError)).toHaveCount(0);
+});
+
 test("shows on the order page that staff cancelled or refunded the order", async ({
   baseURL,
   page,
