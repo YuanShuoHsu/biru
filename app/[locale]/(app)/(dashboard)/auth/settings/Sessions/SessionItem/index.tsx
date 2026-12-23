@@ -51,7 +51,8 @@ const SessionItem = ({
       <StyledListItemText
         primary={
           <PrimaryStack>
-            {formatUserAgent(userAgent, tCommon("delimiter"))}
+            {formatUserAgent(userAgent, tCommon("delimiter")) ||
+              tAuth("settings.sessions.unknownDevice")}
             {isCurrent && (
               <Chip
                 color="primary"
