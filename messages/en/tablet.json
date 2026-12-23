@@ -3,7 +3,7 @@
     "board": "Watch the pickup board and collect your order when your number is called.",
     "cash": {
       "subtitle": "Enter your order number at the machine and pay in cash. We start preparing your order once it's paid.",
-      "title": "Please pay at the cash machine"
+      "title": "Please pay at the cash payment machine"
     },
     "done": "Done",
     "home": "Back to start",
@@ -12,8 +12,8 @@
       "title": "Order placed"
     },
     "staffCash": {
-      "subtitle": "Tell the staff your pickup number and pay in cash. We start preparing your order once it's paid.",
-      "title": "Please pay a staff member in cash"
+      "subtitle": "Tell the staff your pickup number. We'll start preparing your order once you've paid.",
+      "title": "Please have your cash ready and pay at the counter"
     }
   },
   "home": {
