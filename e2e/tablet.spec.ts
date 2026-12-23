@@ -166,12 +166,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
   await page
     .getByRole("textbox", { name: checkout.customer.telephone.label })
     .fill("0912345678");
-  await page.getByRole("radio", { name: checkout.invoice.personal }).check();
-  await page
-    .getByRole("combobox", { name: checkout.invoice.carrierType.label })
-    .click();
-  await page.getByRole("option", { name: checkout.invoice.none }).click();
-  await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
+  await pickCarrier(page, checkout.invoice.none);
   await page.getByRole("radio", { name: checkout.payment.Cash }).check();
   await page.getByRole("button", { name: checkout.placeOrder }).click();
 
