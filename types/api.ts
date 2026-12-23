@@ -10799,6 +10799,8 @@ export interface components {
       | "NoSugar";
     CreateOrderItemAddOnDto: {
       menuItemId: string;
+      /** @description 選自哪個套餐群組；加購時省略 */
+      comboGroupId?: string | null;
       /** @description modifierGroupId → modifierIds[] */
       modifiers: {
         [key: string]: string[];
@@ -14982,7 +14984,14 @@ export interface components {
     OrderItemAddOnSnapshotDto: {
       menuItemId: string;
       menuItemName: string;
+      /** @description 加購為品項單價，不含 modifiers；套餐選項（有 comboGroupId）為實際加收的金額，已含 modifiers，自備杯折抵可能使它小於 0 */
       unitPrice: string;
+      /** @description 套餐群組 id；加購時不帶 */
+      comboGroupId?: string;
+      /** @description 下單時的套餐群組名稱；加購時不帶 */
+      comboGroupName?: string;
+      /** @description 套餐選項下單時的單點價，不含促銷；加購時不帶 */
+      listPrice?: string;
       modifiers: components["schemas"]["OrderItemModifierSnapshotDto"][];
       /** @description 選擇的溫度細項；品項不分冷熱時為 null */
       servingTemperatureLevel?:
@@ -15143,7 +15152,7 @@ export interface components {
       message: string;
     };
     OrderItemPriceDto: {
-      /** @description 每份單價，含客製選項、加購與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
+      /** @description 每份單價，含客製選項、加購、套餐加價與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
       unitPrice: string | null;
       /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
       amount: string | null;
@@ -16519,6 +16528,8 @@ export interface components {
       modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
       /** @description 在這個品項停用的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；選項仍會列出但不可選 */
       excludedModifierIds: string[];
+      /** @description 加購價；比單買（含進行中的促銷）便宜時才有值，null 代表照單買的價格計 */
+      addOnPrice: string | null;
     };
     OrderMenuAddOnResponseDto: {
       id: string;
@@ -16528,6 +16539,53 @@ export interface components {
       sortOrder: number;
       /** @description 解析後的加購品項（指向品項為單筆；指向區塊為其所有品項） */
       menuItems: components["schemas"]["OrderMenuAddOnItemResponseDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    OrderMenuComboChoiceResponseDto: {
+      id: string;
+      name: string;
+      imageUrl: string | null;
+      /** @description 可販售的點餐模式 */
+      availableModes: components["schemas"]["OrderMode"][];
+      /** @description 可供應的飲品溫度；空陣列代表不適用 */
+      servingTemperatures: components["schemas"]["ServingTemperature"][];
+      /** @description 推薦的溫度細項；未設定為 null */
+      recommendedServingTemperatureLevel?:
+        | components["schemas"]["ServingTemperatureLevel"]
+        | null;
+      /** @description 甜度：不適用、固定、可調 */
+      sweetness: components["schemas"]["Sweetness"];
+      /** @description 甜度固定時的等級；其他情況為 null */
+      fixedSweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
+      /** @description 推薦的甜度；僅甜度可調時可能有值 */
+      recommendedSweetnessLevel?:
+        | components["schemas"]["SweetnessLevel"]
+        | null;
+      /** @description 推薦的辣度，對應某個辣度選項的 spiceLevel；只在點餐時標示，不自動帶入 */
+      recommendedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description 不能調辣度的辣味品項的辣度 */
+      fixedSpiceLevel: components["schemas"]["SpiceLevel"] | null;
+      /** @description 由品項的食譜推算 */
+      labels: components["schemas"]["MenuLabelsDto"];
+      offers: components["schemas"]["OrderMenuOfferResponseDto"][];
+      modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
+      /** @description 在這個品項停用的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；選項仍會列出但不可選 */
+      excludedModifierIds: string[];
+      /** @description 選這個品項時套餐另加的金額，不含它自己客製選項的加價；offers 的售價只供對照，不另計 */
+      surcharge: string;
+    };
+    OrderMenuComboGroupResponseDto: {
+      id: string;
+      displayName: string;
+      /** @description 最少選擇數量；>= 1 代表必選。同一個品項在群組內只能選一次 */
+      minSelectionCount: number;
+      maxSelectionCount: number;
+      sortOrder: number;
+      /** @description 可選的品項（以分類設定的已展開）；售完的仍會列出但不可選，是否可選另看點餐模式與供應時段 */
+      menuItems: components["schemas"]["OrderMenuComboChoiceResponseDto"][];
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -16583,6 +16641,10 @@ export interface components {
       labels: components["schemas"]["MenuLabelsDto"];
       offers: components["schemas"]["OrderMenuOfferResponseDto"][];
       addOns: components["schemas"]["OrderMenuAddOnResponseDto"][];
+      /** @description 套餐群組；有值的品項就是套餐。每種點餐模式都有必選群組的可選品項不足時，offers 的 availability 為 SoldOut */
+      comboGroups: components["schemas"]["OrderMenuComboGroupResponseDto"][];
+      /** @description 套餐各必選群組選最便宜的品項時的加價合計，加在售價或促銷價上就是起價；不是套餐，或必選群組列出的品項不足時為 null */
+      minComboSurcharge: string | null;
       modifierGroups: components["schemas"]["OrderMenuModifierGroupResponseDto"][];
       /** @description 在這個品項停用的門市客製選項（modifier）id，對應 modifierGroups 內選項的 id；選項仍會列出但不可選 */
       excludedModifierIds: string[];
@@ -16772,7 +16834,7 @@ export interface components {
         | null;
       /** @description 選擇的甜度；品項甜度可調時必填，其他情況忽略 */
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
-      /** @description 每份單價，含客製選項、加購與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
+      /** @description 每份單價，含客製選項、加購、套餐加價與自備杯折抵；品項或選項目前無法點選（自取以外的模式含現在不在供應時段）時為 null，送單會被拒絕。限購等跨品項的檢查在送單時才做，所以不是 null 也可能被拒絕 */
       unitPrice: string | null;
       /** @description unitPrice × quantity；unitPrice 為 null 時為 null */
       amount: string | null;

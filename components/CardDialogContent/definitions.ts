@@ -19,8 +19,9 @@ import type { ApiOrderMode } from "@/types/orderMode";
 
 import {
   ADD_ON_OPTION_ID,
-  getAddOnItems,
+  getMenuItemOptions,
   getRequiredSelectionCount,
+  getSelectedOptions,
 } from "@/utils/menus";
 
 export const useAddToCartFormSchema = (
@@ -33,26 +34,28 @@ export const useAddToCartFormSchema = (
 
   const getServingTemperatureLabel = useServingTemperatureLabel();
 
+  const getCountMessage = (
+    count: number,
+    minSelectionCount: number,
+    maxSelectionCount: number | null | undefined,
+  ) =>
+    count < minSelectionCount
+      ? tOrder("menuItem.selectAtLeast", { count: minSelectionCount })
+      : maxSelectionCount != null && count > maxSelectionCount
+        ? tOrder("menuItem.selectUpTo", { count: maxSelectionCount })
+        : null;
+
   const getGroupMessage = (
     group: OrderMenuModifierGroup,
     item: Pick<OrderMenuItem, "excludedModifierIds" | "modifierGroups">,
     selected: string[],
     servingTemperatureLevel: ServingTemperatureLevel | null,
-  ) => {
-    const requiredCount = getRequiredSelectionCount(
-      group,
-      mode,
-      item,
-      servingTemperatureLevel,
+  ) =>
+    getCountMessage(
+      selected.length,
+      getRequiredSelectionCount(group, mode, item, servingTemperatureLevel),
+      group.maxSelectionCount,
     );
-
-    return selected.length < requiredCount
-      ? tOrder("menuItem.selectAtLeast", { count: requiredCount })
-      : group.maxSelectionCount != null &&
-          selected.length > group.maxSelectionCount
-        ? tOrder("menuItem.selectUpTo", { count: group.maxSelectionCount })
-        : null;
-  };
 
   const servingTemperatureLevelSchema = z
     .enum(servingTemperatureLevelValues)
@@ -66,6 +69,7 @@ export const useAddToCartFormSchema = (
       servingTemperatureLevel: servingTemperatureLevelSchema,
       sweetnessLevel: sweetnessLevelSchema,
       choices: z.record(z.string(), z.array(z.string())),
+      comboChoices: z.record(z.string(), z.array(z.string())),
       addOnServingTemperatureLevels: z.record(
         z.string(),
         servingTemperatureLevelSchema,
@@ -82,6 +86,7 @@ export const useAddToCartFormSchema = (
           servingTemperatureLevel,
           sweetnessLevel,
           choices,
+          comboChoices,
           addOnServingTemperatureLevels,
           addOnSweetnessLevels,
           addOnChoices,
@@ -145,47 +150,66 @@ export const useAddToCartFormSchema = (
             });
         });
 
-        const selectedAddOnIds = choices[ADD_ON_OPTION_ID] ?? [];
+        menuItem.comboGroups.forEach(
+          ({ id, maxSelectionCount, minSelectionCount }) => {
+            const message = getCountMessage(
+              comboChoices[id]?.length ?? 0,
+              minSelectionCount,
+              maxSelectionCount,
+            );
 
-        getAddOnItems(menuItem)
-          .filter(({ id }) => selectedAddOnIds.includes(id))
-          .forEach(
-            ({
+            if (message)
+              ctx.addIssue({
+                code: "custom",
+                message,
+                path: ["comboChoices", id],
+              });
+          },
+        );
+
+        getSelectedOptions(
+          getMenuItemOptions(menuItem),
+          choices[ADD_ON_OPTION_ID],
+          comboChoices,
+        ).forEach(
+          ({
+            item: {
               excludedModifierIds,
-              id: addOnId,
               modifierGroups,
               servingTemperatures,
               sweetness,
-            }) => {
-              validateServingTemperatureLevel(
-                servingTemperatures,
-                addOnServingTemperatureLevels[addOnId] || null,
-                ["addOnServingTemperatureLevels", addOnId],
-              );
-
-              validateSweetnessLevel(
-                sweetness,
-                addOnSweetnessLevels[addOnId] || null,
-                ["addOnSweetnessLevels", addOnId],
-              );
-
-              modifierGroups.forEach((group) => {
-                const message = getGroupMessage(
-                  group,
-                  { excludedModifierIds, modifierGroups },
-                  addOnChoices[addOnId]?.[group.id] ?? [],
-                  addOnServingTemperatureLevels[addOnId] || null,
-                );
-
-                if (message)
-                  ctx.addIssue({
-                    code: "custom",
-                    message,
-                    path: ["addOnChoices", addOnId, group.id],
-                  });
-              });
             },
-          );
+            key,
+          }) => {
+            validateServingTemperatureLevel(
+              servingTemperatures,
+              addOnServingTemperatureLevels[key] || null,
+              ["addOnServingTemperatureLevels", key],
+            );
+
+            validateSweetnessLevel(
+              sweetness,
+              addOnSweetnessLevels[key] || null,
+              ["addOnSweetnessLevels", key],
+            );
+
+            modifierGroups.forEach((group) => {
+              const message = getGroupMessage(
+                group,
+                { excludedModifierIds, modifierGroups },
+                addOnChoices[key]?.[group.id] ?? [],
+                addOnServingTemperatureLevels[key] || null,
+              );
+
+              if (message)
+                ctx.addIssue({
+                  code: "custom",
+                  message,
+                  path: ["addOnChoices", key, group.id],
+                });
+            });
+          },
+        );
       },
     );
 };

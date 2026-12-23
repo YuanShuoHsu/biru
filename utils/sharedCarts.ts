@@ -34,7 +34,7 @@ export const getSharedCartItemTotalQuantity = (
     (sum, { addOns, menuItemId: id, quantity }) =>
       sum +
       ((id === menuItemId ? 1 : 0) +
-        (addOns.some((addOn) => addOn.menuItemId === menuItemId) ? 1 : 0)) *
+        addOns.filter((addOn) => addOn.menuItemId === menuItemId).length) *
         quantity,
     0,
   );

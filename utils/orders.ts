@@ -27,6 +27,7 @@ export const getCartItems = (items: OrderItemResponse[]): CartItem[] =>
       sweetnessLevel,
     }) => ({
       addOns: (addOns || []).map((addOn) => ({
+        ...(addOn.comboGroupId && { comboGroupId: addOn.comboGroupId }),
         menuItemId: addOn.menuItemId,
         modifiers: groupModifiers(addOn.modifiers),
         servingTemperatureLevel: addOn.servingTemperatureLevel || null,
