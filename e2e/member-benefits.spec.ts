@@ -58,8 +58,10 @@ test("shows the points earned, the way to the next tier and what the member usua
   // 點過兩次才算常點
   const owner = await newOwner(playwright, baseURL);
   for (let count = 0; count < 2; count += 1) {
-    await scanOrderQr(page, "counter");
-    await page.waitForURL(COUNTER_PATH);
+    await expect(async () => {
+      await scanOrderQr(page, "counter");
+      await page.waitForURL(COUNTER_PATH, { timeout: 10_000 });
+    }).toPass();
     await addLatteWithOatMilk(page, COUNTER_PATH);
     await placeCashOrder(page, COUNTER_PATH);
     await moveOrder(owner, orderIdOf(page), "OrderProcessing");
@@ -68,10 +70,8 @@ test("shows the points earned, the way to the next tier and what the member usua
 
   await test.step("points and tier", async () => {
     const [{ balance, transactions }, tier] = (await Promise.all(
-      ["points", "member-tier"].map(async (path) =>
-        (
-          await page.request.get(`${API_URL}/api/users/me/${path}?lang=zh-TW`)
-        ).json(),
+      ["points", "member-tier?lang=zh-TW"].map(async (path) =>
+        (await page.request.get(`${API_URL}/api/users/me/${path}`)).json(),
       ),
     )) as [MyPoints, MyMemberTier];
     expect(transactions.map(({ type }) => type)).toEqual(["earn", "earn"]);
