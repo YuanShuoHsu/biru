@@ -18,6 +18,8 @@
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
+    "staffDiscount": "15% staff discount: {amount} off",
+    "staffDiscountReplaced": "The 15% staff discount does not apply when you use a promo code",
     "title": "Shopping cart",
     "view": "View cart"
   },
