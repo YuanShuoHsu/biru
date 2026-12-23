@@ -13,6 +13,7 @@ export const API_URL =
 export const STORE = { name: "E2E Store", slug: "e2e-store" };
 export const MENU_PATH = `/zh-TW/order/pickup/${STORE.slug}`;
 export const COUNTER_PATH = `/zh-TW/order/counter/${STORE.slug}`;
+export const DRIVE_THRU_PATH = `/zh-TW/order/drive-thru/${STORE.slug}`;
 export const DINE_IN_PATH = `/zh-TW/order/dine-in/${STORE.slug}`;
 const PARTY_SIZE = "2";
 
@@ -22,7 +23,10 @@ export const OWNER_STATE = "playwright/.auth/owner.json";
 export const PLATFORM_ADMIN_STATE = "playwright/.auth/platform-admin.json";
 export const ORDER_QR_URLS = "playwright/.auth/order-qr.json";
 
-export type OrderQrUrls = Record<"counter" | "dineIn" | "dineInOther", string>;
+export type OrderQrUrls = Record<
+  "counter" | "dineIn" | "dineInOther" | "driveThru",
+  string
+>;
 
 // 水合完成前的點擊不會有反應，所以重試到畫面出現為止
 export const clickUntilVisible = async (target: Locator, expected: Locator) => {

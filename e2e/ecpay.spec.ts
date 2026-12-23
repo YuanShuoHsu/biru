@@ -12,8 +12,11 @@ import order from "../messages/zh-TW/order.json";
 import {
   API_URL,
   CUSTOMER_STATE,
+  DRIVE_THRU_PATH,
   MENU_PATH,
   addLatteWithOatMilk,
+  infoRow,
+  scanOrderQr,
 } from "./fixtures";
 
 const ECPAY_STAGE_URL = "https://payment-stage.ecpay.com.tw/";
@@ -68,9 +71,10 @@ const pickupTimeDigits = () => {
 const fillCheckout = async (
   page: Page,
   method: "Credit" | "iPASS" | "Jkopay" | "TWQR" | "WeiXin",
+  menuPath = MENU_PATH,
 ) => {
-  await addLatteWithOatMilk(page);
-  await page.goto(`${MENU_PATH}/checkout`);
+  await addLatteWithOatMilk(page, menuPath);
+  await page.goto(`${menuPath}/checkout`);
 
   const { checkout } = order;
   const telephone = page.getByRole("textbox", {
@@ -81,29 +85,33 @@ const fillCheckout = async (
     .getByRole("textbox", { name: checkout.customer.name.label })
     .fill("E2E");
   await telephone.fill("0912345678");
-  await page
-    .getByRole("group", { name: checkout.pickupTime.label })
-    .getByRole("spinbutton")
-    .first()
-    .click();
-  await page.keyboard.type(pickupTimeDigits());
+  if (menuPath === MENU_PATH) {
+    await page
+      .getByRole("group", { name: checkout.pickupTime.label })
+      .getByRole("spinbutton")
+      .first()
+      .click();
+    await page.keyboard.type(pickupTimeDigits());
+  }
   await page.getByRole("radio", { name: checkout.invoice.personal }).check();
   await page
     .getByRole("combobox", { name: checkout.invoice.carrierType.label })
     .click();
   await page.getByRole("option", { name: checkout.invoice.none }).click();
   await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
-  await expect(
-    page.getByRole("radio", { name: checkout.payment.Cash }),
-  ).toBeDisabled();
+  if (menuPath === MENU_PATH)
+    await expect(
+      page.getByRole("radio", { name: checkout.payment.Cash }),
+    ).toBeDisabled();
   await page.getByRole("radio", { name: checkout.payment[method] }).check();
 };
 
 const checkoutAtEcpay = async (
   page: Page,
   method: "iPASS" | "Jkopay" | "WeiXin" = "Jkopay",
+  menuPath = MENU_PATH,
 ) => {
-  await fillCheckout(page, method);
+  await fillCheckout(page, method, menuPath);
 
   await page.route(`${ECPAY_STAGE_URL}**`, (route) =>
     route.fulfill({ body: "", contentType: "text/html" }),
@@ -422,6 +430,31 @@ for (const { choosePayment, method } of [
       page.getByRole("heading", { name: order.complete.success.title }),
     ).toBeVisible();
   });
+
+test("orders from the drive-thru QR code and pays online", async ({ page }) => {
+  await scanOrderQr(page, "driveThru");
+  await page.waitForURL(DRIVE_THRU_PATH);
+
+  const { fields, returnUrl } = await checkoutAtEcpay(
+    page,
+    "Jkopay",
+    DRIVE_THRU_PATH,
+  );
+  expect(fields.TotalAmount).toBe(LATTE_WITH_OAT_MILK_TOTAL);
+  const notification = paymentNotification(fields);
+  expect(
+    await notifyPayment(page.request, fields.ReturnURL, notification),
+  ).toBe("1|OK");
+  await returnFromEcpay(page, fields.OrderResultURL, notification);
+  await page.waitForURL(returnUrl);
+
+  await expect(
+    page.getByRole("heading", { name: order.complete.success.title }),
+  ).toBeVisible();
+  await expect(infoRow(page, order.complete.transaction.mode)).toContainText(
+    order.mode.driveThru.label,
+  );
+});
 
 test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
   const { fields, returnUrl } = await checkoutAtEcpay(page);
