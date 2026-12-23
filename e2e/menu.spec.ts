@@ -372,3 +372,19 @@ test.describe("as a member", () => {
     );
   });
 });
+
+test("scrolls the page with Page Down while a carousel is on screen", async ({
+  page,
+}) => {
+  for (let index = 0; index < 3; index += 1)
+    await createMenuItem(admin, { offer: { price: "100" } });
+  await openCounterMenu(page);
+  const carousel = page.locator(".swiper-initialized").first();
+  await expect(carousel).toBeInViewport();
+
+  await page.keyboard.press("PageDown");
+
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0);
+});
