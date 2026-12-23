@@ -379,9 +379,11 @@
         "frequent": "자주 주문한 메뉴",
         "latest": "신상품",
         "search": {
+          "clear": "검색어 지우기",
           "noResults": "일치하는 메뉴가 없습니다",
           "placeholder": "귀하의 메뉴명을 입력해 주세요"
         },
+        "sections": "메뉴 카테고리",
         "stepper": {
           "cart": {
             "label": "장바구니"
@@ -393,7 +395,11 @@
             "label": "완료"
           }
         },
-        "topSold": "인기 상품"
+        "topSold": "인기 상품",
+        "view": {
+          "list": "목록 보기",
+          "module": "격자 보기"
+        }
       }
     }
   },

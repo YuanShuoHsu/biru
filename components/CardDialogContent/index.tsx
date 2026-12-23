@@ -224,7 +224,7 @@ const CardDialogContent = ({
   const leadTimeMinutes = offer?.deliveryLeadTimeMinutes;
 
   const promoInfo = getActivePromo(offer);
-  const price = promoInfo?.price || basePrice;
+  const price = promoInfo?.price ?? basePrice;
   const showStockLeft = isStockLeftShown(offer);
   const isDailyLimited = offer?.dailyLimit != null;
   const maxPurchaseQuantity = offer?.eligibleQuantity?.maxValue;

@@ -67,7 +67,7 @@ const pickupTimeDigits = () => {
 
 const fillCheckout = async (
   page: Page,
-  method: "Credit" | "Jkopay" | "TWQR",
+  method: "Credit" | "iPASS" | "Jkopay" | "TWQR" | "WeiXin",
 ) => {
   await addLatteWithOatMilk(page);
   await page.goto(`${MENU_PATH}/checkout`);
@@ -99,8 +99,11 @@ const fillCheckout = async (
   await page.getByRole("radio", { name: checkout.payment[method] }).check();
 };
 
-const checkoutWithJkopay = async (page: Page) => {
-  await fillCheckout(page, "Jkopay");
+const checkoutAtEcpay = async (
+  page: Page,
+  method: "iPASS" | "Jkopay" | "WeiXin" = "Jkopay",
+) => {
+  await fillCheckout(page, method);
 
   await page.route(`${ECPAY_STAGE_URL}**`, (route) =>
     route.fulfill({ body: "", contentType: "text/html" }),
@@ -332,7 +335,7 @@ test.describe("as a member", () => {
   test.use({ storageState: CUSTOMER_STATE });
 
   test("pays a pickup order online", async ({ page }) => {
-    const { ecpayUrl, fields, returnUrl } = await checkoutWithJkopay(page);
+    const { ecpayUrl, fields, returnUrl } = await checkoutAtEcpay(page);
 
     expect(ecpayUrl).toBe(ECPAY_AIO_CHECKOUT_URL);
     expect(fields.TotalAmount).toBe(LATTE_WITH_OAT_MILK_TOTAL);
@@ -399,8 +402,29 @@ test("opens the unpaid order when the browser restores the checkout on going bac
   ).toBeVisible();
 });
 
+for (const { choosePayment, method } of [
+  { choosePayment: "DigitalPayment", method: "iPASS" },
+  { choosePayment: "WeiXin", method: "WeiXin" },
+] as const)
+  test(`pays with ${method}`, async ({ page }) => {
+    const { fields, returnUrl } = await checkoutAtEcpay(page, method);
+
+    expect(fields.ChoosePayment).toBe(choosePayment);
+    expect(fields.TotalAmount).toBe(LATTE_WITH_OAT_MILK_TOTAL);
+    const notification = paymentNotification(fields);
+    expect(
+      await notifyPayment(page.request, fields.ReturnURL, notification),
+    ).toBe("1|OK");
+    await returnFromEcpay(page, fields.OrderResultURL, notification);
+    await page.waitForURL(returnUrl);
+
+    await expect(
+      page.getByRole("heading", { name: order.complete.success.title }),
+    ).toBeVisible();
+  });
+
 test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
-  const { fields, returnUrl } = await checkoutWithJkopay(page);
+  const { fields, returnUrl } = await checkoutAtEcpay(page);
 
   const notification = {
     ...paymentNotification(fields),
@@ -419,7 +443,7 @@ test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
 test("keeps the order unpaid and takes the payment for refund when the paid amount differs", async ({
   page,
 }) => {
-  const { fields, returnUrl } = await checkoutWithJkopay(page);
+  const { fields, returnUrl } = await checkoutAtEcpay(page);
 
   expect(
     await notifyPayment(
@@ -439,7 +463,7 @@ test("keeps the order unpaid and takes the payment for refund when the paid amou
 });
 
 test("shows the payment failure when the payment fails", async ({ page }) => {
-  const { fields, returnUrl } = await checkoutWithJkopay(page);
+  const { fields, returnUrl } = await checkoutAtEcpay(page);
 
   const notification = paymentNotification(fields, {
     RtnCode: "10100058",

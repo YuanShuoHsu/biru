@@ -379,9 +379,11 @@
         "frequent": "いつもの注文",
         "latest": "新着商品",
         "search": {
+          "clear": "検索をクリア",
           "noResults": "該当する商品が見つかりません",
           "placeholder": "あなたのメニュー名を入力してください"
         },
+        "sections": "メニューのカテゴリ",
         "stepper": {
           "cart": {
             "label": "カート"
@@ -393,7 +395,11 @@
             "label": "完了"
           }
         },
-        "topSold": "人気商品"
+        "topSold": "人気商品",
+        "view": {
+          "list": "リスト表示",
+          "module": "グリッド表示"
+        }
       }
     }
   },

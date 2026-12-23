@@ -379,9 +379,11 @@
         "frequent": "你常点的",
         "latest": "新品上架",
         "search": {
+          "clear": "清除搜索",
           "noResults": "未找到符合的品项",
           "placeholder": "请输入您的菜单名称"
         },
+        "sections": "菜单分类",
         "stepper": {
           "cart": {
             "label": "购物车"
@@ -393,7 +395,11 @@
             "label": "完成"
           }
         },
-        "topSold": "人气商品"
+        "topSold": "人气商品",
+        "view": {
+          "list": "列表视图",
+          "module": "网格视图"
+        }
       }
     }
   },
