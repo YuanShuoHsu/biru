@@ -18,6 +18,8 @@
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
     "signInForPoints": "ログインでねこ缶 {points} 個獲得",
+    "staffDiscount": "スタッフ割引 15% オフ（{amount} 引き）",
+    "staffDiscountReplaced": "クーポンコードを使う場合、スタッフ割引（15% オフ）は適用されません",
     "title": "カート",
     "view": "カートを見る"
   },
