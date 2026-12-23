@@ -43,6 +43,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 
 const VERIFY_STATUS = {
   CHANGE_CONFIRMED: "changeConfirmed",
+  CHANGE_FAILED: "changeFailed",
   DEFAULT: "default",
   FAILED: "failed",
   VERIFIED: "verified",
@@ -53,6 +54,7 @@ type VerifyStatus = (typeof VERIFY_STATUS)[keyof typeof VERIFY_STATUS];
 
 interface AuthVerifyEmailProps {
   email: string;
+  isEmailChange: boolean;
   locale: Locale;
   redirectTo?: string;
   token: string;
@@ -60,6 +62,7 @@ interface AuthVerifyEmailProps {
 
 const AuthVerifyEmail = ({
   email,
+  isEmailChange,
   locale,
   redirectTo,
   token,
@@ -86,10 +89,16 @@ const AuthVerifyEmail = ({
       await authClient.verifyEmail(
         { query: { token } },
         {
-          onError: ({ error: { message } }) => {
+          onError: ({ error: { code, message } }) => {
+            const isUsedOrExpired =
+              code === "INVALID_TOKEN" || code === "TOKEN_EXPIRED";
+
             setVerifyState({
               errorMessage: message,
-              status: VERIFY_STATUS.FAILED,
+              status:
+                isEmailChange && isUsedOrExpired
+                  ? VERIFY_STATUS.CHANGE_FAILED
+                  : VERIFY_STATUS.FAILED,
             });
           },
           onSuccess: async (context) => {
@@ -121,7 +130,15 @@ const AuthVerifyEmail = ({
     };
 
     verifyToken();
-  }, [locale, redirectTo, router, setSession, startCountdown, token]);
+  }, [
+    isEmailChange,
+    locale,
+    redirectTo,
+    router,
+    setSession,
+    startCountdown,
+    token,
+  ]);
 
   const countdownKey = getEmailCountdownKey("verify-email", email);
   const countdown = items[countdownKey];
@@ -161,6 +178,12 @@ const AuthVerifyEmail = ({
     </Button>
   );
 
+  const settingsButton = (
+    <Button fullWidth href="/auth/settings" size="large" variant="contained">
+      {tAuth("settings.label")}
+    </Button>
+  );
+
   const signInHref = getHref("/auth/sign-in", {
     [query.redirectTo]: redirectTo,
   });
@@ -188,20 +211,18 @@ const AuthVerifyEmail = ({
 
   const configs: Record<VerifyStatus, StatusFormCardConfig> = {
     [VERIFY_STATUS.CHANGE_CONFIRMED]: {
-      actions: (
-        <Button
-          fullWidth
-          href="/auth/settings"
-          size="large"
-          variant="contained"
-        >
-          {tAuth("settings.label")}
-        </Button>
-      ),
+      actions: settingsButton,
       color: "primary",
       icon: MarkEmailUnread,
       subtitle: tAuth("verifyEmail.changeConfirmed.subtitle"),
       title: tAuth("verifyEmail.changeConfirmed.title"),
+    },
+    [VERIFY_STATUS.CHANGE_FAILED]: {
+      actions: settingsButton,
+      color: "error",
+      icon: ReportGmailerrorred,
+      subtitle: tAuth("verifyEmail.changeFailed.subtitle"),
+      title: tAuth("verifyEmail.failed.title"),
     },
     [VERIFY_STATUS.DEFAULT]: {
       actions: (
@@ -224,7 +245,7 @@ const AuthVerifyEmail = ({
       title: tAuth("verifyEmail.default.title"),
     },
     [VERIFY_STATUS.FAILED]: {
-      actions: resendButton,
+      actions: isEmailChange ? settingsButton : resendButton,
       color: "error",
       icon: ReportGmailerrorred,
       subtitle: verifyState.errorMessage,
