@@ -13,6 +13,7 @@ import {
   openSettingsDialog,
   postAuth,
   readMail,
+  readMailLink,
   registerMember,
   secretOf,
   signIn,
@@ -408,6 +409,38 @@ test("tells the owner of a registered email instead of opening a second account"
   );
 
   await expectRejected(page, await signIn(page, { ...account, password }));
+  expect((await signIn(page, account)).ok()).toBe(true);
+  await expectSignedIn(page, account);
+});
+
+test("sends the verification email again", async ({ page }) => {
+  const account = newAccount();
+  const signedUp = await postAuth(page.request, "sign-up/email", {
+    ...account,
+    emailSubscribed: false,
+    firstName: "E2E",
+    lang: "zh-TW",
+    lastName: "",
+    name: "E2E",
+  });
+  expect(signedUp.ok()).toBe(true);
+  await readMailLink(account.email, "verify-email");
+
+  await page.goto(
+    `/zh-TW/auth/verify-email?${new URLSearchParams({ email: account.email })}`,
+  );
+  const sent = await submitAuth(
+    page,
+    "send-verification-email",
+    auth.verifyEmail.actions,
+  );
+  expect(sent.ok()).toBe(true);
+  await expect(
+    page.getByRole("button", { name: auth.verifyEmail.actions }),
+  ).toBeDisabled();
+
+  await page.goto(await readMailLink(account.email, "verify-email"));
+  await expect(page.getByText(auth.verifyEmail.verified.title)).toBeVisible();
   expect((await signIn(page, account)).ok()).toBe(true);
   await expectSignedIn(page, account);
 });
