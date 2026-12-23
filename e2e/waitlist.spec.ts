@@ -396,9 +396,13 @@ for (const [reason, fields] of [
     await store.update(fields());
 
     await scanWaitlistQr(page, store);
-    await expect(page.getByText(unavailable[reason])).toBeVisible();
+    await expect(
+      page.getByText(unavailable[reason]).filter({ visible: true }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: form.submit })).toBeHidden();
 
     await page.goto(`/zh-TW/waitlist-board/${store.slug}`);
-    await expect(page.getByText(unavailable[reason])).toBeVisible();
+    await expect(
+      page.getByText(unavailable[reason]).filter({ visible: true }),
+    ).toBeVisible();
   });
