@@ -372,6 +372,33 @@ test.describe("as a member", () => {
   });
 });
 
+test("opens the unpaid order when the browser restores the checkout on going back", async ({
+  page,
+}) => {
+  await fillCheckout(page, "Jkopay");
+  await page.route(`${ECPAY_STAGE_URL}**`, (route) =>
+    route.fulfill({ status: 204 }),
+  );
+  await Promise.all([
+    page.waitForResponse((response) =>
+      response.url().startsWith(ECPAY_STAGE_URL),
+    ),
+    page.getByRole("button", { name: order.checkout.placeOrder }).click(),
+  ]);
+
+  // https://developer.mozilla.org/en-US/docs/Web/API/PageTransitionEvent/persisted
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    ),
+  );
+
+  await page.waitForURL(/\/complete\?.*orderId=/);
+  await expect(
+    page.getByRole("heading", { name: order.complete.pending.title }),
+  ).toBeVisible();
+});
+
 test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
   const { fields, returnUrl } = await checkoutWithJkopay(page);
 

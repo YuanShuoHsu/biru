@@ -8,7 +8,13 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useCallback, useLayoutEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useForm, useWatch } from "react-hook-form";
 import useSWR, { useSWRConfig } from "swr";
 import useSWRImmutable from "swr/immutable";
@@ -190,9 +196,18 @@ const OrderModeOrganizationSlugCheckout = ({
   const { refreshPurchasedToday } = usePurchasedToday();
 
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [submittedOrderPath, setSubmittedOrderPath] = useState<string | null>(
+    null,
+  );
 
   // https://nextjs.org/docs/app/guides/preserving-ui-state
-  useLayoutEffect(() => () => setIsRedirecting(false), []);
+  useLayoutEffect(
+    () => () => {
+      setIsRedirecting(false);
+      setSubmittedOrderPath(null);
+    },
+    [],
+  );
 
   const joinedSharedCart = useJoinedSharedCart();
   const sharedCartItems = joinedSharedCart?.items;
@@ -358,6 +373,17 @@ const OrderModeOrganizationSlugCheckout = ({
   );
 
   const router = useRouter();
+
+  // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
+  useEffect(() => {
+    const handlePageShow = ({ persisted }: PageTransitionEvent) => {
+      if (persisted && submittedOrderPath) router.replace(submittedOrderPath);
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, [router, submittedOrderPath]);
 
   const { trigger: triggerEcpay } = useSWRMutation(
     "/api/ecpay",
@@ -612,12 +638,7 @@ const OrderModeOrganizationSlugCheckout = ({
       };
 
       const ecpayCheckout = await triggerEcpay(dto);
-      const restoredPath = completePath;
-
-      // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
-      window.addEventListener("pageshow", () => router.replace(restoredPath), {
-        once: true,
-      });
+      setSubmittedOrderPath(completePath);
       submitEcpayCheckout(ecpayCheckout);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
