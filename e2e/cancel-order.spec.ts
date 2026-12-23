@@ -113,10 +113,10 @@ test("tells the customer when the refund fails or is still being confirmed", asy
   await page.route("**/cancellation?*", (route) =>
     route.fulfill({ json: { code: "cancelFailed", message }, status: 503 }),
   );
-  await (await openCancelDialog(page))
-    .getByRole("button", { name: cancel.label })
-    .click();
+  const failed = await openCancelDialog(page);
+  await failed.getByRole("button", { name: cancel.label }).click();
   await expect(page.getByText(message)).toBeVisible();
+  await expect(failed).toBeHidden();
   await expect(cancelButton(page)).toBeVisible();
 
   const { searchParams } = new URL(page.url());
