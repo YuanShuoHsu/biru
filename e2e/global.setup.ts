@@ -96,9 +96,15 @@ setup(
     );
     expect(updated.ok()).toBe(true);
 
-    const counter = await getJson<{ token: string }>(
-      `${organizationPath}/order-modes/counter/token`,
-    );
+    const modeUrl = async (mode: "counter" | "driveThru", segment: string) => {
+      const { token } = await getJson<{ token: string }>(
+        `${organizationPath}/order-modes/${mode}/token`,
+      );
+
+      return `/order/${segment}/${STORE.slug}?${new URLSearchParams({
+        modeToken: token,
+      })}`;
+    };
     const tableUrl = async (tableNumber: string) => {
       const { token } = await getJson<{ token: string }>(
         `${organizationPath}/dine-in-tables/${tableNumber}/token`,
@@ -110,11 +116,10 @@ setup(
       })}`;
     };
     const urls: OrderQrUrls = {
-      counter: `/order/counter/${STORE.slug}?${new URLSearchParams({
-        modeToken: counter.token,
-      })}`,
+      counter: await modeUrl("counter", "counter"),
       dineIn: await tableUrl(DINE_IN_TABLES.dineIn),
       dineInOther: await tableUrl(DINE_IN_TABLES.dineInOther),
+      driveThru: await modeUrl("driveThru", "drive-thru"),
     };
 
     await mkdir(dirname(ORDER_QR_URLS), { recursive: true });
