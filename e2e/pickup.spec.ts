@@ -6,8 +6,12 @@ import common from "../messages/zh-TW/common.json";
 import home from "../messages/zh-TW/home.json";
 import order from "../messages/zh-TW/order.json";
 
+import type { OrderMenu } from "../types/menus";
+
 import {
+  API_URL,
   MENU_PATH,
+  OWNER_STATE,
   STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
@@ -174,6 +178,61 @@ test("offers to remove an item the store just took off the menu", async ({
   ).toBeDisabled();
   await page.getByRole("button", { name: message }).click();
   await expect(page.getByText(common.empty).first()).toBeVisible();
+});
+
+test("refreshes the cart amount when the store updates its menu", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  const owner = await playwright.request.newContext({
+    extraHTTPHeaders: { origin: String(baseURL) },
+    storageState: OWNER_STATE,
+  });
+  const organization = await owner.get(
+    `${API_URL}/api/organizations/${STORE.slug}`,
+  );
+  const { id } = (await organization.json()) as { id: string };
+  const menu = await owner.get(
+    `${API_URL}/api/organizations/${id}/order-menu?lang=en`,
+  );
+  const { sections } = (await menu.json()) as OrderMenu;
+  const latte = sections
+    .flatMap(({ menuItems }) => menuItems)
+    .find(({ name }) => name === "Latte");
+
+  await addLatteWithOatMilk(page);
+  await page.goto(`${MENU_PATH}/cart`);
+  await expect(
+    page.getByRole("region", {
+      name: new RegExp(`^${common.subtotal}.*135$`),
+    }),
+  ).toBeVisible();
+
+  await page.route("**/orders/quote", (route) =>
+    route.fulfill({
+      json: {
+        items: [{ amount: "150.00", unavailable: null, unitPrice: "150.00" }],
+        subtotal: "150.00",
+      },
+      status: 201,
+    }),
+  );
+  // 加入門市房間前的推播收不到，所以重送到金額更新為止
+  await expect(async () => {
+    const updated = await owner.patch(
+      `${API_URL}/api/offers/${latte?.offers[0].id}/availability`,
+      { data: { availability: "InStock" } },
+    );
+    expect(updated.ok()).toBe(true);
+    await expect(
+      page.getByRole("region", {
+        name: new RegExp(`^${common.subtotal}.*150$`),
+      }),
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+
+  await owner.dispose();
 });
 
 test("shows the not found page for an unknown store", async ({ page }) => {

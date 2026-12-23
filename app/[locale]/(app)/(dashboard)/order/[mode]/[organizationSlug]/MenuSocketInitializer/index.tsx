@@ -20,6 +20,12 @@ import type { RouteParams } from "@/types/routeParams";
 import { getErrorMessage } from "@/utils/errors";
 import { scopeMenuToMode } from "@/utils/menus";
 
+const REPRICED_ENDPOINTS = [
+  "coupons/validate",
+  "orders/expected-points",
+  "orders/quote",
+];
+
 interface MenuSocketInitializerProps {
   organizationId: string;
 }
@@ -65,7 +71,10 @@ const MenuSocketInitializer = ({
       void mutate(
         (key) =>
           Array.isArray(key) &&
-          key[0] === `/api/organizations/${organizationSlug}/coupons/validate`,
+          REPRICED_ENDPOINTS.some(
+            (endpoint) =>
+              key[0] === `/api/organizations/${organizationSlug}/${endpoint}`,
+          ),
       );
     };
 
