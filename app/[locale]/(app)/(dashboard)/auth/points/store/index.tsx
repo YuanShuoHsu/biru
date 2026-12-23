@@ -32,7 +32,7 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { MyPoints, PointsCoupon } from "@/types/points";
+import type { MyPoints, PointsCoupon, RedeemPointsDto } from "@/types/points";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -84,7 +84,10 @@ const Store = ({ points }: StoreProps) => {
       setRedeemingId(coupon.id);
 
       await fetcher("/api/users/me/points/redeem", {
-        body: JSON.stringify({ couponId: coupon.id }),
+        body: JSON.stringify({
+          couponId: coupon.id,
+          pointsCost: coupon.pointsCost,
+        } satisfies RedeemPointsDto),
         headers: { "Content-Type": "application/json" },
         method: "POST",
       });
