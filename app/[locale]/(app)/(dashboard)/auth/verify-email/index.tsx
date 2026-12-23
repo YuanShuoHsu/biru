@@ -45,6 +45,7 @@ const VERIFY_STATUS = {
   DEFAULT: "default",
   FAILED: "failed",
   VERIFIED: "verified",
+  VERIFIED_SIGNED_OUT: "verifiedSignedOut",
   VERIFYING: "verifying",
 } as const;
 
@@ -112,6 +113,16 @@ const AuthVerifyEmail = ({
 
             const { data, error } = await authClient.getSession();
             if (!error) setSession(data);
+
+            // 連結已經用過時 better-auth 不會再建立 session
+            if (!error && !data) {
+              setVerifyState({
+                errorMessage: "",
+                status: VERIFY_STATUS.VERIFIED_SIGNED_OUT,
+              });
+
+              return;
+            }
 
             setVerifyState({
               errorMessage: "",
@@ -261,6 +272,17 @@ const AuthVerifyEmail = ({
       color: "primary",
       icon: MarkEmailRead,
       subtitle: tAuth("verifyEmail.verified.subtitle"),
+      title: tAuth("verifyEmail.verified.title"),
+    },
+    [VERIFY_STATUS.VERIFIED_SIGNED_OUT]: {
+      actions: (
+        <Button fullWidth href={signInHref} size="large" variant="contained">
+          {tAuth("signIn.label")}
+        </Button>
+      ),
+      color: "primary",
+      icon: MarkEmailRead,
+      subtitle: tAuth("verifyEmail.verifiedSignedOut.subtitle"),
       title: tAuth("verifyEmail.verified.title"),
     },
     [VERIFY_STATUS.VERIFYING]: {
