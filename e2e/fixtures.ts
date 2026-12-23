@@ -19,6 +19,7 @@ const PARTY_SIZE = "2";
 // global.setup.ts 寫出，給依賴 setup 的測試讀
 export const CUSTOMER_STATE = "playwright/.auth/customer.json";
 export const OWNER_STATE = "playwright/.auth/owner.json";
+export const PLATFORM_ADMIN_STATE = "playwright/.auth/platform-admin.json";
 export const ORDER_QR_URLS = "playwright/.auth/order-qr.json";
 
 export type OrderQrUrls = Record<"counter" | "dineIn" | "dineInOther", string>;
@@ -50,7 +51,7 @@ export const scanOrderQr = async (page: Page, mode: keyof OrderQrUrls) => {
   await page.goto(urls[mode]);
 };
 
-export const fillCashCheckout = async (page: Page) => {
+export const fillCustomer = async (page: Page) => {
   const { checkout } = order;
   const telephone = page.getByRole("textbox", {
     name: checkout.customer.telephone.label,
@@ -60,18 +61,26 @@ export const fillCashCheckout = async (page: Page) => {
     .getByRole("textbox", { name: checkout.customer.name.label })
     .fill("E2E");
   await telephone.fill("0912345678");
+};
+
+export const pickCarrier = async (page: Page, carrier: string) => {
+  const { checkout } = order;
   await page.getByRole("radio", { name: checkout.invoice.personal }).check();
   await page
     .getByRole("combobox", { name: checkout.invoice.carrierType.label })
     .click();
-  await page.getByRole("option", { name: checkout.invoice.none }).click();
+  await page.getByRole("option", { name: carrier }).click();
   await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
+};
+
+export const fillCashCheckout = async (page: Page) => {
+  const { checkout } = order;
+  await fillCustomer(page);
+  await pickCarrier(page, checkout.invoice.none);
   await page.getByRole("radio", { name: checkout.payment.Cash }).check();
 };
 
-export const submitCashCheckout = async (page: Page, menuPath: string) => {
-  await fillCashCheckout(page);
-
+export const placeOrder = async (page: Page, menuPath: string) => {
   const [response] = await Promise.all([
     page.waitForResponse(
       (response) =>
@@ -81,24 +90,33 @@ export const submitCashCheckout = async (page: Page, menuPath: string) => {
     page.getByRole("button", { name: order.checkout.placeOrder }).click(),
   ]);
   expect(response.ok()).toBe(true);
-  const { confirmationNumber, orderNumber } = (await response.json()) as {
+  const { confirmationNumber, id, orderNumber } = (await response.json()) as {
     confirmationNumber: string | null;
+    id: string;
     orderNumber: string;
   };
-  const orderNo = confirmationNumber || orderNumber;
-
   await page.waitForURL(({ pathname }) => pathname === `${menuPath}/complete`);
+
+  return { id, orderNo: confirmationNumber || orderNumber };
+};
+
+// 訂單完成頁的一列：標籤和值在同一個容器
+export const infoRow = (page: Page, label: string) =>
+  page.getByText(label, { exact: true }).locator("..");
+
+export const submitCashCheckout = async (page: Page, menuPath: string) => {
+  await fillCashCheckout(page);
+  const { orderNo } = await placeOrder(page, menuPath);
+
   await expect(
     page.getByRole("heading", { name: order.complete.cashDue.title }),
   ).toBeVisible();
   await expect(
     page.getByText(order.complete.transaction.unpaid, { exact: true }),
   ).toBeVisible();
-  await expect(
-    page
-      .getByText(order.complete.transaction.orderNo, { exact: true })
-      .locator(".."),
-  ).toContainText(orderNo);
+  await expect(infoRow(page, order.complete.transaction.orderNo)).toContainText(
+    orderNo,
+  );
 
   return orderNo;
 };
@@ -148,3 +166,12 @@ export const dineInLabel = (tableNumber: string) =>
     order.mode.dineIn.label,
     order.mode.dineIn.tableNumber.value.replace("{tableNumber}", tableNumber),
   ].join(common.delimiter);
+
+export const LATTE_WITH_OAT_MILK_TOTAL = 135;
+
+export const startCounterCheckout = async (page: Page) => {
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+  await addLatteWithOatMilk(page, COUNTER_PATH);
+  await page.goto(`${COUNTER_PATH}/checkout`);
+};

@@ -6,6 +6,7 @@ import { dirname } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import {
+  type APIRequestContext,
   type APIResponse,
   type Response,
   expect,
@@ -20,12 +21,13 @@ import {
   ORDER_QR_URLS,
   type OrderQrUrls,
   OWNER_STATE,
+  PLATFORM_ADMIN_STATE,
   STORE,
 } from "./fixtures";
 
 const DINE_IN_TABLES = { dineIn: "1", dineInOther: "2" };
 
-const credentialsOf = (role: "CUSTOMER" | "OWNER") => {
+const credentialsOf = (role: "CUSTOMER" | "OWNER" | "PLATFORM_ADMIN") => {
   const email = process.env[`E2E_${role}_EMAIL`];
   const password = process.env[`E2E_${role}_PASSWORD`];
   if (!email || !password)
@@ -69,6 +71,23 @@ const sendUntilNotThrottled = async (
   }
 };
 
+const signInWithTotp = async (
+  request: APIRequestContext,
+  origin: string,
+  role: "OWNER" | "PLATFORM_ADMIN",
+) => {
+  const { email, password } = credentialsOf(role);
+  const post = (path: string, data: object) =>
+    request.post(`${API_URL}${path}`, { data, headers: { origin } });
+
+  await sendUntilNotThrottled(() =>
+    post("/api/auth/sign-in/email", { email, password }),
+  );
+  await sendUntilNotThrottled(() =>
+    post("/api/auth/two-factor/verify-totp", { code: totpOf(password) }),
+  );
+};
+
 setup("signs in as a member", async ({ page }) => {
   const { email, password } = credentialsOf("CUSTOMER");
 
@@ -98,16 +117,15 @@ setup("signs in as a member", async ({ page }) => {
   await page.context().storageState({ path: CUSTOMER_STATE });
 });
 
+setup("signs in as a platform admin", async ({ baseURL, request }) => {
+  await signInWithTotp(request, String(baseURL), "PLATFORM_ADMIN");
+  await request.storageState({ path: PLATFORM_ADMIN_STATE });
+});
+
 // seed 沒開內用桌，由店主開兩桌，再取得櫃檯與各桌印出的 QR code 網址
 setup(
   "prints the in-store order QR codes as the owner",
   async ({ baseURL, request }) => {
-    const { email, password } = credentialsOf("OWNER");
-    const post = (path: string, data: object) =>
-      request.post(`${API_URL}${path}`, {
-        data,
-        headers: { origin: String(baseURL) },
-      });
     const getJson = async <T>(path: string) => {
       const response = await request.get(`${API_URL}${path}`);
       expect(response.ok()).toBe(true);
@@ -115,20 +133,21 @@ setup(
       return (await response.json()) as T;
     };
 
-    await sendUntilNotThrottled(() =>
-      post("/api/auth/sign-in/email", { email, password }),
-    );
-    await sendUntilNotThrottled(() =>
-      post("/api/auth/two-factor/verify-totp", { code: totpOf(password) }),
-    );
+    await signInWithTotp(request, String(baseURL), "OWNER");
     await request.storageState({ path: OWNER_STATE });
 
     const organizationPath = `/api/organizations/${STORE.slug}`;
     const { id } = await getJson<{ id: string }>(organizationPath);
-    const updated = await post("/api/auth/organization/update", {
-      data: { dineInTableCount: Object.keys(DINE_IN_TABLES).length },
-      organizationId: id,
-    });
+    const updated = await request.post(
+      `${API_URL}/api/auth/organization/update`,
+      {
+        data: {
+          data: { dineInTableCount: Object.keys(DINE_IN_TABLES).length },
+          organizationId: id,
+        },
+        headers: { origin: String(baseURL) },
+      },
+    );
     expect(updated.ok()).toBe(true);
 
     const counter = await getJson<{ token: string }>(
