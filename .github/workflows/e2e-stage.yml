@@ -1,4 +1,4 @@
-# https://playwright.dev/docs/ci-intro
+# https://playwright.dev/docs/ci#via-containers
 # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch
 name: E2E (stage)
 
@@ -16,6 +16,9 @@ jobs:
   e2e-stage:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001 --ipc=host
     env:
       E2E_STAGE_URL: https://stage.birucoffee.com
       E2E_STAGE_STORE: biru
@@ -27,7 +30,6 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test --config playwright.stage.config.ts
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
