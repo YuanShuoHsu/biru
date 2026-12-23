@@ -132,7 +132,8 @@ const statTile = (page: Page, label: string) =>
 const statusChip = (page: Page, status: keyof typeof ticket.status) =>
   page
     .locator(".MuiChip-root")
-    .getByText(ticket.status[status], { exact: true });
+    .getByText(ticket.status[status], { exact: true })
+    .filter({ visible: true });
 
 const newGuest = async (browser: Browser) =>
   (await browser.newContext()).newPage();
