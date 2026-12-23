@@ -1,5 +1,27 @@
 {
-  "paired": "這台平板已綁定，等待功能上線。",
+  "complete": {
+    "board": "請看取餐看板等候叫號，叫到號碼再取餐。",
+    "cash": {
+      "subtitle": "在機台輸入訂單編號並付現，付款後才會開始製作。",
+      "title": "請到現金機台付款"
+    },
+    "done": "完成",
+    "home": "回到首頁",
+    "paid": {
+      "subtitle": "餐點準備中。",
+      "title": "訂單已成立"
+    }
+  },
+  "home": {
+    "back": "上一步",
+    "tableNumber": "請選擇桌卡上的號碼",
+    "title": "歡迎點餐"
+  },
+  "idle": {
+    "continue": "繼續",
+    "description": "{seconds} 秒後會清除內容並回到首頁。",
+    "title": "還在使用嗎？"
+  },
   "pairing": {
     "expiry": "綁定代碼過期後會自動更新。",
     "qrCode": "綁定這台平板的 QR code",
@@ -11,9 +33,11 @@
     },
     "title": "綁定這台平板"
   },
-  "purpose": {
-    "order": "點餐",
-    "waitlist": "候位取號"
+  "restart": "重新開始",
+  "ticket": {
+    "board": "請記下號碼，留意候位看板與店員叫號。",
+    "done": "完成",
+    "title": "取號完成"
   },
   "title": "平板模式"
 }

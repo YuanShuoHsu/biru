@@ -10,6 +10,7 @@ import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import EmbeddedPayment from "./EmbeddedPayment";
 import Review from "./Review";
+import TabletOrderNumber from "./TabletOrderNumber";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
@@ -22,12 +23,14 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOrderItemName } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
+import { useOrderPath } from "@/hooks/useOrderPath";
 import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { useRouter } from "@/i18n/navigation";
 
 import { useCartStore } from "@/providers/cart-store-provider";
+import { useTablet, useTabletPaying } from "@/providers/tablet-provider";
 
 import {
   CheckCircleOutlined,
@@ -67,6 +70,7 @@ import {
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import { isTabletOrder } from "@/utils/tablet";
 
 const statusIconStyle: CSSObject = {
   alignSelf: "center",
@@ -165,6 +169,8 @@ const InfoRow = ({
   </InfoRowStack>
 );
 
+const subscribeNothing = () => () => {};
+
 interface OrderModeOrganizationSlugCompleteProps {
   order: OrderReceiptResponse | null;
   organization: OrganizationResponse;
@@ -195,7 +201,10 @@ const OrderModeOrganizationSlugComplete = ({
     organizationSlug: string;
   }>();
 
+  const orderPath = useOrderPath();
   const router = useRouter();
+
+  const tablet = useTablet();
 
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
@@ -272,7 +281,7 @@ const OrderModeOrganizationSlugComplete = ({
   }, [mutate]);
 
   useOrderReadyAlert(
-    order
+    order && !tablet
       ? {
           orderId: order.id,
           orderNumber: order.orderNumber,
@@ -285,6 +294,7 @@ const OrderModeOrganizationSlugComplete = ({
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
+  const tTablet = useTranslations("tablet");
 
   const isCashDue =
     order?.paymentMethod === "Cash" && order.orderStatus === "OrderPaymentDue";
@@ -352,6 +362,8 @@ const OrderModeOrganizationSlugComplete = ({
     status === "pending" &&
     order?.paymentIntegration === "embedded" &&
     !!paymentAttemptId;
+  useTabletPaying(isEmbeddedPaymentOpen);
+
   const statusText = isEmbeddedPaymentOpen
     ? "embeddedPayment"
     : isCashDue
@@ -389,7 +401,7 @@ const OrderModeOrganizationSlugComplete = ({
     getServerNotificationPermission,
   );
   const pushOrderId =
-    order && UNREADY_ORDER_STATUSES.includes(order.orderStatus)
+    !tablet && order && UNREADY_ORDER_STATUSES.includes(order.orderStatus)
       ? order.id
       : null;
 
@@ -401,6 +413,12 @@ const OrderModeOrganizationSlugComplete = ({
       orderId: pushOrderId,
     });
   }, [accessToken, notificationPermission, pushOrderId]);
+
+  const isCurrentTabletOrder = useSyncExternalStore(
+    subscribeNothing,
+    () => isTabletOrder(orderId),
+    () => false,
+  );
 
   const handleCopy = async () => {
     try {
@@ -424,52 +442,81 @@ const OrderModeOrganizationSlugComplete = ({
     }
   };
 
+  const statusCard = (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <StatusIcon
+          color={
+            status === "pending" || status === "notFound" ? "warning" : status
+          }
+        />
+        <Stack>
+          <BoldTypography align="center" gutterBottom variant="h5">
+            {tOrder(`complete.${statusText}.title`)}
+          </BoldTypography>
+          <Typography align="center" color="textSecondary" variant="body2">
+            {tOrder(`complete.${statusText}.subtitle`)}
+          </Typography>
+        </Stack>
+        {status === "pending" &&
+          order &&
+          order.paymentMethod !== "Cash" &&
+          (isEmbeddedPaymentOpen ? (
+            <EmbeddedPayment
+              accessToken={accessToken}
+              attemptId={paymentAttemptId}
+              key={paymentAttemptId}
+              onClose={() => setPaymentAttemptId(null)}
+              onOrderChange={() => mutate()}
+              orderId={order.id}
+            />
+          ) : (
+            <Button
+              loading={isPaying}
+              onClick={handleRetryPayment}
+              variant="contained"
+            >
+              {tOrder("complete.pending.retry")}
+            </Button>
+          ))}
+        {!!order?.returnedPayments.length && (
+          <ReturnedPayments
+            currency={currency}
+            payments={order.returnedPayments}
+          />
+        )}
+      </StyledCardContent>
+    </Card>
+  );
+
+  if (tablet) {
+    if (!isCurrentTabletOrder)
+      return (
+        <Button fullWidth onClick={tablet.restart} variant="contained">
+          {tTablet("complete.home")}
+        </Button>
+      );
+
+    return (
+      <>
+        {order && isPlaced ? <TabletOrderNumber order={order} /> : statusCard}
+        {(isPlaced || status !== "pending") && (
+          <Button
+            fullWidth
+            onClick={tablet.restart}
+            size="large"
+            variant="contained"
+          >
+            {tTablet(isPlaced ? "complete.done" : "complete.home")}
+          </Button>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
-      <Card variant="outlined">
-        <StyledCardContent>
-          <StatusIcon
-            color={
-              status === "pending" || status === "notFound" ? "warning" : status
-            }
-          />
-          <Stack>
-            <BoldTypography align="center" gutterBottom variant="h5">
-              {tOrder(`complete.${statusText}.title`)}
-            </BoldTypography>
-            <Typography align="center" color="textSecondary" variant="body2">
-              {tOrder(`complete.${statusText}.subtitle`)}
-            </Typography>
-          </Stack>
-          {status === "pending" &&
-            order &&
-            order.paymentMethod !== "Cash" &&
-            (isEmbeddedPaymentOpen ? (
-              <EmbeddedPayment
-                accessToken={accessToken}
-                attemptId={paymentAttemptId}
-                key={paymentAttemptId}
-                onClose={() => setPaymentAttemptId(null)}
-                onOrderChange={() => mutate()}
-                orderId={order.id}
-              />
-            ) : (
-              <Button
-                loading={isPaying}
-                onClick={handleRetryPayment}
-                variant="contained"
-              >
-                {tOrder("complete.pending.retry")}
-              </Button>
-            ))}
-          {!!order?.returnedPayments.length && (
-            <ReturnedPayments
-              currency={currency}
-              payments={order.returnedPayments}
-            />
-          )}
-        </StyledCardContent>
-      </Card>
+      {statusCard}
       {order && isPlaced && (
         <>
           <Card variant="outlined">
@@ -799,9 +846,7 @@ const OrderModeOrganizationSlugComplete = ({
       )}
       <Button
         fullWidth
-        onClick={() =>
-          router.push(`/order/${mode}/${organizationSlug}${menuQuery}`)
-        }
+        onClick={() => router.push(`${orderPath}${menuQuery}`)}
         startIcon={<MenuBook />}
         variant="contained"
       >

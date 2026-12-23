@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type WaitlistFormValues, useWaitlistFormSchema } from "./definitions";
+import TabletWaitlistTicket from "./TabletWaitlistTicket";
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
@@ -38,6 +39,8 @@ import {
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
+
+import { useTablet } from "@/providers/tablet-provider";
 
 import type { OrganizationResponse } from "@/types/organizations";
 import type {
@@ -109,7 +112,13 @@ const Waitlist = ({
   organization,
   status: initialStatus,
 }: WaitlistProps) => {
-  const session = useSession();
+  const tablet = useTablet();
+
+  const signedInSession = useSession();
+  const session = tablet ? null : signedInSession;
+
+  const [tabletTicket, setTabletTicket] =
+    useState<WaitlistTicketResponse | null>(null);
 
   const [qrRejected, setQrRejected] = useState(false);
   const [previousHasQrSession, setPreviousHasQrSession] =
@@ -228,7 +237,8 @@ const Waitlist = ({
         },
       );
 
-      openTicket(ticket.id);
+      if (tablet) setTabletTicket(ticket);
+      else openTicket(ticket.id);
     } catch (error) {
       const code = getWaitlistErrorCode(error);
 
@@ -240,6 +250,16 @@ const Waitlist = ({
       const conflictTicketId = (error as WaitlistConflictError).info?.ticketId;
 
       if (code === "waitlistIdempotencyConflict" && conflictTicketId) {
+        if (tablet) {
+          setTabletTicket(
+            await fetcher<WaitlistTicketResponse>(
+              `/api/organizations/${organization.slug}/waitlist/tickets/${conflictTicketId}`,
+            ).catch(() => null),
+          );
+          enqueueSnackbar(getErrorMessage(error), { variant: "info" });
+          return;
+        }
+
         openTicket(conflictTicketId);
         enqueueSnackbar(getErrorMessage(error), { variant: "info" });
         return;
@@ -250,6 +270,13 @@ const Waitlist = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     }
   };
+
+  if (tabletTicket)
+    return (
+      <StyledStack>
+        <TabletWaitlistTicket ticket={tabletTicket} />
+      </StyledStack>
+    );
 
   return (
     <StyledStack>
@@ -349,7 +376,7 @@ const Waitlist = ({
               ))}
             </TextField>
             <TextField
-              autoComplete="name"
+              autoComplete={tablet ? "off" : "name"}
               error={!!errors.name}
               fullWidth
               helperText={errors.name?.message}
@@ -375,7 +402,7 @@ const Waitlist = ({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...register("telephone")}
-                  autoComplete="tel"
+                  autoComplete={tablet ? "off" : "tel"}
                   error={!!errors.telephone}
                   fullWidth
                   helperText={errors.telephone?.message}
@@ -399,7 +426,7 @@ const Waitlist = ({
               </Grid>
             </Grid>
             <TextField
-              autoComplete="email"
+              autoComplete={tablet ? "off" : "email"}
               error={!!errors.email}
               fullWidth
               helperText={errors.email?.message}
@@ -410,13 +437,15 @@ const Waitlist = ({
             />
             <Typography color="textSecondary" variant="body2">
               {tWaitlist(
-                isPushUnavailable ? "form.noticeWithoutPush" : "form.notice",
+                tablet || isPushUnavailable
+                  ? "form.noticeWithoutPush"
+                  : "form.notice",
               )}
             </Typography>
             <Button
               fullWidth
               loading={isSubmitting}
-              onClick={enableAlerts}
+              onClick={tablet ? undefined : enableAlerts}
               size="large"
               type="submit"
               variant="contained"

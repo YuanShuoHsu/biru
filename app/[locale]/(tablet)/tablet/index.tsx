@@ -1,59 +1,29 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 
-import TabletPairing from "./TabletPairing";
+import TabletOrderHome from "./TabletOrderHome";
 
-import ErrorAlert from "@/components/ErrorAlert";
-import { StyledCardContent } from "@/components/FormCard";
+import { TABLET_WAITLIST_PATH } from "@/constants/tablet";
 
-import { useCurrentTablet } from "@/hooks/useCurrentTablet";
+import { redirect } from "@/i18n/navigation";
 
-import { Card, Chip, CircularProgress, Typography } from "@mui/material";
-import { styled } from "@mui/material/styles";
-
-const CenterCardContent = styled(StyledCardContent)({
-  alignItems: "center",
-  textAlign: "center",
-});
-
-const StyledCircularProgress = styled(CircularProgress)({
-  alignSelf: "center",
-});
+import { useTablet } from "@/providers/tablet-provider";
 
 const Tablet = () => {
-  const { confirmTablet, error, mutate, tablet } = useCurrentTablet();
+  const tablet = useTablet()?.tablet;
 
-  const tCommon = useTranslations("common");
-  const tTablet = useTranslations("tablet");
+  const locale = useLocale();
 
-  if (tablet === undefined)
-    return error ? (
-      <ErrorAlert onRetry={() => mutate()} />
-    ) : (
-      <StyledCircularProgress aria-label={tCommon("loading")} />
-    );
+  if (!tablet) return null;
 
-  if (!tablet) return <TabletPairing confirmTablet={confirmTablet} />;
+  if (tablet.purpose === "waitlist")
+    return redirect({
+      href: `${TABLET_WAITLIST_PATH}/${tablet.organizationSlug}`,
+      locale,
+    });
 
-  return (
-    <Card variant="outlined">
-      <CenterCardContent>
-        <Typography component="h1" variant="h4">
-          {tablet.organizationName}
-        </Typography>
-        <Typography variant="h6">{tablet.name}</Typography>
-        <Chip
-          color="primary"
-          label={tTablet(`purpose.${tablet.purpose}`)}
-          variant="outlined"
-        />
-        <Typography color="textSecondary" variant="body1">
-          {tTablet("paired")}
-        </Typography>
-      </CenterCardContent>
-    </Card>
-  );
+  return <TabletOrderHome tablet={tablet} />;
 };
 
 export default Tablet;

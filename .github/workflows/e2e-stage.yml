@@ -1,8 +1,11 @@
 # https://playwright.dev/docs/ci#via-containers
-# https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch
+# https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
 name: E2E (stage)
 
 on:
+  # 台灣 10:17，門市營業中；避開整點，GitHub 的排程在整點最容易延遲
+  schedule:
+    - cron: "17 2 * * *"
   workflow_dispatch:
 
 permissions:

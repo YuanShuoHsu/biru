@@ -22,6 +22,8 @@ import {
 } from "@mui/material";
 import { styled, useTheme } from "@mui/material/styles";
 
+import { useTablet } from "@/providers/tablet-provider";
+
 import type {
   CreateEmbeddedPaymentEcpayDto,
   CreateEmbeddedPaymentEcpayResponse,
@@ -99,6 +101,7 @@ const EmbeddedPayment = ({
   const { enqueueSnackbar } = useSnackbar();
 
   const theme = useTheme();
+  const tablet = useTablet();
   const isTouch = useMediaQuery("(pointer: coarse)", { noSsr: true });
 
   const tOrder = useTranslations("order");
@@ -248,7 +251,7 @@ const EmbeddedPayment = ({
           title={tOrder("checkout.payment.TWQR")}
           value={twqr.qrCode}
         />
-        {isTouch && twqr.redirectUrl && (
+        {isTouch && !tablet && twqr.redirectUrl && (
           <Button href={twqr.redirectUrl} variant="contained">
             {tOrder("complete.embeddedPayment.openApp")}
           </Button>
