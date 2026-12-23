@@ -14,6 +14,11 @@
   },
   "cart": {
     "back": "Back to menu",
+    "comboSuggestion": {
+      "apply": "Switch to set",
+      "saving": "Switch to “{name}” and save {amount}",
+      "upgrade": "Make “{name}” a set, {price} more"
+    },
     "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",

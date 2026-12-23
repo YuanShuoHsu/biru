@@ -494,6 +494,121 @@ export const getComboUpgrades = (
       ];
     });
 
+export interface ComboMatch {
+  combo: OrderMenuItem;
+  items: CartItem[];
+}
+
+export const findComboMatch = (
+  menu: OrderMenu | null,
+  cartItemsList: CartItem[],
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+  getQuantityLeft: (combo: OrderMenuItem) => number,
+): ComboMatch | null => {
+  const singles = cartItemsList.flatMap((item) => {
+    const menuItem = findItemById(menu, item.menuItemId);
+
+    return menuItem && item.addOns.length === 0
+      ? [{ item, price: getItemPrice(menuItem.offers[0]) }]
+      : [];
+  });
+
+  const matches = (menu?.sections ?? [])
+    .flatMap(({ menuItems }) => menuItems)
+    .filter(
+      (combo) =>
+        combo.comboGroups.length > 0 &&
+        isMenuItemOrderable(combo, mode, isOutsideAvailableHours),
+    )
+    .flatMap((combo) => {
+      const picks: { comboGroupId: string; item: CartItem; value: number }[] =
+        [];
+
+      for (const {
+        id: comboGroupId,
+        menuItems,
+        minSelectionCount,
+      } of combo.comboGroups) {
+        const candidates = singles
+          .flatMap(({ item, price }) => {
+            const choice = menuItems.find(({ id }) => id === item.menuItemId);
+
+            return choice && !picks.some((pick) => pick.item === item)
+              ? [
+                  {
+                    comboGroupId,
+                    item,
+                    value: price - Number(choice.surcharge),
+                  },
+                ]
+              : [];
+          })
+          .sort((a, b) => b.value - a.value)
+          .filter(
+            ({ item }, index, sorted) =>
+              sorted.findIndex(
+                (other) => other.item.menuItemId === item.menuItemId,
+              ) === index,
+          )
+          .slice(0, minSelectionCount);
+
+        if (candidates.length < minSelectionCount) return [];
+
+        picks.push(...candidates);
+      }
+
+      const comboItem: CartItem = {
+        addOns: picks.map(({ comboGroupId, item }) => ({
+          comboGroupId,
+          menuItemId: item.menuItemId,
+          modifiers: item.modifiers,
+          servingTemperatureLevel: item.servingTemperatureLevel,
+          sweetnessLevel: item.sweetnessLevel,
+        })),
+        menuItemId: combo.id,
+        modifiers: {},
+        quantity: Math.min(
+          getQuantityLeft(combo),
+          ...picks.map(({ item }) => item.quantity),
+        ),
+        servingTemperatureLevel: null,
+        sweetnessLevel: null,
+      };
+      const saving =
+        picks.reduce((sum, { value }) => sum + value, 0) -
+        getItemPrice(combo.offers[0]);
+
+      return picks.length > 0 &&
+        comboItem.quantity > 0 &&
+        saving > 0 &&
+        !hasInvalidChoices(menu, comboItem, mode)
+        ? [{ combo, comboItem, picks, saving }]
+        : [];
+    })
+    .sort((a, b) => b.saving - a.saving);
+
+  if (matches.length === 0) return null;
+
+  const [{ combo, comboItem, picks }] = matches;
+
+  return {
+    combo,
+    items: [
+      comboItem,
+      ...cartItemsList.flatMap((item) => {
+        const quantity = picks.some((pick) => pick.item === item)
+          ? item.quantity - comboItem.quantity
+          : item.quantity;
+
+        return quantity > 0 ? [{ ...item, quantity }] : [];
+      }),
+    ],
+  };
+};
+
 const getCartMenuItems = (
   menu: OrderMenu | null,
   cartItemsList: CartItem[],
