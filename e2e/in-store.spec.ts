@@ -138,7 +138,10 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect.poll(() => idempotencyKeys.length).toBe(1);
   await expect(submit).toBeEnabled();
 
-  await submit.click();
+  await Promise.all([
+    page.waitForResponse("**/coupons/available?*"),
+    submit.click(),
+  ]);
   await expect(field).toHaveAccessibleDescription(message);
   await expect(submit).toBeDisabled();
   expect(new Set(idempotencyKeys).size).toBe(1);
