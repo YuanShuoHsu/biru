@@ -88,6 +88,33 @@ export const pickCarrier = async (page: Page, carrier: string) => {
   await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
 };
 
+// 還沒做完的訂單越多，最早可取餐時間越晚，選明天才不受其他測試的訂單影響
+const pickupTimeDigits = () => {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23",
+      month: "2-digit",
+      timeZone: "Asia/Taipei",
+      year: "numeric",
+    })
+      .formatToParts(Date.now() + 24 * 60 * 60 * 1000)
+      .map(({ type, value }) => [type, value]),
+  );
+
+  return `${parts.year}${parts.month}${parts.day}${parts.hour}30`;
+};
+
+export const pickTomorrow = async (page: Page) => {
+  await page
+    .getByRole("group", { name: order.checkout.pickupTime.label })
+    .getByRole("spinbutton")
+    .first()
+    .click();
+  await page.keyboard.type(pickupTimeDigits());
+};
+
 export const fillCashCheckout = async (page: Page) => {
   const { checkout } = order;
   await fillCustomer(page);

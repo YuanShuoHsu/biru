@@ -3359,6 +3359,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/cancellation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 下單者在開始製作前取消預約自取的訂單，並全額退款（重複送出不會重複退款） */
+    post: operations["EcpayOrderCancellationController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/{orderId}/invoice": {
     parameters: {
       query?: never;
@@ -13365,6 +13382,7 @@ export interface components {
       | "longWait"
       | "customerMistake"
       | "customerCancelled"
+      | "customerSelfCancelled"
       | "storeClosed"
       | "other";
     OrderRefundDto: {
@@ -15149,6 +15167,13 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * Format: date-time
+       * @description 下單者可以自行取消到什麼時候；不能自行取消（不是預約自取、付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
+       */
+      cancellableUntil: string | null;
+      /** @description 下單者已自行取消，還在確認款項是否退回 */
+      cancellationPending: boolean;
       /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
@@ -15572,6 +15597,13 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * Format: date-time
+       * @description 下單者可以自行取消到什麼時候；不能自行取消（不是預約自取、付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
+       */
+      cancellableUntil: string | null;
+      /** @description 下單者已自行取消，還在確認款項是否退回 */
+      cancellationPending: boolean;
       /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
@@ -15737,6 +15769,13 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * Format: date-time
+       * @description 下單者可以自行取消到什麼時候；不能自行取消（不是預約自取、付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
+       */
+      cancellableUntil: string | null;
+      /** @description 下單者已自行取消，還在確認款項是否退回 */
+      cancellationPending: boolean;
       /** @description 現金由誰收：cashDevice 為現金機台，staff 為店員（門市沒有登記現金機台）。不是付現，或門市的現金機台都停用時為 null */
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
@@ -28161,6 +28200,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EcpayMerchantsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EcpayOrderCancellationController_cancel: {
+    parameters: {
+      query?: {
+        accessToken?: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description cancellationPending 為 true 時，款項是否退回還在確認 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderReceiptResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -40799,6 +40870,7 @@ export const refundReasonCodeValues: ReadonlyArray<
   "longWait",
   "customerMistake",
   "customerCancelled",
+  "customerSelfCancelled",
   "storeClosed",
   "other",
 ];

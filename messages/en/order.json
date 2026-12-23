@@ -105,6 +105,16 @@
   },
   "complete": {
     "backToMenu": "Order again",
+    "cancel": {
+      "contentText": {
+        "free": "Cancel this order? The coupons and prepaid vouchers you used will be returned. This can't be undone, so you'll need to place a new order if you change your mind.",
+        "refund": "Cancel this order? The full {amount} will be refunded to the card you paid with. When it shows on your account depends on your card issuer. This can't be undone, so you'll need to place a new order if you change your mind."
+      },
+      "keep": "Keep order",
+      "label": "Cancel order",
+      "success": "Your order has been cancelled",
+      "until": "You can cancel until {time}, before the store starts making it"
+    },
     "cashDue": {
       "amount": "Amount due",
       "subtitle": "Your order has been placed. We'll start preparing it once you've paid. Orders not paid within 1 hour are cancelled automatically.",
@@ -225,6 +235,10 @@
     "cancelled": {
       "title": "Order cancelled",
       "subtitle": "This order was cancelled, so the store will not prepare it. If you would still like to order, please place a new one."
+    },
+    "cancelling": {
+      "title": "Cancelling your order",
+      "subtitle": "The store won't start making it. We're still confirming your refund, and this page will update once it's confirmed. You don't need to do anything else."
     },
     "refunded": {
       "title": "Order refunded",
