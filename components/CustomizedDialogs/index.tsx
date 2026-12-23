@@ -126,7 +126,7 @@ const CustomizedDialogs = () => {
       }
       container={container}
       fullWidth
-      onClose={handleClose}
+      onClose={showCancel ? handleClose : undefined}
       open={open}
       scroll="body"
       slotProps={{ transition: { onExited: handleExited } }}
