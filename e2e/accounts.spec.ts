@@ -282,6 +282,15 @@ test("signs in with the emailed two-step code", async ({ page }) => {
   );
   expect(signedIn.ok()).toBe(true);
   await expectSignedIn(page, account);
+
+  // 新的登入要用新的驗證碼，不能被上一次的倒數擋住
+  await signOut(page);
+  expect((await signIn(page, account)).ok()).toBe(true);
+  await page.waitForURL(/\/auth\/two-factor\?/);
+  await page.getByRole("button", { name: otp.switch }).click();
+  await expect(
+    page.getByRole("button", { name: otp.actions, exact: true }),
+  ).toBeEnabled();
 });
 
 test("deletes the account from the emailed link", async ({ page }) => {
