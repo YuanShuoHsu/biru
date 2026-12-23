@@ -173,6 +173,7 @@ test.describe("as a member", () => {
   });
 
   test("trades points for a coupon and spends it at checkout", async ({
+    context,
     page,
     playwright,
   }) => {
@@ -211,11 +212,7 @@ test.describe("as a member", () => {
       couponCard(page, code).getByRole("button", { name: redeem.label }),
       confirm,
     );
-    // 換完會重新整理頁面，等它跑完再離開，不然會蓋掉下一次換頁
-    await Promise.all([
-      page.waitForResponse(/\/auth\/points\/store\?.*_rsc=/),
-      confirm.getByRole("button", { name: dialog.confirm }).click(),
-    ]);
+    await confirm.getByRole("button", { name: dialog.confirm }).click();
     await expect(
       page.getByText(redeem.success.replace("{code}", code)),
     ).toBeVisible();
@@ -230,10 +227,12 @@ test.describe("as a member", () => {
       ),
     ).toHaveLength(1);
 
-    await startCounterCheckout(page);
-    await fillCashCheckout(page);
-    await pickFromWallet(page, code);
-    await placeOrder(page, COUNTER_PATH);
-    await expectDiscounted(page, code);
+    // 換完會重新整理頁面，同一頁馬上離開會被拉回來，另開一頁結帳
+    const checkout = await context.newPage();
+    await startCounterCheckout(checkout);
+    await fillCashCheckout(checkout);
+    await pickFromWallet(checkout, code);
+    await placeOrder(checkout, COUNTER_PATH);
+    await expectDiscounted(checkout, code);
   });
 });

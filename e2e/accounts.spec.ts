@@ -192,7 +192,9 @@ test("turns on two-step verification and uses each backup code once", async ({
   await codesDialog.getByRole("button", { name: backupCodes.done }).click();
   await expect(codesDialog).toBeHidden();
   await expect(
-    page.getByText(auth.settings.twoFactor.authenticator.enabled),
+    page.getByText(auth.settings.twoFactor.authenticator.enabled, {
+      exact: true,
+    }),
   ).toBeVisible();
 
   const signInWithBackupCode = async (code: string) => {
