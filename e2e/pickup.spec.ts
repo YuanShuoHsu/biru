@@ -214,6 +214,7 @@ test("refreshes the cart amount when the store updates its menu", async ({
       json: {
         items: [{ amount: "150.00", unavailable: null, unitPrice: "150.00" }],
         subtotal: "150.00",
+        total: "150.00",
       },
       status: 201,
     }),
