@@ -587,6 +587,7 @@ const OrderModeOrganizationSlugCheckout = ({
               {tOrder("checkout.title")}
             </StyledTypography>
             <ContactFields
+              eitherContactAccepted={isContactRequired && !isPickup}
               emailRequired={isEmailRequired}
               telephoneRequired={isTelephoneRequired}
             />

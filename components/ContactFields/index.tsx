@@ -19,11 +19,13 @@ const StyledGrid = styled(Grid)({
 });
 
 interface ContactFieldsProps {
+  eitherContactAccepted: boolean;
   emailRequired: boolean;
   telephoneRequired: boolean;
 }
 
 const ContactFields = ({
+  eitherContactAccepted,
   emailRequired,
   telephoneRequired,
 }: ContactFieldsProps) => {
@@ -103,7 +105,11 @@ const ContactFields = ({
         autoComplete={tablet ? "off" : "email"}
         error={!!errors.customer?.email}
         fullWidth
-        helperText={errors.customer?.email?.message}
+        helperText={
+          errors.customer?.email?.message ??
+          (eitherContactAccepted &&
+            tOrder("checkout.customer.eitherContactAccepted"))
+        }
         label={
           emailRequired
             ? tOrder("checkout.customer.email.label")

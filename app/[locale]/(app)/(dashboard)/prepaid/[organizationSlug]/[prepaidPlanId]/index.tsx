@@ -217,6 +217,7 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
               {tOrder("checkout.title")}
             </StyledTypography>
             <ContactFields
+              eitherContactAccepted
               emailRequired={!telephone}
               telephoneRequired={!email}
             />

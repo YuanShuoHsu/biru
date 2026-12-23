@@ -70,6 +70,23 @@ test("tells the customer what is missing or malformed before ordering", async ({
   expect(requests).toEqual([]);
 });
 
+test("says that an invoice needs only a phone number or an email", async ({
+  page,
+}) => {
+  await startCounterCheckout(page);
+  const hint = page.getByText(checkout.customer.eitherContactAccepted, {
+    exact: true,
+  });
+  const personalInvoice = page.getByRole("radio", { name: invoice.personal });
+  await expect(personalInvoice).toBeEnabled();
+  await expect(hint).toBeHidden();
+
+  await expect(async () => {
+    await personalInvoice.check();
+    await expect(hint).toBeVisible({ timeout: 1000 });
+  }).toPass();
+});
+
 test("keeps a mobile barcode that exists on the order's invoice", async ({
   page,
 }) => {

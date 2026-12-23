@@ -36,6 +36,7 @@
         "label": "Country code",
         "placeholder": "Please select your country code"
       },
+      "eitherContactAccepted": "Enter either a phone number or an email",
       "email": {
         "label": "Email",
         "placeholder": "Please enter your email"

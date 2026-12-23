@@ -36,6 +36,7 @@
         "label": "国番号",
         "placeholder": "国番号を選択してください"
       },
+      "eitherContactAccepted": "電話番号とメールアドレスは、どちらか一方の入力で構いません",
       "email": {
         "label": "メールアドレス",
         "placeholder": "あなたのメールアドレスを入力してください"
