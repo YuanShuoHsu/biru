@@ -100,6 +100,23 @@ test.describe("as a member", () => {
     ).toBeVisible();
   });
 
+  test("offers a retry when the vouchers fail to load at checkout", async ({
+    page,
+  }) => {
+    const purchasesUrl = `${API_URL}/api/users/me/prepaid-purchases`;
+    await page.route(purchasesUrl, (route) => route.abort());
+    await startCounterCheckout(page);
+
+    const vouchers = page.getByText(checkout.prepaidTickets.label);
+    const retry = page.getByRole("button", { name: common.error.retry });
+    await expect(vouchers).toBeVisible();
+
+    await page.unroute(purchasesUrl);
+    await retry.click();
+    await expect(retry).toBeHidden();
+    await expect(vouchers).toBeVisible();
+  });
+
   test("lists the vouchers bought earlier", async ({ page }) => {
     await page.goto("/zh-TW/auth/prepaid-tickets");
 

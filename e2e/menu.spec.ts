@@ -418,3 +418,29 @@ test.describe("as a member", () => {
     );
   });
 });
+
+test("scrolls the page with Page Down and Page Up while a carousel is on screen", async ({
+  page,
+}) => {
+  for (let index = 0; index < 3; index += 1)
+    await createMenuItem(admin, { offer: { price: "100" } });
+  await openCounterMenu(page);
+  const carousel = page.locator(".swiper-initialized").first();
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  const scrollToCarousel = async () => {
+    await carousel.evaluate((element) =>
+      element.scrollIntoView({ behavior: "instant" }),
+    );
+    await expect(carousel).toBeInViewport();
+
+    return scrollY();
+  };
+
+  const beforePageDown = await scrollToCarousel();
+  await page.keyboard.press("PageDown");
+  await expect.poll(scrollY).toBeGreaterThan(beforePageDown);
+
+  const beforePageUp = await scrollToCarousel();
+  await page.keyboard.press("PageUp");
+  await expect.poll(scrollY).toBeLessThan(beforePageUp);
+});

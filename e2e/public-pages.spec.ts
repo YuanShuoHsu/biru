@@ -107,6 +107,16 @@ test("shows a store's hours, phone and closures on the home page and takes order
   await chooseStore(page, location.selectOrganization.label, store.name);
   await expect(page.getByText(/測試路 1 號/)).toBeVisible();
 
+  // 頁面一直開著，到了公休日要自己改成休息中
+  await page.clock.install();
+  await page.goto("/zh-TW");
+  await chooseStore(page, stores.selectOrganization.label, store.name);
+  await expect(card.getByText(stores.open, { exact: true })).toBeVisible();
+  await page.clock.fastForward(
+    new Date(`${closure}T12:00:00+08:00`).getTime() - Date.now(),
+  );
+  await expect(card.getByText(stores.closed, { exact: true })).toBeVisible();
+
   await store.remove();
 });
 
