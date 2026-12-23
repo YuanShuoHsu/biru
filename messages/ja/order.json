@@ -243,6 +243,11 @@
   "menuItem": {
     "addOn": "追加",
     "availableHours": "提供時間 {value}",
+    "caffeineLevels": {
+      "Green": "カフェイン 100 mg以下(緑)",
+      "Yellow": "カフェイン 101–200 mg(黄)",
+      "Red": "カフェイン 201 mg以上(赤)"
+    },
     "calories": "{value} kcal",
     "customizationChanged": "前回のカスタマイズ内容が変更されています。ご確認のうえカートに追加してください。",
     "dailyLimit": "1日数量限定",
@@ -284,13 +289,25 @@
         }
       },
       "comboUnselected": "まだ選んでいないセット内容の表示情報は含まれていません。選ぶと各商品のアレルゲンと原産地が表示されます",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "総カフェイン量 最大{value} mg",
+        "caloriesMaxKcal": "総カロリー 最大{value} kcal",
+        "sugarMaxG": "総糖類量 最大{value} g(角砂糖 約{cubes, number, ::.#}個分)"
+      },
       "geneticallyModified": "遺伝子組換えを含む",
       "incomplete": "表示情報は未完成です。まだ表示を登録していない食材があります。アレルゲンや菜食についてはスタッフにお尋ねください。",
       "origins": {
         "beef": "牛肉の原産地",
-        "pork": "豚肉の原産地"
+        "coffee": "コーヒーの原産地",
+        "pork": "豚肉の原産地",
+        "tea": "茶葉の原産地"
       },
       "underivable": "この商品の表示情報はまだありません。食材についてはスタッフにお尋ねください。",
+      "underivableIngredients": "アレルゲンと食材の原産地の情報はまだありません。食材についてはスタッフにお尋ねください。",
       "vegetarianCategory": {
         "FivePungent": "五葷を含む菜食",
         "Lacto": "乳菜食",

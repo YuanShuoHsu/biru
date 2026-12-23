@@ -243,6 +243,11 @@
   "menuItem": {
     "addOn": "Add-ons",
     "availableHours": "Available {value}",
+    "caffeineLevels": {
+      "Green": "Caffeine: 100 mg or less (green)",
+      "Yellow": "Caffeine: 101–200 mg (yellow)",
+      "Red": "Caffeine: 201 mg or more (red)"
+    },
     "calories": "{value} kcal",
     "customizationChanged": "Some of your last choices have changed. Please check them before adding to cart.",
     "dailyLimit": "Limited daily",
@@ -284,13 +289,25 @@
         }
       },
       "comboUnselected": "Label information does not cover set items you have not chosen yet. Their allergens and origins appear once you choose them.",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "Total caffeine: up to {value} mg",
+        "caloriesMaxKcal": "Total calories: up to {value} kcal",
+        "sugarMaxG": "Total sugar: up to {value} g (about {cubes, number, ::.#} sugar cubes)"
+      },
       "geneticallyModified": "Contains GMO",
       "incomplete": "Label information is incomplete: some ingredients are not labeled yet. Please ask our staff about allergens and vegetarian options.",
       "origins": {
         "beef": "Beef origin",
-        "pork": "Pork origin"
+        "coffee": "Coffee origin",
+        "pork": "Pork origin",
+        "tea": "Tea origin"
       },
       "underivable": "Label information for this item isn't available yet. Please ask our staff about ingredients.",
+      "underivableIngredients": "Allergen and meat origin information isn't available yet. Please ask our staff about ingredients.",
       "vegetarianCategory": {
         "FivePungent": "Vegetarian with five pungent spices",
         "Lacto": "Lacto-vegetarian",

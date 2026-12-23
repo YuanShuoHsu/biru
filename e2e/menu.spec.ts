@@ -197,6 +197,52 @@ test("doesn't sell an item outside its serving hours", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("shows the drink labels of each cup size", async ({ page }) => {
+  const { caffeineLevels, labels } = menuItem;
+  const { name } = await createMenuItem(admin, {
+    fields: {
+      drinkFacts: [
+        {
+          caffeineMaxMg: 134,
+          caloriesMaxKcal: 298,
+          cupSize: "12oz",
+          sugarMaxG: 39,
+        },
+        {
+          caffeineMaxMg: 234,
+          caloriesMaxKcal: 394,
+          cupSize: "16oz",
+          sugarMaxG: 53,
+        },
+      ],
+      ingredientOrigins: { coffee: ["CO", "BR"] },
+    },
+    offer: { price: "100" },
+  });
+  await openCounterMenu(page);
+
+  await expect(
+    menuCard(page, name).getByRole("img", { name: caffeineLevels.Red }),
+  ).toBeVisible();
+
+  const itemDialog = await openMenuItem(page, name);
+  for (const text of [
+    labels.cupSizes["12oz"],
+    labels.cupSizes["16oz"],
+    "總糖量最高值 39 公克（約 7.8 顆方糖）",
+    "總熱量最高值 298 大卡",
+    "總咖啡因最高值 134 毫克",
+    "總糖量最高值 53 公克（約 10.6 顆方糖）",
+    "總熱量最高值 394 大卡",
+    "總咖啡因最高值 234 毫克",
+    `${labels.origins.coffee}：哥倫比亞和巴西`,
+  ])
+    await expect(itemDialog.getByText(text, { exact: true })).toBeVisible();
+  await expect(
+    itemDialog.getByRole("img", { name: caffeineLevels.Yellow }),
+  ).toBeVisible();
+});
+
 test("asks for the required choices and drops the ones that no longer apply", async ({
   page,
 }) => {
