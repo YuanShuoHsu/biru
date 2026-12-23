@@ -141,6 +141,13 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(submit).toBeEnabled();
 
   await Promise.all([
+    page.waitForResponse("**/coupons/validate"),
+    page.evaluate(() => window.dispatchEvent(new Event("online"))),
+  ]);
+  await expect(submit).toBeEnabled();
+  await expect(field).not.toHaveAccessibleDescription(message);
+
+  await Promise.all([
     page.waitForResponse("**/coupons/available?*"),
     submit.click(),
   ]);

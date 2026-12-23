@@ -198,6 +198,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { enqueueSnackbar } = useSnackbar();
 
   const [isFree, setIsFree] = useState(false);
+  const [isOrderUnconfirmed, setIsOrderUnconfirmed] = useState(false);
   const freeOrderPayment =
     paymentMethods.find(({ unavailableReason }) => !unavailableReason)
       ?.paymentMethod ?? "Credit";
@@ -384,7 +385,8 @@ const OrderModeOrganizationSlugCheckout = ({
           key[0] === `/api/organizations/${organizationSlug}/coupons/validate`),
     );
 
-  const appliedCoupon = (!couponError && coupon) || null;
+  const appliedCoupon =
+    ((!couponError || isOrderUnconfirmed) && coupon) || null;
   const isCouponUnresolved = !!couponCode && !appliedCoupon;
 
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
@@ -510,15 +512,16 @@ const OrderModeOrganizationSlugCheckout = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
       refreshPurchasedToday();
+      const { status = 0 } = error as FetchError;
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
-      if (!completePath && (error as FetchError).status === 400) {
+      setIsOrderUnconfirmed(!completePath && (!status || status >= 500));
+      if (!completePath && status === 400) {
         refreshCoupons();
         void refreshPrepaidTickets();
       }
 
       if (completePath) router.replace(completePath);
-      else if (!joinedSharedCart && (error as FetchError).status === 409)
-        renewCheckoutKey();
+      else if (!joinedSharedCart && status === 409) renewCheckoutKey();
     }
   }, handleRefreshNow);
 
@@ -571,8 +574,12 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
             <CouponAutocomplete
               disabled={!orderItems.length}
-              error={!!couponError}
-              helperText={couponError && getErrorMessage(couponError)}
+              error={isCouponUnresolved && !!couponError}
+              helperText={
+                isCouponUnresolved &&
+                couponError &&
+                getErrorMessage(couponError)
+              }
               label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
               loading={isValidatingCoupon}
               placeholder={tOrder("checkout.coupon.placeholder")}
