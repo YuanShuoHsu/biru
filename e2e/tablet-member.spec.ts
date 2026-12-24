@@ -61,27 +61,57 @@ test.afterAll(() =>
 
 // 用畫布當平板的前鏡頭，畫出頁面上 id 為 e2e-phone 的圖
 const canvasAsCamera = () => {
-  // WebKit 會回收 navigator.mediaDevices 再重建，裝在物件上的覆寫會消失
-  MediaDevices.prototype.getUserMedia = async () => {
+  navigator.mediaDevices.getUserMedia = async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = 480;
-    const drawing = canvas.getContext("2d", { willReadFrequently: true });
-    const draw = () => {
+    const drawing = canvas.getContext("2d");
+    setInterval(() => {
       if (!drawing) return;
 
       drawing.fillStyle = "white";
       drawing.fillRect(0, 0, canvas.width, canvas.height);
       const phone = document.querySelector<HTMLImageElement>("#e2e-phone");
       if (phone?.complete) drawing.drawImage(phone, 120, 40, 400, 400);
-      // 頁面不重繪時 Linux 的 WebKit 不會送出新的一格，影片會一直等不到畫面
-      requestAnimationFrame(draw);
-    };
-    draw();
+    }, 100);
 
     return canvas.captureStream(10);
   };
 };
+
+// Playwright 的 Linux WebKit 播不出畫布串流，影片的 readyState 一直是 0
+// 略過影片和解碼（由 Chrome 測），直接交出 e2e-phone 的條碼內容，其餘流程照常跑
+const barcodeWithoutCamera = () => {
+  // WebKit 會回收 navigator.mediaDevices 再重建，裝在物件上的覆寫會消失
+  MediaDevices.prototype.getUserMedia = async () => new MediaStream();
+  HTMLMediaElement.prototype.play = async () => {};
+  Object.defineProperty(HTMLMediaElement.prototype, "readyState", {
+    get: () => HTMLMediaElement.HAVE_ENOUGH_DATA,
+  });
+  Object.assign(globalThis, {
+    BarcodeDetector: class {
+      static getSupportedFormats() {
+        return Promise.resolve(["qr_code"]);
+      }
+
+      detect() {
+        const phones =
+          document.querySelectorAll<HTMLImageElement>("#e2e-phone");
+
+        return Promise.resolve(
+          [...phones].map(({ alt }) => ({ rawValue: alt })),
+        );
+      }
+    },
+  });
+};
+
+const installCamera = (page: Page) =>
+  page.addInitScript(
+    page.context().browser()?.browserType().name() === "webkit"
+      ? barcodeWithoutCamera
+      : canvasAsCamera,
+  );
 
 // Node 沒有 DOMRectReadOnly，解碼套件回傳位置時會用到
 const readQrCode = async (image: Buffer) => {
@@ -147,15 +177,22 @@ const scanMemberBarcode = async (
   maskedName?: string,
 ) => {
   const barcode = await customer.get(`${API_URL}/api/users/me/member-barcode`);
-  const { qrSvg } = (await barcode.json()) as { qrSvg: string };
-  await page.evaluate(async (svg) => {
-    const phone = new Image(400, 400);
-    phone.id = "e2e-phone";
-    phone.hidden = true;
-    phone.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-    document.body.append(phone);
-    await phone.decode();
-  }, qrSvg);
+  const { qrSvg, token } = (await barcode.json()) as {
+    qrSvg: string;
+    token: string;
+  };
+  await page.evaluate(
+    async ({ svg, token }) => {
+      const phone = new Image(400, 400);
+      phone.id = "e2e-phone";
+      phone.alt = token;
+      phone.hidden = true;
+      phone.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+      document.body.append(phone);
+      await phone.decode();
+    },
+    { svg: qrSvg, token },
+  );
   await clickUntilVisible(
     page.getByRole("button", { name: tabletMember.scan }),
     page.getByRole("dialog", { name: tabletMember.scan }),
@@ -214,7 +251,7 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
   test.slow();
 
   const code = await giveMemberCoupon();
-  await page.addInitScript(canvasAsCamera);
+  await installCamera(page);
   const tabletId = await openTabletCheckout(
     page,
     `E2E member ${testInfo.project.name}`,
@@ -275,7 +312,7 @@ test("offers a new member's first-purchase coupon on a store tablet", async ({
   await registerMember(await phone.newPage());
   const code = await giveMemberCoupon(phone.request, { newCustomerOnly: true });
 
-  await page.addInitScript(canvasAsCamera);
+  await installCamera(page);
   const tabletId = await openTabletCheckout(
     page,
     `E2E new member ${testInfo.project.name}`,
@@ -308,7 +345,7 @@ test("charges the member price on a store tablet after scanning the barcode", as
   });
   await promotionAdmin.dispose();
 
-  await page.addInitScript(canvasAsCamera);
+  await installCamera(page);
   const tabletId = await openTabletCheckout(
     page,
     `E2E member price ${testInfo.project.name}`,
