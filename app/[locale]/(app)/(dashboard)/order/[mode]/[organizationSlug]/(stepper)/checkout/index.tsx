@@ -44,6 +44,7 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
 import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
@@ -194,11 +195,13 @@ const OrderModeOrganizationSlugCheckout = ({
   const [submittedOrderPath, setSubmittedOrderPath] = useState<string | null>(
     null,
   );
+  const [submittedOffer, setSubmittedOffer] = useState<string | null>(null);
 
   // https://nextjs.org/docs/app/guides/preserving-ui-state
   useLayoutEffect(
     () => () => {
       setIsRedirecting(false);
+      setSubmittedOffer(null);
       setSubmittedOrderPath(null);
     },
     [],
@@ -264,7 +267,7 @@ const OrderModeOrganizationSlugCheckout = ({
     setValue,
   } = form;
 
-  const [couponCode, email, telephone, invoiceType, payment, pickupTime] =
+  const [chosenCoupon, email, telephone, invoiceType, payment, pickupTime] =
     useWatch({
       control,
       name: [
@@ -285,6 +288,8 @@ const OrderModeOrganizationSlugCheckout = ({
   const search = searchParams.toString();
   const query = search ? `?${search}` : "";
 
+  const [isCouponChosen, setIsCouponChosen] = useState(false);
+
   // 會員授權綁住核銷時的購物車，餐點一改就不能再用
   const cartKey = JSON.stringify([mode, orderItems]);
   const [confirmedMember, setConfirmedMember] = useState<{
@@ -304,6 +309,8 @@ const OrderModeOrganizationSlugCheckout = ({
   const handleMemberGrantChange = (grant: TabletMemberGrant | null) => {
     setConfirmedMember(grant && { cartKey, grant, isApprovedOnPhone: false });
     setValue("coupon", "");
+    setIsCouponChosen(false);
+    setSubmittedOffer(null);
   };
 
   const handlePhoneApprove = (
@@ -312,7 +319,23 @@ const OrderModeOrganizationSlugCheckout = ({
   ) => {
     setConfirmedMember({ cartKey, grant, isApprovedOnPhone: true });
     setValue("coupon", couponCode ?? "", { shouldDirty: true });
+    setIsCouponChosen(true);
+    setSubmittedOffer(null);
   };
+
+  const suggestedOffer = useNewCustomerOffer({
+    cart: {
+      items: orderItems,
+      memberGrantId: isApprovedOnPhone ? undefined : memberGrant?.id,
+      mode: API_ORDER_MODE[mode],
+    },
+    isSignedIn: !!session,
+    organizationSlug,
+  });
+  const newCustomerOffer = isCouponChosen
+    ? ""
+    : (submittedOffer ?? suggestedOffer);
+  const couponCode = chosenCoupon || newCustomerOffer;
 
   const cartAvailableHours = useMemo(
     () =>
@@ -456,7 +479,10 @@ const OrderModeOrganizationSlugCheckout = ({
             `/api/organizations/${organizationSlug}/coupons/available?`,
           )) ||
         (Array.isArray(key) &&
-          key[0] === `/api/organizations/${organizationSlug}/coupons/validate`),
+          [
+            `/api/organizations/${organizationSlug}/coupons/new-customer-suggestion`,
+            `/api/organizations/${organizationSlug}/coupons/validate`,
+          ].includes(key[0])),
     );
 
   const appliedCoupon =
@@ -549,6 +575,9 @@ const OrderModeOrganizationSlugCheckout = ({
         return;
       }
 
+      // 訂單成立後就不再有預設的優惠，固定住才能用同一把 key 重送
+      setSubmittedOffer(newCustomerOffer);
+
       const order = await triggerOrder({
         customer: {
           ...toOrderCustomer(customer),
@@ -622,6 +651,7 @@ const OrderModeOrganizationSlugCheckout = ({
           isUnconfirmed(error as FetchError) ? orderKey : null,
         );
       if (!completePath && status === 400) {
+        setSubmittedOffer(null);
         refreshCoupons();
         void refreshPrepaidTickets();
       }
@@ -705,7 +735,9 @@ const OrderModeOrganizationSlugCheckout = ({
               memberGrantId={isApprovedOnPhone ? undefined : memberGrant?.id}
               placeholder={tOrder("checkout.coupon.placeholder")}
               value={couponCode}
-              {...register("coupon")}
+              {...register("coupon", {
+                onChange: () => setIsCouponChosen(true),
+              })}
             />
           </StyledCardContent>
         </Card>
