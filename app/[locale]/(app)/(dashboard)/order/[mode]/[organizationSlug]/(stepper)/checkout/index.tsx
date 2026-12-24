@@ -318,14 +318,19 @@ const OrderModeOrganizationSlugCheckout = ({
   ) => {
     setConfirmedMember({ cartKey, grant, isApprovedOnPhone: true });
     setValue("coupon", couponCode ?? "", { shouldDirty: true });
+    setIsCouponChosen(true);
     setSubmittedOffer(null);
   };
 
-  const suggestedOffer = useNewCustomerOffer(
-    orderItems,
-    !!session,
-    isApprovedOnPhone ? undefined : memberGrant?.id,
-  );
+  const suggestedOffer = useNewCustomerOffer({
+    cart: {
+      items: orderItems,
+      memberGrantId: isApprovedOnPhone ? undefined : memberGrant?.id,
+      mode: API_ORDER_MODE[mode],
+    },
+    isSignedIn: !!session,
+    organizationSlug,
+  });
   const newCustomerOffer = isCouponChosen
     ? ""
     : (submittedOffer ?? suggestedOffer);

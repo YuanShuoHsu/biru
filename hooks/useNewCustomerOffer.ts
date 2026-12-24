@@ -1,10 +1,6 @@
 import { useLocale } from "next-intl";
-import { useParams } from "next/navigation";
 import useSWR from "swr";
 
-import { API_ORDER_MODE } from "@/constants/orderMode";
-
-import type { OrderCartItem } from "@/hooks/useCartOrderItems";
 import { useTabletMemberBenefits } from "@/hooks/useTabletMemberBenefits";
 
 import type {
@@ -12,19 +8,23 @@ import type {
   SuggestNewCustomerOfferDto,
   SuggestNewCustomerOfferResponse,
 } from "@/types/coupons";
-import type { RouteParams } from "@/types/routeParams";
 
 import { sendRequest } from "@/utils/fetcher";
 
-export const useNewCustomerOffer = (
-  items: OrderCartItem[],
-  isSignedIn: boolean,
-  memberGrantId?: string,
-) => {
-  const locale = useLocale();
+interface NewCustomerOfferOptions {
+  cart?: SuggestNewCustomerOfferDto;
+  isSignedIn: boolean;
+  organizationSlug?: string;
+}
 
-  const { mode, organizationSlug } =
-    useParams<RouteParams<"mode" | "organizationSlug">>();
+export const useNewCustomerOffer = ({
+  cart,
+  isSignedIn,
+  organizationSlug,
+}: NewCustomerOfferOptions) => {
+  const memberGrantId = cart?.memberGrantId;
+
+  const locale = useLocale();
 
   const couponsUrl = `/api/organizations/${organizationSlug}/coupons`;
 
@@ -39,12 +39,12 @@ export const useNewCustomerOffer = (
     : sessionCoupons;
 
   const { data } = useSWR(
-    items.length &&
+    cart?.items.length &&
       availableCoupons?.some(({ newCustomerOnly }) => newCustomerOnly)
       ? [
           `${couponsUrl}/new-customer-suggestion`,
-          items,
-          API_ORDER_MODE[mode],
+          cart.items,
+          cart.mode,
           memberGrantId,
         ]
       : null,
