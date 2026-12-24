@@ -412,7 +412,9 @@ test("keeps the order unpaid and takes the payment for refund when the paid amou
     page.getByRole("heading", { name: order.complete.pending.title }),
   ).toBeVisible();
   await expect(
-    page.getByText(order.complete.returnedPayment.reason.amountMismatch),
+    page
+      .getByText(order.complete.returnedPayment.reason.amountMismatch)
+      .visible(),
   ).toBeVisible();
 });
 

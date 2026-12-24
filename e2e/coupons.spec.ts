@@ -85,8 +85,12 @@ const pickFromWallet = async (page: Page, code: string) => {
 };
 
 const expectDiscounted = async (page: Page, code: string) => {
-  await expect(page.getByText(`-TWD ${DISCOUNT}`).first()).toBeVisible();
-  await expect(page.getByText(new RegExp(code)).first()).toBeVisible();
+  await expect(
+    page.getByText(`-TWD ${DISCOUNT}`).visible().first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText(new RegExp(code)).visible().first(),
+  ).toBeVisible();
   await expect(infoRow(page, complete.cashDue.amount).last()).toContainText(
     `TWD ${LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT}`,
   );
@@ -135,7 +139,7 @@ test("completes an order that a coupon makes free, without an invoice", async ({
   await expect(infoRow(page, complete.transaction.amount)).toContainText(
     "TWD 0",
   );
-  await expect(page.getByText(complete.invoice.title)).toBeHidden();
+  await expect(page.getByText(complete.invoice.title).visible()).toBeHidden();
 });
 
 test.describe("as a member", () => {

@@ -53,7 +53,9 @@ test("shows the points earned, the way to the next tier and what the member usua
 
   await registerMember(page);
   await page.goto("/zh-TW/auth/points/transactions");
-  await expect(page.getByText(points.transactions.empty)).toBeVisible();
+  await expect(
+    page.getByText(points.transactions.empty).visible(),
+  ).toBeVisible();
 
   // 點過兩次才算常點
   const owner = await newOwner(playwright, baseURL);
@@ -79,7 +81,7 @@ test("shows the points earned, the way to the next tier and what the member usua
 
     await page.goto("/zh-TW/auth/points/transactions");
     const visible = (text: string) =>
-      page.getByText(text, { exact: true }).filter({ visible: true });
+      page.getByText(text, { exact: true }).visible();
     await expect(
       visible(points.points.replace("{points}", String(balance))),
     ).toBeVisible();
@@ -116,7 +118,7 @@ test("shows the points earned, the way to the next tier and what the member usua
     await clickUntilVisible(
       page
         .getByRole("button", { name: /^Latte/ })
-        .filter({ visible: true })
+        .visible()
         .first(),
       latte,
     );
@@ -166,6 +168,8 @@ test("doesn't offer cash for online pickup", async ({ page }) => {
     page.getByRole("radio", { name: checkout.payment.Cash }),
   ).toBeDisabled();
   await expect(
-    page.getByText(checkout.payment.unavailableReason.cashUnavailableForMode),
+    page
+      .getByText(checkout.payment.unavailableReason.cashUnavailableForMode)
+      .visible(),
   ).toBeVisible();
 });
