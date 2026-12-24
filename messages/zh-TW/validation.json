@@ -123,6 +123,15 @@
     "notSelected": "請選擇您的取餐時間。",
     "storeUnavailable": "本店近期沒有可預約的取餐時間，請稍後再試或聯繫店家。"
   },
+  "reservationDate": {
+    "required": "請選擇日期。"
+  },
+  "reservationNote": {
+    "maxLength": "備註不能超過 {max} 個字元。"
+  },
+  "reservationSlot": {
+    "required": "請選擇時段。"
+  },
   "telephone": {
     "invalid": "電話格式無效。",
     "required": "電話為必填。"

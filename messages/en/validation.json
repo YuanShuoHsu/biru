@@ -123,6 +123,15 @@
     "notSelected": "Please select your pickup time.",
     "storeUnavailable": "This store has no pickup times available within the schedulable window. Please try again later or contact the store."
   },
+  "reservationDate": {
+    "required": "Please select a date."
+  },
+  "reservationNote": {
+    "maxLength": "The note can't be longer than {max} characters."
+  },
+  "reservationSlot": {
+    "required": "Please select a time."
+  },
   "telephone": {
     "invalid": "Phone is not valid.",
     "required": "Phone is required."

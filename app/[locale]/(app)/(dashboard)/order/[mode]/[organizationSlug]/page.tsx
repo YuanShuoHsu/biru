@@ -14,6 +14,7 @@ import OrderPickupPaymentSnackbar from "@/components/OrderPickupPaymentSnackbar"
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
 import PrepaidPlansCard from "@/components/PrepaidPlansCard";
+import ReservationTableNotice from "@/components/ReservationTableNotice";
 import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -170,6 +171,10 @@ const OrderModeOrganizationSlugPage = async ({
     return (
       <>
         <WaitlistTableSeat organizationSlug={organization.slug} />
+        <ReservationTableNotice
+          organizationSlug={organization.slug}
+          promptCheckIn
+        />
         <StyledStack direction="row">
           <OrderTableNumberChip tableNumber={tableNumber} />
           <OrderPartySizeTextField />
@@ -188,6 +193,7 @@ const OrderModeOrganizationSlugPage = async ({
 
   return (
     <>
+      <ReservationTableNotice organizationSlug={organization.slug} />
       <StyledStack direction="row">
         <OrderTableNumberChip tableNumber={tableNumber} />
         <OrderPartySizeTextField partySize={partySize} />

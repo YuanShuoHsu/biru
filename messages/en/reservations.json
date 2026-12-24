@@ -1,0 +1,95 @@
+{
+  "again": "Book again",
+  "cancel": {
+    "confirm": "Cancel this reservation? This can't be undone.",
+    "label": "Cancel reservation",
+    "penalty": "It's less than 1 hour before your reservation, so cancelling counts as {points} of a no-show. Reaching 2 within 12 months pauses online reservations.",
+    "success": "Reservation cancelled"
+  },
+  "closed": "This store isn't taking online reservations. You're welcome to join the waitlist at the store.",
+  "details": {
+    "date": "Date",
+    "heldUntil": "Your table is held until {time}. If you're running late, please call the store.",
+    "partySize": "Party size",
+    "tables": "Table",
+    "time": "Time"
+  },
+  "edit": {
+    "label": "Change reservation",
+    "submit": "Save changes",
+    "success": "Reservation updated",
+    "unavailable": "Reservations can't be changed within 2 hours of the start. Please call the store."
+  },
+  "form": {
+    "contact": "Contact details",
+    "date": {
+      "label": "Date",
+      "placeholder": "Select a date"
+    },
+    "note": {
+      "label": "Note",
+      "placeholder": "For example: we need a high chair"
+    },
+    "partySize": {
+      "label": "Party size",
+      "placeholder": "Select your party size"
+    },
+    "signIn": "Sign in to finish booking",
+    "signInHint": "Online reservations need an account. Your party size and time are kept.",
+    "slot": {
+      "empty": "No times are left on this day. Please pick another day.",
+      "full": "Online reservations are full on this day. Pick another day or join the waitlist at the store.",
+      "fullOption": "{time}, full",
+      "label": "Time"
+    },
+    "submit": "Confirm reservation",
+    "title": "Choose your party size and time"
+  },
+  "keep": {
+    "done": "The store knows you're coming",
+    "label": "I'll be there",
+    "success": "The store has been told. See you soon"
+  },
+  "label": "Reservations",
+  "limit": "You already have 2 upcoming reservations. Cancel one to book again.",
+  "mine": "Your reservations",
+  "partySize": "{count, plural, one {# guest} other {# guests}}",
+  "reservation": "Reservation",
+  "rules": {
+    "hold": "We hold your table for up to 10 minutes if you're late.",
+    "modify": "You can make changes until 2 hours before. Cancelling within 1 hour counts as half a no-show, and not showing up counts as one.",
+    "suspension": "Two no-shows within 12 months pause online reservations. The waitlist and ordering aren't affected.",
+    "stay": "Solo guests can stay as long as they like, though we may ask you to move if the seat is reserved. Tables for 2 or more are reserved for 2 hours.",
+    "title": "Before you book"
+  },
+  "status": {
+    "booked": "Booked",
+    "cancelled": "Cancelled",
+    "noShow": "No-show",
+    "seated": "Seated"
+  },
+  "statusMessage": {
+    "booked": "When you arrive, scan the QR code on your table to be seated and order. Seating opens 15 minutes before your time.",
+    "cancelled": "This reservation was cancelled.",
+    "noShow": "This reservation was marked as a no-show. Please contact the store if this is wrong.",
+    "overdue": "The hold time has passed. Please contact the store.",
+    "seated": "Enjoy your meal.",
+    "storeClosed": "The store is closed that day, so this reservation was cancelled. We're sorry for the inconvenience."
+  },
+  "store": "Store information",
+  "success": "You're booked. A confirmation is on its way to your email",
+  "suspended": "Because of repeated no-shows, online reservations are paused until {date}. The waitlist and ordering aren't affected.",
+  "table": {
+    "checkIn": {
+      "confirm": "This table is reserved for <bold>{name}</bold> at {time}, {count, plural, one {# guest} other {# guests}}. Is this you?",
+      "decline": "This isn't my reservation",
+      "guest": "a member",
+      "submit": "Take our seats",
+      "success": "You're seated. Go ahead and order",
+      "title": "This table is reserved"
+    },
+    "next": "This table is reserved from {time}. Please finish before then or ask the staff for another table."
+  },
+  "tableNumber": "Table {number}",
+  "title": "Reserve a table at {organizationName}"
+}
