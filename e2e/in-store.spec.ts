@@ -140,7 +140,7 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(submit).toBeEnabled();
 
   await submit.click();
-  await expect.poll(() => idempotencyKeys.length).toBe(3);
+  await expect.poll(() => idempotencyKeys.length, { timeout: 15_000 }).toBe(3);
   await expect(submit).toBeEnabled();
   isOffline = false;
 
@@ -159,6 +159,42 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(submit).toBeDisabled();
   expect(new Set(idempotencyKeys).size).toBe(1);
   expect(discountCodes).toEqual(["SAVE", "SAVE", "SAVE", "SAVE"]);
+});
+
+test("places one order when the cart changes while its response is lost", async ({
+  page,
+}) => {
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  const orderIds: string[] = [];
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    const response = await route.fetch();
+    const { id } = (await response.json()) as { id: string };
+    orderIds.push(id);
+    if (orderIds.length < 3) return route.abort();
+    return route.fulfill({ response });
+  });
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  await page
+    .getByRole("button", { name: new RegExp(`^${common.subtotal}`) })
+    .click();
+  const quantity = page
+    .getByRole("region", { name: new RegExp(`^${common.subtotal}`) })
+    .getByRole("textbox", { name: common.quantity });
+  await expect(quantity).toBeVisible();
+
+  await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+  await expect.poll(() => orderIds.length).toBeGreaterThan(0);
+  await quantity.fill("2");
+
+  await page.waitForURL(
+    ({ pathname }) => pathname === `${DINE_IN_PATH}/complete`,
+  );
+  expect(orderIds).toHaveLength(3);
+  expect(new Set(orderIds).size).toBe(1);
 });
 
 test("pays cash at a dine-in table as a guest", async ({ page }) => {

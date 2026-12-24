@@ -121,6 +121,26 @@ const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
 
 const isUnconfirmed = ({ status }: FetchError) => !status || status >= 500;
 
+const sendUntilConfirmed = async <T,>(send: () => Promise<T>): Promise<T> => {
+  let unconfirmedError: unknown;
+
+  for (const delay of [0, ...ORDER_RETRY_DELAYS_MS]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+
+    try {
+      return await send();
+    } catch (error) {
+      const fetchError = error as FetchError;
+      if (!isUnconfirmed(fetchError))
+        throw (fetchError.status === 429 && unconfirmedError) || error;
+
+      unconfirmedError = error;
+    }
+  }
+
+  throw unconfirmedError;
+};
+
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
   fontWeight: "bold",
@@ -340,26 +360,19 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const { trigger: triggerOrder } = useSWRMutation(
     `/api/organizations/${String(organizationSlug)}/orders`,
-    sendRequest<CreateOrderResponse, CreateOrderDto>({
-      ...(orderKey && { headers: { "Idempotency-Key": orderKey } }),
-    }),
+    // 重送要用同一份內容與同一把 key；等待時購物車、共享單或預購券一變，trigger 會改讀新的 key
+    (url: string, options: { arg: CreateOrderDto }) => {
+      if (!orderKey)
+        return sendRequest<CreateOrderResponse, CreateOrderDto>()(url, options);
+
+      const send = sendRequest<CreateOrderResponse, CreateOrderDto>({
+        headers: { "Idempotency-Key": orderKey },
+      });
+
+      return sendUntilConfirmed(() => send(url, options));
+    },
     { onError: () => {} },
   );
-
-  // 要重送同一份內容：訂單若已成立，共享單已清空、預購券張數也變少，重組的內容會被當成另一張單
-  const createOrder = async (dto: CreateOrderDto) => {
-    for (const delay of ORDER_RETRY_DELAYS_MS) {
-      try {
-        return await triggerOrder(dto);
-      } catch (error) {
-        if (!isUnconfirmed(error as FetchError)) throw error;
-
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-    }
-
-    return triggerOrder(dto);
-  };
 
   const isContactRequired = isFree || !!invoiceType;
   const isEmailRequired = isContactRequired && !telephone;
@@ -472,7 +485,7 @@ const OrderModeOrganizationSlugCheckout = ({
     try {
       if (joinedSharedCart) await sendAction("POST", "checkout");
 
-      const order = await createOrder({
+      const order = await triggerOrder({
         customer: {
           ...toOrderCustomer(customer),
           remark: customer.remark || undefined,
