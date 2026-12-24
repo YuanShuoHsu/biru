@@ -22,6 +22,7 @@ const { checkout, complete } = order;
 const PLANS_PATH = `/zh-TW/prepaid/${STORE.slug}`;
 // biru-api scripts/seed-e2e.ts 建立的方案與會員已經買好的券
 const PLAN_NAME = "Latte prepaid 5 + 1";
+const PREPAID_ORDER = "E2EPREPAID";
 const LATTE_PRICE = 120;
 
 test("asks for a sign-in before buying a plan", async ({ page }) => {
@@ -120,10 +121,18 @@ test.describe("as a member", () => {
   test("lists the vouchers bought earlier", async ({ page }) => {
     await page.goto("/zh-TW/auth/prepaid-tickets");
 
+    await page
+      .getByRole("button", { name: new RegExp(PLAN_NAME.replace("+", "\\+")) })
+      .click();
     await expect(
-      page.getByRole("button", {
-        name: new RegExp(PLAN_NAME.replace("+", "\\+")),
-      }),
+      page.getByText(
+        prepaid.tickets.purchasedFrom.replace("{organizationName}", STORE.name),
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        prepaid.tickets.orderNumber.replace("{orderNumber}", PREPAID_ORDER),
+      ),
     ).toBeVisible();
   });
 });
