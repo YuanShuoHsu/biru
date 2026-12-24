@@ -4,7 +4,6 @@ import { useParams } from "next/navigation";
 
 import CartItemSoldOut from "./CartItemSoldOut";
 
-import CardDialogContent from "@/components/CardDialogContent";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
@@ -13,6 +12,7 @@ import { API_ORDER_MODE } from "@/constants/orderMode";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useChoiceNames } from "@/hooks/useChoiceNames";
+import { useEditCartItem } from "@/hooks/useEditCartItem";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
@@ -29,7 +29,6 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
-import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 
 import { type CartItem } from "@/stores/cart-store";
@@ -42,11 +41,9 @@ import {
   getItemKey,
   getItemPurchaseLimit,
   getItemStock,
-  getLatestItems,
   getLimitingAddOnsCap,
   getLimitingModifiersCap,
   getModifierTotalQuantity,
-  getTopSoldItems,
   hasInvalidChoices,
   mergeLimits,
 } from "@/utils/menus";
@@ -141,14 +138,13 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   const apiMode = API_ORDER_MODE[mode];
 
   const { menu } = useMenuStore((state) => state);
-  const { setDialog } = useDialogStore((state) => state);
 
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const { getModifierPurchasedToday, getPurchasedToday } = usePurchasedToday();
   const getItemChoiceNames = useChoiceNames();
+  const editCartItem = useEditCartItem();
 
   const tCommon = useTranslations("common");
-  const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
 
   const menuItem = findItemById(menu, menuItemId);
@@ -257,24 +253,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   };
 
   const handleEdit = () => {
-    if (!menuItem || availableToAdd < 0) return;
-
-    setDialog({
-      cancelText: tDialog("close"),
-      confirmText: tDialog("updateCart"),
-      content: (
-        <CardDialogContent
-          cartItem={item}
-          isLatest={getLatestItems(menu).some(({ id }) => id === menuItemId)}
-          isTopSold={getTopSoldItems(menu).some(({ id }) => id === menuItemId)}
-          menu={menu}
-          menuItem={menuItem}
-        />
-      ),
-      formId: "add-to-cart-form",
-      open: true,
-      title: itemName,
-    });
+    if (availableToAdd >= 0) editCartItem(item);
   };
 
   return (

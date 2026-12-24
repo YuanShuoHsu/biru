@@ -27,7 +27,17 @@ const QUOTE_DEBOUNCE_MS = 300;
 
 type QuoteKey = [string, OrderCartItem[], OrderQuoteDto["mode"]];
 
-const fetchQuote = async (key: QuoteKey) => {
+export const quoteKeyOf = (
+  organizationSlug: string,
+  items: OrderCartItem[],
+  mode: OrderQuoteDto["mode"],
+): QuoteKey => [
+  `/api/organizations/${organizationSlug}/orders/quote`,
+  items,
+  mode,
+];
+
+export const fetchQuote = async (key: QuoteKey) => {
   const [url, items, mode] = key;
   const quote = await sendRequest<OrderQuoteResponse, OrderQuoteDto>()(url, {
     arg: { items, mode },
@@ -66,11 +76,8 @@ const useCartQuote = () => {
     return () => clearTimeout(timer);
   }, [orderItems]);
 
-  const keyOf = (items: OrderCartItem[]): QuoteKey => [
-    `/api/organizations/${organizationSlug}/orders/quote`,
-    items,
-    API_ORDER_MODE[mode],
-  ];
+  const keyOf = (items: OrderCartItem[]) =>
+    quoteKeyOf(organizationSlug, items, API_ORDER_MODE[mode]);
 
   const { data, error } = useSWR(
     debouncedItems.length ? keyOf(debouncedItems) : null,

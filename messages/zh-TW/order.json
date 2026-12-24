@@ -14,6 +14,11 @@
   },
   "cart": {
     "back": "返回菜單",
+    "comboSuggestion": {
+      "apply": "改成套餐",
+      "saving": "改成「{name}」可省 {amount}",
+      "upgrade": "「{name}」可升級套餐，加 {price}"
+    },
     "expectedPoints": "可得 {points} 個貓罐頭",
     "next": "前往結帳",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
