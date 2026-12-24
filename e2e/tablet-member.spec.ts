@@ -66,7 +66,7 @@ const canvasAsCamera = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = 480;
-    const drawing = canvas.getContext("2d");
+    const drawing = canvas.getContext("2d", { willReadFrequently: true });
     const draw = () => {
       if (!drawing) return;
 
@@ -74,10 +74,10 @@ const canvasAsCamera = () => {
       drawing.fillRect(0, 0, canvas.width, canvas.height);
       const phone = document.querySelector<HTMLImageElement>("#e2e-phone");
       if (phone?.complete) drawing.drawImage(phone, 120, 40, 400, 400);
+      // 頁面不重繪時 Linux 的 WebKit 不會送出新的一格，影片會一直等不到畫面
+      requestAnimationFrame(draw);
     };
-    // Linux 的 WebKit 可能停在第一格，第一格就要有圖
     draw();
-    setInterval(draw, 100);
 
     return canvas.captureStream(10);
   };
@@ -156,48 +156,11 @@ const scanMemberBarcode = async (
     document.body.append(phone);
     await phone.decode();
   }, qrSvg);
-  const events: string[] = [];
-  page.on("response", async (response) => {
-    if (/redemption|zxing|member-grants/.test(response.url()))
-      events.push(
-        `${response.request().method()} ${new URL(response.url()).pathname} ${response.status()} ${response.ok() ? "" : await response.text().catch(() => "")}`,
-      );
-  });
-  page.on("pageerror", (error) => events.push(`pageerror ${error.message}`));
   await clickUntilVisible(
     page.getByRole("button", { name: tabletMember.scan }),
     page.getByRole("dialog", { name: tabletMember.scan }),
   );
-  const probe = () =>
-    page.evaluate(() => {
-      const video = document.querySelector("video");
-      const track = (video?.srcObject as MediaStream | null)?.getTracks()[0];
-
-      return {
-        currentTime: video?.currentTime,
-        dialogs: [...document.querySelectorAll("[role=dialog]")].map(
-          ({ textContent }) => textContent,
-        ),
-        hidden: document.hidden,
-        muted: track?.muted,
-        now: Date.now(),
-        paused: video?.paused,
-        phones: document.querySelectorAll("#e2e-phone").length,
-        readyState: video?.readyState,
-        size: [video?.videoWidth, video?.videoHeight],
-        text: document.body.innerText.slice(0, 1500),
-        track: track?.readyState,
-      };
-    });
-  const opened = await probe();
-  try {
-    await expectMemberConfirmed(page, maskedName);
-    console.log("SCAN-OK", JSON.stringify({ events, opened }));
-  } catch {
-    throw new Error(
-      `SCAN-FAILED ${JSON.stringify({ events, failed: await probe(), opened })}`,
-    );
-  }
+  await expectMemberConfirmed(page, maskedName);
 };
 
 const openPhoneApproval = async (page: Page) => {
