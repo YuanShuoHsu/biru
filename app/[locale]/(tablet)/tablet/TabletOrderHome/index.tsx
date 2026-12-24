@@ -3,6 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import TabletSeatClaim from "./TabletSeatClaim";
+import { CenterStack } from "./styled";
+
 import { ORDER_MODE } from "@/constants/orderMode";
 import { PARTY_SIZE_MAX } from "@/constants/partySize";
 import { TABLET_PATH } from "@/constants/tablet";
@@ -14,7 +17,6 @@ import {
   CardActionArea,
   CardContent,
   Grid,
-  Stack,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -22,16 +24,9 @@ import { styled } from "@mui/material/styles";
 import { useRouter } from "@/i18n/navigation";
 
 import type { CurrentTabletResponse } from "@/types/tablets";
+import type { CalledWaitlistTicket } from "@/types/waitlist";
 
-const CenterStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  alignSelf: "center",
-  flex: 1,
-  gap: theme.spacing(4),
-  justifyContent: "center",
-  maxWidth: theme.breakpoints.values.md,
-  width: "100%",
-}));
+import { fetcher } from "@/utils/fetcher";
 
 const StyledGrid = styled(Grid)({
   width: "100%",
@@ -107,6 +102,10 @@ interface TabletOrderHomeProps {
 }
 
 const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
+  const [calledTickets, setCalledTickets] = useState<CalledWaitlistTicket[]>(
+    [],
+  );
+  const [isLoading, setIsLoading] = useState(false);
   const [isSelectingTable, setIsSelectingTable] = useState(false);
   const [tableNumber, setTableNumber] = useState<number | null>(null);
 
@@ -122,6 +121,20 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
     router.push(
       `${TABLET_PATH}/order/${mode}/${tablet.organizationSlug}${query}`,
     );
+
+  const handleDineIn = async () => {
+    setIsLoading(true);
+    // 讀不到候位號碼時照常點餐，入座由店員在後台處理
+    setCalledTickets(
+      await fetcher<CalledWaitlistTicket[]>(
+        `/api/organizations/${tablet.organizationSlug}/waitlist/tickets/called`,
+      ).catch(() => []),
+    );
+    setIsLoading(false);
+    setIsSelectingTable(true);
+  };
+
+  const skipSeatClaim = () => setCalledTickets([]);
 
   if (tableNumber !== null)
     return (
@@ -142,6 +155,22 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
         }
         title={tOrder("mode.dineIn.partySize.select.placeholder")}
         values={PARTY_SIZES}
+      />
+    );
+
+  if (isSelectingTable && calledTickets.length)
+    return (
+      <TabletSeatClaim
+        onBack={() => setIsSelectingTable(false)}
+        onSeated={skipSeatClaim}
+        onSkip={skipSeatClaim}
+        onUnavailable={(ticketId) =>
+          setCalledTickets((tickets) =>
+            tickets.filter(({ id }) => id !== ticketId),
+          )
+        }
+        organizationSlug={tablet.organizationSlug}
+        tickets={calledTickets}
       />
     );
 
@@ -171,8 +200,8 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
         <Grid size={{ xs: 12, sm: 6 }}>
           <Card variant="outlined">
             <CardActionArea
-              disabled={!hasTables}
-              onClick={() => setIsSelectingTable(true)}
+              disabled={!hasTables || isLoading}
+              onClick={handleDineIn}
             >
               <ModeCardContent>
                 <Restaurant color={hasTables ? "primary" : "disabled"} />

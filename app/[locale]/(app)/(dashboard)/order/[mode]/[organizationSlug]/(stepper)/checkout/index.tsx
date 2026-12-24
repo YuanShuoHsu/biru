@@ -23,6 +23,7 @@ import {
   useCustomerPaymentFormSchema,
 } from "./definitions";
 import PrepaidTickets from "./PrepaidTickets";
+import TabletMember from "./TabletMember";
 
 import CartAccordion from "@/components/CartAccordion";
 import ContactFields from "@/components/ContactFields";
@@ -81,6 +82,7 @@ import type {
   ValidateCouponResponse,
 } from "@/types/coupons";
 import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
+import type { TabletMemberGrant } from "@/types/memberBarcodes";
 import type {
   CreateOrderDto,
   CreateOrderPayment,
@@ -113,6 +115,7 @@ import {
   toCartItem,
 } from "@/utils/sharedCarts";
 import { rememberTabletOrder } from "@/utils/tablet";
+import { isMemberGrantError } from "@/utils/tabletMember";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -283,6 +286,33 @@ const OrderModeOrganizationSlugCheckout = ({
   const search = searchParams.toString();
   const query = search ? `?${search}` : "";
 
+  // 會員授權綁住核銷時的購物車，餐點一改就不能再用
+  const cartKey = JSON.stringify([mode, orderItems]);
+  const [confirmedMember, setConfirmedMember] = useState<{
+    cartKey: string;
+    grant: TabletMemberGrant;
+    isApprovedOnPhone: boolean;
+  } | null>(null);
+  const isConfirmedCartChanged =
+    !!confirmedMember && confirmedMember.cartKey !== cartKey;
+  const memberGrant =
+    (!isConfirmedCartChanged && confirmedMember?.grant) || null;
+  // 在手機上核准的會員已經選好優惠券，不把錢包攤在店裡的螢幕上
+  const isApprovedOnPhone = !!confirmedMember?.isApprovedOnPhone;
+
+  const handleMemberGrantChange = (grant: TabletMemberGrant | null) => {
+    setConfirmedMember(grant && { cartKey, grant, isApprovedOnPhone: false });
+    setValue("coupon", "");
+  };
+
+  const handlePhoneApprove = (
+    grant: TabletMemberGrant,
+    couponCode: string | null,
+  ) => {
+    setConfirmedMember({ cartKey, grant, isApprovedOnPhone: true });
+    setValue("coupon", couponCode ?? "", { shouldDirty: true });
+  };
+
   const cartAvailableHours = useMemo(
     () =>
       getCartAvailableHours(menu, orderItems).map(
@@ -395,16 +425,18 @@ const OrderModeOrganizationSlugCheckout = ({
           couponCode,
           orderItems,
           API_ORDER_MODE[mode],
+          memberGrant?.id,
         ]
       : null,
-    ([url, code, items, mode]: [
+    ([url, code, items, mode, memberGrantId]: [
       string,
       string,
       ValidateCouponDto["items"],
       ValidateCouponDto["mode"],
+      string | undefined,
     ]) =>
       sendRequest<ValidateCouponResponse, ValidateCouponDto>()(url, {
-        arg: { code, items, mode },
+        arg: { code, items, memberGrantId, mode },
       }),
     { onError: () => {}, shouldRetryOnError: false },
   );
@@ -496,6 +528,7 @@ const OrderModeOrganizationSlugCheckout = ({
           (!isFree && invoice.type) || "personal",
         ),
         ...(joinedSharedCart ? { sharedCart: true } : { items: orderItems }),
+        memberGrantId: memberGrant?.id,
         mode: API_ORDER_MODE[mode],
         partySize: Number(searchParams.get("partySize")) || undefined,
         payment: payment ?? freeOrderPayment,
@@ -549,6 +582,7 @@ const OrderModeOrganizationSlugCheckout = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
       refreshPurchasedToday();
+      if (isMemberGrantError(error)) handleMemberGrantChange(null);
       const { status } = error as FetchError;
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
       if (!completePath && status !== 429)
@@ -612,6 +646,19 @@ const OrderModeOrganizationSlugCheckout = ({
             {!joinedSharedCart && (
               <PrepaidTickets hasCoupon={!!appliedCoupon} />
             )}
+            {tablet && (
+              <TabletMember
+                cart={{ items: orderItems, mode: API_ORDER_MODE[mode] }}
+                isApprovedOnPhone={isApprovedOnPhone}
+                isCartChanged={isConfirmedCartChanged}
+                memberGrant={memberGrant}
+                onApprove={handlePhoneApprove}
+                onChange={handleMemberGrantChange}
+                onCouponRedeem={(code) =>
+                  setValue("coupon", code, { shouldDirty: true })
+                }
+              />
+            )}
             <CouponAutocomplete
               disabled={!orderItems.length}
               error={isCouponUnresolved && !!couponError}
@@ -622,6 +669,7 @@ const OrderModeOrganizationSlugCheckout = ({
               }
               label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
               loading={isValidatingCoupon}
+              memberGrantId={isApprovedOnPhone ? undefined : memberGrant?.id}
               placeholder={tOrder("checkout.coupon.placeholder")}
               value={couponCode}
               {...register("coupon")}

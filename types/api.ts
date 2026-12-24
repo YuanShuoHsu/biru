@@ -576,6 +576,65 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 指定期間尚未發布的班表草稿 */
+    get: operations["AttendanceShiftDraftsController_drafts"];
+    put?: never;
+    /**
+     * 批次建立班表草稿
+     * @description 員工看不到草稿；工時、假別等排班規則在發布時才檢查
+     */
+    post: operations["AttendanceShiftDraftsController_createDrafts"];
+    /** 批次刪除班表草稿 */
+    delete: operations["AttendanceShiftDraftsController_deleteDrafts"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/publish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 發布班表草稿
+     * @description 依排班規則檢查後建立正式班次並移除草稿；任一筆不通過則整批不發布。dryRun 只檢查。
+     */
+    post: operations["AttendanceShiftDraftsController_publishDrafts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 修改班表草稿 */
+    patch: operations["AttendanceShiftDraftsController_updateDraft"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/me/availability": {
     parameters: {
       query?: never;
@@ -1363,6 +1422,23 @@ export interface paths {
     post?: never;
     /** 批次撤銷使用者的登入裝置 */
     delete: operations["UsersController_revokeSessions"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/{id}/two-factor": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 重設使用者的兩步驟驗證與通行金鑰 */
+    delete: operations["UsersController_resetTwoFactor"];
     options?: never;
     head?: never;
     patch?: never;
@@ -6131,6 +6207,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/called": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 已叫號、還沒入座的號碼牌（門市的點餐平板） */
+    get: operations["WaitlistController_listCalledTickets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/stats": {
     parameters: {
       query?: never;
@@ -6233,8 +6326,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * 顧客掃內用桌號 QR code 後入座
-     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
+     * 顧客掃內用桌號 QR code，或在點餐平板點選號碼後入座
+     * @description 須持有該門市的內用桌號點餐 QR session，或由該門市的點餐平板送出；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
      */
     post: operations["WaitlistController_seatAtTable"];
     delete?: never;
@@ -6464,6 +6557,92 @@ export interface paths {
     get: operations["MyMemberBarcodeController_status"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/tablet-approvals/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 會員在手機上查看平板等待核准的訂單內容 */
+    get: operations["MyTabletApprovalsController_find"];
+    put?: never;
+    /** 會員核准平板以自己的身分送出這筆訂單，只能用一次 */
+    post: operations["MyTabletApprovalsController_approve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-approvals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 點餐平板產生 QR code，讓會員用自己的手機核准目前的購物車 */
+    post: operations["TabletMemberApprovalsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-approvals/{approvalId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 點餐平板輪詢會員是否已在手機上核准 */
+    get: operations["TabletMemberApprovalsController_status"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-grants/{grantId}/benefits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 以會員授權查詢該會員可用的優惠券與點數 */
+    get: operations["TabletMemberGrantsController_find"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-grants/{grantId}/point-redemptions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 以會員授權用點數兌換這間門市可用的優惠券 */
+    post: operations["TabletMemberGrantsController_redeemPoints"];
     delete?: never;
     options?: never;
     head?: never;
@@ -8842,6 +9021,7 @@ export interface components {
       | "restDayDesignationConflict"
       | "scheduledDailyHoursExceeded"
       | "settingsRequired"
+      | "shiftDraftsModified"
       | "shiftHasCorrection"
       | "shiftHasRecords"
       | "shiftRequired"
@@ -9315,6 +9495,19 @@ export interface components {
       endTime: string;
       name: string;
     };
+    UpdateAttendanceShiftTypeDto: {
+      /**
+       * @description 店家時區的 HH:mm
+       * @example 09:00
+       */
+      startTime?: string;
+      /**
+       * @description 店家時區的 HH:mm，早於開始時間表示隔日結束
+       * @example 17:00
+       */
+      endTime?: string;
+      name?: string;
+    };
     /** @enum {string} */
     AttendanceShiftFilterField:
       | "employeeName"
@@ -9587,6 +9780,43 @@ export interface components {
       id: string;
       /** Format: date-time */
       occurredAt: string;
+    };
+    AttendanceShiftDraftResponseDto: {
+      id: string;
+      employeeId: string;
+      employeeName: string;
+      employeeEmail: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** @description 員工設有固定例假日與休息日時不需指定 */
+      dayKind: components["schemas"]["AttendanceScheduledDayKind"] | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateAttendanceShiftDraftsDto: {
+      shifts: components["schemas"]["CreateAttendanceShiftDto"][];
+    };
+    PublishAttendanceShiftDraftsDto: {
+      ids: string[];
+      /** @description 只檢查能否發布，不寫入 */
+      dryRun?: boolean;
+    };
+    UpdateAttendanceShiftDraftDto: {
+      startsAt: string;
+      endsAt: string;
+      /**
+       * Format: uuid
+       * @description 改排給其他員工，省略則沿用原員工
+       */
+      employeeId?: string;
+      /** @description 員工設有固定例假日與休息日時由星期推得；未設定者移到其他日期或改排其他員工時必填，同員工同日省略則沿用原日別 */
+      dayKind?: components["schemas"]["AttendanceScheduledDayKind"];
+      /** @description 省略則沿用原團隊，null 則清除 */
+      teamId?: string | null;
     };
     AttendanceWeeklyAvailabilityDto: {
       /** @description 0 為週日 */
@@ -9989,6 +10219,12 @@ export interface components {
       name: string;
       enabled: boolean;
     };
+    UpdateAttendanceLeaveTypeDto: {
+      paidPercent?: number | null;
+      requiresBalance?: boolean;
+      name?: string;
+      enabled?: boolean;
+    };
     /** @enum {string} */
     AttendanceLeaveBalanceFilterField:
       | "employeeName"
@@ -10367,6 +10603,7 @@ export interface components {
       | "holidaySubstitute"
       | "attendanceRequest"
       | "shift"
+      | "shiftDraft"
       | "attendanceAvailability"
       | "shiftType"
       | "parentalChild"
@@ -11133,6 +11370,8 @@ export interface components {
       items: components["schemas"]["CreateOrderItemDto"][];
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的優惠券驗證。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
     };
     ValidateCouponResponseDto: {
       code: string;
@@ -14359,6 +14598,10 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天 */
       openedShelfLifeDays?: number | null;
+      /** @description 每個約重（g） */
+      pieceWeight?: string | null;
+      /** @description 約略個數的單位 */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /** @description 一個包裝的價錢；無 purchasing 權限時不回傳 */
       price?: string | null;
       priceCurrency: string;
@@ -14437,6 +14680,19 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
       openedShelfLifeDays?: number | null;
+      /**
+       * @description 每個約重（g），食譜據此顯示約略個數，不影響庫存與成本；與 pieceUnitText 同時有值或同時為 null，且 unitCode 要是 GRM
+       * @example 55.000
+       */
+      pieceWeight?: string | null;
+      /**
+       * @description 約略個數的單位
+       * @example {
+       *       "zh-TW": "顆",
+       *       "en": "eggs"
+       *     }
+       */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /**
        * Format: uri
        * @description 採購連結
@@ -14903,6 +15159,10 @@ export interface components {
     RecipeFilterField: "name" | "recipeYield" | "createdAt" | "updatedAt";
     /** @enum {string} */
     RecipeSortField: "name" | "recipeYield" | "createdAt" | "updatedAt";
+    ApproximatePiecesDto: {
+      count: number;
+      unitText: components["schemas"]["LocalizedTextDto"];
+    };
     RecipeIngredientResponseDto: {
       id: string;
       recipeId: string;
@@ -14910,6 +15170,8 @@ export interface components {
       ingredientName: components["schemas"]["LocalizedTextDto"];
       unitCode: components["schemas"]["UnitCode"];
       requiredQuantity: string;
+      /** @description 用量約等於幾個；食材沒設定每個約重時為 null */
+      approximatePieces: components["schemas"]["ApproximatePiecesDto"] | null;
       /** @description 無 purchasing 權限時不回傳 */
       unitPrice?: number | null;
       /** @description 用量 × 單價；無 purchasing 權限時不回傳 */
@@ -15021,6 +15283,19 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
       openedShelfLifeDays?: number | null;
+      /**
+       * @description 每個約重（g），食譜據此顯示約略個數，不影響庫存與成本；與 pieceUnitText 同時有值或同時為 null，且 unitCode 要是 GRM
+       * @example 55.000
+       */
+      pieceWeight?: string | null;
+      /**
+       * @description 約略個數的單位
+       * @example {
+       *       "zh-TW": "顆",
+       *       "en": "eggs"
+       *     }
+       */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /**
        * Format: uri
        * @description 採購連結
@@ -15750,6 +16025,8 @@ export interface components {
       sharedCart?: boolean;
       /** @description 未帶 sharedCart 時必填；帶 sharedCart 時不可帶 */
       items?: components["schemas"]["CreateOrderItemDto"][];
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的身分下單，只能用一次。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
       partySize?: number;
       /** @example 2026-08-31T09:15:00+08:00 */
       pickupTime?: string;
@@ -15926,7 +16203,7 @@ export interface components {
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -16358,7 +16635,7 @@ export interface components {
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -16530,7 +16807,7 @@ export interface components {
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -18031,6 +18308,26 @@ export interface components {
       /** @example A012 */
       ticketNumber: string;
     };
+    WaitlistTicketMemberDto: {
+      image: string | null;
+      /**
+       * @description 遮蔽後的會員名稱
+       * @example 許*碩
+       */
+      name: string;
+    };
+    CalledWaitlistTicketDto: {
+      id: string;
+      /**
+       * @description 電話末 3 碼
+       * @example 678
+       */
+      phoneSuffix: string;
+      /** @example A012 */
+      ticketNumber: string;
+      /** @description 登入取號的會員，沒有登入為 null */
+      member: components["schemas"]["WaitlistTicketMemberDto"] | null;
+    };
     WaitlistStatsResponseDto: {
       /** @description 期間內取號組數，含仍在進行中的號碼牌 */
       total: number;
@@ -18090,7 +18387,7 @@ export interface components {
       ticket: components["schemas"]["WaitlistTicketResponseDto"] | null;
     };
     SeatWaitlistTicketsDto: {
-      /** @description 這支手機持有的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
+      /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
       ticketIds: string[];
     };
     SeatWaitlistTicketsResponseDto: {
@@ -18430,11 +18727,11 @@ export interface components {
       total: number;
     };
     RedeemMemberBarcodeDto: {
-      /** @description 掃到的會員條碼內容 */
-      token: string;
       items: components["schemas"]["CreateOrderItemDto"][];
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 掃到的會員條碼內容 */
+      token: string;
     };
     TabletMemberGrantResponseDto: {
       /** @description 下單時帶的會員授權，只能用一次 */
@@ -18466,6 +18763,56 @@ export interface components {
       usedAt: string | null;
       /** @description 使用這組條碼的門市 */
       organizationName: string | null;
+    };
+    TabletApprovalLineDto: {
+      name: string;
+      quantity: number;
+      amount: string;
+    };
+    TabletApprovalResponseDto: {
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      organizationSlug: string;
+      organizationName: string;
+      tabletName: string;
+      /** @description 這張單的品項與金額 */
+      lines: components["schemas"]["TabletApprovalLineDto"][];
+      /** @description 不用優惠券時的應付金額 */
+      total: string;
+      currency: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    ApproveTabletApprovalDto: {
+      /** @description 這張單要用的優惠券 */
+      couponCode?: string;
+    };
+    MemberGrantCartDto: {
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+    };
+    TabletMemberApprovalResponseDto: {
+      id: string;
+      /** @description 會員用手機掃描的核准頁網址（SVG） */
+      qrSvg: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    TabletMemberApprovalStatusResponseDto: {
+      /** @description 會員核准後的會員授權；還沒核准時為 null */
+      memberGrant: components["schemas"]["TabletMemberGrantResponseDto"] | null;
+      /** @description 會員在手機上選的優惠券代碼；沒有選時為 null */
+      couponCode: string | null;
+    };
+    TabletMemberBenefitsResponseDto: {
+      /** @description 這間門市可用的優惠券：公開券與會員錢包裡還沒用的券 */
+      coupons: components["schemas"]["AvailableCouponDto"][];
+      /** @description 點數餘額 */
+      pointsBalance: number;
+      /** @description 能用點數兌換、在這間門市使用的優惠券 */
+      redeemableCoupons: components["schemas"]["PointsCouponDto"][];
     };
     /** @enum {string} */
     OperatingCostFilterField:
@@ -21971,7 +22318,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["SaveAttendanceShiftTypeDto"];
+        "application/json": components["schemas"]["UpdateAttendanceShiftTypeDto"];
       };
     };
     responses: {
@@ -22535,6 +22882,164 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendancePunchResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_drafts: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceShiftDraftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_createDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_deleteDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdsDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_publishDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PublishAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceShiftRecordResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftDraftsController_updateDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAttendanceShiftDraftDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -23345,7 +23850,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["SaveAttendanceLeaveTypeDto"];
+        "application/json": components["schemas"]["UpdateAttendanceLeaveTypeDto"];
       };
     };
     responses: {
@@ -24583,6 +25088,32 @@ export interface operations {
         "application/json": components["schemas"]["IdsDto"];
       };
     };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  UsersController_resetTwoFactor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {
@@ -35678,6 +36209,34 @@ export interface operations {
       };
     };
   };
+  WaitlistController_listCalledTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalledWaitlistTicketDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   WaitlistController_stats: {
     parameters: {
       query: {
@@ -36371,6 +36930,182 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MemberBarcodeStatusResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyTabletApprovalsController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletApprovalResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyTabletApprovalsController_approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApproveTabletApprovalDto"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberApprovalsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MemberGrantCartDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberApprovalResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberApprovalsController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approvalId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberApprovalStatusResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberGrantsController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grantId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberBenefitsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberGrantsController_redeemPoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grantId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RedeemPointsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserCouponResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -41569,6 +42304,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "restDayDesignationConflict",
   "scheduledDailyHoursExceeded",
   "settingsRequired",
+  "shiftDraftsModified",
   "shiftHasCorrection",
   "shiftHasRecords",
   "shiftRequired",
@@ -42033,6 +42769,7 @@ export const auditResourceValues: ReadonlyArray<
   "holidaySubstitute",
   "attendanceRequest",
   "shift",
+  "shiftDraft",
   "attendanceAvailability",
   "shiftType",
   "parentalChild",
@@ -43719,6 +44456,12 @@ export const moderationStatusValues: ReadonlyArray<
 > = ["pending", "passed", "rejected"];
 export const redeemMemberBarcodeDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RedeemMemberBarcodeDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const tabletApprovalResponseDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TabletApprovalResponseDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const memberGrantCartDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MemberGrantCartDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
 export const operatingCostFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OperatingCostFilterField"]

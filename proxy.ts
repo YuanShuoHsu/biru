@@ -51,6 +51,7 @@ export const proxy = async (request: NextRequest) => {
     `/${locale}/auth/points`,
     `/${locale}/auth/prepaid-tickets`,
     `/${locale}/auth/settings`,
+    `/${locale}/auth/tablet-approval`,
   ].some((prefix) => pathname.startsWith(prefix));
 
   if (isAccountPage) {
