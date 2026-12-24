@@ -264,6 +264,11 @@
   "menuItem": {
     "addOn": "加购",
     "availableHours": "供应时段 {value}",
+    "caffeineLevels": {
+      "Green": "咖啡因 100 毫克以下（绿）",
+      "Yellow": "咖啡因 101–200 毫克（黄）",
+      "Red": "咖啡因 201 毫克以上（红）"
+    },
     "calories": "热量 {value} kcal",
     "comboUpgrade": {
       "addOnsRemoved": "套餐不能加购{names}，已取消选取",
@@ -309,13 +314,25 @@
         }
       },
       "comboUnselected": "标示不含还没选的套餐品项，选好后会显示各品项的过敏原与产地",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "总咖啡因最高值 {value} 毫克",
+        "caloriesMaxKcal": "总热量最高值 {value} 千卡",
+        "sugarMaxG": "总糖量最高值 {value} 克（约 {cubes, number, ::.#} 颗方糖）"
+      },
       "geneticallyModified": "含转基因",
       "incomplete": "标示信息不完整：有食材还没填写标示，过敏原与素食请询问店员",
       "origins": {
         "beef": "牛肉产地",
-        "pork": "猪肉产地"
+        "coffee": "咖啡原产地",
+        "pork": "猪肉产地",
+        "tea": "茶叶原产地"
       },
       "underivable": "这个品项的标示信息尚未提供，对食材有疑虑请询问店员",
+      "underivableIngredients": "过敏原与食材产地尚未提供，对食材有疑虑请询问店员",
       "vegetarianCategory": {
         "FivePungent": "植物五辛素",
         "Lacto": "奶素",

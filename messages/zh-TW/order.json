@@ -264,6 +264,11 @@
   "menuItem": {
     "addOn": "加購",
     "availableHours": "供應時段 {value}",
+    "caffeineLevels": {
+      "Green": "咖啡因 100 毫克以下（綠）",
+      "Yellow": "咖啡因 101–200 毫克（黃）",
+      "Red": "咖啡因 201 毫克以上（紅）"
+    },
     "calories": "熱量 {value} kcal",
     "comboUpgrade": {
       "addOnsRemoved": "套餐不能加購{names}，已取消選取",
@@ -309,13 +314,25 @@
         }
       },
       "comboUnselected": "標示不含還沒選的套餐品項，選好後會顯示各品項的過敏原與產地",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "總咖啡因最高值 {value} 毫克",
+        "caloriesMaxKcal": "總熱量最高值 {value} 大卡",
+        "sugarMaxG": "總糖量最高值 {value} 公克（約 {cubes, number, ::.#} 顆方糖）"
+      },
       "geneticallyModified": "含基因改造",
       "incomplete": "標示資料不完整：有食材還沒填標示，過敏原與素食請洽店員",
       "origins": {
         "beef": "牛肉產地",
-        "pork": "豬肉產地"
+        "coffee": "咖啡原產地",
+        "pork": "豬肉產地",
+        "tea": "茶葉原產地"
       },
       "underivable": "這個品項的標示資訊尚未提供，對食材有疑慮請洽店員",
+      "underivableIngredients": "過敏原與食材產地尚未提供，對食材有疑慮請洽店員",
       "vegetarianCategory": {
         "FivePungent": "植物五辛素",
         "Lacto": "奶素",

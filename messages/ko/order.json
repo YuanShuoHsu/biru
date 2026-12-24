@@ -264,6 +264,11 @@
   "menuItem": {
     "addOn": "추가 옵션",
     "availableHours": "제공 시간 {value}",
+    "caffeineLevels": {
+      "Green": "카페인 100 mg 이하(초록)",
+      "Yellow": "카페인 101–200 mg(노랑)",
+      "Red": "카페인 201 mg 이상(빨강)"
+    },
     "calories": "{value} kcal",
     "comboUpgrade": {
       "addOnsRemoved": "{names}은(는) 이 세트에 추가할 수 없어 선택이 해제되었습니다",
@@ -309,13 +314,25 @@
         }
       },
       "comboUnselected": "아직 선택하지 않은 세트 상품은 표시 정보에 포함되지 않습니다. 선택하면 각 상품의 알레르기 유발 성분과 원산지가 표시됩니다",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "총 카페인 최대 {value} mg",
+        "caloriesMaxKcal": "총 열량 최대 {value} kcal",
+        "sugarMaxG": "총 당류 최대 {value} g(각설탕 약 {cubes, number, ::.#}개)"
+      },
       "geneticallyModified": "유전자변형 포함",
       "incomplete": "표시 정보가 완전하지 않습니다. 아직 표시를 입력하지 않은 식재료가 있으니 알레르기와 채식 여부는 직원에게 문의하세요.",
       "origins": {
         "beef": "쇠고기 원산지",
-        "pork": "돼지고기 원산지"
+        "coffee": "커피 원산지",
+        "pork": "돼지고기 원산지",
+        "tea": "찻잎 원산지"
       },
       "underivable": "이 상품의 표시 정보가 아직 없습니다. 식재료가 궁금하시면 직원에게 문의하세요.",
+      "underivableIngredients": "알레르기 유발 성분과 식재료 원산지 정보가 아직 없습니다. 식재료가 궁금하시면 직원에게 문의하세요.",
       "vegetarianCategory": {
         "FivePungent": "오신채 포함 채식",
         "Lacto": "락토 채식",
