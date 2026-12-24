@@ -773,7 +773,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 撤回申請單 */
+    /** 撤回待審的申請；已核准的請假或加班改為申請取消 */
     patch: operations["AttendanceRequestsController_withdraw"];
     trace?: never;
   };
@@ -8612,6 +8612,7 @@ export interface components {
       | "overlappingOvertimeExtensions"
       | "overlappingShift"
       | "overtimeAgreementRequired"
+      | "overtimeStarted"
       | "parentalChildExists"
       | "parentalChildInUse"
       | "parentalChildMismatch"
@@ -17283,6 +17284,8 @@ export interface components {
       image: string | null;
       /** Format: date-time */
       requestedAt: string;
+      /** Format: date-time */
+      expiresAt: string;
       id: string;
       nickname: string;
     };
@@ -40522,6 +40525,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "overlappingOvertimeExtensions",
   "overlappingShift",
   "overtimeAgreementRequired",
+  "overtimeStarted",
   "parentalChildExists",
   "parentalChildInUse",
   "parentalChildMismatch",
