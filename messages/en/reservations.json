@@ -88,7 +88,7 @@
       "success": "You're seated. Go ahead and order",
       "title": "This table is reserved"
     },
-    "next": "This table is reserved from {time}. Please finish before then or ask the staff for another table."
+    "next": "This table is reserved from {time}. If the reservation is yours, you can confirm your seat here from 15 minutes before. If not, please finish before then or ask the staff for another table."
   },
   "tableNumber": "Table {number}",
   "title": "Reserve a table at {organizationName}"

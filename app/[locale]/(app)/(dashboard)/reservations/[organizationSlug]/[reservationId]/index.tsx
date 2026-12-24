@@ -12,6 +12,8 @@ import { RESERVATION_STATUS_COLORS } from "@/constants/reservations";
 
 import { useReservationFormats } from "@/hooks/useReservationFormats";
 
+import { useRouter } from "@/i18n/navigation";
+
 import {
   Alert,
   Button,
@@ -76,6 +78,8 @@ const Reservation = ({
 }: ReservationProps) => {
   const [isKeeping, setIsKeeping] = useState(false);
 
+  const router = useRouter();
+
   const { setDialog } = useDialogStore((state) => state);
 
   const { enqueueSnackbar } = useSnackbar();
@@ -133,6 +137,7 @@ const Reservation = ({
         { method: "POST" },
       );
       await mutate(updated, { revalidate: false });
+      router.refresh();
 
       enqueueSnackbar(tReservations(`${action}.success`), {
         variant: "success",

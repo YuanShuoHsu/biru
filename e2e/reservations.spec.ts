@@ -94,7 +94,7 @@ test("asks a guest to sign in and keeps the time they picked", async ({
   await page.goto(reservationsPath(store.slug));
   await expect(page.getByText(reservations.closed)).toBeVisible();
 
-  await addTables(store, [1]);
+  await addTables(store, [1, 2]);
   await page.reload();
   await expect(page.getByText(rules.hold)).toBeVisible();
   await chooseTime(page, 2, "12:00");
@@ -117,7 +117,7 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
 }) => {
   test.slow();
 
-  await addTables(store, [7]);
+  await addTables(store, [7, 8]);
   await registerMember(page);
   await page.goto(reservationsPath(store.slug));
   await chooseTime(page, 2, "12:00");

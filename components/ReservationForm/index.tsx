@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import {
   type ReservationChoice,
@@ -101,6 +101,8 @@ const ReservationForm = ({
     crypto.randomUUID(),
   );
 
+  const { mutate: mutateCache } = useSWRConfig();
+
   const { enqueueSnackbar } = useSnackbar();
 
   const locale = useLocale();
@@ -175,12 +177,17 @@ const ReservationForm = ({
     (slot) => slot.available && slot.startAt === startAt,
   );
 
+  // 換了選擇就是另一筆訂位；沿用冪等鍵會拿回上一次送出、但沒收到回應的那筆
+  const changeChoice = (field: keyof ReservationChoice, value: string) => {
+    setValue(field, value, { shouldValidate: isSubmitted });
+    if (field === "date") setValue("startAt", "");
+    setIdempotencyKey(crypto.randomUUID());
+  };
+
   const handleChoiceChange =
     (field: "date" | "partySize") =>
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setValue(field, event.target.value, { shouldValidate: isSubmitted });
-      if (field === "date") setValue("startAt", "");
-    };
+    (event: React.ChangeEvent<HTMLInputElement>) =>
+      changeChoice(field, event.target.value);
 
   const handleSubmitReservation = async ({
     countryCode,
@@ -202,7 +209,7 @@ const ReservationForm = ({
         startAt,
       } satisfies CreateReservationDto & UpdateReservationDto;
 
-      const { id } = await fetcher<ReservationResponse>(
+      const saved = await fetcher<ReservationResponse>(
         reservation ? `${reservationsUrl}/${reservation.id}` : reservationsUrl,
         {
           body: JSON.stringify(body),
@@ -218,12 +225,22 @@ const ReservationForm = ({
         variant: "success",
       });
 
+      await mutateCache(`${reservationsUrl}/${saved.id}`, saved, {
+        revalidate: false,
+      });
+
       // cacheComponents 會保留離開的頁面狀態，再訂下一筆時不能沿用這次的選擇與冪等鍵
       if (!reservation) {
-        reset();
+        reset((values) => ({
+          ...values,
+          date: "",
+          note: "",
+          partySize: "",
+          startAt: "",
+        }));
         setIdempotencyKey(crypto.randomUUID());
       }
-      router.push(`/reservations/${organization.slug}/${id}`);
+      router.push(`/reservations/${organization.slug}/${saved.id}`);
       router.refresh();
     } catch (error) {
       mutate();
@@ -313,8 +330,7 @@ const ReservationForm = ({
                 color="primary"
                 exclusive
                 onChange={(_event, value: string | null) =>
-                  value &&
-                  setValue("startAt", value, { shouldValidate: isSubmitted })
+                  value && changeChoice("startAt", value)
                 }
                 value={selected?.startAt ?? null}
               >

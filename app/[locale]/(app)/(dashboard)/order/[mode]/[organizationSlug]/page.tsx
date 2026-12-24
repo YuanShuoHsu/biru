@@ -171,10 +171,7 @@ const OrderModeOrganizationSlugPage = async ({
     return (
       <>
         <WaitlistTableSeat organizationSlug={organization.slug} />
-        <ReservationTableNotice
-          organizationSlug={organization.slug}
-          promptCheckIn
-        />
+        <ReservationTableNotice organizationSlug={organization.slug} />
         <StyledStack direction="row">
           <OrderTableNumberChip tableNumber={tableNumber} />
           <OrderPartySizeTextField />

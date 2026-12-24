@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useNow, useTranslations } from "next-intl";
 
 import { StyledCardContent } from "@/components/FormCard";
 import ReservationForm from "@/components/ReservationForm";
@@ -12,6 +12,7 @@ import {
 } from "@/constants/reservations";
 
 import { useReservationFormats } from "@/hooks/useReservationFormats";
+import { useSession } from "@/hooks/useSession";
 
 import {
   Alert,
@@ -30,6 +31,8 @@ import type {
   MyReservationsResponse,
   ReservationDatesResponse,
 } from "@/types/reservations";
+
+const REFRESH_INTERVAL_MS = 60_000;
 
 const RULES = ["hold", "modify", "stay", "suspension"] as const;
 
@@ -64,6 +67,10 @@ const Reservations = ({
   mine,
   organization,
 }: ReservationsProps) => {
+  const session = useSession();
+
+  const now = useNow({ updateInterval: REFRESH_INTERVAL_MS });
+
   const tCommon = useTranslations("common");
   const tReservations = useTranslations("reservations");
 
@@ -71,8 +78,9 @@ const Reservations = ({
 
   const upcoming = mine?.upcoming ?? [];
   const atLimit =
-    upcoming.filter(({ status }) => status === "booked").length >=
-    MAX_UPCOMING_RESERVATIONS;
+    upcoming.filter(
+      ({ startAt, status }) => status === "booked" && new Date(startAt) > now,
+    ).length >= MAX_UPCOMING_RESERVATIONS;
   const open = dates.dates.length > 0 && dates.maxPartySize > 0;
 
   return (
@@ -132,7 +140,7 @@ const Reservations = ({
         <ReservationForm
           choice={choice}
           dates={dates}
-          key={mine ? "member" : "guest"}
+          key={session?.user.id}
           organization={organization}
         />
       )}
