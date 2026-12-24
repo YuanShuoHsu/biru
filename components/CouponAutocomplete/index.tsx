@@ -18,6 +18,7 @@ import ErrorAlert from "@/components/ErrorAlert";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useTabletMemberBenefits } from "@/hooks/useTabletMemberBenefits";
 
 import { CheckCircle, LocalOffer } from "@mui/icons-material";
 import {
@@ -111,6 +112,7 @@ const MAX_LIMIT_NAMES = 3;
 interface CouponAutocompleteProps
   extends Omit<TextFieldProps, "onBlur" | "onChange"> {
   loading: boolean;
+  memberGrantId?: string;
   onBlur?: React.FocusEventHandler;
   onChange?: (event: { target: { name: string; value: string } }) => void;
 }
@@ -118,6 +120,7 @@ interface CouponAutocompleteProps
 const CouponAutocomplete = ({
   disabled,
   loading,
+  memberGrantId,
   name,
   onBlur,
   onChange,
@@ -148,12 +151,17 @@ const CouponAutocomplete = ({
   const tOrder = useTranslations("order");
 
   const {
-    data: availableCoupons = [],
+    data: sessionCoupons,
     error,
     mutate,
   } = useSWR<AvailableCoupon[]>(
-    `/api/organizations/${String(organizationSlug)}/coupons/available?lang=${locale}`,
+    memberGrantId
+      ? null
+      : `/api/organizations/${String(organizationSlug)}/coupons/available?lang=${locale}`,
   );
+  const { data: memberBenefits } = useTabletMemberBenefits(memberGrantId);
+  const availableCoupons =
+    (memberGrantId ? memberBenefits?.coupons : sessionCoupons) ?? [];
 
   const value =
     availableCoupons.find(
