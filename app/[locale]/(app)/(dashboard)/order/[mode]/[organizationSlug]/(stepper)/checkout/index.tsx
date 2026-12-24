@@ -281,13 +281,6 @@ const OrderModeOrganizationSlugCheckout = ({
       ],
     });
 
-  const [isCouponChosen, setIsCouponChosen] = useState(false);
-  const suggestedOffer = useNewCustomerOffer(orderItems, !!session);
-  const newCustomerOffer = isCouponChosen
-    ? ""
-    : (submittedOffer ?? suggestedOffer);
-  const couponCode = chosenCoupon || newCustomerOffer;
-
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
   const isPickup = mode === ORDER_MODE.Pickup;
@@ -295,6 +288,8 @@ const OrderModeOrganizationSlugCheckout = ({
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const query = search ? `?${search}` : "";
+
+  const [isCouponChosen, setIsCouponChosen] = useState(false);
 
   // 會員授權綁住核銷時的購物車，餐點一改就不能再用
   const cartKey = JSON.stringify([mode, orderItems]);
@@ -309,7 +304,19 @@ const OrderModeOrganizationSlugCheckout = ({
   const handleMemberGrantChange = (grant: TabletMemberGrant | null) => {
     setScannedMember(grant && { cartKey, grant });
     setValue("coupon", "");
+    setIsCouponChosen(false);
+    setSubmittedOffer(null);
   };
+
+  const suggestedOffer = useNewCustomerOffer(
+    orderItems,
+    !!session,
+    memberGrant?.id,
+  );
+  const newCustomerOffer = isCouponChosen
+    ? ""
+    : (submittedOffer ?? suggestedOffer);
+  const couponCode = chosenCoupon || newCustomerOffer;
 
   const cartAvailableHours = useMemo(
     () =>

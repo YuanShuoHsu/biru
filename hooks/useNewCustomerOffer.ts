@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
 import type { OrderCartItem } from "@/hooks/useCartOrderItems";
+import { useTabletMemberBenefits } from "@/hooks/useTabletMemberBenefits";
 
 import type {
   AvailableCoupon,
@@ -18,6 +19,7 @@ import { sendRequest } from "@/utils/fetcher";
 export const useNewCustomerOffer = (
   items: OrderCartItem[],
   isSignedIn: boolean,
+  memberGrantId?: string,
 ) => {
   const locale = useLocale();
 
@@ -26,24 +28,36 @@ export const useNewCustomerOffer = (
 
   const couponsUrl = `/api/organizations/${organizationSlug}/coupons`;
 
-  const { data: availableCoupons } = useSWR<AvailableCoupon[]>(
-    isSignedIn ? `${couponsUrl}/available?lang=${locale}` : null,
+  const { data: sessionCoupons } = useSWR<AvailableCoupon[]>(
+    isSignedIn && !memberGrantId
+      ? `${couponsUrl}/available?lang=${locale}`
+      : null,
   );
+  const { data: memberBenefits } = useTabletMemberBenefits(memberGrantId);
+  const availableCoupons = memberGrantId
+    ? memberBenefits?.coupons
+    : sessionCoupons;
 
   const { data } = useSWR(
     items.length &&
       availableCoupons?.some(({ newCustomerOnly }) => newCustomerOnly)
-      ? [`${couponsUrl}/new-customer-suggestion`, items, API_ORDER_MODE[mode]]
+      ? [
+          `${couponsUrl}/new-customer-suggestion`,
+          items,
+          API_ORDER_MODE[mode],
+          memberGrantId,
+        ]
       : null,
-    ([url, items, mode]: [
+    ([url, items, mode, memberGrantId]: [
       string,
       SuggestNewCustomerOfferDto["items"],
       SuggestNewCustomerOfferDto["mode"],
+      string | undefined,
     ]) =>
       sendRequest<
         SuggestNewCustomerOfferResponse,
         SuggestNewCustomerOfferDto
-      >()(url, { arg: { items, mode } }),
+      >()(url, { arg: { items, memberGrantId, mode } }),
     { onError: () => {}, shouldRetryOnError: false },
   );
 
