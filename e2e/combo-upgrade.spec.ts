@@ -208,3 +208,80 @@ test("upgrades a main that is already in the cart", async ({ page }) => {
   await expect(cartRegion(page, 229)).toContainText("Spicy");
   await expect(cartRegion(page, 229)).toContainText(combo.name);
 });
+
+for (const round of [1, 2, 3, 4, 5, 6])
+  test(`diagnoses the tap on the suggestion ${round}`, async ({
+    browserName,
+    page,
+  }) => {
+    test.skip(browserName !== "webkit");
+
+    await page.addInitScript(() => {
+      const logs: string[] = [];
+      Object.assign(window, { tapLogs: logs });
+      const log = (text: string) =>
+        logs.push(`${Math.round(performance.now())} ${text}`);
+      const cart = () =>
+        `${Object.values(
+          (
+            JSON.parse(localStorage.getItem("biru-cart") ?? "{}") as {
+              state?: { carts?: Record<string, object> };
+            }
+          ).state?.carts ?? {},
+        )
+          .map((items) => Object.keys(items).length)
+          .join()} lines`;
+      for (const type of [
+        "pointerdown",
+        "mousedown",
+        "mouseup",
+        "pointerup",
+        "pointercancel",
+        "click",
+      ])
+        window.addEventListener(
+          type,
+          (event) => {
+            const { tagName, textContent } = event.target as HTMLElement;
+            log(
+              `${type} ${tagName} ${textContent?.slice(0, 40)} trusted=${event.isTrusted} ${cart()}`,
+            );
+            setTimeout(() => log(`after ${type} ${cart()}`), 0);
+          },
+          true,
+        );
+      window.addEventListener("storage", ({ key }) =>
+        log(`storage ${key} ${cart()}`),
+      );
+      window.addEventListener("scroll", () => log(`scroll ${window.scrollY}`));
+      let last = "";
+      const watch = () => {
+        const button = [...document.querySelectorAll("[role=alert] button")].at(
+          -1,
+        );
+        const now = button
+          ? `${Math.round(button.getBoundingClientRect().top)} props=${Object.keys(button).some((key) => key.startsWith("__reactProps"))}`
+          : "none";
+        if (now !== last) log(`button ${now} ${cart()}`);
+        last = now;
+        requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    });
+
+    const combo = await addSingles(page);
+    const suggestion = comboSuggestionAlert(page, combo.name);
+    await page.goto(`${MENU_PATH}/checkout`);
+    await expect(suggestion).toBeVisible();
+    await page.goto(`${MENU_PATH}/cart`);
+    await expect(cartRegion(page, 250)).toBeVisible();
+    await suggestion
+      .getByRole("button", { name: comboSuggestion.apply })
+      .click();
+    await page.waitForTimeout(3_000);
+
+    const logs = await page.evaluate(
+      () => (window as unknown as { tapLogs: string[] }).tapLogs,
+    );
+    expect(await suggestion.count(), logs.join("\n")).toBe(0);
+  });
