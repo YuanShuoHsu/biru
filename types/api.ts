@@ -9048,6 +9048,19 @@ export interface components {
       endTime: string;
       name: string;
     };
+    UpdateAttendanceShiftTypeDto: {
+      /**
+       * @description 店家時區的 HH:mm
+       * @example 09:00
+       */
+      startTime?: string;
+      /**
+       * @description 店家時區的 HH:mm，早於開始時間表示隔日結束
+       * @example 17:00
+       */
+      endTime?: string;
+      name?: string;
+    };
     /** @enum {string} */
     AttendanceShiftFilterField:
       | "employeeName"
@@ -9721,6 +9734,12 @@ export interface components {
       requiresBalance?: boolean;
       name: string;
       enabled: boolean;
+    };
+    UpdateAttendanceLeaveTypeDto: {
+      paidPercent?: number | null;
+      requiresBalance?: boolean;
+      name?: string;
+      enabled?: boolean;
     };
     /** @enum {string} */
     AttendanceLeaveBalanceFilterField:
@@ -21380,7 +21399,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["SaveAttendanceShiftTypeDto"];
+        "application/json": components["schemas"]["UpdateAttendanceShiftTypeDto"];
       };
     };
     responses: {
@@ -22754,7 +22773,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["SaveAttendanceLeaveTypeDto"];
+        "application/json": components["schemas"]["UpdateAttendanceLeaveTypeDto"];
       };
     };
     responses: {
