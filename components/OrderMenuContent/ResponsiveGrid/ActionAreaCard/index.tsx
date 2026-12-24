@@ -29,6 +29,7 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
+import { useTablet } from "@/providers/tablet-provider";
 import { useViewStore } from "@/providers/view-store-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
@@ -38,6 +39,7 @@ import type { ViewDirection } from "@/types/view";
 
 import {
   getActivePromo,
+  getMemberPrice,
   getOfferPurchaseLimit,
   hasVariableComboPrice,
   isMenuItemOrderable,
@@ -172,8 +174,6 @@ const ActionAreaCard = ({
   const isDailyLimited = offer.dailyLimit != null;
   const maxPurchaseQuantity = offer.eligibleQuantity?.maxValue;
 
-  const promoInfo = getActivePromo(offer);
-
   const { mode } = useParams<RouteParams<"mode">>();
   const apiMode = API_ORDER_MODE[mode];
 
@@ -187,6 +187,10 @@ const ActionAreaCard = ({
   const { setDialog } = useDialogStore((state) => state);
   const { menu } = useMenuStore((state) => state);
   const { getPurchasedToday, isMember } = usePurchasedToday();
+  const promoInfo = getActivePromo(offer, isMember);
+  const tablet = useTablet();
+  // 平板不能登入會員
+  const memberPrice = isMember || tablet ? null : getMemberPrice(offer);
   const { view } = useViewStore((state) => state);
 
   const getAvailableHoursLabel = useAvailableHoursLabel();
@@ -309,6 +313,18 @@ const ActionAreaCard = ({
               <WrapTypography color="error" variant="subtitle2">
                 {getPriceLabel(promoInfo.price)}
               </WrapTypography>
+            )}
+            {promoInfo?.name && (
+              <Typography color="error" variant="caption">
+                {promoInfo.name}
+              </Typography>
+            )}
+            {memberPrice !== null && (
+              <Typography color="textSecondary" variant="caption">
+                {tOrder("menuItem.memberPrice", {
+                  price: getPriceLabel(memberPrice),
+                })}
+              </Typography>
             )}
             {isDailyLimited && (
               <Typography color="textSecondary" variant="caption">
