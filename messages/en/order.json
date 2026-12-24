@@ -30,7 +30,7 @@
       "agreed": "You agreed to sign the staff meal roster electronically",
       "applied": "Free staff allowance: {amount} off",
       "mealSignatureRequired": "You have a free staff meal or drink today. By choosing “Agree and use it”, you agree that placing an order while signed in to your own account is your electronic signature on the staff meal roster. You can withdraw this at any time.",
-      "twoFactorRequired": "You have a free staff meal or drink today. Sign out, then sign in with two-step verification or a passkey to use it.",
+      "twoFactorRequired": "You have a free staff meal or drink today. To use it, sign out, then sign in with your password plus your authenticator app or a backup code, or with a passkey. Signing in with Google or an email code does not count.",
       "withdraw": "Withdraw electronic signing",
       "withdrawn": "Withdrawn. Staff meals are now charged at the 15% staff discount"
     },
