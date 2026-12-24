@@ -27,6 +27,7 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useMenuStore } from "@/providers/menu-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 import { useViewStore } from "@/providers/view-store-provider";
 
@@ -38,9 +39,8 @@ import type { ViewDirection } from "@/types/view";
 import {
   getActivePromo,
   getOfferPurchaseLimit,
-  hasUnsatisfiableComboGroup,
-  hasUnsatisfiableModifierGroup,
   hasVariableComboPrice,
+  isMenuItemOrderable,
   isStockLeftShown,
 } from "@/utils/menus";
 import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
@@ -185,6 +185,7 @@ const ActionAreaCard = ({
     ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItem.id)
     : personalCartItemQuantity;
   const { setDialog } = useDialogStore((state) => state);
+  const { menu } = useMenuStore((state) => state);
   const { getPurchasedToday, isMember } = usePurchasedToday();
   const { view } = useViewStore((state) => state);
 
@@ -199,14 +200,11 @@ const ActionAreaCard = ({
 
   const isModeUnavailable = !availableModes.includes(apiMode);
   const isOutsideHours = isOutsideAvailableHours(offer.availableHours);
-  const isItemOutOfStock =
-    isModeUnavailable ||
-    isOutsideHours ||
-    stock === 0 ||
-    availability === "SoldOut" ||
-    availability === "Discontinued" ||
-    hasUnsatisfiableModifierGroup(menuItem.modifierGroups, apiMode) ||
-    hasUnsatisfiableComboGroup(comboGroups, apiMode, isOutsideAvailableHours);
+  const isItemOutOfStock = !isMenuItemOrderable(
+    menuItem,
+    apiMode,
+    isOutsideAvailableHours,
+  );
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,
@@ -250,6 +248,7 @@ const ActionAreaCard = ({
           frequentItem={frequentItem}
           isLatest={isLatest}
           isTopSold={isTopSold}
+          menu={menu}
           menuItem={menuItem}
         />
       ),

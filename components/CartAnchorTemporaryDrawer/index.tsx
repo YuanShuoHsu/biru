@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
+import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
@@ -116,7 +117,10 @@ const CartAnchorTemporaryDrawer = () => {
           <SharedCartLeftoverList />
         </SharedCartBox>
       ) : (
-        <CartItemList />
+        <>
+          <CartItemList />
+          {!isCheckoutPage && <CartComboSuggestion />}
+        </>
       )}
       <StickyFooter>
         {!joinedSharedCart && (

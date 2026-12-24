@@ -39,7 +39,11 @@ export const useCartOrderItems = () => {
   );
   const { menu } = useMenuStore((state) => state);
 
-  const { data: purchases, mutate } = useSWR<MyPrepaidPurchase[]>(
+  const {
+    data: purchases,
+    error: purchasesError,
+    mutate,
+  } = useSWR<MyPrepaidPurchase[]>(
     session && !tablet && !isCartEmpty
       ? [PREPAID_PURCHASES_KEY, session.user.id]
       : null,
@@ -83,5 +87,10 @@ export const useCartOrderItems = () => {
     };
   }, [cartItemsList, menu, prepaidQuantities, purchases]);
 
-  return { orderItems, prepaidOptions, refreshPrepaidTickets: () => mutate() };
+  return {
+    isPrepaidFailed: !!purchasesError && !purchases,
+    orderItems,
+    prepaidOptions,
+    refreshPrepaidTickets: () => mutate(),
+  };
 };

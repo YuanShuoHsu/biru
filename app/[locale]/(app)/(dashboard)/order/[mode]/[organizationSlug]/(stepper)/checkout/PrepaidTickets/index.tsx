@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
@@ -29,7 +30,8 @@ interface PrepaidTicketsProps {
 }
 
 const PrepaidTickets = ({ hasCoupon }: PrepaidTicketsProps) => {
-  const { prepaidOptions } = useCartOrderItems();
+  const { isPrepaidFailed, prepaidOptions, refreshPrepaidTickets } =
+    useCartOrderItems();
   const { ownCupCouponQuantity } = useCartQuote();
 
   const { setPrepaidQuantity } = useCartStore((state) => state);
@@ -40,7 +42,7 @@ const PrepaidTickets = ({ hasCoupon }: PrepaidTicketsProps) => {
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
-  if (!prepaidOptions.length) return null;
+  if (!isPrepaidFailed && !prepaidOptions.length) return null;
 
   return (
     <StyledStack>
@@ -52,6 +54,7 @@ const PrepaidTickets = ({ hasCoupon }: PrepaidTicketsProps) => {
           {tOrder("checkout.prepaidTickets.description")}
         </Typography>
       </Stack>
+      {isPrepaidFailed && <ErrorAlert onRetry={refreshPrepaidTickets} />}
       {prepaidOptions.map(({ item, max, quantity }) => {
         const choiceNames = getItemChoiceNames(item);
         const name = findItemById(menu, item.menuItemId)?.name ?? "";

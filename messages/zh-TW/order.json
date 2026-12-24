@@ -14,10 +14,17 @@
   },
   "cart": {
     "back": "返回菜單",
+    "comboSuggestion": {
+      "apply": "改成套餐",
+      "saving": "改成「{name}」可省 {amount}",
+      "upgrade": "「{name}」可升級套餐，加 {price}"
+    },
     "expectedPoints": "可得 {points} 個貓罐頭",
     "next": "前往結帳",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
     "signInForPoints": "登入可得 {points} 個貓罐頭",
+    "staffDiscount": "員工 85 折，已折 {amount}",
+    "staffDiscountReplaced": "使用優惠碼時不套用員工 85 折",
     "title": "購物車",
     "view": "查看購物車"
   },
@@ -244,6 +251,10 @@
     "addOn": "加購",
     "availableHours": "供應時段 {value}",
     "calories": "熱量 {value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "套餐不能加購{names}，已取消選取",
+      "label": "升級套餐"
+    },
     "customizationChanged": "上次的客製選項有變動，請確認後再加入購物車",
     "dailyLimit": "每日限量",
     "diet": {

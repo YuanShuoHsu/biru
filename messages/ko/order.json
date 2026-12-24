@@ -14,10 +14,17 @@
   },
   "cart": {
     "back": "메뉴로 돌아가기",
+    "comboSuggestion": {
+      "apply": "세트로 변경",
+      "saving": "‘{name}’(으)로 변경하면 {amount} 할인됩니다",
+      "upgrade": "‘{name}’ 세트로 변경 가능 (+{price})"
+    },
     "expectedPoints": "고양이 캔 {points}개 적립",
     "next": "결제하기",
     "quantityExceedsStock": "{label} {stock} 개 남음",
     "signInForPoints": "로그인 시 고양이 캔 {points}개 적립",
+    "staffDiscount": "직원 15% 할인: {amount} 할인됨",
+    "staffDiscountReplaced": "쿠폰 코드를 사용하면 직원 15% 할인은 적용되지 않습니다",
     "title": "장바구니",
     "view": "장바구니 보기"
   },
@@ -244,6 +251,10 @@
     "addOn": "추가 옵션",
     "availableHours": "제공 시간 {value}",
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names}은(는) 이 세트에 추가할 수 없어 선택이 해제되었습니다",
+      "label": "세트로 변경"
+    },
     "customizationChanged": "지난번 옵션이 변경되었습니다. 확인 후 장바구니에 담아 주세요.",
     "dailyLimit": "일일 한정",
     "diet": {

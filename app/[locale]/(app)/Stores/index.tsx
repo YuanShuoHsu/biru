@@ -4,13 +4,14 @@ import dayjs from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 import { io } from "next/cache";
-import { useTranslations } from "next-intl";
+import { useNow, useTranslations } from "next-intl";
 import { use } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type StoresForm, useStoresFormSchema } from "./definitions";
 import StoreCard from "./StoreCard";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import GradientBox from "@/components/GradientBox";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
@@ -59,13 +60,14 @@ const StyledOrganizationSelect = styled(TextField)({
 });
 
 interface StoresProps {
+  isFailed: boolean;
   organizations: OrganizationResponse[];
 }
 
-const Stores = ({ organizations }: StoresProps) => {
+const Stores = ({ isFailed, organizations }: StoresProps) => {
   // https://nextjs.org/docs/app/api-reference/functions/io#usage
   use(io());
-  const now = dayjs().tz(STORE_TIMEZONE);
+  const now = dayjs(useNow({ updateInterval: 60_000 })).tz(STORE_TIMEZONE);
 
   const storesFormSchema = useStoresFormSchema();
   const { control, register } = useForm<StoresForm>({
@@ -96,59 +98,63 @@ const Stores = ({ organizations }: StoresProps) => {
           {tHomeStores("description")}
         </Typography>
       </HeaderStack>
-      <ContentStack>
-        <StyledOrganizationSelect
-          label={tHomeStores("selectOrganization.label")}
-          select
-          size="small"
-          slotProps={{
-            inputLabel: { shrink: true },
-            select: {
-              displayEmpty: true,
-              renderValue: (selected) => {
-                const selectedOrganization = organizations.find(
-                  ({ id }) => id === selected,
-                );
+      {isFailed ? (
+        <ErrorAlert />
+      ) : (
+        <ContentStack>
+          <StyledOrganizationSelect
+            label={tHomeStores("selectOrganization.label")}
+            select
+            size="small"
+            slotProps={{
+              inputLabel: { shrink: true },
+              select: {
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  const selectedOrganization = organizations.find(
+                    ({ id }) => id === selected,
+                  );
 
-                return selectedOrganization ? (
-                  selectedOrganization.name
-                ) : (
-                  <em>{tHomeStores("selectOrganization.placeholder")}</em>
-                );
+                  return selectedOrganization ? (
+                    selectedOrganization.name
+                  ) : (
+                    <em>{tHomeStores("selectOrganization.placeholder")}</em>
+                  );
+                },
               },
-            },
-          }}
-          value={selectedOrganizationId}
-          {...register("organizationId")}
-        >
-          <MenuItem disabled value="">
-            <em>{tHomeStores("selectOrganization.placeholder")}</em>
-          </MenuItem>
-          {organizations.map(({ id, name }) => (
-            <MenuItem key={id} value={id}>
-              {name}
+            }}
+            value={selectedOrganizationId}
+            {...register("organizationId")}
+          >
+            <MenuItem disabled value="">
+              <em>{tHomeStores("selectOrganization.placeholder")}</em>
             </MenuItem>
-          ))}
-        </StyledOrganizationSelect>
-        {organization && (
-          <StoreCard
-            isOpen={
-              organization.openingHours ||
-              hasSpecialHoursAt(organization.specialHours, now)
-                ? isOpenAt(
-                    organization.openingHours ?? "",
-                    now,
-                    organization.specialHours,
-                  )
-                : null
-            }
-            organization={organization}
-            upcomingSpecialHours={organization.specialHours.filter(
-              ({ validThrough }) => validThrough >= now.format("YYYY-MM-DD"),
-            )}
-          />
-        )}
-      </ContentStack>
+            {organizations.map(({ id, name }) => (
+              <MenuItem key={id} value={id}>
+                {name}
+              </MenuItem>
+            ))}
+          </StyledOrganizationSelect>
+          {organization && (
+            <StoreCard
+              isOpen={
+                organization.openingHours ||
+                hasSpecialHoursAt(organization.specialHours, now)
+                  ? isOpenAt(
+                      organization.openingHours ?? "",
+                      now,
+                      organization.specialHours,
+                    )
+                  : null
+              }
+              organization={organization}
+              upcomingSpecialHours={organization.specialHours.filter(
+                ({ validThrough }) => validThrough >= now.format("YYYY-MM-DD"),
+              )}
+            />
+          )}
+        </ContentStack>
+      )}
     </StyledContainer>
   );
 };

@@ -26,6 +26,8 @@ const fetchSharedCart = (url: string) =>
 // 裝置時鐘比伺服器快時，裝置看來已過期的鎖或請求在伺服器仍有效，要持續重抓到它消失
 const EXPIRY_RETRY_MS = 5000;
 
+const POLL_INTERVAL_MS = 15_000;
+
 export const useSharedCartData = (
   config?: SWRConfiguration<SharedCartResponse | null, FetchError>,
 ) => {
@@ -114,8 +116,18 @@ const useSharedCartNotice = (data: SharedCartResponse | null | undefined) => {
 };
 
 export const useSharedCart = (organizationId: string) => {
-  const { data, mutate } = useSharedCartData();
+  const { isConnected } = useSocketConnection(menuSocket);
+
+  const [isPolling, setIsPolling] = useState(false);
+  const { data, mutate } = useSharedCartData({
+    refreshInterval: isPolling ? POLL_INTERVAL_MS : 0,
+  });
   const sharedCart = data ?? null;
+
+  // https://react.dev/reference/react/useState#storing-information-from-previous-renders
+  const shouldPoll = !!sharedCart && !isConnected;
+  if (isPolling !== shouldPoll) setIsPolling(shouldPoll);
+
   const { dismissNotice, notice } = useSharedCartNotice(data);
 
   const socketTokenRef = useRef(sharedCart?.socketToken);
@@ -123,8 +135,6 @@ export const useSharedCart = (organizationId: string) => {
   useEffect(() => {
     socketTokenRef.current = sharedCart?.socketToken;
   }, [sharedCart?.socketToken]);
-
-  const { isConnected } = useSocketConnection(menuSocket);
 
   const membership = sharedCart
     ? `${sharedCart.me.id}:${sharedCart.outgoingRequest?.requestedAt ?? ""}`

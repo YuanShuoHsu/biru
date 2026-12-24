@@ -14,10 +14,17 @@
   },
   "cart": {
     "back": "メニューに戻る",
+    "comboSuggestion": {
+      "apply": "セットに変更",
+      "saving": "「{name}」に変更すると {amount} お得です",
+      "upgrade": "「{name}」はセットに変更できます（＋{price}）"
+    },
     "expectedPoints": "ねこ缶 {points} 個獲得",
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
     "signInForPoints": "ログインでねこ缶 {points} 個獲得",
+    "staffDiscount": "スタッフ割引 15% オフ（{amount} 引き）",
+    "staffDiscountReplaced": "クーポンコードを使う場合、スタッフ割引（15% オフ）は適用されません",
     "title": "カート",
     "view": "カートを見る"
   },
@@ -244,6 +251,10 @@
     "addOn": "追加",
     "availableHours": "提供時間 {value}",
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names}はこのセットに追加できないため、選択を解除しました",
+      "label": "セットに変更"
+    },
     "customizationChanged": "前回のカスタマイズ内容が変更されています。ご確認のうえカートに追加してください。",
     "dailyLimit": "1日数量限定",
     "diet": {

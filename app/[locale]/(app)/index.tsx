@@ -20,10 +20,11 @@ import type { OrganizationResponse } from "@/types/organizations";
 
 interface HomeProps {
   banners: BannerType[];
+  isStoresFailed: boolean;
   organizations: OrganizationResponse[];
 }
 
-const Home = ({ banners, organizations }: HomeProps) => (
+const Home = ({ banners, isStoresFailed, organizations }: HomeProps) => (
   <>
     <Banner banners={banners} />
     <InstallPrompt />
@@ -31,9 +32,9 @@ const Home = ({ banners, organizations }: HomeProps) => (
     <Divider />
     <Highlights />
     <Divider />
-    {organizations.length > 0 && (
+    {(isStoresFailed || organizations.length > 0) && (
       <Suspense>
-        <Stores organizations={organizations} />
+        <Stores isFailed={isStoresFailed} organizations={organizations} />
         <Divider />
       </Suspense>
     )}
