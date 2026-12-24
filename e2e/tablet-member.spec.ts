@@ -25,7 +25,14 @@ import {
   addLatteWithOatMilk,
   clickUntilVisible,
   fillCashCheckout,
+  placeOrder,
 } from "./fixtures";
+import {
+  addToCart,
+  createPromotedItem,
+  newAdmin,
+  openMenuItem,
+} from "./menuItems";
 import { TABLETS_URL, TABLET_PATH, homeTitle, pairTablet } from "./tablets";
 
 const DISCOUNT = 20;
@@ -114,11 +121,15 @@ const giveMemberCoupon = async (customer = member, coupon: object = {}) => {
   return code;
 };
 
-const openTabletCheckout = async (page: Page, name: string) => {
+const openTabletCheckout = async (
+  page: Page,
+  name: string,
+  addItem = addLatteWithOatMilk,
+) => {
   const { id } = await pairTablet(page, owner, name, "order");
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
   const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
-  await addLatteWithOatMilk(page, menuPath);
+  await addItem(page, menuPath);
   await page.goto(`${menuPath}/checkout`);
   await fillCashCheckout(page);
 
@@ -283,4 +294,45 @@ test("offers a new member's first-purchase coupon on a store tablet", async ({
 
   await owner.delete(`${TABLETS_URL}/${tabletId}`);
   await phone.close();
+});
+
+test("charges the member price on a store tablet after scanning the barcode", async ({
+  page,
+  playwright,
+}, testInfo) => {
+  test.slow();
+
+  const promotionAdmin = await newAdmin(playwright);
+  const { name } = await createPromotedItem(promotionAdmin, {
+    isMemberOnly: true,
+  });
+  await promotionAdmin.dispose();
+
+  await page.addInitScript(canvasAsCamera);
+  const tabletId = await openTabletCheckout(
+    page,
+    `E2E member price ${testInfo.project.name}`,
+    async (page, menuPath) => {
+      await page.goto(String(menuPath));
+      await openMenuItem(page, name);
+      await addToCart(page, name);
+    },
+  );
+
+  const amount = (text: string) =>
+    page.getByText(text, { exact: true }).filter({ visible: true }).first();
+  await expect(amount("TWD 100")).toBeVisible();
+  await scanMemberBarcode(page);
+  await expect(amount("TWD 80")).toBeVisible();
+
+  const { id } = await placeOrder(
+    page,
+    `${TABLET_PATH}/order/counter/${STORE.slug}`,
+  );
+  const placed = await owner.get(
+    `${API_URL}/api/organizations/${STORE.slug}/orders/${id}`,
+  );
+  expect(Number(((await placed.json()) as { total: string }).total)).toBe(80);
+
+  await owner.delete(`${TABLETS_URL}/${tabletId}`);
 });
