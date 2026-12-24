@@ -188,6 +188,10 @@ const OrderModeOrganizationSlugCheckout = ({
     crypto.randomUUID(),
   );
   const orderKey = joinedSharedCart ? sharedCartOrderKey : checkoutKey;
+  const [unconfirmedOrderKey, setUnconfirmedOrderKey] = useState<string | null>(
+    null,
+  );
+  const isOrderUnconfirmed = !!orderKey && unconfirmedOrderKey === orderKey;
 
   const { sendAction } = useSharedCartAction();
   const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
@@ -198,7 +202,6 @@ const OrderModeOrganizationSlugCheckout = ({
   const { enqueueSnackbar } = useSnackbar();
 
   const [isFree, setIsFree] = useState(false);
-  const [isOrderUnconfirmed, setIsOrderUnconfirmed] = useState(false);
   const freeOrderPayment =
     paymentMethods.find(({ unavailableReason }) => !unavailableReason)
       ?.paymentMethod ?? "Credit";
@@ -514,7 +517,8 @@ const OrderModeOrganizationSlugCheckout = ({
       refreshPurchasedToday();
       const { status = 0 } = error as FetchError;
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
-      setIsOrderUnconfirmed(!completePath && (!status || status >= 500));
+      if (!completePath && status !== 429)
+        setUnconfirmedOrderKey(!status || status >= 500 ? orderKey : null);
       if (!completePath && status === 400) {
         refreshCoupons();
         void refreshPrepaidTickets();
