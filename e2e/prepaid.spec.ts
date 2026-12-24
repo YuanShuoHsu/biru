@@ -70,6 +70,41 @@ test.describe("as a member", () => {
     );
   });
 
+  test("asks to check the plan again when it changed after the page opened", async ({
+    page,
+  }) => {
+    await page.goto(PLANS_PATH);
+    await page
+      .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
+      .click();
+    await pickCarrier(page, checkout.invoice.none);
+    const purchasesUrl = `${API_URL}/api/organizations/${STORE.slug}/prepaid-plans/*/orders`;
+    await page.route(purchasesUrl, (route) =>
+      route.request().method() === "POST"
+        ? route.continue({
+            postData: { ...route.request().postDataJSON(), giftQuantity: 99 },
+          })
+        : route.fallback(),
+    );
+    const submit = page.getByRole("button", { name: prepaid.purchase.submit });
+
+    const [rejected] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url().endsWith("/orders"),
+      ),
+      submit.click(),
+    ]);
+    expect((await rejected.json()).code).toBe("planChanged");
+
+    await page.unroute(purchasesUrl);
+    await submit.click();
+    await page.waitForURL(
+      ({ pathname }) => pathname === `${MENU_PATH}/complete`,
+    );
+  });
+
   test("uses a voucher at checkout and pays only for the extra", async ({
     page,
   }) => {
