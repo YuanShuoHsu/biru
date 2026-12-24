@@ -1,4 +1,14 @@
 {
+  "claim": {
+    "confirm": "<bold>{ticketNumber}</bold>(전화번호 끝자리 {phoneSuffix})이 고객님의 번호가 맞습니까? 지금 착석 처리합니다.",
+    "description": "고객님의 번호를 선택해 착석을 확인한 뒤 테이블 번호를 선택해 주문해 주세요.",
+    "label": "대기 번호 착석",
+    "memberNumber": "{ticketNumber} · 전화번호 끝자리 {phoneSuffix} · {memberName}",
+    "number": "{ticketNumber} · 전화번호 끝자리 {phoneSuffix}",
+    "skip": "대기 번호가 없습니다",
+    "title": "대기 번호가 호출되었나요?",
+    "unavailable": "{ticketNumber}은(는) 지금 착석할 수 없습니다. 직원에게 문의해 주세요."
+  },
   "complete": {
     "board": "픽업 번호 화면을 확인하시고 번호가 호출되면 받아 가세요.",
     "cash": {
@@ -37,10 +47,19 @@
     },
     "title": "이 태블릿 연결"
   },
+  "rejoin": {
+    "confirm": "<bold>{ticketNumber}</bold>(전화번호 끝자리 {phoneSuffix})의 도착을 확인하시겠습니까?",
+    "description": "고객님의 번호를 선택해 주세요. 순서가 지난 후 30분 이내에, 번호표 한 장당 한 번만 가능합니다.",
+    "empty": "도착 확인할 수 있는 번호가 없습니다. 순서가 지난 지 30분이 넘었거나 이미 도착 확인을 하셨다면 번호를 다시 받아 주세요.",
+    "label": "순서가 지난 번호 도착 확인",
+    "number": "{ticketNumber} · 전화번호 끝자리 {phoneSuffix}",
+    "unavailable": "{ticketNumber}은(는) 더 이상 도착 확인할 수 없습니다. 번호를 다시 받아 주세요."
+  },
   "restart": "처음부터 다시",
   "ticket": {
     "board": "번호를 기억해 두시고 대기 현황판과 직원의 호출을 확인해 주세요.",
     "done": "완료",
+    "rejoinedTitle": "도착이 확인되었습니다",
     "title": "번호가 발급되었습니다"
   },
   "title": "태블릿 모드"
