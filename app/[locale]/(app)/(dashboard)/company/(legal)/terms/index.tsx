@@ -1,5 +1,6 @@
 // https://mui.com/store/terms/
 // https://vercel.com/legal/terms
+// https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170012
 
 "use client";
 
@@ -68,7 +69,7 @@ interface TermsContent {
 const termsByLocale: Record<Locale, TermsContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 會員服務條款",
-    lastUpdated: "最近更新：2026/12/23",
+    lastUpdated: "最近更新：2026/12/24",
     intro:
       "本條款（「本條款」）適用於您使用 Biru Coffee 的網站、行動裝置介面與相關服務（合稱「本服務」）。當您建立帳號、登入、下單或以其他方式使用本服務，即表示您已閱讀、理解並同意受本條款拘束。",
     tocTitle: "本頁目錄",
@@ -101,7 +102,9 @@ const termsByLocale: Record<Locale, TermsContent> = {
           "您下單後我們可能透過系統或門市確認；如遇商品售罄、設備異常、疑似不實或風險交易等情形，我們得取消或拒絕接受訂單。",
           "價格、品項、加價選項、稅費與服務費（若適用）以結帳頁面顯示為準；我們可能不定期調整。",
           "付款可能由第三方金流處理。您同意遵守該第三方之條款與規範；我們不保存或處理您的完整卡號等敏感支付資訊。",
+          "預約取餐時間並以信用卡或 Apple Pay 付款的線上自取訂單，您可以在店家開始製作前自行取消，款項會全額退回，可以取消的截止時間以訂單頁顯示為準。其他訂單請聯繫門市。",
           "退款、取消與改單規則可能因訂購型態與製作狀態而不同。若法律或門市政策允許退款，我們將依原付款方式或合理方式處理。",
+          "餐點屬於易於腐敗、保存期限較短的商品，依《通訊交易解除權合理例外情事適用準則》第 2 條，不適用《消費者保護法》第 19 條的七日解除權；店家開始製作後就無法自行取消；餐點有瑕疵或其他問題，請聯繫門市處理。",
         ],
       },
       {
@@ -225,7 +228,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
-    lastUpdated: "最近更新：2026/12/23",
+    lastUpdated: "最近更新：2026/12/24",
     intro:
       "本条款（“本条款”）适用于您使用 Biru Coffee 的网站、移动端界面与相关服务（合称“本服务”）。当您注册账号、登录、下单或以其他方式使用本服务，即表示您已阅读、理解并同意受本条款约束。",
     tocTitle: "本页目录",
@@ -258,7 +261,9 @@ const termsByLocale: Record<Locale, TermsContent> = {
           "您下单后我们可能通过系统或门店确认；如遇售罄、设备异常、疑似风险交易等情况，我们可取消或拒绝接受订单。",
           "价格、品项、加价选项、税费与服务费（如适用）以结算页显示为准；我们可能不定期调整。",
           "支付可能由第三方支付机构处理。您同意遵守该第三方的条款与规范；我们不保存或处理您的完整卡号等敏感支付信息。",
+          "预约取餐时间并以信用卡或 Apple Pay 付款的在线自取订单，您可以在店家开始制作前自行取消，款项会全额退回，可以取消的截止时间以订单页显示为准。其他订单请联系门店。",
           "退款、取消与改单规则可能因订购类型与制作状态而不同。若法律或门店政策允许退款，我们将按原支付方式或合理方式处理。",
+          "餐点属于易于腐败、保存期限较短的商品，依台湾《通讯交易解除权合理例外情事适用准则》第 2 条，不适用《消费者保护法》第 19 条的七日解除权；店家开始制作后就无法自行取消；餐点有瑕疵或其他问题，请联系门店处理。",
         ],
       },
       {
@@ -382,7 +387,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
-    lastUpdated: "Last updated: 2026/12/23",
+    lastUpdated: "Last updated: 2026/12/24",
     intro:
       "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
     tocTitle: "On this page",
@@ -415,7 +420,9 @@ const termsByLocale: Record<Locale, TermsContent> = {
           "We may confirm orders through the Service or at the store. We may cancel or decline an order due to out-of-stock items, technical issues, or suspected risk/fraud.",
           "Prices, items, options, taxes, and service fees (if any) are shown at checkout and may change from time to time.",
           "Payments may be processed by third-party payment providers. You agree to their terms, and we do not store or process full card numbers or similar sensitive payment data.",
+          "If you scheduled a pickup time and paid by credit card or Apple Pay, you can cancel the order yourself for a full refund before the store starts making it; the order page shows the exact deadline. For any other order, please contact the store.",
           "Cancellation, changes, and refunds depend on order type and preparation status. Where refunds are permitted by law or store policy, we will process them to the original payment method or another reasonable method.",
+          "Food and drinks are perishable, so under Article 2 of Taiwan’s Regulations Governing Reasonable Exceptions to the Right of Rescission in Distance Sales, the seven-day right of rescission in Article 19 of the Consumer Protection Act does not apply. Once the store has started making your order you can no longer cancel it yourself. If there is a problem with your food, please contact the store.",
         ],
       },
       {
@@ -539,7 +546,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
-    lastUpdated: "最終更新日：2026/12/23",
+    lastUpdated: "最終更新日：2026/12/24",
     intro:
       "本利用規約（「本規約」）は、Biru Coffee のウェブサイト、モバイル画面および関連サービス（総称して「本サービス」）の利用に適用されます。アカウント作成、ログイン、注文、その他本サービスを利用することで、本規約に同意したものとみなされます。",
     tocTitle: "目次",
@@ -572,7 +579,9 @@ const termsByLocale: Record<Locale, TermsContent> = {
           "在庫切れ、システム不具合、リスク取引の疑い等がある場合、当社は注文を取消し、または受領を拒否することがあります。",
           "価格、商品、オプション、税金および手数料（該当する場合）は決済画面の表示が優先され、予告なく変更されることがあります。",
           "決済は第三者決済事業者により処理される場合があります。お客様は当該事業者の規約に同意し、当社はカード番号等の機微情報を保存・処理しません。",
+          "受け取り時間を予約し、クレジットカードまたは Apple Pay でお支払いのオンライン注文は、店舗が調理を始める前であればお客様ご自身でキャンセルでき、全額返金されます。キャンセルの期限は注文ページの表示に従います。その他の注文は店舗にお問い合わせください。",
           "キャンセル、変更、返金の可否は注文形態や調理状況により異なります。法令または店舗方針に基づき返金可能な場合、原決済手段等の合理的な方法で処理します。",
+          "飲食物は腐敗しやすく保存期間が短い商品のため、台湾の「通訊交易解除權合理例外情事適用準則」第 2 条により、「消費者保護法」第 19 条の 7 日間の解除権は適用されません。店舗が調理を始めた後は、ご自身でキャンセルできません。商品に不備などがある場合は、店舗にお問い合わせください。",
         ],
       },
       {
@@ -696,7 +705,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
-    lastUpdated: "최종 업데이트: 2026/12/23",
+    lastUpdated: "최종 업데이트: 2026/12/24",
     intro:
       "본 이용약관(“본 약관”)은 Biru Coffee 웹사이트, 모바일 인터페이스 및 관련 서비스(총칭 “본 서비스”) 이용에 적용됩니다. 계정 생성, 로그인, 주문 또는 기타 방식으로 본 서비스를 이용하는 경우 본 약관에 동의한 것으로 간주됩니다.",
     tocTitle: "목차",
@@ -729,7 +738,9 @@ const termsByLocale: Record<Locale, TermsContent> = {
           "품절, 시스템 문제, 위험 거래 의심 등 사유가 있는 경우 당사는 주문을 취소하거나 수락을 거부할 수 있습니다.",
           "가격, 상품, 옵션, 세금 및 수수료(해당 시)는 결제 화면 표시를 기준으로 하며, 수시로 변경될 수 있습니다.",
           "결제는 제3자 결제사가 처리할 수 있습니다. 이용자는 해당 결제사의 약관을 준수하며, 당사는 카드번호 등 민감 결제정보를 저장·처리하지 않습니다.",
+          "픽업 시간을 예약하고 신용카드 또는 Apple Pay로 결제한 온라인 픽업 주문은 매장에서 조리를 시작하기 전이라면 직접 취소할 수 있으며 전액 환불됩니다. 취소 가능한 시각은 주문 페이지에 표시된 시각을 따릅니다. 그 외의 주문은 매장에 문의해 주세요.",
           "취소, 변경, 환불 가능 여부는 주문 유형 및 제조 진행 상태에 따라 달라질 수 있습니다. 법령 또는 매장 정책상 허용되는 경우 원 결제수단 또는 합리적인 방식으로 처리됩니다.",
+          "음식과 음료는 부패하기 쉽고 보존 기간이 짧은 상품이므로 대만 「통신거래 해제권 합리적 예외 상황 적용 준칙」(通訊交易解除權合理例外情事適用準則) 제2조에 따라 「소비자보호법」 제19조의 7일 해제권이 적용되지 않습니다. 매장에서 조리를 시작한 후에는 직접 취소할 수 없습니다. 음식에 문제가 있으면 매장에 문의해 주세요.",
         ],
       },
       {

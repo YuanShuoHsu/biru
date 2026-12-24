@@ -14,10 +14,17 @@
   },
   "cart": {
     "back": "Back to menu",
+    "comboSuggestion": {
+      "apply": "Switch to set",
+      "saving": "Switch to “{name}” and save {amount}",
+      "upgrade": "Make “{name}” a set, {price} more"
+    },
     "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
+    "staffDiscount": "15% staff discount: {amount} off",
+    "staffDiscountReplaced": "The 15% staff discount does not apply when you use a promo code",
     "title": "Shopping cart",
     "view": "View cart"
   },
@@ -105,6 +112,16 @@
   },
   "complete": {
     "backToMenu": "Order again",
+    "cancel": {
+      "contentText": {
+        "free": "Cancel this order? The coupons and prepaid vouchers you used will be returned. This can't be undone, so you'll need to place a new order if you change your mind.",
+        "refund": "Cancel this order? The full {amount} will be refunded to the card you paid with. When it shows on your account depends on your card issuer. This can't be undone, so you'll need to place a new order if you change your mind."
+      },
+      "keep": "Keep order",
+      "label": "Cancel order",
+      "success": "Your order has been cancelled",
+      "until": "You can cancel until {time}, before the store starts making it"
+    },
     "cashDue": {
       "amount": "Amount due",
       "subtitle": "Your order has been placed. We'll start preparing it once you've paid. Orders not paid within 1 hour are cancelled automatically.",
@@ -226,6 +243,10 @@
       "title": "Order cancelled",
       "subtitle": "This order was cancelled, so the store will not prepare it. If you would still like to order, please place a new one."
     },
+    "cancelling": {
+      "title": "Cancelling your order",
+      "subtitle": "The store won't start making it. We're still confirming your refund, and this page will update once it's confirmed. You don't need to do anything else."
+    },
     "refunded": {
       "title": "Order refunded",
       "subtitle": "Everything on this order has been refunded and the order is closed. If you would still like to order, please place a new one."
@@ -243,7 +264,16 @@
   "menuItem": {
     "addOn": "Add-ons",
     "availableHours": "Available {value}",
+    "caffeineLevels": {
+      "Green": "Caffeine: 100 mg or less (green)",
+      "Yellow": "Caffeine: 101–200 mg (yellow)",
+      "Red": "Caffeine: 201 mg or more (red)"
+    },
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names} cannot be added to this set and has been removed.",
+      "label": "Make it a set"
+    },
     "customizationChanged": "Some of your last choices have changed. Please check them before adding to cart.",
     "dailyLimit": "Limited daily",
     "diet": {
@@ -284,13 +314,25 @@
         }
       },
       "comboUnselected": "Label information does not cover set items you have not chosen yet. Their allergens and origins appear once you choose them.",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "Total caffeine: up to {value} mg",
+        "caloriesMaxKcal": "Total calories: up to {value} kcal",
+        "sugarMaxG": "Total sugar: up to {value} g (about {cubes, number, ::.#} sugar cubes)"
+      },
       "geneticallyModified": "Contains GMO",
       "incomplete": "Label information is incomplete: some ingredients are not labeled yet. Please ask our staff about allergens and vegetarian options.",
       "origins": {
         "beef": "Beef origin",
-        "pork": "Pork origin"
+        "coffee": "Coffee origin",
+        "pork": "Pork origin",
+        "tea": "Tea origin"
       },
       "underivable": "Label information for this item isn't available yet. Please ask our staff about ingredients.",
+      "underivableIngredients": "Allergen and meat origin information isn't available yet. Please ask our staff about ingredients.",
       "vegetarianCategory": {
         "FivePungent": "Vegetarian with five pungent spices",
         "Lacto": "Lacto-vegetarian",

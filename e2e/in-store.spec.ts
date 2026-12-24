@@ -96,7 +96,9 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   const { search } = await enterDineIn(page, "dineIn");
   await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
 
+  let isOffline = true;
   let usedUp = false;
+  const discountCodes: string[] = [];
   const idempotencyKeys: string[] = [];
   await page.route("**/coupons/validate", (route) =>
     route.fulfill(
@@ -117,8 +119,9 @@ test("drops the discount when the coupon runs out while placing the order", asyn
     idempotencyKeys.push(
       (await route.request().headerValue("idempotency-key")) ?? "",
     );
+    discountCodes.push(route.request().postDataJSON().discountCode);
     usedUp = true;
-    if (idempotencyKeys.length === 1) return route.abort();
+    if (isOffline) return route.abort();
     return route.fulfill({ json: { message }, status: 400 });
   });
 
@@ -137,8 +140,16 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(submit).toBeEnabled();
 
   await submit.click();
-  await expect.poll(() => idempotencyKeys.length).toBe(1);
+  await expect.poll(() => idempotencyKeys.length, { timeout: 15_000 }).toBe(3);
   await expect(submit).toBeEnabled();
+  isOffline = false;
+
+  await Promise.all([
+    page.waitForResponse("**/coupons/validate"),
+    page.evaluate(() => window.dispatchEvent(new Event("online"))),
+  ]);
+  await expect(submit).toBeEnabled();
+  await expect(field).not.toHaveAccessibleDescription(message);
 
   await Promise.all([
     page.waitForResponse("**/coupons/available?*"),
@@ -147,6 +158,48 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(field).toHaveAccessibleDescription(message);
   await expect(submit).toBeDisabled();
   expect(new Set(idempotencyKeys).size).toBe(1);
+  expect(discountCodes).toEqual(["SAVE", "SAVE", "SAVE", "SAVE"]);
+});
+
+test("places one order when another tab changes the cart while its response is lost", async ({
+  page,
+}) => {
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  const orderIds: string[] = [];
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    const response = await route.fetch();
+    const { id } = (await response.json()) as { id: string };
+    orderIds.push(id);
+    if (orderIds.length < 3) return route.abort();
+    return route.fulfill({ response });
+  });
+
+  const otherTab = await page.context().newPage();
+  await otherTab.goto(`${DINE_IN_PATH}/cart${search}`);
+  const increase = otherTab.getByRole("button", { name: common.increase });
+  await expect(increase).toBeEnabled();
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+  await expect.poll(() => orderIds.length).toBeGreaterThan(0);
+  await expect(
+    page.locator("[inert]").filter({ hasText: common.subtotal }),
+  ).toBeVisible();
+  await increase.click();
+
+  await page.waitForURL(
+    ({ pathname }) => pathname === `${DINE_IN_PATH}/complete`,
+  );
+  expect(orderIds).toHaveLength(3);
+  expect(new Set(orderIds).size).toBe(1);
+
+  await page.goto(`${DINE_IN_PATH}/cart${search}`);
+  await expect(
+    page.getByRole("textbox", { name: common.quantity }),
+  ).toHaveValue("2");
 });
 
 test("pays cash at a dine-in table as a guest", async ({ page }) => {

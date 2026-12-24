@@ -18,6 +18,7 @@ import {
   addLatteWithOatMilk,
   infoRow,
   pickCarrier,
+  pickTomorrow,
   scanOrderQr,
 } from "./fixtures";
 
@@ -52,24 +53,6 @@ const checkMacValue = (fields: Record<string, string>) => {
   return createHash("sha256").update(encoded).digest("hex").toUpperCase();
 };
 
-// 還沒做完的訂單越多，最早可取餐時間越晚，選明天才不受其他測試的訂單影響
-const pickupTimeDigits = () => {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      day: "2-digit",
-      hour: "2-digit",
-      hourCycle: "h23",
-      month: "2-digit",
-      timeZone: "Asia/Taipei",
-      year: "numeric",
-    })
-      .formatToParts(Date.now() + 24 * 60 * 60 * 1000)
-      .map(({ type, value }) => [type, value]),
-  );
-
-  return `${parts.year}${parts.month}${parts.day}${parts.hour}30`;
-};
-
 const fillCheckout = async (
   page: Page,
   method: "Credit" | "iPASS" | "Jkopay" | "TWQR" | "WeiXin",
@@ -87,14 +70,7 @@ const fillCheckout = async (
     .getByRole("textbox", { name: checkout.customer.name.label })
     .fill("E2E");
   await telephone.fill("0912345678");
-  if (menuPath === MENU_PATH) {
-    await page
-      .getByRole("group", { name: checkout.pickupTime.label })
-      .getByRole("spinbutton")
-      .first()
-      .click();
-    await page.keyboard.type(pickupTimeDigits());
-  }
+  if (menuPath === MENU_PATH) await pickTomorrow(page);
   await pickCarrier(page, checkout.invoice.none);
   if (menuPath === MENU_PATH)
     await expect(

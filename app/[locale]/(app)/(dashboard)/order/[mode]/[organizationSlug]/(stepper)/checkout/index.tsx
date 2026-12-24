@@ -117,6 +117,30 @@ import { rememberTabletOrder } from "@/utils/tablet";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
+const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
+
+const isUnconfirmed = ({ status }: FetchError) => !status || status >= 500;
+
+const sendUntilConfirmed = async <T,>(send: () => Promise<T>): Promise<T> => {
+  let unconfirmedError: unknown;
+
+  for (const delay of [0, ...ORDER_RETRY_DELAYS_MS]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+
+    try {
+      return await send();
+    } catch (error) {
+      const fetchError = error as FetchError;
+      if (!isUnconfirmed(fetchError))
+        throw (fetchError.status === 429 && unconfirmedError) || error;
+
+      unconfirmedError = error;
+    }
+  }
+
+  throw unconfirmedError;
+};
+
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
   fontWeight: "bold",
@@ -154,7 +178,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { orderItems: cartOrderItems, refreshPrepaidTickets } =
     useCartOrderItems();
 
-  const { checkoutKey, isCartEmpty, renewCheckoutKey, setLastOrderId } =
+  const { checkoutKey, isCartEmpty, renewCheckoutKey, setPlacedOrder } =
     useCartStore((state) => state);
 
   const { menu } = useMenuStore((state) => state);
@@ -188,6 +212,10 @@ const OrderModeOrganizationSlugCheckout = ({
     crypto.randomUUID(),
   );
   const orderKey = joinedSharedCart ? sharedCartOrderKey : checkoutKey;
+  const [unconfirmedOrderKey, setUnconfirmedOrderKey] = useState<string | null>(
+    null,
+  );
+  const isOrderUnconfirmed = !!orderKey && unconfirmedOrderKey === orderKey;
 
   const { sendAction } = useSharedCartAction();
   const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
@@ -332,9 +360,17 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const { trigger: triggerOrder } = useSWRMutation(
     `/api/organizations/${String(organizationSlug)}/orders`,
-    sendRequest<CreateOrderResponse, CreateOrderDto>({
-      ...(orderKey && { headers: { "Idempotency-Key": orderKey } }),
-    }),
+    // 重送要用同一份內容與同一把 key；等待時購物車、共享單或預購券一變，trigger 會改讀新的 key
+    (url: string, options: { arg: CreateOrderDto }) => {
+      if (!orderKey)
+        return sendRequest<CreateOrderResponse, CreateOrderDto>()(url, options);
+
+      const send = sendRequest<CreateOrderResponse, CreateOrderDto>({
+        headers: { "Idempotency-Key": orderKey },
+      });
+
+      return sendUntilConfirmed(() => send(url, options));
+    },
     { onError: () => {} },
   );
 
@@ -384,14 +420,17 @@ const OrderModeOrganizationSlugCheckout = ({
           key[0] === `/api/organizations/${organizationSlug}/coupons/validate`),
     );
 
-  const appliedCoupon = (!couponError && coupon) || null;
+  const appliedCoupon =
+    ((!couponError || isOrderUnconfirmed) && coupon) || null;
   const isCouponUnresolved = !!couponCode && !appliedCoupon;
 
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
   const isNothingDue =
-    !joinedSharedCart &&
-    !isCartEmpty &&
-    Number(appliedCoupon ? appliedCoupon.total : (total ?? 1)) === 0;
+    (joinedSharedCart
+      ? canCheckOutSharedCart(joinedSharedCart)
+      : !isCartEmpty) &&
+    Number(appliedCoupon?.total ?? joinedSharedCart?.subtotal ?? total ?? 1) ===
+      0;
   if (isFree !== isNothingDue) setIsFree(isNothingDue);
 
   const paymentOptions = [
@@ -465,7 +504,7 @@ const OrderModeOrganizationSlugCheckout = ({
       });
 
       if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
-      else setLastOrderId(order.id);
+      else setPlacedOrder(order.id, orderKey);
       if (tablet) rememberTabletOrder(order.id);
       refreshPurchasedToday();
       void refreshPrepaidTickets();
@@ -510,22 +549,26 @@ const OrderModeOrganizationSlugCheckout = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
       refreshPurchasedToday();
+      const { status } = error as FetchError;
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
-      if (!completePath && (error as FetchError).status === 400) {
+      if (!completePath && status !== 429)
+        setUnconfirmedOrderKey(
+          isUnconfirmed(error as FetchError) ? orderKey : null,
+        );
+      if (!completePath && status === 400) {
         refreshCoupons();
         void refreshPrepaidTickets();
       }
 
       if (completePath) router.replace(completePath);
-      else if (!joinedSharedCart && (error as FetchError).status === 409)
-        renewCheckoutKey();
+      else if (!joinedSharedCart && status === 409) renewCheckoutKey();
     }
   }, handleRefreshNow);
 
   return (
     <FormProvider {...form}>
       <FormBox onSubmit={onSubmit}>
-        <Card variant="outlined">
+        <Card inert={isSubmitting || isRedirecting} variant="outlined">
           {joinedSharedCart ? (
             <StyledCardContent>
               {!isRedirecting &&
@@ -571,8 +614,12 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
             <CouponAutocomplete
               disabled={!orderItems.length}
-              error={!!couponError}
-              helperText={couponError && getErrorMessage(couponError)}
+              error={isCouponUnresolved && !!couponError}
+              helperText={
+                isCouponUnresolved &&
+                couponError &&
+                getErrorMessage(couponError)
+              }
               label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
               loading={isValidatingCoupon}
               placeholder={tOrder("checkout.coupon.placeholder")}

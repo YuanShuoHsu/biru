@@ -1,11 +1,15 @@
 # https://playwright.dev/docs/ci#via-containers
 # https://docs.github.com/en/actions/use-cases-and-examples/using-containerized-services/creating-postgresql-service-containers
 # https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
+# https://playwright.dev/docs/test-sharding
 name: E2E
 
 on:
+  # 草稿 PR 不跑，標成可審（ready_for_review）時才跑
+  # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
   pull_request:
     branches: [develop, master]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [develop]
   workflow_call:
@@ -25,9 +29,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  e2e:
+  shard:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/2", "2/2"]
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001 --ipc=host
@@ -119,13 +128,24 @@ jobs:
           exit 1
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm test:e2e ${{ inputs.api-ref && '--project="Mobile Chrome"' || '' }}
+        env:
+          SKIP_TYPE_CHECK: "true"
+      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ inputs.api-ref && '--project="Mobile Chrome"' || '' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report-storefront
+          name: playwright-report-storefront-${{ strategy.job-index }}
           path: |
             storefront/playwright-report/
             storefront/test-results/
             biru-api/api.log
           retention-days: 7
+  # develop 的必過檢查叫 e2e，每一組都過才算過；草稿 PR 沒跑測試，刻意讓它失敗（略過會被當成通過）
+  e2e:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.shard.result }}

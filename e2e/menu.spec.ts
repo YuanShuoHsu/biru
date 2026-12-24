@@ -197,6 +197,82 @@ test("doesn't sell an item outside its serving hours", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("shows the drink labels of each cup size", async ({ page }) => {
+  const { caffeineLevels, labels } = menuItem;
+  const { name } = await createMenuItem(admin, {
+    fields: {
+      drinkFacts: [
+        {
+          caffeineMaxMg: 134,
+          caloriesMaxKcal: 298,
+          cupSize: "12oz",
+          sugarMaxG: 39,
+        },
+        {
+          caffeineMaxMg: 234,
+          caloriesMaxKcal: 394,
+          cupSize: "16oz",
+          sugarMaxG: 53,
+        },
+      ],
+      ingredientOrigins: { coffee: ["CO", "BR"] },
+    },
+    offer: { price: "100" },
+  });
+  await openCounterMenu(page);
+
+  await expect(
+    menuCard(page, name).getByRole("img", { name: caffeineLevels.Red }),
+  ).toBeVisible();
+
+  const itemDialog = await openMenuItem(page, name);
+  for (const text of [
+    labels.cupSizes["12oz"],
+    labels.cupSizes["16oz"],
+    "總糖量最高值 39 公克（約 7.8 顆方糖）",
+    "總熱量最高值 298 大卡",
+    "總咖啡因最高值 134 毫克",
+    "總糖量最高值 53 公克（約 10.6 顆方糖）",
+    "總熱量最高值 394 大卡",
+    "總咖啡因最高值 234 毫克",
+    `${labels.origins.coffee}：哥倫比亞和巴西`,
+  ])
+    await expect(itemDialog.getByText(text, { exact: true })).toBeVisible();
+  await expect(
+    itemDialog.getByRole("img", { name: caffeineLevels.Yellow }),
+  ).toBeVisible();
+});
+
+test("stops selling an item when its serving hours end while the menu is open", async ({
+  page,
+}) => {
+  const days = [0, 1].map((offset) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Taipei",
+      weekday: "short",
+    })
+      .format(Date.now() + offset * 24 * 60 * 60 * 1000)
+      .slice(0, 2),
+  );
+  const { name } = await createMenuItem(admin, {
+    offer: { price: "100", availableHours: `${days.join(",")} 00:00-23:59` },
+  });
+  // 快轉會讓 socket 重連並重抓菜單，不擋掉就測不出畫面有沒有隨時間更新
+  await page.route("**/socket.io/**", (route) => route.abort());
+  await page.clock.install();
+  await openCounterMenu(page);
+
+  const outsideHours = menuCard(page, name).getByRole("button", {
+    name: menuItem.outsideAvailableHours,
+  });
+  await expect(menuCard(page, name)).toBeVisible();
+  await expect(outsideHours).toBeHidden();
+  await page.waitForLoadState("networkidle");
+
+  await page.clock.fastForward(3 * 24 * 60 * 60 * 1000);
+  await expect(outsideHours).toBeVisible();
+});
+
 test("asks for the required choices and drops the ones that no longer apply", async ({
   page,
 }) => {
@@ -371,4 +447,30 @@ test.describe("as a member", () => {
       }),
     );
   });
+});
+
+test("scrolls the page with Page Down and Page Up while a carousel is on screen", async ({
+  page,
+}) => {
+  for (let index = 0; index < 3; index += 1)
+    await createMenuItem(admin, { offer: { price: "100" } });
+  await openCounterMenu(page);
+  const carousel = page.locator(".swiper-initialized").first();
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  const scrollToCarousel = async () => {
+    await carousel.evaluate((element) =>
+      element.scrollIntoView({ behavior: "instant" }),
+    );
+    await expect(carousel).toBeInViewport();
+
+    return scrollY();
+  };
+
+  const beforePageDown = await scrollToCarousel();
+  await page.keyboard.press("PageDown");
+  await expect.poll(scrollY).toBeGreaterThan(beforePageDown);
+
+  const beforePageUp = await scrollToCarousel();
+  await page.keyboard.press("PageUp");
+  await expect.poll(scrollY).toBeLessThan(beforePageUp);
 });
