@@ -127,6 +127,8 @@ test("resets a forgotten password from the emailed link", async ({ page }) => {
   );
   expect(reset.ok()).toBe(true);
   await expect(page.getByText(auth.resetPassword.success)).toBeVisible();
+  // 重設後會自動跳到登入頁，等它跳完再換頁，不然兩次換頁會互相打斷
+  await page.waitForURL(/\/zh-TW\/auth\/sign-in$/);
 
   await expectRejected(page, await signIn(page, account));
   expect((await signIn(page, renewed)).ok()).toBe(true);
@@ -246,8 +248,6 @@ test("turns on two-step verification and uses each backup code once", async ({
 
   expect((await signInWithBackupCode(codes[0])).ok()).toBe(true);
   await expectSignedIn(page, account);
-  // 登入後還在跳轉時再開登入頁，Safari 會中斷載入
-  await page.waitForURL((url) => !url.pathname.includes("/auth/two-factor"));
   await expectRejected(page, await signInWithBackupCode(codes[0]));
   expect((await signInWithBackupCode(codes[1])).ok()).toBe(true);
   await expectSignedIn(page, account);
