@@ -93,7 +93,8 @@
       "unavailableReason": {
         "cardUnavailableOnTablet": "Not available on the store tablet",
         "cashUnavailableForMode": "Not available for online pickup",
-        "cashUnavailableForStore": "Not accepted at this store right now"
+        "cashUnavailableForStore": "Not accepted at this store right now",
+        "onlinePaymentUnavailableForStore": "This store doesn't accept online payments right now"
       },
       "WeiXin": "WeChat Pay"
     },

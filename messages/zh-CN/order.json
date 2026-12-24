@@ -93,7 +93,8 @@
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内平板无法使用",
         "cashUnavailableForMode": "线上自取不支持现金",
-        "cashUnavailableForStore": "门店目前不收现金"
+        "cashUnavailableForStore": "门店目前不收现金",
+        "onlinePaymentUnavailableForStore": "门店目前无法线上付款"
       },
       "WeiXin": "微信支付"
     },
