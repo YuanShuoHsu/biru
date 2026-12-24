@@ -598,6 +598,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/shift-drafts/generate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 自動排出一週的班表草稿
+     * @description 依人力需求預測補足已排班次與草稿不夠的時段，只排員工填了可上班時段的工作日，每日 8 小時、每週 40 小時以內；補不滿的時段建立沒有員工的草稿。重排會先移除該週舊的缺人草稿，已有員工的草稿不動。dryRun 只回傳結果。
+     */
+    post: operations["AttendanceShiftDraftsController_generateDrafts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/shift-drafts/publish": {
     parameters: {
       query?: never;
@@ -609,7 +629,7 @@ export interface paths {
     put?: never;
     /**
      * 發布班表草稿
-     * @description 依排班規則檢查後建立正式班次並移除草稿；任一筆不通過則整批不發布。dryRun 只檢查。
+     * @description 依排班規則檢查後建立正式班次、移除草稿並通知有班的員工；任一筆不通過則整批不發布。dryRun 只檢查。
      */
     post: operations["AttendanceShiftDraftsController_publishDrafts"];
     delete?: never;
@@ -1866,6 +1886,23 @@ export interface paths {
     put?: never;
     /** 驗證優惠碼 */
     post: operations["CouponsController_validate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/coupons/new-customer-suggestion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 結帳頁預設選用的新客優惠 */
+    post: operations["CouponsController_suggestNewCustomerOffer"];
     delete?: never;
     options?: never;
     head?: never;
@@ -9726,9 +9763,10 @@ export interface components {
     };
     AttendanceShiftDraftResponseDto: {
       id: string;
-      employeeId: string;
-      employeeName: string;
-      employeeEmail: string;
+      /** @description 還缺人的時段為 null */
+      employeeId: string | null;
+      employeeName: string | null;
+      employeeEmail: string | null;
       teamId: string | null;
       teamName: string | null;
       /** Format: date-time */
@@ -9742,6 +9780,45 @@ export interface components {
     };
     CreateAttendanceShiftDraftsDto: {
       shifts: components["schemas"]["CreateAttendanceShiftDto"][];
+    };
+    GenerateAttendanceShiftDraftsDto: {
+      /** @description 要排的一週第一天（YYYY-MM-DD），往後 7 天為範圍 */
+      week: string;
+      /** @description 只回傳預計結果，不建立草稿 */
+      dryRun?: boolean;
+    };
+    AttendanceGeneratedDraftResponseDto: {
+      /** @description dryRun 時不回傳 */
+      id?: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      employeeId: string;
+      employeeName: string;
+    };
+    AttendanceShortStaffedDraftResponseDto: {
+      /** @description dryRun 時不回傳 */
+      id?: string;
+      teamId: string | null;
+      teamName: string | null;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+    };
+    AttendanceUnscheduledEmployeeResponseDto: {
+      employeeId: string;
+      employeeName: string;
+    };
+    GenerateAttendanceShiftDraftsResponseDto: {
+      created: components["schemas"]["AttendanceGeneratedDraftResponseDto"][];
+      /** @description 有空的人排完後仍缺人的時段 */
+      shortStaffed: components["schemas"]["AttendanceShortStaffedDraftResponseDto"][];
+      /** @description 這一週沒有填可上班時段，所以不排的員工 */
+      withoutAvailability: components["schemas"]["AttendanceUnscheduledEmployeeResponseDto"][];
     };
     PublishAttendanceShiftDraftsDto: {
       ids: string[];
@@ -11109,6 +11186,8 @@ export interface components {
       /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
@@ -11143,6 +11222,7 @@ export interface components {
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
       minSubtotal?: string | null;
+      newCustomerOnly: boolean;
       perUserLimit?: number | null;
       pointsCost?: number | null;
       requiredMenuSectionIds?: string[] | null;
@@ -11216,6 +11296,7 @@ export interface components {
       /** @description 指定分類的名稱清單（依 menuSectionIds 順序，管理列表顯示用） */
       menuSectionNames?: string[] | null;
       minSubtotal?: string | null;
+      newCustomerOnly: boolean;
       perUserLimit?: number | null;
       pointsCost?: number | null;
       requiredMenuSectionIds?: string[] | null;
@@ -11268,6 +11349,8 @@ export interface components {
       /** @description 指定的目錄分類 id，含下層分類；單店獨家的分類只能用在只適用該店家的券 */
       menuSectionIds?: string[];
       minSubtotal?: number | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠。點數兌換券與滿額券一律為 false */
+      newCustomerOnly?: boolean;
       perUserLimit?: number | null;
       /** @description 兌換所需點數；null = 不可用點數兌換 */
       pointsCost?: number | null;
@@ -11350,6 +11433,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -11447,6 +11532,17 @@ export interface components {
       subtotal: string;
       total: string;
     };
+    SuggestNewCustomerOfferDto: {
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的優惠券驗證。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
+    };
+    SuggestNewCustomerOfferResponseDto: {
+      /** @description 折最多的新客優惠代碼；null = 沒有能用在這張訂單的 */
+      code: string | null;
+    };
     AvailableCouponDto: {
       id: string;
       code: string;
@@ -11454,6 +11550,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -11479,6 +11577,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -11496,6 +11596,11 @@ export interface components {
       /** @description 目前登入者是否已領取 */
       claimed: boolean;
     };
+    /**
+     * @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復
+     * @enum {string}
+     */
+    NewCustomerRefusal: "firstPurchaseCompleted" | "newCustomerOfferUsed";
     MyCouponResponseDto: {
       id: string;
       coupon: components["schemas"]["CustomerCouponDto"];
@@ -11512,6 +11617,8 @@ export interface components {
       applicableOrganizationSlugs?: string[] | null;
       /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
       applicableOrganizationsClosed: boolean;
+      /** @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復 */
+      newCustomerRefusal: components["schemas"]["NewCustomerRefusal"] | null;
     };
     MyClaimableCouponDto: {
       id: string;
@@ -11520,6 +11627,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -16940,6 +17049,8 @@ export interface components {
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
       minSubtotal?: string | null;
+      /** @description 限會員第一次消費使用；每人只能享一次新客優惠 */
+      newCustomerOnly: boolean;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
       maxDiscountedQuantity?: number | null;
@@ -22844,6 +22955,38 @@ export interface operations {
       };
     };
   };
+  AttendanceShiftDraftsController_generateDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GenerateAttendanceShiftDraftsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GenerateAttendanceShiftDraftsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AttendanceShiftDraftsController_publishDrafts: {
     parameters: {
       query?: never;
@@ -25974,6 +26117,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ValidateCouponResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CouponsController_suggestNewCustomerOffer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SuggestNewCustomerOfferDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuggestNewCustomerOfferResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -42658,6 +42833,12 @@ export const sweetnessLevelValues: ReadonlyArray<
 export const validateCouponDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ValidateCouponDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];
+export const suggestNewCustomerOfferDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SuggestNewCustomerOfferDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const newCustomerRefusalValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewCustomerRefusal"]
+> = ["firstPurchaseCompleted", "newCustomerOfferUsed"];
 export const cashDeviceFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CashDeviceFilterField"]
 > = [

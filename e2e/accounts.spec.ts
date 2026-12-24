@@ -268,7 +268,12 @@ test("signs in with the emailed two-step code", async ({ page }) => {
   await signOut(page);
   expect((await signIn(page, account)).ok()).toBe(true);
   await page.waitForURL(/\/auth\/two-factor\?/);
+  const trustDevice = page.getByRole("checkbox", {
+    name: auth.twoFactor.trustDevice,
+  });
+  await expect(trustDevice).toBeVisible();
   await page.getByRole("button", { name: otp.switch }).click();
+  await expect(trustDevice).toBeHidden();
   const sent = await submitAuth(page, "two-factor/send-otp", otp.actions);
   expect(sent.ok()).toBe(true);
   await expect(page.getByText(otp.sent)).toBeVisible();
