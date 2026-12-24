@@ -161,7 +161,7 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   expect(discountCodes).toEqual(["SAVE", "SAVE", "SAVE", "SAVE"]);
 });
 
-test("places one order when the cart changes while its response is lost", async ({
+test("places one order when another tab changes the cart while its response is lost", async ({
   page,
 }) => {
   const { search } = await enterDineIn(page, "dineIn");
@@ -176,19 +176,19 @@ test("places one order when the cart changes while its response is lost", async 
     return route.fulfill({ response });
   });
 
+  const otherTab = await page.context().newPage();
+  await otherTab.goto(`${DINE_IN_PATH}/cart${search}`);
+  const increase = otherTab.getByRole("button", { name: common.increase });
+  await expect(increase).toBeEnabled();
+
   await page.goto(`${DINE_IN_PATH}/checkout${search}`);
   await fillCashCheckout(page);
-  await page
-    .getByRole("button", { name: new RegExp(`^${common.subtotal}`) })
-    .click();
-  const quantity = page
-    .getByRole("region", { name: new RegExp(`^${common.subtotal}`) })
-    .getByRole("textbox", { name: common.quantity });
-  await expect(quantity).toBeVisible();
-
   await page.getByRole("button", { name: order.checkout.placeOrder }).click();
   await expect.poll(() => orderIds.length).toBeGreaterThan(0);
-  await quantity.fill("2");
+  await expect(
+    page.locator("[inert]").filter({ hasText: common.subtotal }),
+  ).toBeVisible();
+  await increase.click();
 
   await page.waitForURL(
     ({ pathname }) => pathname === `${DINE_IN_PATH}/complete`,

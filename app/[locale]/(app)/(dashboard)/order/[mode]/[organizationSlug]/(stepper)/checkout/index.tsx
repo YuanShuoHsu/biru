@@ -568,7 +568,7 @@ const OrderModeOrganizationSlugCheckout = ({
   return (
     <FormProvider {...form}>
       <FormBox onSubmit={onSubmit}>
-        <Card variant="outlined">
+        <Card inert={isSubmitting || isRedirecting} variant="outlined">
           {joinedSharedCart ? (
             <StyledCardContent>
               {!isRedirecting &&
