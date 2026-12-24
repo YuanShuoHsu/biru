@@ -26,14 +26,17 @@ const canvasAsCamera = () => {
     canvas.width = 640;
     canvas.height = 480;
     const drawing = canvas.getContext("2d");
-    setInterval(() => {
+    const draw = () => {
       if (!drawing) return;
 
       drawing.fillStyle = "white";
       drawing.fillRect(0, 0, canvas.width, canvas.height);
       const phone = document.querySelector<HTMLImageElement>("#e2e-phone");
       if (phone?.complete) drawing.drawImage(phone, 120, 40, 400, 400);
-    }, 100);
+    };
+    // Linux 的 WebKit 可能停在第一格，第一格就要有圖
+    draw();
+    setInterval(draw, 100);
 
     return canvas.captureStream(10);
   };
@@ -84,19 +87,20 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
   await page.goto(`${menuPath}/checkout`);
   await fillCashCheckout(page);
 
-  await clickUntilVisible(
-    page.getByRole("button", { name: tabletMember.scan }),
-    page.getByRole("dialog", { name: tabletMember.scan }),
-  );
   const barcode = await member.get(`${API_URL}/api/users/me/member-barcode`);
   const { qrSvg } = (await barcode.json()) as { qrSvg: string };
-  await page.evaluate((svg) => {
+  await page.evaluate(async (svg) => {
     const phone = new Image(400, 400);
     phone.id = "e2e-phone";
     phone.hidden = true;
     phone.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
     document.body.append(phone);
+    await phone.decode();
   }, qrSvg);
+  await clickUntilVisible(
+    page.getByRole("button", { name: tabletMember.scan }),
+    page.getByRole("dialog", { name: tabletMember.scan }),
+  );
   await expect(
     page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
   ).toBeVisible({ timeout: 30_000 });
