@@ -10,9 +10,11 @@ import { countries } from "@/constants/countries";
 
 import { LocaleEnum } from "@/enums/Locale";
 
-import { AccessTime, LocationOn, Phone } from "@mui/icons-material";
+import { AccessTime, EventSeat, LocationOn, Phone } from "@mui/icons-material";
 import { Link, Stack, Typography } from "@mui/material";
 import { styled, type Theme } from "@mui/material/styles";
+
+import { useTablet } from "@/providers/tablet-provider";
 
 import type { OrganizationResponse } from "@/types/organizations";
 
@@ -34,6 +36,8 @@ const HoursStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(0.5),
 }));
 
+const StyledEventSeat = styled(EventSeat)(iconStyle);
+
 const StyledPhone = styled(Phone)(iconStyle);
 
 const StyledIframe = styled("iframe")(({ theme }) => ({
@@ -52,6 +56,7 @@ type LocationOrganization = Pick<
   | "name"
   | "openingHours"
   | "postalCode"
+  | "slug"
   | "streetAddress"
   | "telephone"
 >;
@@ -72,15 +77,20 @@ export const hasLocationDetails = (organization?: LocationOrganization) =>
 interface LocationDetailsProps {
   organization?: LocationOrganization;
   showMap?: boolean;
+  showReservation?: boolean;
 }
 
 const LocationDetails = ({
   organization,
   showMap = true,
+  showReservation = true,
 }: LocationDetailsProps) => {
   const locale = useLocale();
 
   const tCommon = useTranslations("common");
+  const tReservations = useTranslations("reservations");
+
+  const tablet = useTablet();
 
   const countryLabel =
     countries.find(({ code }) => code === organization?.addressCountry)
@@ -177,6 +187,16 @@ const LocationDetails = ({
               underline="hover"
             >
               {phoneNumber?.formatInternational() || organization.telephone}
+            </Link>
+          </Typography>
+        </InfoRowStack>
+      )}
+      {organization && showReservation && !tablet && (
+        <InfoRowStack direction="row">
+          <StyledEventSeat color="primary" fontSize="small" />
+          <Typography variant="body2">
+            <Link href={`/reservations/${organization.slug}`} underline="hover">
+              {tReservations("label")}
             </Link>
           </Typography>
         </InfoRowStack>

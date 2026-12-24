@@ -24,7 +24,16 @@
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "staffDiscount": "15% staff discount: {amount} off",
-    "staffDiscountReplaced": "The 15% staff discount does not apply when you use a promo code",
+    "staffDiscountReplaced": "The free staff allowance and the 15% staff discount do not apply when you use a promo code",
+    "staffMeal": {
+      "agree": "Agree and use it",
+      "agreed": "You agreed to sign the staff meal roster electronically",
+      "applied": "Free staff allowance: {amount} off",
+      "mealSignatureRequired": "You have a free staff meal or drink today. By choosing “Agree and use it”, you agree that placing an order while signed in to your own account is your electronic signature on the staff meal roster. You can withdraw this at any time.",
+      "twoFactorRequired": "You have a free staff meal or drink today. To use it, sign out, then sign in with your password plus your authenticator app or a backup code, or with a passkey. Signing in with Google or an email code does not count.",
+      "withdraw": "Withdraw electronic signing",
+      "withdrawn": "Withdrawn. Staff meals are now charged at the 15% staff discount"
+    },
     "title": "Shopping cart",
     "view": "View cart"
   },
@@ -581,5 +590,9 @@
       "qrRequired": "Have friends first scan the ordering QR code at the store or on the table, then enter this code to join",
       "title": "Share"
     }
+  },
+  "staffBenefitUsed": {
+    "drink": "Free staff drink: {amount} off",
+    "meal": "Free staff meal: {amount} off"
   }
 }
