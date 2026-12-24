@@ -1,4 +1,14 @@
 {
+  "claim": {
+    "confirm": "Is <bold>{ticketNumber}</bold> (phone ending in {phoneSuffix}) your number, and are you being seated now?",
+    "description": "Select your number to be seated, then choose your table to order.",
+    "label": "Waitlist seating",
+    "memberNumber": "{ticketNumber} · phone ending in {phoneSuffix} · {memberName}",
+    "number": "{ticketNumber} · phone ending in {phoneSuffix}",
+    "skip": "I'm not on the waitlist",
+    "title": "Has your waitlist number been called?",
+    "unavailable": "{ticketNumber} can't be seated right now. Please ask our staff."
+  },
   "complete": {
     "board": "Watch the pickup board and collect your order when your number is called.",
     "cash": {
