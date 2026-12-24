@@ -156,11 +156,48 @@ const scanMemberBarcode = async (
     document.body.append(phone);
     await phone.decode();
   }, qrSvg);
+  const events: string[] = [];
+  page.on("response", async (response) => {
+    if (/redemption|zxing|member-grants/.test(response.url()))
+      events.push(
+        `${response.request().method()} ${new URL(response.url()).pathname} ${response.status()} ${response.ok() ? "" : await response.text().catch(() => "")}`,
+      );
+  });
+  page.on("pageerror", (error) => events.push(`pageerror ${error.message}`));
   await clickUntilVisible(
     page.getByRole("button", { name: tabletMember.scan }),
     page.getByRole("dialog", { name: tabletMember.scan }),
   );
-  await expectMemberConfirmed(page, maskedName);
+  const probe = () =>
+    page.evaluate(() => {
+      const video = document.querySelector("video");
+      const track = (video?.srcObject as MediaStream | null)?.getTracks()[0];
+
+      return {
+        currentTime: video?.currentTime,
+        dialogs: [...document.querySelectorAll("[role=dialog]")].map(
+          ({ textContent }) => textContent,
+        ),
+        hidden: document.hidden,
+        muted: track?.muted,
+        now: Date.now(),
+        paused: video?.paused,
+        phones: document.querySelectorAll("#e2e-phone").length,
+        readyState: video?.readyState,
+        size: [video?.videoWidth, video?.videoHeight],
+        text: document.body.innerText.slice(0, 1500),
+        track: track?.readyState,
+      };
+    });
+  const opened = await probe();
+  try {
+    await expectMemberConfirmed(page, maskedName);
+    console.log("SCAN-OK", JSON.stringify({ events, opened }));
+  } catch {
+    throw new Error(
+      `SCAN-FAILED ${JSON.stringify({ events, failed: await probe(), opened })}`,
+    );
+  }
 };
 
 const openPhoneApproval = async (page: Page) => {
