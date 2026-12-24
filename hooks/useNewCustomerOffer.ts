@@ -46,18 +46,20 @@ export const useNewCustomerOffer = ({
           cart.items,
           cart.mode,
           memberGrantId,
+          cart.pickupTime,
         ]
       : null,
-    ([url, items, mode, memberGrantId]: [
+    ([url, items, mode, memberGrantId, pickupTime]: [
       string,
       SuggestNewCustomerOfferDto["items"],
       SuggestNewCustomerOfferDto["mode"],
+      string | undefined,
       string | undefined,
     ]) =>
       sendRequest<
         SuggestNewCustomerOfferResponse,
         SuggestNewCustomerOfferDto
-      >()(url, { arg: { items, memberGrantId, mode } }),
+      >()(url, { arg: { items, memberGrantId, mode, pickupTime } }),
     { onError: () => {}, shouldRetryOnError: false },
   );
 

@@ -19,7 +19,12 @@ import {
   enterDineIn,
   newOwner,
 } from "./fixtures";
-import { type StoreFixture, createStore } from "./stores";
+import {
+  type StoreFixture,
+  addDiningTables,
+  createStore,
+  removeDiningTables,
+} from "./stores";
 
 const { board, form, groups, rejoin, ticket, unavailable } = waitlist;
 
@@ -31,9 +36,9 @@ const test = base.extend<{ store: StoreFixture }>({
   // 叫號和組數會互相影響，每個測試一間自己的門市
   store: async ({ playwright }, provide) => {
     const store = await createStore(playwright, {
-      dineInTableCount: 1,
       openingHours: ALWAYS_OPEN,
     });
+    await addDiningTables(store.request, store.slug, [1]);
     await provide(store);
     await store.remove();
   },
@@ -44,12 +49,26 @@ const newPhone = () => `09${String(randomInt(1e8)).padStart(8, "0")}`;
 const waitlistUrl = (slug: string) =>
   `${API_URL}/api/organizations/${slug}/waitlist`;
 
+const waitlistQrPath = async (request: APIRequestContext, slug: string) => {
+  const response = await request.get(`${waitlistUrl(slug)}/qr-token`);
+  expect(response.ok(), await response.text()).toBe(true);
+  const { token } = (await response.json()) as { token: string };
+
+  return `/api/organizations/${slug}/waitlist/qr?${new URLSearchParams({ token })}`;
+};
+
 const register = async (
   request: APIRequestContext,
   slug: string,
   partySize = 2,
 ) => {
-  const response = await request.post(`${waitlistUrl(slug)}/tickets/admin`, {
+  const scanned = await request.get(
+    `${API_URL}${await waitlistQrPath(request, slug)}`,
+    { maxRedirects: 0 },
+  );
+  expect(scanned.status()).toBe(303);
+
+  const response = await request.post(`${waitlistUrl(slug)}/tickets`, {
     data: {
       name: "E2E",
       partySize,
@@ -76,13 +95,7 @@ const moveTicket = async (
 const waitlistPath = (slug: string) => `/zh-TW/waitlist/${slug}`;
 
 const scanWaitlistQr = async (page: Page, { request, slug }: StoreFixture) => {
-  const response = await request.get(`${waitlistUrl(slug)}/qr-token`);
-  expect(response.ok(), await response.text()).toBe(true);
-  const { token } = (await response.json()) as { token: string };
-
-  await page.goto(
-    `/api/organizations/${slug}/waitlist/qr?${new URLSearchParams({ token })}`,
-  );
+  await page.goto(await waitlistQrPath(request, slug));
   await page.waitForURL(({ pathname }) => pathname === waitlistPath(slug));
 };
 
@@ -203,6 +216,31 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
     ({ pathname }) => pathname === waitlistPath(store.slug),
   );
   await expect(nameField(page)).toHaveValue("");
+});
+
+// 候位平板故障時，店員用自己的手機幫沒有手機的客人取號
+test("takes tickets for two parties in a row on the same phone", async ({
+  page,
+  store,
+}) => {
+  await scanWaitlistQr(page, store);
+  await fillTicketForm(page, newPhone());
+  await submitTicketForm(page);
+  const firstPath = await waitForTicket(page, store.slug);
+  await showsTicketNumber(page, "A001");
+
+  await page.getByRole("button", { name: ticket.done }).click();
+  await page.waitForURL(
+    ({ pathname }) => pathname === waitlistPath(store.slug),
+  );
+  await fillTicketForm(page, newPhone());
+  await submitTicketForm(page);
+
+  expect(await waitForTicket(page, store.slug)).not.toBe(firstPath);
+  await showsTicketNumber(page, "A002");
+  await expect(statTile(page, ticket.stats.ahead)).toContainText(
+    ticket.stats.aheadValue.replace("{count}", "1"),
+  );
 });
 
 test("shares the ticket with a companion who gives it up", async ({
@@ -373,7 +411,9 @@ test("seats the held ticket when the table QR code is scanned", async ({
 
   await page.goto(ticketPath);
   await expect(statusChip(page, "seated")).toBeVisible();
-  await expect(page.getByText(ticket.message.seated)).toBeVisible();
+  await expect(
+    page.getByText(ticket.message.seated).filter({ visible: true }),
+  ).toBeVisible();
 });
 
 test("shows the called numbers and waiting parties on the board", async ({
@@ -433,7 +473,7 @@ const timeFromNow = (hours: number) =>
   }).format(Date.now() + hours * HOUR_MS);
 
 for (const [reason, fields] of [
-  ["disabled", () => ({ dineInTableCount: null, openingHours: ALWAYS_OPEN })],
+  ["disabled", () => ({ openingHours: ALWAYS_OPEN })],
   [
     "closed",
     () => ({ openingHours: `Mo-Su ${timeFromNow(3)}-${timeFromNow(5)}` }),
@@ -448,6 +488,8 @@ for (const [reason, fields] of [
     store,
   }) => {
     await store.update(fields());
+    if (reason === "disabled")
+      await removeDiningTables(store.request, store.slug);
 
     // 串流載入時，隱藏的伺服器內容會和畫面上的內容短暫並存
     const notice = page

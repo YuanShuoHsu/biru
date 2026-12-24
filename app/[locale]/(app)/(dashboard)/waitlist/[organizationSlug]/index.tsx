@@ -25,6 +25,7 @@ import { useRouter } from "@/i18n/navigation";
 
 import {
   Campaign,
+  EventSeat,
   HourglassTop,
   People,
   QrCodeScanner,
@@ -146,6 +147,7 @@ const Waitlist = ({
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
+  const tReservations = useTranslations("reservations");
   const tWaitlist = useTranslations("waitlist");
 
   const waitlistFormSchema = useWaitlistFormSchema();
@@ -283,6 +285,15 @@ const Waitlist = ({
 
   return (
     <StyledStack>
+      {!tablet && (
+        <Button
+          href={`/reservations/${organization.slug}`}
+          startIcon={<EventSeat />}
+          variant="outlined"
+        >
+          {tReservations("label")}
+        </Button>
+      )}
       {!tablet && hasQrSession && (
         <WaitlistRejoin organizationSlug={organization.slug} />
       )}
