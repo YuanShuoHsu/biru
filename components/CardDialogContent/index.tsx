@@ -217,6 +217,7 @@ const CardDialogContent = ({
     offers,
     suitableForDiet,
     nutrition,
+    drinkFacts,
     comboGroups,
     modifierGroups,
     servingTemperatures,
@@ -1203,6 +1204,7 @@ const CardDialogContent = ({
         </DietStack>
       )}
       <MenuItemLabels
+        item={menuItem}
         labels={getSelectedLabels(menuItem, choices)}
         title={comboGroups.length > 0 ? name : undefined}
       />
@@ -1216,12 +1218,13 @@ const CardDialogContent = ({
       )}
       {selectedOptions.map(({ item, key }) => (
         <MenuItemLabels
+          item={item}
           key={key}
           labels={getSelectedLabels(item, addOnChoices[key] || {})}
           title={item.name}
         />
       ))}
-      {nutrition?.calories && (
+      {nutrition?.calories && !drinkFacts.length && (
         <Typography color="textSecondary" variant="caption">
           {tOrder("menuItem.calories", { value: nutrition.calories })}
         </Typography>

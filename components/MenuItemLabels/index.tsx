@@ -1,14 +1,23 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
+import CaffeineIcon from "@/components/CaffeineIcon";
+
 import { Chip, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import { LEGAL_LABEL_LANGUAGE, LEGAL_LABEL_TEXT } from "@/constants/menuLabels";
+import {
+  GRAMS_PER_SUGAR_CUBE,
+  LEGAL_LABEL_LANGUAGE,
+  LEGAL_LABEL_TEXT,
+  LEGAL_LABEL_UNIT,
+} from "@/constants/menuLabels";
 
-import type { MenuLabels } from "@/types/menus";
+import type { MenuLabels, OrderMenuItem } from "@/types/menus";
 
 const ANIMALS = ["pork", "beef"] as const;
+const DRINK_FACTS = ["sugarMaxG", "caloriesMaxKcal", "caffeineMaxMg"] as const;
+const DRINK_INGREDIENTS = ["tea", "coffee"] as const;
 
 const LabelsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(0.5),
@@ -18,12 +27,18 @@ const CategoryChip = styled(Chip)({
   alignSelf: "flex-start",
 });
 
+const FactStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  gap: theme.spacing(0.5),
+}));
+
 interface MenuItemLabelsProps {
+  item: Pick<OrderMenuItem, "drinkFacts" | "ingredientOrigins">;
   labels: MenuLabels;
   title?: string;
 }
 
-const MenuItemLabels = ({ labels, title }: MenuItemLabelsProps) => {
+const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
   const format = useFormatter();
 
   const locale = useLocale();
@@ -43,6 +58,92 @@ const MenuItemLabels = ({ labels, title }: MenuItemLabelsProps) => {
     locale === LEGAL_LABEL_LANGUAGE
       ? text
       : `${text}${tCommon("parenthesisOpen")}${legalText}${tCommon("parenthesisClose")}`;
+
+  const originsLine = (
+    ingredient: (typeof ANIMALS | typeof DRINK_INGREDIENTS)[number],
+    codes: string[],
+  ) =>
+    withLegalText(
+      `${tOrder(`menuItem.labels.origins.${ingredient}`)}${tCommon("colon")}${format.list(
+        codes.map((code) => regionNames.local.of(code) ?? code),
+        "enumeration",
+      )}`,
+      `${LEGAL_LABEL_TEXT[ingredient]}：${codes
+        .map((code) => regionNames.legal.of(code) ?? code)
+        .join("、")}`,
+    );
+
+  const drinkFacts = item.drinkFacts.flatMap(
+    ({ caffeineLevel, cupSize, ...values }) => {
+      const facts = DRINK_FACTS.flatMap((key) => {
+        const value = values[key];
+        // 不含咖啡因的飲品沒有咖啡因標示
+        if (value === null || (key === "caffeineMaxMg" && value === 0))
+          return [];
+
+        return [
+          {
+            key,
+            line: withLegalText(
+              tOrder(`menuItem.labels.drinkFacts.${key}`, {
+                cubes: value / GRAMS_PER_SUGAR_CUBE,
+                value,
+              }),
+              `${LEGAL_LABEL_TEXT[key]} ${value} ${LEGAL_LABEL_UNIT[key]}`,
+            ),
+          },
+        ];
+      });
+
+      return facts.length ? [{ caffeineLevel, cupSize, facts }] : [];
+    },
+  );
+  const drinkOrigins = DRINK_INGREDIENTS.flatMap((ingredient) => {
+    const codes = item.ingredientOrigins?.[ingredient];
+
+    return codes?.length ? [originsLine(ingredient, codes)] : [];
+  });
+  const hasDrinkLabels = drinkFacts.length > 0 || drinkOrigins.length > 0;
+  const titleLabel = title && (
+    <Typography variant="subtitle2" component="p">
+      {title}
+    </Typography>
+  );
+  const drinkLabels = (
+    <>
+      {drinkFacts.map(({ caffeineLevel, cupSize, facts }) => (
+        <Stack key={cupSize}>
+          <Typography variant="subtitle2" component="p">
+            {tOrder(`menuItem.labels.cupSizes.${cupSize}`)}
+          </Typography>
+          {facts.map(({ key, line }) => (
+            <FactStack direction="row" key={key}>
+              <Typography variant="body2">{line}</Typography>
+              {key === "caffeineMaxMg" && caffeineLevel && (
+                <CaffeineIcon level={caffeineLevel} />
+              )}
+            </FactStack>
+          ))}
+        </Stack>
+      ))}
+      {drinkOrigins.map((line) => (
+        <Typography key={line} variant="body2">
+          {line}
+        </Typography>
+      ))}
+    </>
+  );
+
+  if (!labels.derivable && hasDrinkLabels)
+    return (
+      <LabelsStack>
+        {titleLabel}
+        {drinkLabels}
+        <Typography color="textSecondary" variant="caption">
+          {tOrder("menuItem.labels.underivableIngredients")}
+        </Typography>
+      </LabelsStack>
+    );
 
   if (!labels.derivable)
     return (
@@ -64,17 +165,8 @@ const MenuItemLabels = ({ labels, title }: MenuItemLabelsProps) => {
   const lines = [
     ...ANIMALS.flatMap((animal) => {
       const codes = animalOrigins[animal];
-      if (!codes?.length) return [];
 
-      return withLegalText(
-        `${tOrder(`menuItem.labels.origins.${animal}`)}${tCommon("colon")}${format.list(
-          codes.map((code) => regionNames.local.of(code) ?? code),
-          "enumeration",
-        )}`,
-        `${LEGAL_LABEL_TEXT[animal]}：${codes
-          .map((code) => regionNames.legal.of(code) ?? code)
-          .join("、")}`,
-      );
+      return codes?.length ? [originsLine(animal, codes)] : [];
     }),
     ...(geneticallyModified
       ? [
@@ -96,15 +188,13 @@ const MenuItemLabels = ({ labels, title }: MenuItemLabelsProps) => {
       : []),
   ];
 
-  if (complete && !lines.length && !vegetarianCategory) return null;
+  if (complete && !hasDrinkLabels && !lines.length && !vegetarianCategory)
+    return null;
 
   return (
     <LabelsStack>
-      {title && (
-        <Typography variant="subtitle2" component="p">
-          {title}
-        </Typography>
-      )}
+      {titleLabel}
+      {drinkLabels}
       {lines.map((line) => (
         <Typography key={line} variant="body2">
           {line}
