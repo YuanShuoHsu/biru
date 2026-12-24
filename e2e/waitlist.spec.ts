@@ -145,7 +145,9 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
   const ahead = await register(store.request, store.slug);
 
   await page.goto(waitlistPath(store.slug));
-  await expect(page.getByText(waitlist.qrRequired)).toBeVisible();
+  await expect(
+    page.getByText(waitlist.qrRequired).filter({ visible: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: form.submit })).toBeHidden();
 
   await scanWaitlistQr(page, store);
