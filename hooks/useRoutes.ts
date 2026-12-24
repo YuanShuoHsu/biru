@@ -23,8 +23,10 @@ import {
   ConfirmationNumber,
   DeleteForever,
   DirectionsCar,
+  Edit,
   Email,
   EmojiEvents,
+  EventSeat,
   Gavel,
   GroupAdd,
   HourglassTop,
@@ -146,6 +148,28 @@ const routes: Route[] = [
     icon: ReceiptLong,
     label: "order.board.label",
     segment: "order-board",
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [
+              { icon: Edit, label: "reservations.edit.label", segment: "edit" },
+            ],
+            icon: ConfirmationNumber,
+            label: "reservations.reservation",
+            segment: "[reservationId]",
+          },
+        ],
+        icon: Storefront,
+        segment: "[organizationSlug]",
+      },
+    ],
+    icon: EventSeat,
+    label: "reservations.label",
+    segment: "reservations",
+    to: null,
   },
   {
     children: [

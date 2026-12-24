@@ -62,7 +62,6 @@ export const hasOrderAccess = async (
     tablet?.purpose === "order" &&
     tablet.organizationSlug === organizationSlug &&
     (mode === ORDER_MODE.Counter ||
-      (Number(tableNumber) >= 1 &&
-        Number(tableNumber) <= (tablet.dineInTableCount ?? 0)))
+      tablet.tableNumbers.includes(Number(tableNumber)))
   );
 };
