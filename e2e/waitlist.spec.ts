@@ -12,19 +12,14 @@ import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 import waitlist from "../messages/zh-TW/waitlist.json";
 
-import {
-  API_URL,
-  STORE,
-  clickUntilVisible,
-  enterDineIn,
-  newOwner,
-} from "./fixtures";
+import { STORE, clickUntilVisible, enterDineIn, newOwner } from "./fixtures";
 import {
   type StoreFixture,
   addDiningTables,
   createStore,
   removeDiningTables,
 } from "./stores";
+import { takeWaitlistTicket, waitlistQrPath, waitlistUrl } from "./waitlists";
 
 const { board, form, groups, rejoin, ticket, unavailable } = waitlist;
 
@@ -46,39 +41,11 @@ const test = base.extend<{ store: StoreFixture }>({
 
 const newPhone = () => `09${String(randomInt(1e8)).padStart(8, "0")}`;
 
-const waitlistUrl = (slug: string) =>
-  `${API_URL}/api/organizations/${slug}/waitlist`;
-
-const waitlistQrPath = async (request: APIRequestContext, slug: string) => {
-  const response = await request.get(`${waitlistUrl(slug)}/qr-token`);
-  expect(response.ok(), await response.text()).toBe(true);
-  const { token } = (await response.json()) as { token: string };
-
-  return `/api/organizations/${slug}/waitlist/qr?${new URLSearchParams({ token })}`;
-};
-
-const register = async (
+const register = (
   request: APIRequestContext,
   slug: string,
-  partySize = 2,
-) => {
-  const scanned = await request.get(
-    `${API_URL}${await waitlistQrPath(request, slug)}`,
-    { maxRedirects: 0 },
-  );
-  expect(scanned.status()).toBe(303);
-
-  const response = await request.post(`${waitlistUrl(slug)}/tickets`, {
-    data: {
-      name: "E2E",
-      partySize,
-      phoneNumber: newPhone().replace(/^0/, "+886"),
-    },
-  });
-  expect(response.ok(), await response.text()).toBe(true);
-
-  return (await response.json()) as { id: string; ticketNumber: string };
-};
+  partySize?: number,
+) => takeWaitlistTicket(request, slug, newPhone(), partySize);
 
 const moveTicket = async (
   request: APIRequestContext,

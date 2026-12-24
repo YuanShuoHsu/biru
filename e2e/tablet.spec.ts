@@ -34,6 +34,7 @@ import {
   pairTablet,
   showsPairingCode,
 } from "./tablets";
+import { takeWaitlistTicket, waitlistUrl } from "./waitlists";
 
 const modeButton = (page: Page, mode: "counter" | "dineIn") =>
   page.getByRole("button", { name: order.mode[mode].label });
@@ -216,19 +217,12 @@ test("seats a guest who picks their called waitlist number on the order tablet",
 }, testInfo) => {
   const phone =
     testInfo.project.name === "Mobile Chrome" ? "0911000003" : "0911000004";
-  const ticketsUrl = `${API_URL}/api/organizations/${STORE.slug}/waitlist/tickets`;
-  const registered = await owner.post(`${ticketsUrl}/admin`, {
-    data: {
-      name: "E2E",
-      partySize: 2,
-      phoneNumber: phone.replace(/^0/, "+886"),
-    },
-  });
-  expect(registered.ok(), await registered.text()).toBe(true);
-  const { id, ticketNumber } = (await registered.json()) as {
-    id: string;
-    ticketNumber: string;
-  };
+  const ticketsUrl = `${waitlistUrl(STORE.slug)}/tickets`;
+  const { id, ticketNumber } = await takeWaitlistTicket(
+    owner,
+    STORE.slug,
+    phone,
+  );
   const called = await owner.patch(`${ticketsUrl}/${id}/transitions/called`);
   expect(called.ok(), await called.text()).toBe(true);
 
