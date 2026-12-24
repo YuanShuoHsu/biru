@@ -92,20 +92,19 @@ export const createMenuItem = async (
     `${CATALOG_PATH}/sections`,
     { name: localized(`${name} section`) },
   );
-  const { id: catalogItemId } = await admin.send<{ id: string }>(
-    "post",
-    `${CATALOG_PATH}/items`,
-    {
-      ...fields,
-      addOns,
-      catalogSectionId: section.id,
-      modifierGroupIds: modifiers && [
-        await createModifierGroup(admin, modifiers),
-      ],
-      name: localized(name),
-      suggestedPrice: offer.price,
-    },
-  );
+  const { id: catalogItemId, ownerOrganizationId } = await admin.send<{
+    id: string;
+    ownerOrganizationId: string;
+  }>("post", `${CATALOG_PATH}/items`, {
+    ...fields,
+    addOns,
+    catalogSectionId: section.id,
+    modifierGroupIds: modifiers && [
+      await createModifierGroup(admin, modifiers),
+    ],
+    name: localized(name),
+    suggestedPrice: offer.price,
+  });
   const listing = await admin.send<{ id: string; offer: { id: string } }>(
     "post",
     `/organizations/${STORE.slug}/menu-items`,
@@ -117,6 +116,7 @@ export const createMenuItem = async (
     menuItemId: listing.id,
     name,
     offerId: listing.offer.id,
+    ownerOrganizationId,
   };
 };
 

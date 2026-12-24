@@ -34,6 +34,8 @@ const createPromotedItem = async (promotion: object = {}) => {
   const item = await createMenuItem(admin, { offer: { price: "100" } });
   const promotionName = `${item.name} deal`;
   await admin.send("post", "/promotions", {
+    // 單店獨家的品項只能用在只適用該門市的促銷
+    applicableOrganizationIds: [item.ownerOrganizationId],
     catalogItemIds: [item.catalogItemId],
     discountType: "percentage",
     discountValue: 20,
