@@ -133,7 +133,9 @@ export const getOtherPromotions = (
   const price = getItemPrice(offer, isMember);
 
   return (offer?.promotions ?? []).filter(
-    (promotion) => Number(promotion.price) < price,
+    ({ price: promotionPrice, validThrough }) =>
+      Number(promotionPrice) < price &&
+      (!validThrough || !dayjs().isAfter(validThrough)),
   );
 };
 
@@ -145,7 +147,13 @@ export const getMemberPrice = (offer?: OrderMenuOffer): number | null => {
 
 export const hasPromotions = (menu: OrderMenu | null): boolean =>
   !!menu?.sections.some(({ menuItems }) =>
-    menuItems.some(({ offers }) => offers.some((o) => o.promotions.length > 0)),
+    menuItems.some((item) =>
+      [item, ...item.addOns.flatMap(({ menuItems }) => menuItems)].some(
+        ({ offers }) =>
+          // 後端還沒更新時沒有這個欄位
+          offers.some(({ promotions }) => promotions?.length > 0),
+      ),
+    ),
   );
 
 export const getServingTemperatureLevels = (

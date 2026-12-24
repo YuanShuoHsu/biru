@@ -24,7 +24,7 @@ import { sendRequest } from "@/utils/fetcher";
 import { getItemKey, hasPromotions } from "@/utils/menus";
 
 const QUOTE_DEBOUNCE_MS = 300;
-const PROMOTION_REFRESH_MS = 60_000;
+export const PROMOTION_REFRESH_MS = 60_000;
 
 type QuoteKey = [string, OrderCartItem[], OrderQuoteDto["mode"]];
 
