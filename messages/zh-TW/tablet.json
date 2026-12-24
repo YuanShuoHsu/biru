@@ -1,4 +1,14 @@
 {
+  "claim": {
+    "confirm": "確定 <bold>{ticketNumber}</bold>（電話尾碼 {phoneSuffix}）是您的號碼，現在要入座嗎？",
+    "description": "請點選您的號碼完成入座，再選擇桌號點餐。",
+    "label": "候位入座",
+    "memberNumber": "{ticketNumber}・電話尾碼 {phoneSuffix}・{memberName}",
+    "number": "{ticketNumber}・電話尾碼 {phoneSuffix}",
+    "skip": "沒有候位，直接點餐",
+    "title": "您的候位號碼叫到了嗎？",
+    "unavailable": "{ticketNumber} 目前不能入座，請洽店員。"
+  },
   "complete": {
     "board": "請看取餐看板等候叫號，叫到號碼再取餐。",
     "cash": {

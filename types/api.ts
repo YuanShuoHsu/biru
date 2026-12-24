@@ -1368,6 +1368,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/{id}/two-factor": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** 重設使用者的兩步驟驗證與通行金鑰 */
+    delete: operations["UsersController_resetTwoFactor"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/banners/active": {
     parameters: {
       query?: never;
@@ -5847,6 +5864,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/called": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 已叫號、還沒入座的號碼牌（門市的點餐平板） */
+    get: operations["WaitlistController_listCalledTickets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/stats": {
     parameters: {
       query?: never;
@@ -5949,8 +5983,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * 顧客掃內用桌號 QR code 後入座
-     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
+     * 顧客掃內用桌號 QR code，或在點餐平板點選號碼後入座
+     * @description 須持有該門市的內用桌號點餐 QR session，或由該門市的點餐平板送出；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
      */
     post: operations["WaitlistController_seatAtTable"];
     delete?: never;
@@ -9117,6 +9151,19 @@ export interface components {
       endTime: string;
       name: string;
     };
+    UpdateAttendanceShiftTypeDto: {
+      /**
+       * @description 店家時區的 HH:mm
+       * @example 09:00
+       */
+      startTime?: string;
+      /**
+       * @description 店家時區的 HH:mm，早於開始時間表示隔日結束
+       * @example 17:00
+       */
+      endTime?: string;
+      name?: string;
+    };
     /** @enum {string} */
     AttendanceShiftFilterField:
       | "employeeName"
@@ -9790,6 +9837,12 @@ export interface components {
       requiresBalance?: boolean;
       name: string;
       enabled: boolean;
+    };
+    UpdateAttendanceLeaveTypeDto: {
+      paidPercent?: number | null;
+      requiresBalance?: boolean;
+      name?: string;
+      enabled?: boolean;
     };
     /** @enum {string} */
     AttendanceLeaveBalanceFilterField:
@@ -14084,6 +14137,10 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天 */
       openedShelfLifeDays?: number | null;
+      /** @description 每個約重（g） */
+      pieceWeight?: string | null;
+      /** @description 約略個數的單位 */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /** @description 一個包裝的價錢；無 purchasing 權限時不回傳 */
       price?: string | null;
       priceCurrency: string;
@@ -14162,6 +14219,19 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
       openedShelfLifeDays?: number | null;
+      /**
+       * @description 每個約重（g），食譜據此顯示約略個數，不影響庫存與成本；與 pieceUnitText 同時有值或同時為 null，且 unitCode 要是 GRM
+       * @example 55.000
+       */
+      pieceWeight?: string | null;
+      /**
+       * @description 約略個數的單位
+       * @example {
+       *       "zh-TW": "顆",
+       *       "en": "eggs"
+       *     }
+       */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /**
        * Format: uri
        * @description 採購連結
@@ -14628,6 +14698,10 @@ export interface components {
     RecipeFilterField: "name" | "recipeYield" | "createdAt" | "updatedAt";
     /** @enum {string} */
     RecipeSortField: "name" | "recipeYield" | "createdAt" | "updatedAt";
+    ApproximatePiecesDto: {
+      count: number;
+      unitText: components["schemas"]["LocalizedTextDto"];
+    };
     RecipeIngredientResponseDto: {
       id: string;
       recipeId: string;
@@ -14635,6 +14709,8 @@ export interface components {
       ingredientName: components["schemas"]["LocalizedTextDto"];
       unitCode: components["schemas"]["UnitCode"];
       requiredQuantity: string;
+      /** @description 用量約等於幾個；食材沒設定每個約重時為 null */
+      approximatePieces: components["schemas"]["ApproximatePiecesDto"] | null;
       /** @description 無 purchasing 權限時不回傳 */
       unitPrice?: number | null;
       /** @description 用量 × 單價；無 purchasing 權限時不回傳 */
@@ -14746,6 +14822,19 @@ export interface components {
       shelfLifeDays?: number | null;
       /** @description 開封後的保存天數，開封當天算第 1 天；開封時批次到期日改為開封推算日與原到期日較早者。帶 recipeId 時不能設定 */
       openedShelfLifeDays?: number | null;
+      /**
+       * @description 每個約重（g），食譜據此顯示約略個數，不影響庫存與成本；與 pieceUnitText 同時有值或同時為 null，且 unitCode 要是 GRM
+       * @example 55.000
+       */
+      pieceWeight?: string | null;
+      /**
+       * @description 約略個數的單位
+       * @example {
+       *       "zh-TW": "顆",
+       *       "en": "eggs"
+       *     }
+       */
+      pieceUnitText?: components["schemas"]["LocalizedTextDto"] | null;
       /**
        * Format: uri
        * @description 採購連結
@@ -17773,6 +17862,26 @@ export interface components {
       /** @example A012 */
       ticketNumber: string;
     };
+    WaitlistTicketMemberDto: {
+      image: string | null;
+      /**
+       * @description 遮蔽後的會員名稱
+       * @example 許*碩
+       */
+      name: string;
+    };
+    CalledWaitlistTicketDto: {
+      id: string;
+      /**
+       * @description 電話末 3 碼
+       * @example 678
+       */
+      phoneSuffix: string;
+      /** @example A012 */
+      ticketNumber: string;
+      /** @description 登入取號的會員，沒有登入為 null */
+      member: components["schemas"]["WaitlistTicketMemberDto"] | null;
+    };
     WaitlistStatsResponseDto: {
       /** @description 期間內取號組數，含仍在進行中的號碼牌 */
       total: number;
@@ -17832,7 +17941,7 @@ export interface components {
       ticket: components["schemas"]["WaitlistTicketResponseDto"] | null;
     };
     SeatWaitlistTicketsDto: {
-      /** @description 這支手機持有的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
+      /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
       ticketIds: string[];
     };
     SeatWaitlistTicketsResponseDto: {
@@ -21483,7 +21592,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["SaveAttendanceShiftTypeDto"];
+        "application/json": components["schemas"]["UpdateAttendanceShiftTypeDto"];
       };
     };
     responses: {
@@ -22857,7 +22966,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["SaveAttendanceLeaveTypeDto"];
+        "application/json": components["schemas"]["UpdateAttendanceLeaveTypeDto"];
       };
     };
     responses: {
@@ -24095,6 +24204,32 @@ export interface operations {
         "application/json": components["schemas"]["IdsDto"];
       };
     };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  UsersController_resetTwoFactor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {
@@ -34482,6 +34617,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["NoShowWaitlistTicketDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_listCalledTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalledWaitlistTicketDto"][];
         };
       };
       /** @description Internal server error */

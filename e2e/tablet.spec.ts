@@ -61,7 +61,10 @@ const sitAtTable = async (page: Page) => {
     exact: true,
     name: order.mode.dineIn.tableNumber.value.replace("{tableNumber}", "1"),
   });
-  await clickUntilVisible(modeButton(page, "dineIn"), table);
+  // 其他測試同時叫號時，會先問客人是不是候位的
+  const skipClaim = page.getByRole("button", { name: tablet.claim.skip });
+  await clickUntilVisible(modeButton(page, "dineIn"), table.or(skipClaim));
+  if (await skipClaim.isVisible()) await skipClaim.click();
   await table.click();
   const { select: partySize } = order.mode.dineIn.partySize;
   await page
@@ -206,6 +209,56 @@ test("picks a table on the tablet and clears everything after it is left idle", 
   await page.clock.runFor(TABLET_IDLE_MS + TABLET_IDLE_COUNTDOWN_MS + 2_000);
   await page.waitForURL(({ pathname }) => pathname === TABLET_PATH);
   await expect(homeTitle(page)).toBeVisible();
+});
+
+test("seats a guest who picks their called waitlist number on the order tablet", async ({
+  page,
+}, testInfo) => {
+  const phone =
+    testInfo.project.name === "Mobile Chrome" ? "0911000003" : "0911000004";
+  const ticketsUrl = `${API_URL}/api/organizations/${STORE.slug}/waitlist/tickets`;
+  const registered = await owner.post(`${ticketsUrl}/admin`, {
+    data: {
+      name: "E2E",
+      partySize: 2,
+      phoneNumber: phone.replace(/^0/, "+886"),
+    },
+  });
+  expect(registered.ok(), await registered.text()).toBe(true);
+  const { id, ticketNumber } = (await registered.json()) as {
+    id: string;
+    ticketNumber: string;
+  };
+  const called = await owner.patch(`${ticketsUrl}/${id}/transitions/called`);
+  expect(called.ok(), await called.text()).toBe(true);
+
+  await pairTablet(page, owner, `E2E claim ${testInfo.project.name}`, "order");
+  await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+
+  const { claim } = tablet;
+  const mine = page.getByRole("button", {
+    name: claim.number
+      .replace("{ticketNumber}", ticketNumber)
+      .replace("{phoneSuffix}", phone.slice(-3)),
+  });
+  await clickUntilVisible(modeButton(page, "dineIn"), mine);
+  await mine.click();
+  const confirmation = page.getByRole("dialog", { name: claim.label });
+  await expect(confirmation).toContainText(ticketNumber);
+  await confirmation
+    .getByRole("button", { exact: true, name: dialog.confirm })
+    .click();
+
+  await expect(
+    page.getByText(
+      waitlist.tableSeat.success.replace("{ticketNumbers}", ticketNumber),
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: tablet.home.tableNumber }),
+  ).toBeVisible();
+  const ticket = await owner.get(`${ticketsUrl}/${id}`);
+  expect(await ticket.json()).toMatchObject({ status: "seated" });
 });
 
 test("takes a waitlist number on the waitlist tablet and checks in again after being skipped", async ({
