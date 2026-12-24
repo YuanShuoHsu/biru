@@ -148,20 +148,22 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
   await page.getByRole("button", { name: keep.label }).click();
   await expect(page.getByText(keep.done)).toBeVisible();
 
-  await page.goto(reservationsPath(store.slug));
-  await expect(page.getByText(mine).filter({ visible: true })).toBeVisible();
-  await page.getByRole("link", { name: /13:00/ }).click();
+  // 送出後畫面會重抓一次，Safari 這時換網址會被 Next.js 拉回原頁，所以另開分頁回來看
+  const later = await page.context().newPage();
+  await later.goto(reservationsPath(store.slug));
+  await expect(later.getByText(mine).filter({ visible: true })).toBeVisible();
+  await later.getByRole("link", { name: /13:00/ }).click();
 
-  const confirmation = page.getByRole("dialog", { name: cancel.label });
+  const confirmation = later.getByRole("dialog", { name: cancel.label });
   await clickUntilVisible(
-    page.getByRole("button", { name: cancel.label }),
+    later.getByRole("button", { name: cancel.label }),
     confirmation,
   );
   await confirmation.getByRole("button", { name: dialog.confirm }).click();
-  await expect(page.getByText(cancel.success)).toBeVisible();
-  await expect(statusChip(page, "cancelled")).toBeVisible();
+  await expect(later.getByText(cancel.success)).toBeVisible();
+  await expect(statusChip(later, "cancelled")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: reservations.again }),
+    later.getByRole("link", { name: reservations.again }),
   ).toBeVisible();
 });
 
