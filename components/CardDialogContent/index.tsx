@@ -296,12 +296,12 @@ const CardDialogContent = ({
   const addOnOptions = options.filter(({ comboGroupId }) => !comboGroupId);
   const itemModifiers = useMemo(() => getItemModifiers(menuItem), [menuItem]);
 
-  const initialItem = cartItem ?? upgradedItem ?? frequentItem;
+  const initialItem = upgradedItem ?? cartItem ?? frequentItem;
   const initialAddOns = (initialItem?.addOns ?? []).filter((addOn) => {
     const option = options.find(({ key }) => key === getOptionKey(addOn));
     return (
       option &&
-      (cartItem ||
+      (initialItem === cartItem ||
         !getUnavailableLabel(
           option.item.offers[0]?.availability,
           option.item.availableModes,
@@ -322,7 +322,7 @@ const CardDialogContent = ({
     formState: { errors, isSubmitted },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
-      quantity: (cartItem ?? upgradedItem)?.quantity || 1,
+      quantity: (upgradedItem ?? cartItem)?.quantity || 1,
       servingTemperatureLevel: initialItem?.servingTemperatureLevel || null,
       sweetnessLevel: initialItem?.sweetnessLevel || null,
       choices: initialItem
@@ -624,9 +624,12 @@ const CardDialogContent = ({
     sweetnessLevel: sweetness === "Adjustable" ? sweetnessLevel : null,
   };
 
-  const comboUpgrades = cartItem
-    ? []
-    : getComboUpgrades(menu, menuItem, apiMode, isOutsideAvailableHours);
+  const comboUpgrades = getComboUpgrades(
+    menu,
+    menuItem,
+    apiMode,
+    isOutsideAvailableHours,
+  );
 
   const handleComboUpgrade = ({ combo, mainGroupId }: ComboUpgrade) => {
     const { addOns, quantity, ...main } = newItem;
@@ -641,6 +644,7 @@ const CardDialogContent = ({
       content: (
         <CardDialogContent
           key={combo.id}
+          cartItem={cartItem}
           isLatest={getLatestItems(menu).some(({ id }) => id === combo.id)}
           isTopSold={getTopSoldItems(menu).some(({ id }) => id === combo.id)}
           menu={menu}
