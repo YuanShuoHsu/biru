@@ -389,9 +389,11 @@ const OrderModeOrganizationSlugCheckout = ({
 
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
   const isNothingDue =
-    !joinedSharedCart &&
-    !isCartEmpty &&
-    Number(appliedCoupon ? appliedCoupon.total : (total ?? 1)) === 0;
+    (joinedSharedCart
+      ? canCheckOutSharedCart(joinedSharedCart)
+      : !isCartEmpty) &&
+    Number(appliedCoupon?.total ?? joinedSharedCart?.subtotal ?? total ?? 1) ===
+      0;
   if (isFree !== isNothingDue) setIsFree(isNothingDue);
 
   const paymentOptions = [
