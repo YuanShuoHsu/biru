@@ -50,7 +50,7 @@ test.describe("as a member", () => {
       .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
       .click();
     await expect(
-      page.getByText(prepaid.purchase.notice.refund).filter({ visible: true }),
+      page.getByText(prepaid.purchase.notice.refund).visible(),
     ).toBeVisible();
     await pickCarrier(page, checkout.invoice.none);
 
@@ -124,7 +124,7 @@ test.describe("as a member", () => {
         timeout: 1_000,
       });
     }).toPass();
-    await expect(page.getByText(extra).first()).toBeVisible();
+    await expect(page.getByText(extra).visible().first()).toBeVisible();
 
     await placeOrder(page, COUNTER_PATH);
 
@@ -134,7 +134,7 @@ test.describe("as a member", () => {
     await expect(
       page
         .getByText(order.prepaidUsed.replace("{count}", "1"), { exact: true })
-        .filter({ visible: true }),
+        .visible(),
     ).toBeVisible();
   });
 
@@ -162,14 +162,21 @@ test.describe("as a member", () => {
       .getByRole("button", { name: new RegExp(PLAN_NAME.replace("+", "\\+")) })
       .click();
     await expect(
-      page.getByText(
-        prepaid.tickets.purchasedFrom.replace("{organizationName}", STORE.name),
-      ),
+      page
+        .getByText(
+          prepaid.tickets.purchasedFrom.replace(
+            "{organizationName}",
+            STORE.name,
+          ),
+        )
+        .visible(),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        prepaid.tickets.orderNumber.replace("{orderNumber}", PREPAID_ORDER),
-      ),
+      page
+        .getByText(
+          prepaid.tickets.orderNumber.replace("{orderNumber}", PREPAID_ORDER),
+        )
+        .visible(),
     ).toBeVisible();
   });
 });

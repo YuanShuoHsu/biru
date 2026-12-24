@@ -137,16 +137,13 @@ const showsTicketNumber = (page: Page, ticketNumber: string) =>
 
 // 統計格的標籤和數值在同一個容器，隱藏的是 Next.js 保留的上一頁
 const statTile = (page: Page, label: string) =>
-  page
-    .getByText(label, { exact: true })
-    .filter({ visible: true })
-    .locator("../..");
+  page.getByText(label, { exact: true }).visible().locator("../..");
 
 const statusChip = (page: Page, status: keyof typeof ticket.status) =>
   page
     .locator(".MuiChip-root")
     .getByText(ticket.status[status], { exact: true })
-    .filter({ visible: true });
+    .visible();
 
 const newGuest = async (browser: Browser) =>
   (await browser.newContext()).newPage();
@@ -158,9 +155,7 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
   const ahead = await register(store.request, store.slug);
 
   await page.goto(waitlistPath(store.slug));
-  await expect(
-    page.getByText(waitlist.qrRequired).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(page.getByText(waitlist.qrRequired).visible()).toBeVisible();
   await expect(page.getByRole("button", { name: form.submit })).toBeHidden();
 
   await scanWaitlistQr(page, store);
@@ -292,7 +287,9 @@ test("shares the ticket with a companion who gives it up", async ({
   await companion.context().close();
 
   await expect(statusChip(page, "cancelled")).toBeVisible(LIVE_UPDATE);
-  await expect(page.getByText(ticket.message.cancelled)).toBeVisible();
+  await expect(
+    page.getByText(ticket.message.cancelled).visible(),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: ticket.confirm.label }),
   ).toBeHidden();
@@ -351,7 +348,7 @@ test("queues a skipped ticket again once its guest comes back and scans the QR c
 
   await skip();
   await expect(statusChip(page, "noShow")).toBeVisible(LIVE_UPDATE);
-  await expect(page.getByText(ticket.message.rejoin)).toBeVisible();
+  await expect(page.getByText(ticket.message.rejoin).visible()).toBeVisible();
   await expect(statTile(page, ticket.stats.deadline)).toContainText(
     /\d{1,2}:\d{2}/,
   );
@@ -380,7 +377,7 @@ test("queues a skipped ticket again once its guest comes back and scans the QR c
 
   await skip();
   await expect(statusChip(page, "noShow")).toBeVisible(LIVE_UPDATE);
-  await expect(page.getByText(ticket.message.noShow)).toBeVisible();
+  await expect(page.getByText(ticket.message.noShow).visible()).toBeVisible();
   await expect(page.getByRole("button", { name: ticket.again })).toBeVisible();
 });
 
@@ -411,9 +408,7 @@ test("seats the held ticket when the table QR code is scanned", async ({
 
   await page.goto(ticketPath);
   await expect(statusChip(page, "seated")).toBeVisible();
-  await expect(
-    page.getByText(ticket.message.seated).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(page.getByText(ticket.message.seated).visible()).toBeVisible();
 });
 
 test("shows the called numbers and waiting parties on the board", async ({
@@ -492,9 +487,7 @@ for (const [reason, fields] of [
       await removeDiningTables(store.request, store.slug);
 
     // 串流載入時，隱藏的伺服器內容會和畫面上的內容短暫並存
-    const notice = page
-      .getByText(unavailable[reason])
-      .filter({ visible: true });
+    const notice = page.getByText(unavailable[reason]).visible();
 
     await scanWaitlistQr(page, store);
     await expect(notice).toBeVisible();

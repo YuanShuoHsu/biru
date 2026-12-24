@@ -177,7 +177,7 @@ test("offers to remove an item the store just took off the menu", async ({
     page.getByRole("button", { name: order.cart.next }),
   ).toBeDisabled();
   await page.getByRole("button", { name: message }).click();
-  await expect(page.getByText(common.empty).first()).toBeVisible();
+  await expect(page.getByText(common.empty).visible().first()).toBeVisible();
 });
 
 test("refreshes the cart amount when the store updates its menu", async ({
