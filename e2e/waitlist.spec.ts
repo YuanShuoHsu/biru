@@ -218,6 +218,31 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
   await expect(nameField(page)).toHaveValue("");
 });
 
+// 候位平板故障時，店員用自己的手機幫沒有手機的客人取號
+test("takes tickets for two parties in a row on the same phone", async ({
+  page,
+  store,
+}) => {
+  await scanWaitlistQr(page, store);
+  await fillTicketForm(page, newPhone());
+  await submitTicketForm(page);
+  const firstPath = await waitForTicket(page, store.slug);
+  await showsTicketNumber(page, "A001");
+
+  await page.getByRole("button", { name: ticket.done }).click();
+  await page.waitForURL(
+    ({ pathname }) => pathname === waitlistPath(store.slug),
+  );
+  await fillTicketForm(page, newPhone());
+  await submitTicketForm(page);
+
+  expect(await waitForTicket(page, store.slug)).not.toBe(firstPath);
+  await showsTicketNumber(page, "A002");
+  await expect(statTile(page, ticket.stats.ahead)).toContainText(
+    ticket.stats.aheadValue.replace("{count}", "1"),
+  );
+});
+
 test("shares the ticket with a companion who gives it up", async ({
   browser,
   page,
