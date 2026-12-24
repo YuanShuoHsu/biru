@@ -22,10 +22,14 @@ const BoldTypography = styled(Typography)({
 });
 
 interface TabletWaitlistTicketProps {
+  hasRejoined: boolean;
   ticket: WaitlistTicketResponse;
 }
 
-const TabletWaitlistTicket = ({ ticket }: TabletWaitlistTicketProps) => {
+const TabletWaitlistTicket = ({
+  hasRejoined,
+  ticket,
+}: TabletWaitlistTicketProps) => {
   const tablet = useTablet();
 
   const tTablet = useTranslations("tablet");
@@ -36,7 +40,7 @@ const TabletWaitlistTicket = ({ ticket }: TabletWaitlistTicketProps) => {
       <Card variant="outlined">
         <CenterCardContent>
           <BoldTypography variant="h4">
-            {tTablet("ticket.title")}
+            {tTablet(hasRejoined ? "ticket.rejoinedTitle" : "ticket.title")}
           </BoldTypography>
           <Stack>
             <Typography color="textSecondary" variant="body2">

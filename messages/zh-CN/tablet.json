@@ -1,4 +1,14 @@
 {
+  "claim": {
+    "confirm": "确定 <bold>{ticketNumber}</bold>（电话尾号 {phoneSuffix}）是您的号码，现在要入座吗？",
+    "description": "请点选您的号码完成入座，再选择桌号点餐。",
+    "label": "排队入座",
+    "memberNumber": "{ticketNumber}・电话尾号 {phoneSuffix}・{memberName}",
+    "number": "{ticketNumber}・电话尾号 {phoneSuffix}",
+    "skip": "没有排队，直接点餐",
+    "title": "您的排队号码叫到了吗？",
+    "unavailable": "{ticketNumber} 目前不能入座，请联系店员。"
+  },
   "complete": {
     "board": "请看取餐看板等候叫号，叫到号码再取餐。",
     "cash": {
@@ -37,10 +47,19 @@
     },
     "title": "绑定这台平板"
   },
+  "rejoin": {
+    "confirm": "确定要报到 <bold>{ticketNumber}</bold>（电话尾号 {phoneSuffix}）吗？",
+    "description": "请点选您的号码。过号 30 分钟内可以报到，每张号码牌只能报到一次。",
+    "empty": "目前没有可以报到的号码。过号超过 30 分钟，或已经报到过，请重新取号。",
+    "label": "过号报到",
+    "number": "{ticketNumber}・电话尾号 {phoneSuffix}",
+    "unavailable": "{ticketNumber} 已无法报到，请重新取号。"
+  },
   "restart": "重新开始",
   "ticket": {
     "board": "请记下号码，留意叫号看板与店员叫号。",
     "done": "完成",
+    "rejoinedTitle": "报到完成",
     "title": "取号完成"
   },
   "title": "平板模式"
