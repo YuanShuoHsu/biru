@@ -176,13 +176,17 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                           {couponValue(coupon)}
                         </StyledTypography>
                         {"coupon" in item ? (
-                          item.applicableOrganizationsClosed || upcomingFrom ? (
+                          item.applicableOrganizationsClosed ||
+                          item.newCustomerRefusal ||
+                          upcomingFrom ? (
                             <Button disabled size="small" variant="outlined">
-                              {tAuth(
-                                item.applicableOrganizationsClosed
-                                  ? "coupons.storesClosed"
-                                  : "coupons.notYetValid",
-                              )}
+                              {item.applicableOrganizationsClosed
+                                ? tAuth("coupons.storesClosed")
+                                : item.newCustomerRefusal
+                                  ? tAuth(
+                                      `coupons.newCustomerRefusal.${item.newCustomerRefusal}`,
+                                    )
+                                  : tAuth("coupons.notYetValid")}
                             </Button>
                           ) : (
                             <Button
