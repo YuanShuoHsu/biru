@@ -123,6 +123,16 @@
   },
   "complete": {
     "backToMenu": "繼續點餐",
+    "cancel": {
+      "contentText": {
+        "free": "確定要取消這張訂單嗎？用掉的優惠券和預購券會退還。取消後無法恢復，需要餐點請重新下單。",
+        "refund": "確定要取消這張訂單嗎？{amount} 會全額退回您付款的卡片，入帳時間依發卡銀行的作業而定。取消後無法恢復，需要餐點請重新下單。"
+      },
+      "keep": "保留訂單",
+      "label": "取消訂單",
+      "success": "訂單已取消",
+      "until": "開始製作前可以自行取消，到 {time} 為止"
+    },
     "cashDue": {
       "amount": "應付金額",
       "subtitle": "訂單已送出，付款後才會開始製作。下單後 1 小時內未付款，訂單會自動取消。",
@@ -244,6 +254,10 @@
       "title": "訂單已取消",
       "subtitle": "這張訂單已取消，店家不會製作。如需餐點，請重新下單。"
     },
+    "cancelling": {
+      "title": "正在取消訂單",
+      "subtitle": "店家不會開始製作。我們還在確認款項是否已退回，確認後這個頁面會自動更新，您不需要再操作。"
+    },
     "refunded": {
       "title": "訂單已退款",
       "subtitle": "這張訂單的品項已全部退款，訂單已結束。如需餐點，請重新下單。"
@@ -261,6 +275,11 @@
   "menuItem": {
     "addOn": "加購",
     "availableHours": "供應時段 {value}",
+    "caffeineLevels": {
+      "Green": "咖啡因 100 毫克以下（綠）",
+      "Yellow": "咖啡因 101–200 毫克（黃）",
+      "Red": "咖啡因 201 毫克以上（紅）"
+    },
     "calories": "熱量 {value} kcal",
     "comboUpgrade": {
       "addOnsRemoved": "套餐不能加購{names}，已取消選取",
@@ -306,13 +325,25 @@
         }
       },
       "comboUnselected": "標示不含還沒選的套餐品項，選好後會顯示各品項的過敏原與產地",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "總咖啡因最高值 {value} 毫克",
+        "caloriesMaxKcal": "總熱量最高值 {value} 大卡",
+        "sugarMaxG": "總糖量最高值 {value} 公克（約 {cubes, number, ::.#} 顆方糖）"
+      },
       "geneticallyModified": "含基因改造",
       "incomplete": "標示資料不完整：有食材還沒填標示，過敏原與素食請洽店員",
       "origins": {
         "beef": "牛肉產地",
-        "pork": "豬肉產地"
+        "coffee": "咖啡原產地",
+        "pork": "豬肉產地",
+        "tea": "茶葉原產地"
       },
       "underivable": "這個品項的標示資訊尚未提供，對食材有疑慮請洽店員",
+      "underivableIngredients": "過敏原與食材產地尚未提供，對食材有疑慮請洽店員",
       "vegetarianCategory": {
         "FivePungent": "植物五辛素",
         "Lacto": "奶素",
