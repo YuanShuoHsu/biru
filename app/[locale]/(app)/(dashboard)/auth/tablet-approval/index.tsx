@@ -16,6 +16,7 @@ import ListRadioGroup from "@/components/ListRadioGroup";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
 
 import {
   Alert,
@@ -59,7 +60,7 @@ interface TabletApprovalProps {
 }
 
 const TabletApproval = ({ token }: TabletApprovalProps) => {
-  const [couponCode, setCouponCode] = useState("");
+  const [chosenCoupon, setChosenCoupon] = useState<string | null>(null);
   const [isApproved, setIsApproved] = useState(false);
 
   const format = useFormatter();
@@ -89,6 +90,13 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
   const { data: coupons = [] } = useSWR<AvailableCoupon[]>(
     couponsUrl ? `${couponsUrl}/available?lang=${locale}` : null,
   );
+
+  const newCustomerOffer = useNewCustomerOffer({
+    cart: approval,
+    isSignedIn: !!approval,
+    organizationSlug: approval?.organizationSlug,
+  });
+  const couponCode = chosenCoupon ?? newCustomerOffer;
 
   const {
     data: discounted,
@@ -208,7 +216,7 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
             error={!!couponError}
             helperText={couponError && getErrorMessage(couponError)}
             label={tOrder("checkout.coupon.label")}
-            onChange={(_, value) => setCouponCode(value)}
+            onChange={(_, value) => setChosenCoupon(value)}
             options={[
               { label: tAuth("tabletApproval.noCoupon"), value: "" },
               ...couponOptions,
