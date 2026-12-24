@@ -117,8 +117,23 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "reservations",
+        heading: "5. 線上訂位",
+        paragraphs: [
+          "登入會員後可以線上訂位，用餐日最遠 30 天內、最晚用餐前 2 小時；每位會員同一間門市一天限 1 筆，最多同時保留 2 筆還沒開始的訂位。",
+        ],
+        bullets: [
+          "桌位：訂位成立時會排好桌號並以 Email 通知。因現場狀況需要換桌時，我們會再通知您。",
+          "用餐時間：1 位用餐不限時，座位有預約時可能會請您換到其他空位；2 位以上桌位保留 2 小時。",
+          "遲到：桌位保留到訂位時間後 10 分鐘，逾時由店員確認後可能釋出桌位。",
+          "修改與取消：用餐前 2 小時可以自行修改；開始後 10 分鐘內都可以自行取消。",
+          "未到紀錄：沒有到店也沒有取消記 1 次，用餐前 1 小時內才取消記 0.5 次。12 個月內累計滿 2 次，暫停線上訂位 1 個月；滿 3 次以上，每次暫停 3 個月。現場候位與點餐不受影響。紀錄有誤時，請聯繫門市更正。",
+          "臨時公休：門市因臨時公休取消訂位時，會以 Email 通知，不計入未到紀錄。",
+        ],
+      },
+      {
         id: "promotions",
-        heading: "5. 優惠與活動",
+        heading: "6. 優惠與活動",
         paragraphs: [
           "我們可能提供折扣碼、優惠券、贈品或其他促銷活動。各活動之適用範圍、期限、數量限制與使用條件，以活動頁面或結帳頁面說明為準。",
           "除非另有明示，優惠不得兌換現金、不得轉讓或合併使用；若發現濫用或違規情形，我們得取消優惠資格或追回不當得利。",
@@ -127,7 +142,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "prepaid-vouchers",
-        heading: "6. 寄杯與餐券",
+        heading: "7. 寄杯與餐券",
         paragraphs: [
           "寄杯與餐券（合稱「預購券」）由碧露咖啡有限公司發行，以每張的售價為面額，每張可兌換一份方案指定的品項。購買日期與每張付費券的序號，可在會員帳號的「我的預購券」查詢。",
         ],
@@ -144,7 +159,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "cat-treats",
-        heading: "7. 貓罐頭",
+        heading: "8. 貓罐頭",
         paragraphs: [
           "貓罐頭是 Biru Coffee 的會員點數。登入會員下單並完成付款後，可取得結帳頁面顯示數量的貓罐頭；未登入時下的訂單不累積貓罐頭。",
           "貓罐頭可用於兌換優惠券，兌換時先扣除最早到期的貓罐頭；兌換後扣除的貓罐頭無法退還。貓罐頭不得兌換現金，也不得轉讓給他人。",
@@ -154,7 +169,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "8. 會員等級",
+        heading: "9. 會員等級",
         paragraphs: [
           "會員等級依您最近 12 個月下單取得的貓罐頭（扣除因取消或退款收回的部分）評定；門市手動調整的貓罐頭不計入，兌換優惠券用掉的貓罐頭也不影響等級。各等級的門檻如下：",
         ],
@@ -171,7 +186,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "9. 訂單回饋",
+        heading: "10. 訂單回饋",
         paragraphs: [
           "訂單完成後，下單的人可以對該筆訂單留下評分（1 至 5 分）、留言（最多 1,000 字）與對各品項的喜好，並可在首次送出後 7 天內修改。",
           "訂單回饋只提供給該訂單的門市與我們閱讀，不會公開顯示。門市可以回覆您的回饋，並可修改或刪除回覆；門市回覆時，我們會寄 email 到訂單上的信箱通知您。",
@@ -181,7 +196,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 合理使用與禁止行為",
+        heading: "11. 合理使用與禁止行為",
         paragraphs: ["您同意不進行以下行為："],
         bullets: [
           "以任何方式干擾、破壞或過度負載本服務（例如：爬蟲、暴力嘗試登入、散佈惡意程式）。",
@@ -192,7 +207,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 智慧財產權",
+        heading: "12. 智慧財產權",
         paragraphs: [
           "本服務與其內容之智慧財產權（包括但不限於著作權、商標、營業秘密）屬我們或授權人所有。",
           "我們授予您一個可撤回、不可轉讓、非專屬且僅供個人使用之有限授權，以使用本服務。除本條款明示允許外，您不得重製、改作、散布、公開傳輸或以其他方式利用本服務內容。",
@@ -200,14 +215,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 第三方服務與連結",
+        heading: "13. 第三方服務與連結",
         paragraphs: [
           "本服務可能包含第三方服務（如金流、分析、地圖）或外部連結。第三方服務之內容與作法由其自行負責，並受其條款與政策約束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 免責聲明與責任限制",
+        heading: "14. 免責聲明與責任限制",
         paragraphs: [
           "本服務依「現況」提供。我們不保證本服務不間斷、完全無誤或符合您特定需求。",
           "在法律允許的最大範圍內，對於任何間接、附帶、特殊、衍生或懲罰性損害（包括但不限於營業損失、資料遺失）我們不負責；對於直接損害之賠償責任，以相關交易中您已實際支付之金額為上限（除非法律另有強制規定）。",
@@ -215,7 +230,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 變更、終止與其他",
+        heading: "15. 變更、終止與其他",
         paragraphs: [
           "我們可能基於營運、法規或安全需要更新本條款並於本頁公告。若您於條款更新後持續使用本服務，即視為同意更新內容。",
           "若本條款任何部分被認定無效，不影響其餘部分之效力。",
@@ -276,8 +291,23 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "reservations",
+        heading: "5. 在线订位",
+        paragraphs: [
+          "登录会员后可以在线订位，用餐日最远 30 天内、最晚用餐前 2 小时；每位会员同一家门店一天限 1 笔，最多同时保留 2 笔还没开始的订位。",
+        ],
+        bullets: [
+          "桌位：订位成立时会排好桌号并以邮件通知。因现场情况需要换桌时，我们会再通知您。",
+          "用餐时间：1 位用餐不限时，座位有预约时可能会请您换到其他空位；2 位以上桌位保留 2 小时。",
+          "迟到：桌位保留到订位时间后 10 分钟，逾时由店员确认后可能释出桌位。",
+          "修改与取消：用餐前 2 小时可以自行修改；开始后 10 分钟内都可以自行取消。",
+          "未到记录：没有到店也没有取消记 1 次，用餐前 1 小时内才取消记 0.5 次。12 个月内累计满 2 次，暂停在线订位 1 个月；满 3 次以上，每次暂停 3 个月。现场排队与点餐不受影响。记录有误时，请联系门店更正。",
+          "临时公休：门店因临时公休取消订位时，会以邮件通知，不计入未到记录。",
+        ],
+      },
+      {
         id: "promotions",
-        heading: "5. 优惠与活动",
+        heading: "6. 优惠与活动",
         paragraphs: [
           "我们可能提供优惠码、优惠券、赠品或其他促销活动。适用范围、期限、数量限制与使用条件以活动页或结算页说明为准。",
           "除非另有明示，优惠不可兑换现金、不可转让或合并使用；如发现滥用或违规，我们可取消资格或追回不当得利。",
@@ -286,7 +316,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "prepaid-vouchers",
-        heading: "6. 寄杯与餐券",
+        heading: "7. 寄杯与餐券",
         paragraphs: [
           "寄杯与餐券（合称“预购券”）由碧露咖啡有限公司发行，以每张的售价为面额，每张可兑换一份方案指定的商品。购买日期与每张付费券的序号，可在会员账号的“我的预购券”查询。",
         ],
@@ -303,7 +333,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "cat-treats",
-        heading: "7. 猫罐头",
+        heading: "8. 猫罐头",
         paragraphs: [
           "猫罐头是 Biru Coffee 的会员积分。登录会员下单并完成支付后，可获得结算页显示数量的猫罐头；未登录时下的订单不累积猫罐头。",
           "猫罐头可用于兑换优惠券，兑换时先扣除最早到期的猫罐头；兑换后扣除的猫罐头无法退还。猫罐头不可兑换现金，也不可转让给他人。",
@@ -313,7 +343,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "8. 会员等级",
+        heading: "9. 会员等级",
         paragraphs: [
           "会员等级根据您最近 12 个月下单获得的猫罐头（扣除因取消或退款收回的部分）评定；门店手动调整的猫罐头不计入，兑换优惠券用掉的猫罐头也不影响等级。各等级的门槛如下：",
         ],
@@ -330,7 +360,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "9. 订单反馈",
+        heading: "10. 订单反馈",
         paragraphs: [
           "订单完成后，下单的人可以对该笔订单留下评分（1 至 5 分）、留言（最多 1,000 字）与对各品项的喜好，并可在首次提交后 7 天内修改。",
           "订单反馈仅提供给该订单的门店与我们阅读，不会公开显示。门店可以回复您的反馈，并可修改或删除回复；门店回复时，我们会发送邮件到订单上的邮箱通知您。",
@@ -340,7 +370,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 合理使用与禁止行为",
+        heading: "11. 合理使用与禁止行为",
         paragraphs: ["您同意不进行以下行为："],
         bullets: [
           "以任何方式干扰、破坏或过度负载本服务（例如爬虫、暴力尝试登录、传播恶意程序）。",
@@ -351,7 +381,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 知识产权",
+        heading: "12. 知识产权",
         paragraphs: [
           "本服务及其内容的知识产权（包括但不限于著作权、商标、商业秘密）归我们或授权方所有。",
           "我们授予您可撤回、不可转让、非独占且仅供个人使用的有限许可。除本条款明示允许外，您不得复制、改编、传播、公开传输或以其他方式利用本服务内容。",
@@ -359,14 +389,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 第三方服务与链接",
+        heading: "13. 第三方服务与链接",
         paragraphs: [
           "本服务可能包含第三方服务（如支付、分析、地图）或外部链接。第三方的内容与做法由其自行负责，并受其条款与政策约束。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 免责声明与责任限制",
+        heading: "14. 免责声明与责任限制",
         paragraphs: [
           "本服务按“现状”提供。我们不保证服务不间断、完全无误或满足您的特定需求。",
           "在法律允许的最大范围内，我们不对任何间接、附带、特殊、衍生或惩罚性损失负责（包括但不限于营业损失、数据丢失）；对直接损失的赔偿责任以相关交易中您实际支付的金额为上限（法律另有强制规定的除外）。",
@@ -374,7 +404,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 变更、终止与其他",
+        heading: "15. 变更、终止与其他",
         paragraphs: [
           "我们可能因运营、法规或安全需要更新本条款并在本页公告。若您在更新后继续使用本服务，即视为同意更新内容。",
           "如本条款任何部分被认定无效，不影响其余部分效力。",
@@ -435,8 +465,23 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "reservations",
+        heading: "5. Online reservations",
+        paragraphs: [
+          "Members can reserve a table online up to 30 days ahead and until 2 hours before the start time. Each member can hold 1 reservation per store per day and up to 2 upcoming reservations at a time.",
+        ],
+        bullets: [
+          "Tables: we assign a table when you book and email you the table number. If we need to change it, we will let you know.",
+          "Dining time: solo guests have no time limit, though we may ask you to move to another free seat if yours is reserved. Tables for 2 or more are reserved for 2 hours.",
+          "Late arrivals: we hold the table for 10 minutes after the reservation time. After that, staff may release it.",
+          "Changes and cancellations: you can change a reservation yourself until 2 hours before, and cancel it yourself until 10 minutes after the start time.",
+          "No-shows: not showing up without cancelling counts as 1, and cancelling within 1 hour of the start time counts as 0.5. Reaching 2 within 12 months pauses online reservations for 1 month, and reaching 3 or more pauses them for 3 months each time. The waitlist and ordering are not affected. If a record is wrong, please contact the store to correct it.",
+          "Unexpected closures: if the store closes and cancels your reservation, we email you and it does not count as a no-show.",
+        ],
+      },
+      {
         id: "promotions",
-        heading: "5. Promotions",
+        heading: "6. Promotions",
         paragraphs: [
           "We may offer promo codes, coupons, freebies, or campaigns. Eligibility, limits, and conditions are described in the campaign details or at checkout.",
           "Unless explicitly stated, promotions are not cash, not transferable, and may not be combined. We may revoke benefits in cases of abuse or violation.",
@@ -445,7 +490,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "prepaid-vouchers",
-        heading: "6. Prepaid vouchers",
+        heading: "7. Prepaid vouchers",
         paragraphs: [
           "Prepaid vouchers are issued by 碧露咖啡有限公司 (Biru Coffee). The face value of each voucher is the price you paid for it, and each voucher is good for one serving of the item named in the plan. You can see the purchase date and the number of each paid voucher under “My prepaid vouchers” in your Account.",
         ],
@@ -462,7 +507,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "cat-treats",
-        heading: "7. Cat Treats",
+        heading: "8. Cat Treats",
         paragraphs: [
           "Cat Treats are Biru Coffee’s member points. When you place an order while signed in as a member and complete payment, you earn the number of Cat Treats shown at checkout. Orders placed without signing in do not earn Cat Treats.",
           "You can redeem Cat Treats for coupons; the Cat Treats that expire soonest are used first, and Cat Treats spent on a redemption cannot be returned. Cat Treats cannot be exchanged for cash or transferred to anyone else.",
@@ -472,7 +517,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "8. Member tiers",
+        heading: "9. Member tiers",
         paragraphs: [
           "Your member tier is based on the Cat Treats you earned from orders in the last 12 months (minus any taken back after a cancellation or refund). Manual adjustments by a store do not count, and Cat Treats spent on coupons do not affect your tier. The thresholds are:",
         ],
@@ -489,7 +534,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "9. Order feedback",
+        heading: "10. Order feedback",
         paragraphs: [
           "After an order is completed, the person who placed it can leave a rating (1 to 5), a comment (up to 1,000 characters), and whether they liked each item, and can edit it within 7 days of first submitting it.",
           "Order feedback is only available to the store that handled the order and to us; it is not shown publicly. The store can reply to your feedback and edit or delete its reply. When the store replies, we email you at the address on the order.",
@@ -499,7 +544,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. Acceptable use",
+        heading: "11. Acceptable use",
         paragraphs: ["You agree not to:"],
         bullets: [
           "Interfere with or disrupt the Service (e.g., scraping, brute-force login attempts, or malware).",
@@ -510,7 +555,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. Intellectual property",
+        heading: "12. Intellectual property",
         paragraphs: [
           "The Service and Content are owned by us or our licensors and are protected by intellectual property laws.",
           "We grant you a limited, revocable, non-exclusive, non-transferable license to use the Service for personal use only. Except as expressly permitted, you may not copy, modify, distribute, or otherwise exploit the Content.",
@@ -518,14 +563,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. Third-party services",
+        heading: "13. Third-party services",
         paragraphs: [
           "The Service may rely on third-party services (such as payments, analytics, or maps) or include external links. Those third parties are responsible for their own services and policies.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. Disclaimers and limitation of liability",
+        heading: "14. Disclaimers and limitation of liability",
         paragraphs: [
           "The Service is provided “as is”. We do not guarantee uninterrupted or error-free operation or fitness for a particular purpose.",
           "To the maximum extent permitted by law, we are not liable for indirect, incidental, special, consequential, or punitive damages (including loss of profits or data). Our liability for direct damages is limited to the amount you actually paid for the relevant transaction, unless mandatory law provides otherwise.",
@@ -533,7 +578,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. Changes, termination, and misc.",
+        heading: "15. Changes, termination, and misc.",
         paragraphs: [
           "We may update these Terms for operational, legal, or security reasons and post updates on this page. Continued use after updates means you accept the updated Terms.",
           "If any part of these Terms is held invalid, the remainder remains in effect.",
@@ -594,8 +639,23 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "reservations",
+        heading: "5. オンライン予約",
+        paragraphs: [
+          "会員はログインのうえ、30 日先まで、開始の 2 時間前までオンラインで予約できます。同じ店舗での予約は 1 日 1 件、まだ始まっていない予約は同時に 2 件までです。",
+        ],
+        bullets: [
+          "お席：予約の成立時にテーブル番号を決め、メールでお知らせします。店舗の都合でテーブルを変更する場合は、改めてお知らせします。",
+          "ご利用時間：お一人の場合は時間制限なしですが、席に予約が入っているときは別の空席への移動をお願いすることがあります。2 名以上のお席は 2 時間のご利用です。",
+          "遅刻：お席は予約時間の 10 分後まで確保します。それ以降は、スタッフが確認のうえお席を開放することがあります。",
+          "変更とキャンセル：変更は開始の 2 時間前まで、キャンセルは開始の 10 分後までご自身で行えます。",
+          "無断キャンセルの記録：連絡なしの不来店は 1 回、開始の 1 時間前を過ぎてからのキャンセルは 0.5 回として記録します。12 か月以内に 2 回に達するとオンライン予約を 1 か月、3 回以上に達するとそのつど 3 か月停止します。順番待ちと注文には影響しません。記録に誤りがある場合は、店舗にお問い合わせください。",
+          "臨時休業：臨時休業で店舗が予約をキャンセルする場合はメールでお知らせし、無断キャンセルには数えません。",
+        ],
+      },
+      {
         id: "promotions",
-        heading: "5. クーポン・特典・キャンペーン",
+        heading: "6. クーポン・特典・キャンペーン",
         paragraphs: [
           "クーポン、景品等のキャンペーンを実施する場合があります。条件、期限、上限等は各案内または決済画面に従います。",
           "特段の記載がない限り、特典は現金化・譲渡不可で、併用できない場合があります。不正利用が疑われる場合、当社は特典の取消し等を行えます。",
@@ -604,7 +664,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "prepaid-vouchers",
-        heading: "6. 前売り券",
+        heading: "7. 前売り券",
         paragraphs: [
           "前売り券は碧露咖啡有限公司（Biru Coffee）が発行します。1枚あたりの販売価格を額面とし、1枚につきプランで指定された商品1点と交換できます。購入日と有料券の番号は、会員アカウントの「マイ前売り券」で確認できます。",
         ],
@@ -621,7 +681,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "cat-treats",
-        heading: "7. ねこ缶",
+        heading: "8. ねこ缶",
         paragraphs: [
           "ねこ缶は Biru Coffee の会員ポイントです。会員としてログインして注文し、お支払いが完了すると、決済画面に表示された数のねこ缶を獲得できます。ログインせずに行った注文ではねこ缶は貯まりません。",
           "ねこ缶はクーポンと交換でき、交換時は有効期限の早いものから使われます。交換に使ったねこ缶は返還できません。ねこ缶は現金と交換できず、他の方に譲渡することもできません。",
@@ -631,7 +691,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "8. 会員ランク",
+        heading: "9. 会員ランク",
         paragraphs: [
           "会員ランクは、直近 12 か月に注文で獲得したねこ缶（キャンセルまたは返金で回収された分を除く）で決まります。店舗による手動調整分は含まれず、クーポンとの交換に使ったねこ缶もランクに影響しません。各ランクの基準は次のとおりです。",
         ],
@@ -648,7 +708,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "9. 注文へのコメント",
+        heading: "10. 注文へのコメント",
         paragraphs: [
           "注文が完了すると、注文した方はその注文に評価（1〜5）、コメント（1,000 文字まで）、各商品の好みを残すことができ、最初の送信から 7 日以内であれば修正できます。",
           "注文へのコメントは、その注文を受けた店舗と当社だけが閲覧でき、公開されません。店舗はコメントに返信し、返信を修正・削除できます。店舗が返信すると、注文に登録されたメールアドレスにお知らせを送ります。",
@@ -658,7 +718,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 禁止事項",
+        heading: "11. 禁止事項",
         paragraphs: ["お客様は以下の行為をしないものとします。"],
         bullets: [
           "スクレイピングや不正アクセス等により本サービスを妨害・過負荷にする行為。",
@@ -669,7 +729,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 知的財産権",
+        heading: "12. 知的財産権",
         paragraphs: [
           "本サービスおよびコンテンツに関する知的財産権は当社またはライセンサーに帰属します。",
           "当社は、個人利用に限り、撤回可能・非独占・譲渡不可の限定的利用許諾を付与します。明示的に許可されない限り、複製、改変、配布等はできません。",
@@ -677,14 +737,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 第三者サービス",
+        heading: "13. 第三者サービス",
         paragraphs: [
           "本サービスは第三者サービス（決済、分析、地図等）を利用する場合があります。第三者のサービス内容は各社の規約・方針に従います。",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 免責および責任制限",
+        heading: "14. 免責および責任制限",
         paragraphs: [
           "本サービスは現状有姿で提供されます。当社は中断や不具合がないこと等を保証しません。",
           "法令で許される最大限の範囲で、間接損害・特別損害等について当社は責任を負いません。当社の直接損害に対する責任は、当該取引でお客様が実際に支払った金額を上限とします（強行法規がある場合を除きます）。",
@@ -692,7 +752,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 改定・終了・その他",
+        heading: "15. 改定・終了・その他",
         paragraphs: [
           "当社は運営上・法令上・安全上の必要に応じて本規約を変更し、本ページに掲載します。変更後の利用継続により、変更に同意したものとみなされます。",
           "本規約の一部が無効となっても、残りは有効に存続します。",
@@ -753,8 +813,23 @@ const termsByLocale: Record<Locale, TermsContent> = {
         ],
       },
       {
+        id: "reservations",
+        heading: "5. 온라인 예약",
+        paragraphs: [
+          "회원은 로그인 후 30일 이내, 시작 2시간 전까지 온라인으로 예약할 수 있습니다. 같은 매장은 하루 1건, 아직 시작하지 않은 예약은 동시에 2건까지 가능합니다.",
+        ],
+        bullets: [
+          "테이블: 예약이 완료되면 테이블 번호를 정해 이메일로 알려 드립니다. 매장 사정으로 테이블을 변경해야 하면 다시 안내해 드립니다.",
+          "이용 시간: 1명은 시간 제한이 없지만, 좌석에 예약이 있으면 다른 빈자리로 옮겨 달라고 부탁드릴 수 있습니다. 2명 이상은 테이블을 2시간 동안 이용할 수 있습니다.",
+          "지각: 테이블은 예약 시간 10분 후까지 맡아 둡니다. 이후에는 직원이 확인한 뒤 테이블을 비울 수 있습니다.",
+          "변경 및 취소: 시작 2시간 전까지 직접 변경할 수 있으며, 시작 10분 후까지 직접 취소할 수 있습니다.",
+          "노쇼 기록: 연락 없이 오지 않으면 1회, 시작 1시간 전 이후에 취소하면 0.5회로 기록합니다. 12개월 안에 2회가 되면 온라인 예약이 1개월, 3회 이상이면 매번 3개월 중지됩니다. 현장 대기와 주문에는 영향이 없습니다. 기록에 오류가 있으면 매장에 문의해 주세요.",
+          "임시 휴무: 임시 휴무로 매장이 예약을 취소하면 이메일로 알려 드리며, 노쇼에 포함하지 않습니다.",
+        ],
+      },
+      {
         id: "promotions",
-        heading: "5. 프로모션 및 혜택",
+        heading: "6. 프로모션 및 혜택",
         paragraphs: [
           "당사는 쿠폰, 증정품 등 프로모션을 제공할 수 있습니다. 적용 조건, 기간, 한도 등은 안내 또는 결제 화면을 따릅니다.",
           "별도 명시가 없는 한 현금화·양도 불가이며, 중복 사용이 제한될 수 있습니다. 오남용 또는 위반이 확인되면 혜택을 취소할 수 있습니다.",
@@ -763,7 +838,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "prepaid-vouchers",
-        heading: "6. 선불권",
+        heading: "7. 선불권",
         paragraphs: [
           "선불권은 碧露咖啡有限公司(Biru Coffee)가 발행합니다. 1장당 판매 가격이 액면가이며, 1장으로 상품에 지정된 메뉴 1개를 교환할 수 있습니다. 구매일과 유료 선불권의 번호는 회원 계정의 '내 선불권'에서 확인할 수 있습니다.",
         ],
@@ -780,7 +855,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "cat-treats",
-        heading: "7. 고양이 캔",
+        heading: "8. 고양이 캔",
         paragraphs: [
           "고양이 캔은 Biru Coffee의 회원 포인트입니다. 회원으로 로그인하여 주문하고 결제를 완료하면 결제 화면에 표시된 수만큼 고양이 캔이 적립됩니다. 로그인하지 않고 한 주문에는 고양이 캔이 적립되지 않습니다.",
           "고양이 캔은 쿠폰으로 교환할 수 있으며, 교환 시 소멸일이 가장 빠른 고양이 캔부터 차감됩니다. 교환에 사용한 고양이 캔은 돌려받을 수 없습니다. 고양이 캔은 현금으로 바꾸거나 다른 사람에게 양도할 수 없습니다.",
@@ -790,7 +865,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "member-tiers",
-        heading: "8. 회원 등급",
+        heading: "9. 회원 등급",
         paragraphs: [
           "회원 등급은 최근 12개월간 주문으로 적립한 고양이 캔(취소나 환불로 회수된 부분 제외)으로 정해집니다. 매장의 수동 조정분은 포함되지 않으며, 쿠폰 교환에 사용한 고양이 캔도 등급에 영향을 주지 않습니다. 등급별 기준은 다음과 같습니다.",
         ],
@@ -807,7 +882,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "order-feedback",
-        heading: "9. 주문 의견",
+        heading: "10. 주문 의견",
         paragraphs: [
           "주문이 완료되면 주문한 사람은 해당 주문에 평점(1~5), 댓글(최대 1,000자), 품목별 선호를 남길 수 있으며, 처음 제출한 후 7일 이내에 수정할 수 있습니다.",
           "주문 의견은 해당 주문을 처리한 매장과 당사만 볼 수 있으며 공개되지 않습니다. 매장은 의견에 답글을 달고 답글을 수정하거나 삭제할 수 있으며, 매장이 답글을 달면 주문에 기재된 이메일로 알려 드립니다.",
@@ -817,7 +892,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "acceptable-use",
-        heading: "10. 금지행위",
+        heading: "11. 금지행위",
         paragraphs: ["이용자는 다음 행위를 하지 않습니다."],
         bullets: [
           "스크래핑, 무차별 로그인 시도, 악성코드 배포 등으로 본 서비스를 방해하거나 과부하를 유발하는 행위.",
@@ -828,7 +903,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "ip",
-        heading: "11. 지식재산권",
+        heading: "12. 지식재산권",
         paragraphs: [
           "본 서비스와 콘텐츠에 대한 지식재산권은 당사 또는 라이선서에게 귀속됩니다.",
           "당사는 개인 이용 목적에 한해 철회 가능, 비독점, 양도 불가한 제한적 이용권을 부여합니다. 명시적으로 허용되지 않는 한 복제·수정·배포 등은 금지됩니다.",
@@ -836,14 +911,14 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "third-party",
-        heading: "12. 제3자 서비스",
+        heading: "13. 제3자 서비스",
         paragraphs: [
           "본 서비스는 결제, 분석, 지도 등 제3자 서비스를 사용할 수 있습니다. 제3자 서비스는 각 사의 약관과 정책이 적용됩니다.",
         ],
       },
       {
         id: "disclaimer-liability",
-        heading: "13. 면책 및 책임 제한",
+        heading: "14. 면책 및 책임 제한",
         paragraphs: [
           "본 서비스는 “있는 그대로” 제공되며, 중단 없음 또는 무오류를 보장하지 않습니다.",
           "법령이 허용하는 최대 범위에서 당사는 간접·부수·특별·결과적·징벌적 손해에 대해 책임을 지지 않습니다. 직접 손해에 대한 책임은 관련 거래에서 이용자가 실제로 지불한 금액을 한도로 합니다(강행규정이 있는 경우 제외).",
@@ -851,7 +926,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
       },
       {
         id: "changes-termination",
-        heading: "14. 변경·종료 및 기타",
+        heading: "15. 변경·종료 및 기타",
         paragraphs: [
           "당사는 운영, 법령, 보안상 필요에 따라 본 약관을 변경하고 본 페이지에 게시할 수 있습니다. 변경 후 계속 이용 시 변경에 동의한 것으로 봅니다.",
           "약관의 일부가 무효가 되더라도 나머지 조항은 유효합니다.",
