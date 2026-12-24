@@ -4,6 +4,8 @@ import useSWR from "swr";
 
 import { useSession } from "@/hooks/useSession";
 
+import { useTablet } from "@/providers/tablet-provider";
+
 import type { ModifierPurchasedToday, PurchasedToday } from "@/types/orders";
 import type { RouteParams } from "@/types/routeParams";
 
@@ -11,6 +13,7 @@ import { fetcher } from "@/utils/fetcher";
 
 export const usePurchasedToday = () => {
   const session = useSession();
+  const tablet = useTablet();
 
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
   const query = new URLSearchParams({ organizationSlug });
@@ -51,7 +54,8 @@ export const usePurchasedToday = () => {
     getModifierPurchasedToday: (modifierId: string) =>
       modifiersPurchased.get(modifierId) ?? 0,
     getPurchasedToday: (menuItemId: string) => purchased.get(menuItemId) ?? 0,
-    isMember: !!session,
+    // 平板的訂單一律算訪客，即使瀏覽器留有登入
+    isMember: !!session && !tablet,
     refreshPurchasedToday: () => Promise.all([mutate(), mutateModifiers()]),
   };
 };
