@@ -15,6 +15,7 @@ import FormCard, {
 import ListRadioGroup from "@/components/ListRadioGroup";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
+import { useCouponValue } from "@/hooks/useCouponValue";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import {
@@ -64,6 +65,7 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
 
   const format = useFormatter();
   const couponLimits = useCouponLimits();
+  const couponValue = useCouponValue();
   const formatMoney = useFormatMoney();
 
   const locale = useLocale();
@@ -145,12 +147,7 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
     const validUntil = couponValidUntil(coupon.validThrough, coupon.expiresAt);
 
     return {
-      label: [
-        coupon.discountType === "percentage"
-          ? `-${format.number(Number(coupon.discountValue))}%`
-          : `-${formatMoney(Number(coupon.discountValue), coupon.discountCurrency)}`,
-        coupon.code,
-      ].join(tCommon("middleDot")),
+      label: [couponValue(coupon), coupon.code].join(tCommon("middleDot")),
       secondary: [
         ...couponLimits(coupon),
         Number(coupon.minSubtotal) > 0 &&

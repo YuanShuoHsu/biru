@@ -12,6 +12,7 @@ import FormCard, {
 import { ORDER_MODE } from "@/constants/orderMode";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
+import { useCouponValue } from "@/hooks/useCouponValue";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
@@ -51,6 +52,7 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
   const format = useFormatter();
 
   const couponLimits = useCouponLimits();
+  const couponValue = useCouponValue();
 
   const formatMoney = useFormatMoney();
 
@@ -145,6 +147,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             item.source === "spend" &&
                             !item.usedAt &&
                             tAuth("coupons.spendRevocable"),
+                          "source" in item &&
+                            item.source === "memberTier" &&
+                            !item.usedAt &&
+                            tAuth("coupons.memberTierRevocable"),
                           Number(coupon.minSubtotal) > 0 &&
                             tAuth("coupons.minSubtotal", {
                               amount: formatMoney(
@@ -167,9 +173,7 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                       />
                       <StyledCardActions disableSpacing>
                         <StyledTypography color="primary" variant="h5">
-                          {coupon.discountType === "percentage"
-                            ? `-${format.number(Number(coupon.discountValue))}%`
-                            : `-${formatMoney(Number(coupon.discountValue), coupon.discountCurrency)}`}
+                          {couponValue(coupon)}
                         </StyledTypography>
                         {"coupon" in item ? (
                           item.applicableOrganizationsClosed || upcomingFrom ? (

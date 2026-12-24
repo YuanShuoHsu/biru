@@ -10781,10 +10781,15 @@ export interface components {
     /** @enum {string} */
     CouponDiscountType: "fixed" | "percentage";
     /**
-     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯（系統建立，不能自訂）
+     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員升級禮（這兩種由系統建立，不能自訂）
      * @enum {string}
      */
-    CouponIssueTrigger: "signup" | "birthday" | "spend" | "ownCup";
+    CouponIssueTrigger:
+      | "signup"
+      | "birthday"
+      | "spend"
+      | "ownCup"
+      | "memberTier";
     /** @enum {string} */
     CouponScope: "order" | "item";
     CreateCouponDto: {
@@ -10833,6 +10838,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       isActive: boolean;
       isClaimable: boolean;
       isPublic: boolean;
@@ -10906,6 +10913,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       isActive: boolean;
       isClaimable: boolean;
       isPublic: boolean;
@@ -11007,7 +11016,8 @@ export interface components {
       | "birthday"
       | "spend"
       | "redeemed"
-      | "ownCup";
+      | "ownCup"
+      | "memberTier";
     /**
      * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
      * @enum {string}
@@ -11054,6 +11064,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
@@ -11158,6 +11170,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
@@ -11183,6 +11197,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
@@ -11224,6 +11240,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
@@ -16644,6 +16662,8 @@ export interface components {
       discountCurrency: string;
       discountType: components["schemas"]["CouponDiscountType"];
       discountValue: string;
+      /** @description 單點的任一飲品免費一份：只抵品項本體的價格，客製加價與加購照收 */
+      freeDrink: boolean;
       minSubtotal?: string | null;
       scope: components["schemas"]["CouponScope"];
       /** @description 每筆訂單最多折幾份；null = 不限，scope 為 order 時不回傳 */
@@ -16775,6 +16795,12 @@ export interface components {
     };
     /** @enum {string} */
     MemberTier: "starter" | "bronze" | "silver" | "gold";
+    MemberTierGiftDto: {
+      tier: components["schemas"]["MemberTier"];
+      /** @description 升到這一級要在 12 個月內賺到的點數 */
+      requiredPoints: number;
+      name: string;
+    };
     MyMemberTierDto: {
       tier: components["schemas"]["MemberTier"];
       /** Format: date-time */
@@ -16783,6 +16809,10 @@ export interface components {
       nextTierName: string | null;
       pointsToNextTier: number | null;
       pointsToRetain: number | null;
+      /** @description 升到這些等級各送一張免費飲品券，同一等級 12 個月內最多送一次 */
+      gifts: components["schemas"]["MemberTierGiftDto"][];
+      /** @description 升級禮從升級日起幾天內有效 */
+      giftValidDays: number;
       name: string;
       qualifyingPoints: number;
     };
@@ -41954,7 +41984,7 @@ export const couponDiscountTypeValues: ReadonlyArray<
 > = ["fixed", "percentage"];
 export const couponIssueTriggerValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponIssueTrigger"]
-> = ["signup", "birthday", "spend", "ownCup"];
+> = ["signup", "birthday", "spend", "ownCup", "memberTier"];
 export const couponScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponScope"]
 > = ["order", "item"];
@@ -42006,7 +42036,16 @@ export const couponRecipientSortFieldValues: ReadonlyArray<
 > = ["userEmail", "source", "grantedByEmail", "createdAt", "usedAt"];
 export const userCouponSourceValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserCouponSource"]
-> = ["granted", "claimed", "signup", "birthday", "spend", "redeemed", "ownCup"];
+> = [
+  "granted",
+  "claimed",
+  "signup",
+  "birthday",
+  "spend",
+  "redeemed",
+  "ownCup",
+  "memberTier",
+];
 export const couponRecipientStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]
 > = ["used", "unused", "expired"];

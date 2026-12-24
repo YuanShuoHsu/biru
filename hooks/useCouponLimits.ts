@@ -9,6 +9,7 @@ export const useCouponLimits = () => {
 
   return (coupon: CustomerCoupon, maxNames = Infinity) => {
     if (coupon.scope !== "item") return [];
+    if (coupon.freeDrink) return [tAuth("coupons.freeDrink")];
 
     const listNames = (
       names: string[],
