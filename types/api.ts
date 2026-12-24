@@ -6081,6 +6081,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/tablets/current/member-barcode-redemptions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 點餐平板核銷會員條碼，取得只能用在目前購物車的會員授權 */
+    post: operations["MemberBarcodeRedemptionsController_redeem"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/member-barcode": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得一組新的會員條碼，1 分鐘內有效、只能用一次 */
+    get: operations["MyMemberBarcodeController_issue"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/member-barcode/reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 重設會員條碼：還沒過期的條碼全部失效 */
+    post: operations["MyMemberBarcodeController_reset"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/member-barcode/{nonce}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢自己的某一組會員條碼是否已使用 */
+    get: operations["MyMemberBarcodeController_status"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/operating-costs": {
     parameters: {
       query?: never;
@@ -17704,6 +17772,44 @@ export interface components {
       rank: number | null;
       value: number;
       total: number;
+    };
+    RedeemMemberBarcodeDto: {
+      /** @description 掃到的會員條碼內容 */
+      token: string;
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+    };
+    TabletMemberGrantResponseDto: {
+      /** @description 下單時帶的會員授權，只能用一次 */
+      id: string;
+      /**
+       * @description 遮蔽後的會員名稱
+       * @example 許*碩
+       */
+      memberName: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    MemberBarcodeResponseDto: {
+      /** @description 條碼內容 */
+      token: string;
+      /** @description 查詢這組條碼是否已使用時帶的識別值 */
+      nonce: string;
+      qrSvg: string;
+      /** Format: date-time */
+      expiresAt: string;
+      /**
+       * Format: date-time
+       * @description 倒數以它為準，不依賴手機的時鐘
+       */
+      serverTime: string;
+    };
+    MemberBarcodeStatusResponseDto: {
+      /** Format: date-time */
+      usedAt: string | null;
+      /** @description 使用這組條碼的門市 */
+      organizationName: string | null;
     };
     /** @enum {string} */
     OperatingCostFilterField:
@@ -34718,6 +34824,116 @@ export interface operations {
       };
     };
   };
+  MemberBarcodeRedemptionsController_redeem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RedeemMemberBarcodeDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberGrantResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyMemberBarcodeController_issue: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberBarcodeResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyMemberBarcodeController_reset: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberBarcodeResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyMemberBarcodeController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        nonce: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberBarcodeStatusResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   OperatingCostsController_findAll: {
     parameters: {
       query?: {
@@ -42011,6 +42227,9 @@ export const leaderboardDisplayValues: ReadonlyArray<
 export const moderationStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ModerationStatus"]
 > = ["pending", "passed", "rejected"];
+export const redeemMemberBarcodeDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["RedeemMemberBarcodeDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
 export const operatingCostFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OperatingCostFilterField"]
 > = [
