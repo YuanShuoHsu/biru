@@ -24,7 +24,16 @@
     "quantityExceedsStock": "{label} 剩 {stock} 件",
     "signInForPoints": "登录可得 {points} 个猫罐头",
     "staffDiscount": "员工 85 折，已减 {amount}",
-    "staffDiscountReplaced": "使用优惠码时不适用员工 85 折",
+    "staffDiscountReplaced": "使用优惠码时不适用员工免费额度和 85 折",
+    "staffMeal": {
+      "agree": "同意并使用",
+      "agreed": "已同意以电子方式签署就餐名单",
+      "applied": "员工免费额度，已抵 {amount}",
+      "mealSignatureRequired": "您今天有免费员工餐或饮料可以用。按“同意并使用”，表示您同意以登录本人账号提交订单，作为就餐名单的电子签名。之后可以随时撤回。",
+      "twoFactorRequired": "您今天有免费员工餐或饮料可以用。请先退出登录，再用密码加验证器 App 或备用码，或用通行密钥登录，就会自动抵扣。使用 Google 或电子邮件验证码登录不算。",
+      "withdraw": "撤回电子签署同意",
+      "withdrawn": "已撤回同意，之后的员工餐按 85 折计算"
+    },
     "title": "购物车",
     "view": "查看购物车"
   },
@@ -580,5 +589,9 @@
       "qrRequired": "请朋友先扫描门店或桌上的点餐 QR 码，再输入这组单号加入",
       "title": "分享"
     }
+  },
+  "staffBenefitUsed": {
+    "drink": "员工免费饮料，已抵 {amount}",
+    "meal": "免费员工餐，已抵 {amount}"
   }
 }

@@ -276,6 +276,17 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                           })}
                         </Typography>
                       )}
+                      {item.staffBenefit && item.staffBenefitUnitPrice && (
+                        <Typography color="textSecondary" variant="caption">
+                          {tOrder(`staffBenefitUsed.${item.staffBenefit}`, {
+                            amount: formatMoney(
+                              Number(item.staffBenefitUnitPrice) *
+                                item.orderQuantity,
+                              currency,
+                            ),
+                          })}
+                        </Typography>
+                      )}
                     </Stack>
                     <AmountTypography variant="body2">
                       {formatMoney(
