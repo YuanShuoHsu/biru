@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 
+import StaffMealNotice from "./StaffMealNotice";
+
 import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
@@ -69,6 +71,7 @@ interface CartAccordionProps extends Omit<AccordionProps, "children"> {
   coupon: ValidateCouponResponse | null;
   couponUnresolved?: boolean;
   memberGrantId?: string;
+  pickupTime?: string;
   showExpectedPoints?: boolean;
 }
 
@@ -76,16 +79,20 @@ const CartAccordion = ({
   coupon,
   couponUnresolved,
   memberGrantId,
+  pickupTime,
   showExpectedPoints = false,
   ...props
 }: CartAccordionProps) => {
   const {
     formatAmount,
     isQuoted,
+    revalidateQuote,
     staffDiscount,
+    staffMealBlockedBy,
+    staffMealDiscount,
     subtotal,
     total: quotedTotal,
-  } = useCartQuote(memberGrantId);
+  } = useCartQuote(memberGrantId, pickupTime);
   const total = coupon ? coupon.total : quotedTotal;
   const isDiscounted = !!coupon || total !== subtotal;
   const { orderItems } = useCartOrderItems();
@@ -153,13 +160,25 @@ const CartAccordion = ({
         }
         {...props}
       >
-        <CartItemList compact memberGrantId={memberGrantId} />
+        <CartItemList
+          compact
+          memberGrantId={memberGrantId}
+          pickupTime={pickupTime}
+        />
       </CustomizedAccordions>
       {/* 換套餐會改變購物車，刷過的會員授權就不能用了 */}
       {!coupon && !couponUnresolved && !memberGrantId && (
         <CartComboSuggestion />
       )}
-      {staffDiscount && (
+      {!coupon && !couponUnresolved && (
+        <StaffMealNotice
+          amount={formatAmount(String(staffMealDiscount))}
+          blockedBy={staffMealBlockedBy}
+          isApplied={staffMealDiscount > 0}
+          onSignatureChange={revalidateQuote}
+        />
+      )}
+      {(Number(staffDiscount) > 0 || (coupon && staffMealDiscount > 0)) && (
         <ChipBox>
           {coupon ? (
             <Typography color="textSecondary" variant="caption">
