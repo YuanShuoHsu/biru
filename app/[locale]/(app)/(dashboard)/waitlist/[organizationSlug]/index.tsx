@@ -7,7 +7,9 @@ import { useState, useSyncExternalStore } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { type WaitlistFormValues, useWaitlistFormSchema } from "./definitions";
+import TabletRejoin from "./TabletRejoin";
 import TabletWaitlistTicket from "./TabletWaitlistTicket";
+import WaitlistRejoin from "./WaitlistRejoin";
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
@@ -119,6 +121,7 @@ const Waitlist = ({
 
   const [tabletTicket, setTabletTicket] =
     useState<WaitlistTicketResponse | null>(null);
+  const [hasRejoined, setHasRejoined] = useState(false);
 
   const [qrRejected, setQrRejected] = useState(false);
   const [previousHasQrSession, setPreviousHasQrSession] =
@@ -274,12 +277,15 @@ const Waitlist = ({
   if (tabletTicket)
     return (
       <StyledStack>
-        <TabletWaitlistTicket ticket={tabletTicket} />
+        <TabletWaitlistTicket hasRejoined={hasRejoined} ticket={tabletTicket} />
       </StyledStack>
     );
 
   return (
     <StyledStack>
+      {!tablet && hasQrSession && (
+        <WaitlistRejoin organizationSlug={organization.slug} />
+      )}
       {unavailable && (
         <Alert severity="warning">
           {tWaitlist(`unavailable.${unavailable}`)}
@@ -330,6 +336,15 @@ const Waitlist = ({
             </Stack>
           </StyledCardContent>
         </Card>
+      )}
+      {tablet && canTakeTicket && (
+        <TabletRejoin
+          onRejoined={(ticket) => {
+            setHasRejoined(true);
+            setTabletTicket(ticket);
+          }}
+          organizationSlug={organization.slug}
+        />
       )}
       {!unavailable && !canTakeTicket && (
         <Alert icon={<QrCodeScanner />} severity="info">

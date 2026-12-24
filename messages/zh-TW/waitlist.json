@@ -68,7 +68,8 @@
     "message": {
       "waiting": "請保持此頁面開啟，叫號時會即時更新。",
       "seated": "請掃描桌上的 QR code 點餐。",
-      "noShow": "您的號碼已過號，如仍在店外請洽服務人員。",
+      "noShow": "此號碼牌已過號，請重新取號。",
+      "rejoin": "您的號碼已過號。請在報到期限前回到店內，再掃描一次候位 QR code 報到，不用重新取號。每張號碼牌只能這樣報到一次。",
       "cancelled": "此號碼牌已取消。",
       "expired": "此號碼牌已逾時失效。"
     },
@@ -93,6 +94,9 @@
     "again": "重新取號",
     "done": "完成",
     "store": "門市資訊"
+  },
+  "rejoin": {
+    "success": "{ticketNumber} 已報到並重新排隊，前方 {count} 組。"
   },
   "tableSeat": {
     "success": "候位號碼 {ticketNumbers} 已為您辦理入座。"
