@@ -107,8 +107,13 @@ const ContactFields = ({
         fullWidth
         helperText={
           errors.customer?.email?.message ??
-          (eitherContactAccepted &&
-            tOrder("checkout.customer.eitherContactAccepted"))
+          [
+            eitherContactAccepted &&
+              tOrder("checkout.customer.eitherContactAccepted"),
+            tablet && tOrder("checkout.customer.email.memberPoints"),
+          ]
+            .filter(Boolean)
+            .join(tCommon("middleDot"))
         }
         label={
           emailRequired
