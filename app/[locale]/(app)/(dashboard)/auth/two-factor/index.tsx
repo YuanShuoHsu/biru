@@ -150,7 +150,7 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
   const onSubmit = handleSubmit(async (data: TwoFactorForm) => {
     const { error } =
       method === TWO_FACTOR_METHOD.OTP
-        ? await authClient.twoFactor.verifyOtp(data)
+        ? await authClient.twoFactor.verifyOtp({ code: data.code })
         : method === TWO_FACTOR_METHOD.BACKUP_CODE
           ? await authClient.twoFactor.verifyBackupCode(data)
           : await authClient.twoFactor.verifyTotp(data);
@@ -225,22 +225,24 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
           }}
           {...register("code")}
         />
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={trustDevice}
-              onChange={({ target: { checked } }) =>
-                setValue("trustDevice", checked)
-              }
-              size="small"
-            />
-          }
-          label={
-            <Typography variant="body2">
-              {tAuth("twoFactor.trustDevice")}
-            </Typography>
-          }
-        />
+        {method !== TWO_FACTOR_METHOD.OTP && (
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={trustDevice}
+                onChange={({ target: { checked } }) =>
+                  setValue("trustDevice", checked)
+                }
+                size="small"
+              />
+            }
+            label={
+              <Typography variant="body2">
+                {tAuth("twoFactor.trustDevice")}
+              </Typography>
+            }
+          />
+        )}
       </StyledCardContent>
       <StyledCardActions disableSpacing>
         <Button
