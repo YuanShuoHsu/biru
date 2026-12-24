@@ -239,6 +239,7 @@ test.describe("as a member", () => {
 });
 
 test("offers a new member's best first-purchase coupon once", async ({
+  context,
   page,
   playwright,
 }) => {
@@ -257,20 +258,22 @@ test("offers a new member's best first-purchase coupon once", async ({
       page.getByText(auth.coupons.claim.success.replace("{code}", code)),
     );
 
-  await startCounterCheckout(page);
-  await expect(couponField(page)).toHaveValue(best);
+  // 領完會重新整理頁面，同一頁馬上離開會被拉回來，另開一頁結帳
+  const checkout = await context.newPage();
+  await startCounterCheckout(checkout);
+  await expect(couponField(checkout)).toHaveValue(best);
 
   await test.step("lets the member go without it", async () => {
-    await couponField(page).clear();
-    await couponField(page).blur();
-    await expect(couponField(page)).toHaveValue("");
+    await couponField(checkout).clear();
+    await couponField(checkout).blur();
+    await expect(couponField(checkout)).toHaveValue("");
   });
 
-  await page.reload();
-  await expect(couponField(page)).toHaveValue(best);
-  await fillCashCheckout(page);
-  await placeOrder(page, COUNTER_PATH);
-  await expectDiscounted(page, best);
+  await checkout.reload();
+  await expect(couponField(checkout)).toHaveValue(best);
+  await fillCashCheckout(checkout);
+  await placeOrder(checkout, COUNTER_PATH);
+  await expectDiscounted(checkout, best);
 
   const refusal = auth.coupons.newCustomerRefusal;
   await page.goto(COUPONS_PATH);
