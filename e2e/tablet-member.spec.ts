@@ -21,32 +21,23 @@ const { tabletMember } = checkout;
 
 // 用畫布當平板的前鏡頭，畫出頁面上 id 為 e2e-phone 的圖
 const canvasAsCamera = () => {
-  const getUserMedia = async () => {
+  // WebKit 會回收 navigator.mediaDevices 再重建，裝在物件上的覆寫會消失
+  MediaDevices.prototype.getUserMedia = async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = 480;
     const drawing = canvas.getContext("2d");
-    const draw = () => {
+    setInterval(() => {
       if (!drawing) return;
 
       drawing.fillStyle = "white";
       drawing.fillRect(0, 0, canvas.width, canvas.height);
       const phone = document.querySelector<HTMLImageElement>("#e2e-phone");
       if (phone?.complete) drawing.drawImage(phone, 120, 40, 400, 400);
-    };
-    // Linux 的 WebKit 可能停在第一格，第一格就要有圖
-    draw();
-    setInterval(draw, 100);
+    }, 100);
 
     return canvas.captureStream(10);
   };
-  // Linux 的 WebKit 沒有 mediaDevices
-  if (navigator.mediaDevices)
-    navigator.mediaDevices.getUserMedia = getUserMedia;
-  else
-    Object.defineProperty(navigator, "mediaDevices", {
-      value: { getUserMedia },
-    });
 };
 
 test("spends a member's coupon on a store tablet after scanning their barcode", async ({
@@ -94,61 +85,22 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
   await page.goto(`${menuPath}/checkout`);
   await fillCashCheckout(page);
 
+  await clickUntilVisible(
+    page.getByRole("button", { name: tabletMember.scan }),
+    page.getByRole("dialog", { name: tabletMember.scan }),
+  );
   const barcode = await member.get(`${API_URL}/api/users/me/member-barcode`);
   const { qrSvg } = (await barcode.json()) as { qrSvg: string };
-  await page.evaluate(async (svg) => {
+  await page.evaluate((svg) => {
     const phone = new Image(400, 400);
     phone.id = "e2e-phone";
     phone.hidden = true;
     phone.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
     document.body.append(phone);
-    await phone.decode();
   }, qrSvg);
-  await clickUntilVisible(
-    page.getByRole("button", { name: tabletMember.scan }),
-    page.getByRole("dialog", { name: tabletMember.scan }),
-  );
-  try {
-    await expect(
-      page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
-    ).toBeVisible({ timeout: 30_000 });
-  } catch (error) {
-    const state = await page.evaluate(async () => {
-      const video = document.querySelector("video");
-      const lit = (source: CanvasImageSource) => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 640;
-        canvas.height = 480;
-        const drawing = canvas.getContext("2d");
-        drawing?.drawImage(source, 0, 0);
-
-        return drawing
-          ?.getImageData(0, 0, 640, 480)
-          .data.filter((value, index) => index % 4 === 0 && value > 128).length;
-      };
-
-      return {
-        dialog: document.querySelector("[role=dialog]")?.textContent,
-        mediaDevices: String(navigator.mediaDevices),
-        getUserMedia: String(navigator.mediaDevices?.getUserMedia).slice(0, 80),
-        native: "BarcodeDetector" in globalThis,
-        video: video && {
-          currentTime: video.currentTime,
-          height: video.videoHeight,
-          lit: lit(video),
-          paused: video.paused,
-          readyState: video.readyState,
-          stream: String(video.srcObject),
-          width: video.videoWidth,
-        },
-        wasm: performance
-          .getEntriesByType("resource")
-          .filter(({ name }) => name.includes("zxing"))
-          .map(({ duration, name }) => `${name} ${duration}`),
-      };
-    });
-    throw new Error(`SCANNER ${JSON.stringify(state)}`, { cause: error });
-  }
+  await expect(
+    page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
+  ).toBeVisible({ timeout: 30_000 });
 
   const option = page.getByRole("option", { name: code });
   await clickUntilVisible(
