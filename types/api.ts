@@ -836,6 +836,27 @@ export interface paths {
     patch: operations["AttendanceRequestsController_withdraw"];
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/requests/{id}/revocation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 主管提出撤銷還沒開始的已核准加班
+     * @description 員工同意才生效；不同意或沒有回覆時維持原本的加班。
+     */
+    post: operations["AttendanceRequestsController_requestOvertimeRevocation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 員工同意或不同意主管提出的加班撤銷 */
+    patch: operations["AttendanceRequestsController_reviewOvertimeRevocation"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/leave-cases": {
     parameters: {
       query?: never;
@@ -8705,6 +8726,7 @@ export interface components {
       | "overlappingOvertimeExtensions"
       | "overlappingShift"
       | "overtimeAgreementRequired"
+      | "overtimeRevocationPending"
       | "overtimeStarted"
       | "parentalChildExists"
       | "parentalChildInUse"
@@ -9588,6 +9610,7 @@ export interface components {
       | "employeeEmail"
       | "reason"
       | "reviewReason"
+      | "revocationReason"
       | "startsAt"
       | "endsAt"
       | "kind"
@@ -9600,6 +9623,7 @@ export interface components {
       | "employeeEmail"
       | "reason"
       | "reviewReason"
+      | "revocationReason"
       | "startsAt"
       | "endsAt"
       | "kind"
@@ -9616,6 +9640,11 @@ export interface components {
       | "withdrawn"
       | "cancellationPending"
       | "cancelled";
+    /**
+     * @description 主管提出撤銷已核准的加班；員工同意前維持原本的加班
+     * @enum {string}
+     */
+    OvertimeRevocationStatus: "pending" | "approved" | "rejected";
     /** @enum {string} */
     StatutoryLeaveKind:
       | "custom"
@@ -9665,6 +9694,12 @@ export interface components {
       endsAt: string;
       reason: string;
       reviewReason?: string | null;
+      /** @description 主管提出撤銷已核准的加班；員工同意前維持原本的加班 */
+      revocationStatus?:
+        | components["schemas"]["OvertimeRevocationStatus"]
+        | null;
+      revocationReason?: string | null;
+      revocationRequestedBy?: string | null;
       leaveTypeId?: string | null;
       leaveTypeName?: string | null;
       leaveTypeStatutoryKind?:
@@ -9743,6 +9778,12 @@ export interface components {
       endsAt: string;
       reason: string;
       reviewReason?: string | null;
+      /** @description 主管提出撤銷已核准的加班；員工同意前維持原本的加班 */
+      revocationStatus?:
+        | components["schemas"]["OvertimeRevocationStatus"]
+        | null;
+      revocationReason?: string | null;
+      revocationRequestedBy?: string | null;
       leaveTypeId?: string | null;
       leaveCaseId?: string | null;
       leaveMinutes?: number | null;
@@ -9809,6 +9850,13 @@ export interface components {
       status: "approved" | "rejected";
       startsAt: string;
       endsAt: string;
+    };
+    RequestOvertimeRevocationDto: {
+      reason: string;
+    };
+    ReviewOvertimeRevocationDto: {
+      /** @enum {string} */
+      status: "approved" | "rejected";
     };
     /** @enum {string} */
     AttendanceLeaveCaseFilterField:
@@ -10358,8 +10406,8 @@ export interface components {
       | "refund"
       | "review"
       | "withdraw"
-      | "publish"
-      | "request";
+      | "request"
+      | "publish";
     AuditLogResponseDto: {
       id: string;
       /** @description 操作者帳號被刪除後為 null，actorName / actorEmail 仍保留 */
@@ -22823,6 +22871,72 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceRequestsController_requestOvertimeRevocation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestOvertimeRevocationDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceIdResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceRequestsController_reviewOvertimeRevocation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReviewOvertimeRevocationDto"];
+      };
+    };
     responses: {
       200: {
         headers: {
@@ -40944,6 +41058,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "overlappingOvertimeExtensions",
   "overlappingShift",
   "overtimeAgreementRequired",
+  "overtimeRevocationPending",
   "overtimeStarted",
   "parentalChildExists",
   "parentalChildInUse",
@@ -41163,6 +41278,7 @@ export const attendanceRequestFilterFieldValues: ReadonlyArray<
   "employeeEmail",
   "reason",
   "reviewReason",
+  "revocationReason",
   "startsAt",
   "endsAt",
   "kind",
@@ -41177,6 +41293,7 @@ export const attendanceRequestSortFieldValues: ReadonlyArray<
   "employeeEmail",
   "reason",
   "reviewReason",
+  "revocationReason",
   "startsAt",
   "endsAt",
   "kind",
@@ -41197,6 +41314,9 @@ export const attendanceRequestStatusValues: ReadonlyArray<
   "cancellationPending",
   "cancelled",
 ];
+export const overtimeRevocationStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OvertimeRevocationStatus"]
+> = ["pending", "approved", "rejected"];
 export const statutoryLeaveKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StatutoryLeaveKind"]
 > = [
@@ -41237,6 +41357,9 @@ export const reviewAttendanceRequestDtoStatusValues: ReadonlyArray<
 > = ["approved", "rejected"];
 export const reviewAttendanceExtraWorkDtoStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReviewAttendanceExtraWorkDto"]["status"]
+> = ["approved", "rejected"];
+export const reviewOvertimeRevocationDtoStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReviewOvertimeRevocationDto"]["status"]
 > = ["approved", "rejected"];
 export const attendanceLeaveCaseFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceLeaveCaseFilterField"]
@@ -41486,8 +41609,8 @@ export const auditActionValues: ReadonlyArray<
   "refund",
   "review",
   "withdraw",
-  "publish",
   "request",
+  "publish",
 ];
 export const userFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["UserFilterField"]
