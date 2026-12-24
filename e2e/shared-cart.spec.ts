@@ -247,6 +247,33 @@ test("asks for no payment method or invoice when a coupon covers a shared cart",
   await placeOrder(page, COUNTER_PATH);
 });
 
+test("opens the order from a shared cart when its first response is lost", async ({
+  page,
+}) => {
+  const { search } = await enterDineIn(page, "dineIn");
+  await startSharedCart(page);
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  const orderIds: string[] = [];
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    const response = await route.fetch();
+    const { id } = (await response.json()) as { id: string };
+    orderIds.push(id);
+    if (orderIds.length === 1) return route.abort();
+    return route.fulfill({ response });
+  });
+
+  await page.goto(`${DINE_IN_PATH}/cart${search}`);
+  await page.getByRole("button", { name: order.cart.next }).click();
+  await page.waitForURL(
+    ({ pathname }) => pathname === `${DINE_IN_PATH}/checkout`,
+  );
+  await submitCashCheckout(page, DINE_IN_PATH);
+
+  expect(orderIds).toHaveLength(2);
+  expect(orderIds[1]).toBe(orderIds[0]);
+});
+
 test("puts items in the personal cart while in another order mode", async ({
   page,
 }) => {
