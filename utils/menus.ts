@@ -23,6 +23,7 @@ import type {
   OrderMenuModifier,
   OrderMenuModifierGroup,
   OrderMenuOffer,
+  OrderMenuPromotion,
   ServingTemperature,
   ServingTemperatureLevel,
   Sweetness,
@@ -30,6 +31,8 @@ import type {
   VegetarianCategory,
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
+
+import { isOpenAt } from "@/utils/openingHours";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -48,6 +51,8 @@ export const isStockLeftShown = (offer?: StockedEntry): boolean => {
 };
 
 interface PromoInfo {
+  availableHours: string | null;
+  name: string | null;
   price: number;
   validThrough: Date | null;
 }
@@ -62,7 +67,7 @@ const storeDateOf = (value: string): string | null => {
   return date.isValid() ? date.tz(STORE_TIMEZONE).format("YYYY-MM-DD") : null;
 };
 
-export const getActivePromo = (offer?: OrderMenuOffer): PromoInfo | null => {
+const getSpecifiedPromo = (offer?: OrderMenuOffer): PromoInfo | null => {
   const priceSpecification = offer?.priceSpecification;
   if (!priceSpecification) return null;
 
@@ -76,10 +81,80 @@ export const getActivePromo = (offer?: OrderMenuOffer): PromoInfo | null => {
   if (lastDay && today > lastDay) return null;
 
   return {
+    availableHours: null,
+    name: null,
     price: Number(priceSpecification.price),
     validThrough: lastDay ? new Date(lastDay) : null,
   };
 };
+
+const isPromotionRunning = ({
+  availableHours,
+  validFrom,
+  validThrough,
+}: OrderMenuPromotion): boolean => {
+  const now = dayjs();
+
+  return (
+    (!validFrom || !now.isBefore(validFrom)) &&
+    (!validThrough || !now.isAfter(validThrough)) &&
+    (!availableHours || isOpenAt(availableHours, now.tz(STORE_TIMEZONE)))
+  );
+};
+
+// 和後端一樣只取最低價的一個，比既有的促銷價低才套用；時段看現在，不看取餐時間
+export const getActivePromo = (
+  offer: OrderMenuOffer | undefined,
+  isMember: boolean,
+): PromoInfo | null =>
+  (offer?.promotions ?? [])
+    .filter(
+      (promotion) =>
+        (isMember || !promotion.isMemberOnly) && isPromotionRunning(promotion),
+    )
+    .reduce<PromoInfo | null>(
+      (best, { availableHours, name, price, validThrough }) =>
+        Number(price) < (best?.price ?? Number(offer?.price))
+          ? {
+              availableHours,
+              name,
+              price: Number(price),
+              validThrough: validThrough ? new Date(validThrough) : null,
+            }
+          : best,
+      getSpecifiedPromo(offer),
+    );
+
+// 現在套不到、但登入或換個時間會更便宜的促銷
+export const getOtherPromotions = (
+  offer: OrderMenuOffer | undefined,
+  isMember: boolean,
+): OrderMenuPromotion[] => {
+  const price = getItemPrice(offer, isMember);
+
+  return (offer?.promotions ?? []).filter(
+    ({ price: promotionPrice, validThrough }) =>
+      Number(promotionPrice) < price &&
+      (!validThrough || !dayjs().isAfter(validThrough)),
+  );
+};
+
+export const getMemberPrice = (offer?: OrderMenuOffer): number | null => {
+  const price = getItemPrice(offer, true);
+
+  return price < getItemPrice(offer, false) ? price : null;
+};
+
+export const hasPromotions = (menu: OrderMenu | null): boolean =>
+  !!menu?.sections.some(({ menuItems }) =>
+    menuItems.some((item) =>
+      [item, ...item.addOns.flatMap(({ menuItems }) => menuItems)].some(
+        ({ offers }) =>
+          // 後端還沒更新時沒有這個欄位
+          offers.some(({ promotions }) => promotions?.length > 0),
+      ),
+    ),
+  );
 
 export const getServingTemperatureLevels = (
   servingTemperatures: ServingTemperature[],
@@ -393,17 +468,23 @@ const findOptionItem = (
 ): OptionItem | undefined =>
   getMenuItemOptions(item).find(({ key }) => key === getOptionKey(addOn))?.item;
 
-const getItemPrice = (offer?: OrderMenuOffer): number => {
-  const promo = getActivePromo(offer);
+const getItemPrice = (
+  offer: OrderMenuOffer | undefined,
+  isMember: boolean,
+): number => {
+  const promo = getActivePromo(offer, isMember);
 
   return promo !== null ? promo.price : Number(offer?.price || 0);
 };
 
-export const getOptionPrice = (option: OptionItem): number =>
+export const getOptionPrice = (
+  option: OptionItem,
+  isMember: boolean,
+): number =>
   "surcharge" in option
     ? Number(option.surcharge)
     : Math.min(
-        getItemPrice(option.offers[0]),
+        getItemPrice(option.offers[0], isMember),
         Number(option.addOnPrice ?? Infinity),
       );
 
@@ -429,8 +510,9 @@ export const getGroupsExtraCost = (
 export const getOptionCost = (
   option: OptionItem,
   selections: Record<string, string[]>,
+  isMember: boolean,
 ): number => {
-  const price = getOptionPrice(option);
+  const price = getOptionPrice(option, isMember);
 
   return (
     price +
@@ -456,6 +538,7 @@ export const getComboUpgrades = (
   isOutsideAvailableHours: (
     availableHours: string | null | undefined,
   ) => boolean,
+  isMember: boolean,
 ): ComboUpgrade[] =>
   (menu?.sections ?? [])
     .flatMap(({ menuItems }) => menuItems)
@@ -484,10 +567,10 @@ export const getComboUpgrades = (
         {
           combo,
           extraCost:
-            getItemPrice(combo.offers[0]) +
+            getItemPrice(combo.offers[0], isMember) +
             Number(main.surcharge) +
             sideCost -
-            getItemPrice(menuItem.offers[0]),
+            getItemPrice(menuItem.offers[0], isMember),
           hasVariablePrice: hasVariableComboPrice(sideGroups, mode),
           mainGroupId: mainGroup.id,
         },
@@ -507,12 +590,13 @@ export const findComboMatch = (
     availableHours: string | null | undefined,
   ) => boolean,
   getQuantityLeft: (combo: OrderMenuItem) => number,
+  isMember: boolean,
 ): ComboMatch | null => {
   const singles = cartItemsList.flatMap((item) => {
     const menuItem = findItemById(menu, item.menuItemId);
 
     return menuItem && item.addOns.length === 0
-      ? [{ item, price: getItemPrice(menuItem.offers[0]) }]
+      ? [{ item, price: getItemPrice(menuItem.offers[0], isMember) }]
       : [];
   });
 
@@ -579,7 +663,7 @@ export const findComboMatch = (
       };
       const saving =
         picks.reduce((sum, { value }) => sum + value, 0) -
-        getItemPrice(combo.offers[0]);
+        getItemPrice(combo.offers[0], isMember);
 
       return picks.length > 0 &&
         comboItem.quantity > 0 &&

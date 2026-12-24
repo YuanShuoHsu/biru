@@ -41,7 +41,7 @@ const CartComboSuggestion = () => {
   const { orderItems } = useCartOrderItems();
   const { isQuoted, total } = useCartQuote();
 
-  const { getPurchasedToday } = usePurchasedToday();
+  const { getPurchasedToday, isMember } = usePurchasedToday();
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const editCartItem = useEditCartItem();
   const formatMoney = useFormatMoney();
@@ -63,6 +63,7 @@ const CartComboSuggestion = () => {
             getOfferStock(offers[0]) ?? Infinity,
             getOfferPurchaseLimit(offers[0], getPurchasedToday(id)) ?? Infinity,
           ) - getCartItemTotalQuantity(id, null),
+        isMember,
       )
     : null;
 
@@ -105,7 +106,13 @@ const CartComboSuggestion = () => {
   const [upgradable] = cartItemsList.flatMap((item) => {
     const menuItem = findItemById(menu, item.menuItemId);
     const upgrades = menuItem
-      ? getComboUpgrades(menu, menuItem, apiMode, isOutsideAvailableHours)
+      ? getComboUpgrades(
+          menu,
+          menuItem,
+          apiMode,
+          isOutsideAvailableHours,
+          isMember,
+        )
       : [];
 
     return menuItem && upgrades.length > 0
