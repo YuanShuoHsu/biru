@@ -355,6 +355,8 @@ test("returns to the page that asked for a sign-in, then signs out", async ({
   await expect(
     page.getByText(auth.signOut.success.replace("{email}", account.email)),
   ).toBeVisible();
+  // 登出後會自動跳到登入頁，等它跳完再換頁，不然兩次換頁會互相打斷
+  await page.waitForURL(/\/zh-TW\/auth\/sign-in$/);
   expect(await sessionUser(page)).toBeUndefined();
   await page.goto("/zh-TW/auth/orders");
   await expect(page).toHaveURL(/\/auth\/sign-in\?/);

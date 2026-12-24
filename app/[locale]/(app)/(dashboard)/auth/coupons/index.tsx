@@ -172,9 +172,13 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             : `-${formatMoney(Number(coupon.discountValue), coupon.discountCurrency)}`}
                         </StyledTypography>
                         {"coupon" in item ? (
-                          upcomingFrom ? (
+                          item.applicableOrganizationsClosed || upcomingFrom ? (
                             <Button disabled size="small" variant="outlined">
-                              {tAuth("coupons.notYetValid")}
+                              {tAuth(
+                                item.applicableOrganizationsClosed
+                                  ? "coupons.storesClosed"
+                                  : "coupons.notYetValid",
+                              )}
                             </Button>
                           ) : (
                             <Button

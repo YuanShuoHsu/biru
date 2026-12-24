@@ -4,12 +4,13 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 
+import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 
 import { Link } from "@/i18n/navigation";
 
-import { Stars } from "@mui/icons-material";
+import { Badge, Stars } from "@mui/icons-material";
 import {
   type AccordionProps,
   Box,
@@ -40,7 +41,7 @@ const LabelTypography = styled(Typography)<TypographyProps>({
   flex: 1,
 });
 
-const PointsBox = styled(Box)(({ theme }) => ({
+const ChipBox = styled(Box)(({ theme }) => ({
   display: "flex",
   justifyContent: "flex-end",
   padding: theme.spacing(1, 2),
@@ -79,6 +80,7 @@ const CartAccordion = ({
   const {
     formatAmount,
     isQuoted,
+    staffDiscount,
     subtotal,
     total: quotedTotal,
   } = useCartQuote();
@@ -151,8 +153,28 @@ const CartAccordion = ({
       >
         <CartItemList compact />
       </CustomizedAccordions>
+      {!coupon && !couponUnresolved && <CartComboSuggestion />}
+      {staffDiscount && (
+        <ChipBox>
+          {coupon ? (
+            <Typography color="textSecondary" variant="caption">
+              {tOrder("cart.staffDiscountReplaced")}
+            </Typography>
+          ) : (
+            <Chip
+              color="primary"
+              icon={<Badge />}
+              label={tOrder("cart.staffDiscount", {
+                amount: formatAmount(staffDiscount),
+              })}
+              size="small"
+              variant="outlined"
+            />
+          )}
+        </ChipBox>
+      )}
       {showExpectedPoints && !!expectedPoints && !couponUnresolved && (
-        <PointsBox>
+        <ChipBox>
           {session ? (
             <Chip
               color="primary"
@@ -173,7 +195,7 @@ const CartAccordion = ({
               variant="outlined"
             />
           )}
-        </PointsBox>
+        </ChipBox>
       )}
     </>
   );

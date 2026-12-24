@@ -34,7 +34,7 @@ export const generateMetadata = async ({
 
 const HomePage = async ({ params }: HomePageProps) => {
   const { locale } = await params;
-  const [{ data: banners = [] }, { data: organizations = [] }] =
+  const [{ data: banners = [] }, { data: organizations = [], error }] =
     await Promise.all([settle(getBanners(locale)), settle(getOrganizations())]);
 
   return (
@@ -42,6 +42,7 @@ const HomePage = async ({ params }: HomePageProps) => {
       <JsonLd data={buildOrganization(locale)} />
       <Home
         banners={banners}
+        isStoresFailed={!!error}
         organizations={organizations.filter(({ closedAt }) => !closedAt)}
       />
     </>
