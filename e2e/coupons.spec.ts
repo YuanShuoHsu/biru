@@ -9,6 +9,7 @@ import auth from "../messages/zh-TW/auth.json";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 
+import { registerMember } from "./accounts";
 import {
   API_URL,
   COUNTER_PATH,
@@ -235,4 +236,50 @@ test.describe("as a member", () => {
     await placeOrder(checkout, COUNTER_PATH);
     await expectDiscounted(checkout, code);
   });
+});
+
+test("offers a new member's best first-purchase coupon once", async ({
+  context,
+  page,
+  playwright,
+}) => {
+  test.slow();
+
+  const offer = { isClaimable: true, newCustomerOnly: true };
+  const best = await createCoupon(playwright, offer);
+  const other = await createCoupon(playwright, { ...offer, discountValue: 10 });
+  await registerMember(page);
+  await page.goto(COUPONS_PATH);
+  for (const code of [other, best])
+    await clickUntilVisible(
+      couponCard(page, code).getByRole("button", {
+        name: auth.coupons.claim.label,
+      }),
+      page.getByText(auth.coupons.claim.success.replace("{code}", code)),
+    );
+
+  // 領完會重新整理頁面，同一頁馬上離開會被拉回來，另開一頁結帳
+  const checkout = await context.newPage();
+  await startCounterCheckout(checkout);
+  await expect(couponField(checkout)).toHaveValue(best);
+
+  await test.step("lets the member go without it", async () => {
+    await couponField(checkout).clear();
+    await couponField(checkout).blur();
+    await expect(couponField(checkout)).toHaveValue("");
+  });
+
+  await checkout.reload();
+  await expect(couponField(checkout)).toHaveValue(best);
+  await fillCashCheckout(checkout);
+  await placeOrder(checkout, COUNTER_PATH);
+  await expectDiscounted(checkout, best);
+
+  const refusal = auth.coupons.newCustomerRefusal;
+  await page.goto(COUPONS_PATH);
+  await expect(
+    couponCard(page, other).getByRole("button", {
+      name: refusal.newCustomerOfferUsed,
+    }),
+  ).toBeDisabled();
 });

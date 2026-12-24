@@ -8,7 +8,10 @@ export const useCouponLimits = () => {
   const tAuth = useTranslations("auth");
 
   return (coupon: CustomerCoupon, maxNames = Infinity) => {
-    if (coupon.scope !== "item") return [];
+    const customerLimits = coupon.newCustomerOnly
+      ? [tAuth("coupons.newCustomerOnly")]
+      : [];
+    if (coupon.scope !== "item") return customerLimits;
 
     const listNames = (
       names: string[],
@@ -36,6 +39,7 @@ export const useCouponLimits = () => {
     const requiredNames = coupon.requiredMenuSectionNames;
 
     return [
+      ...customerLimits,
       names.length > 0
         ? tAuth("coupons.limitedToNames", {
             names: listNames(names, "conjunction"),
