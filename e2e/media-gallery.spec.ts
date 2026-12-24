@@ -118,15 +118,26 @@ test("shows a selected add-on's image next to an item with one image", async ({
   });
   const { itemDialog, slide } = await openGallery(page, name);
   const thumb = itemDialog.getByRole("button", { exact: true, name });
+  const checkbox = itemDialog.getByRole("checkbox", {
+    name: new RegExp(`^${addOn.name}`),
+  });
 
   await expect(slide(name)).toBeInViewport({ ratio: 1 });
   await expect(thumb).toHaveCount(0);
 
-  await itemDialog
-    .getByRole("checkbox", { name: new RegExp(`^${addOn.name}`) })
-    .check();
+  await checkbox.check();
   await expect(slide(addOn.name)).toBeInViewport({ ratio: 1 });
 
   await thumb.click();
   await expect(slide(name)).toBeInViewport({ ratio: 1 });
+
+  await checkbox.uncheck();
+  await expect(thumb).toHaveCount(0);
+  await checkbox.check();
+  await expect(slide(addOn.name)).toBeInViewport({ ratio: 1 });
+  await expect(
+    itemDialog
+      .locator(".swiper-slide-thumb-active")
+      .getByRole("button", { exact: true, name: addOn.name }),
+  ).toBeVisible();
 });

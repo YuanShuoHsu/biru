@@ -46,6 +46,10 @@ const ThumbsSwiper = styled(Swiper)(({ theme }) => ({
   width: "100%",
   flexShrink: 0,
 
+  "&[hidden]": {
+    display: "none",
+  },
+
   ".swiper-slide": {
     width: theme.spacing(9),
     opacity: 0.5,
@@ -120,32 +124,32 @@ const MediaGallery = ({ images, onSwiper, swiper }: MediaGalleryProps) => {
           ))}
         </Carousel>
       </CarouselBox>
-      {images.length > 1 && (
-        <ThumbsSwiper
-          onSwiper={setThumbsSwiper}
-          slidesPerView="auto"
-          spaceBetween={8}
-          watchSlidesProgress
-        >
-          {images.map((image, index) => (
-            <SwiperSlide key={image.key}>
-              <ThumbButton
-                aria-label={altOf(image)}
-                onClick={() => swiper?.slideTo(index)}
-              >
-                <Image
-                  alt=""
-                  draggable={false}
-                  fill
-                  sizes="72px"
-                  src={image.src}
-                  style={{ objectFit: "cover" }}
-                />
-              </ThumbButton>
-            </SwiperSlide>
-          ))}
-        </ThumbsSwiper>
-      )}
+      {/* 主輪播只會連結第一個縮圖列，只有一張圖時要藏起來而不是卸載 */}
+      <ThumbsSwiper
+        hidden={images.length === 1}
+        onSwiper={setThumbsSwiper}
+        slidesPerView="auto"
+        spaceBetween={8}
+        watchSlidesProgress
+      >
+        {images.map((image, index) => (
+          <SwiperSlide key={image.key}>
+            <ThumbButton
+              aria-label={altOf(image)}
+              onClick={() => swiper?.slideTo(index)}
+            >
+              <Image
+                alt=""
+                draggable={false}
+                fill
+                sizes="72px"
+                src={image.src}
+                style={{ objectFit: "cover" }}
+              />
+            </ThumbButton>
+          </SwiperSlide>
+        ))}
+      </ThumbsSwiper>
     </>
   );
 };
