@@ -109,7 +109,9 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
   );
 
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(STORE.name, { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(STORE.name, { exact: true }).visible(),
+  ).toBeVisible();
   await modeButton(page, "counter").click();
 
   const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
@@ -143,7 +145,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
     page.getByRole("heading", { name: tablet.complete.cash.title }),
   ).toBeVisible();
   await expect(
-    page.getByText(order.complete.pickupNumber, { exact: true }),
+    page.getByText(order.complete.pickupNumber, { exact: true }).visible(),
   ).toBeVisible();
   const completeUrl = page.url();
   await page.evaluate(() => {
@@ -164,7 +166,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
     page.getByRole("button", { name: tablet.complete.home }),
   ).toBeVisible();
   await expect(
-    page.getByText(order.complete.pickupNumber, { exact: true }),
+    page.getByText(order.complete.pickupNumber, { exact: true }).visible(),
   ).toBeHidden();
 
   const nextCode = await showsPairingCode(page, async () => {
@@ -183,7 +185,9 @@ test("picks a table on the tablet and clears everything after it is left idle", 
   const { menuPath, search } = await sitAtTable(page);
   await page.goto(`${menuPath}/cart${search}`);
   await expect(
-    page.getByText(order.mode.dineIn.tableNumber.label, { exact: true }),
+    page
+      .getByText(order.mode.dineIn.tableNumber.label, { exact: true })
+      .visible(),
   ).toBeVisible();
   await expect(
     page.getByRole("combobox", {
@@ -301,7 +305,9 @@ test("takes a waitlist number on the waitlist tablet and checks in again after b
   await expect(
     page.getByRole("heading", { name: tablet.ticket.title }),
   ).toBeVisible();
-  await expect(page.getByText(ticketNumber, { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(ticketNumber, { exact: true }).visible(),
+  ).toBeVisible();
   await page.getByRole("button", { name: tablet.ticket.done }).click();
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
@@ -332,7 +338,9 @@ test("takes a waitlist number on the waitlist tablet and checks in again after b
   await expect(
     page.getByRole("heading", { name: tablet.ticket.rejoinedTitle }),
   ).toBeVisible();
-  await expect(page.getByText(ticketNumber, { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(ticketNumber, { exact: true }).visible(),
+  ).toBeVisible();
 });
 
 test.describe("at a table", () => {
@@ -377,7 +385,7 @@ test.describe("at a table", () => {
       page.getByRole("heading", { name: tablet.complete.cash.title }),
     ).toBeVisible();
     await expect(
-      page.getByText(dineInLabel("1"), { exact: true }),
+      page.getByText(dineInLabel("1"), { exact: true }).visible(),
     ).toBeVisible();
     await page.getByRole("button", { name: tablet.complete.done }).click();
     await expect(homeTitle(page)).toBeVisible();

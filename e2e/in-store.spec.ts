@@ -29,10 +29,11 @@ const reorderFromMyOrders = async (page: Page, orderNo: string) => {
   const summaries = page.getByRole("button", {
     name: auth.orders.status.OrderPaymentDue,
   });
-  const orderNoText = page.getByText(
-    `${order.complete.transaction.orderNo} ${orderNo}`,
-    { exact: true },
-  );
+  const orderNoText = page
+    .getByText(`${order.complete.transaction.orderNo} ${orderNo}`, {
+      exact: true,
+    })
+    .visible();
   await expect(summaries.first()).toBeVisible();
 
   // 其他測試也用同一個會員下單，展開待付款的訂單找出這一筆
@@ -208,7 +209,7 @@ test("pays cash at a dine-in table as a guest", async ({ page }) => {
   await placeCashOrder(page, DINE_IN_PATH, search);
 
   await expect(
-    page.getByText(dineInLabel(tableNumber), { exact: true }),
+    page.getByText(dineInLabel(tableNumber), { exact: true }).visible(),
   ).toBeVisible();
 });
 
@@ -322,7 +323,7 @@ test("rates a picked-up order, changes it and goes on to Google", async ({
   await page.waitForURL(COUNTER_PATH);
   await addLatteWithOatMilk(page, COUNTER_PATH);
   await placeCashOrder(page, COUNTER_PATH);
-  const title = page.getByText(review.title, { exact: true });
+  const title = page.getByText(review.title, { exact: true }).visible();
   await expect(title).toBeHidden();
   for (const status of [
     "OrderProcessing",
