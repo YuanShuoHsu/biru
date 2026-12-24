@@ -55,19 +55,19 @@ const NumberButton = styled(Button)(({ theme }) => ({
 }));
 
 interface NumberPickerProps {
-  count: number;
   getLabel: (value: number) => string;
   onBack: () => void;
   onSelect: (value: number) => void;
   title: string;
+  values: number[];
 }
 
 const NumberPicker = ({
-  count,
   getLabel,
   onBack,
   onSelect,
   title,
+  values,
 }: NumberPickerProps) => {
   const tTablet = useTranslations("tablet");
 
@@ -77,7 +77,7 @@ const NumberPicker = ({
         {title}
       </Typography>
       <StyledGrid container spacing={2}>
-        {Array.from({ length: count }, (_, index) => index + 1).map((value) => (
+        {values.map((value) => (
           <Grid key={value} size={{ xs: 4, sm: 3, md: 2 }}>
             <NumberButton
               aria-label={getLabel(value)}
@@ -97,6 +97,11 @@ const NumberPicker = ({
   );
 };
 
+const PARTY_SIZES = Array.from(
+  { length: PARTY_SIZE_MAX },
+  (_, index) => index + 1,
+);
+
 interface TabletOrderHomeProps {
   tablet: CurrentTabletResponse;
 }
@@ -110,7 +115,8 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
   const tOrder = useTranslations("order");
   const tTablet = useTranslations("tablet");
 
-  const tableCount = tablet.dineInTableCount ?? 0;
+  const { tableNumbers } = tablet;
+  const hasTables = tableNumbers.length > 0;
 
   const openMenu = (mode: string, query = "") =>
     router.push(
@@ -120,7 +126,6 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
   if (tableNumber !== null)
     return (
       <NumberPicker
-        count={PARTY_SIZE_MAX}
         getLabel={(count) =>
           tOrder("mode.dineIn.partySize.select.value", { count })
         }
@@ -136,13 +141,13 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
           )
         }
         title={tOrder("mode.dineIn.partySize.select.placeholder")}
+        values={PARTY_SIZES}
       />
     );
 
   if (isSelectingTable)
     return (
       <NumberPicker
-        count={tableCount}
         getLabel={(value) =>
           tOrder("mode.dineIn.tableNumber.value", { tableNumber: value })
         }
@@ -153,6 +158,7 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
           window.scrollTo(0, 0);
         }}
         title={tTablet("home.tableNumber")}
+        values={tableNumbers}
       />
     );
 
@@ -165,13 +171,13 @@ const TabletOrderHome = ({ tablet }: TabletOrderHomeProps) => {
         <Grid size={{ xs: 12, sm: 6 }}>
           <Card variant="outlined">
             <CardActionArea
-              disabled={!tableCount}
+              disabled={!hasTables}
               onClick={() => setIsSelectingTable(true)}
             >
               <ModeCardContent>
-                <Restaurant color={tableCount ? "primary" : "disabled"} />
+                <Restaurant color={hasTables ? "primary" : "disabled"} />
                 <Typography
-                  color={tableCount ? undefined : "textDisabled"}
+                  color={hasTables ? undefined : "textDisabled"}
                   variant="h4"
                 >
                   {tOrder("mode.dineIn.label")}

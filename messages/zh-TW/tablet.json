@@ -37,10 +37,19 @@
     },
     "title": "綁定這台平板"
   },
+  "rejoin": {
+    "confirm": "確定要報到 <bold>{ticketNumber}</bold>（電話尾碼 {phoneSuffix}）嗎？",
+    "description": "請點選您的號碼。過號 30 分鐘內可以報到，每張號碼牌只能報到一次。",
+    "empty": "目前沒有可以報到的號碼。過號超過 30 分鐘，或已經報到過，請重新取號。",
+    "label": "過號報到",
+    "number": "{ticketNumber}・電話尾碼 {phoneSuffix}",
+    "unavailable": "{ticketNumber} 已無法報到，請重新取號。"
+  },
   "restart": "重新開始",
   "ticket": {
     "board": "請記下號碼，留意候位看板與店員叫號。",
     "done": "完成",
+    "rejoinedTitle": "報到完成",
     "title": "取號完成"
   },
   "title": "平板模式"

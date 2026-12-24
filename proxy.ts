@@ -46,6 +46,7 @@ export const proxy = async (request: NextRequest) => {
   const isAccountPage = [
     `/${locale}/auth/coupons`,
     `/${locale}/auth/delete-account`,
+    `/${locale}/auth/member-barcode`,
     `/${locale}/auth/orders`,
     `/${locale}/auth/points`,
     `/${locale}/auth/prepaid-tickets`,

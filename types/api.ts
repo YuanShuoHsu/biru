@@ -773,7 +773,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** 撤回申請單 */
+    /** 撤回待審的申請；已核准的請假或加班改為申請取消 */
     patch: operations["AttendanceRequestsController_withdraw"];
     trace?: never;
   };
@@ -2732,9 +2732,29 @@ export interface paths {
     head?: never;
     /**
      * 入座／未到／取消
-     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人；未到可以補入座，誤按入座可以退回已訂位
+     * @description 超過遲到保留時間才能標記未到，標記後記點並通知客人；未到可以補入座（事後也可以），誤按入座在結束前可以退回已訂位
      */
     patch: operations["AdminReservationsController_transition"];
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/reservations/admin/{reservationId}/slip": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 補印預約小單
+     * @description 開店後會自動印出，卡紙或沒收到結果時才需要；發票機離線時回 409，恢復連線後會自動補印還沒印出的
+     */
+    post: operations["AdminReservationsController_reprintSlip"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/organizations/{organizationSlug}/reservations/dates": {
@@ -6077,26 +6097,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/organizations/{organizationSlug}/waitlist/tickets/admin": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * 店員代客登記候位
-     * @description 不受暫停取號與營業時間限制
-     */
-    post: operations["WaitlistController_createTicketByStaff"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/organizations/{organizationSlug}/waitlist/tickets/list": {
     parameters: {
       query?: never;
@@ -6106,6 +6106,23 @@ export interface paths {
     };
     /** 後台號碼牌歷史列表 */
     get: operations["WaitlistController_listTickets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/no-show": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 還能報到的過號號碼牌（門市的候位取號平板） */
+    get: operations["WaitlistController_listNoShowTickets"];
     put?: never;
     post?: never;
     delete?: never;
@@ -6186,6 +6203,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/waitlist/tickets/rejoin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 過號的顧客回到店內報到，重新排隊
+     * @description 須在過號後重新掃描門市現場候位 QR code，或由該門市的候位取號平板送出；帶來的號碼牌中最後結束的一張是 30 分鐘內過號、還沒報到過、且沒有其他進行中的號碼牌時，排到同組等候中的第 2 組之後，否則 ticket 為 null
+     */
+    post: operations["WaitlistController_rejoin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/waitlist/tickets/seat": {
     parameters: {
       query?: never;
@@ -6197,7 +6234,7 @@ export interface paths {
     put?: never;
     /**
      * 顧客掃內用桌號 QR code 後入座
-     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座
+     * @description 須持有該門市的內用桌號點餐 QR session；把已叫號的號碼牌標成入座；沒有已叫號的，而最後結束的一張是 30 分鐘內過號、且沒有其他進行中的號碼牌，就把那張標成入座（報到過一次又過號的不算）
      */
     post: operations["WaitlistController_seatAtTable"];
     delete?: never;
@@ -6357,6 +6394,74 @@ export interface paths {
     };
     /** 我在各排行榜的名次 */
     get: operations["MyLeaderboardsController_listMine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-barcode-redemptions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 點餐平板核銷會員條碼，取得只能用在目前購物車的會員授權 */
+    post: operations["MemberBarcodeRedemptionsController_redeem"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/member-barcode": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得一組新的會員條碼，1 分鐘內有效、只能用一次 */
+    get: operations["MyMemberBarcodeController_issue"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/member-barcode/reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 重設會員條碼：還沒過期的條碼全部失效 */
+    post: operations["MyMemberBarcodeController_reset"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/member-barcode/{nonce}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢自己的某一組會員條碼是否已使用 */
+    get: operations["MyMemberBarcodeController_status"];
     put?: never;
     post?: never;
     delete?: never;
@@ -6772,7 +6877,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 取消並通知預覽中仍受影響的項目：綠界付款的自取訂單全額退款並寄信、未付款的取消、今天的候位號碼取消並寄信；逐筆回傳結果，失敗的維持原狀可再送一次 */
+    /** 取消並通知預覽中仍受影響的項目：綠界付款的自取訂單全額退款並寄信、未付款的取消並寄信、訂位與今天的候位號碼取消並寄信；逐筆回傳結果，失敗的維持原狀可再送一次 */
     post: operations["SpecialHoursController_processAffected"];
     delete?: never;
     options?: never;
@@ -8613,6 +8718,7 @@ export interface components {
       | "activeShiftExists"
       | "annualLeaveDeferralInUse"
       | "annualLeaveDeferralInvalid"
+      | "annualLeaveOnDayOff"
       | "attendanceAnnualLeaveNoticeExportTooLarge"
       | "attendanceEmployeeExportTooLarge"
       | "attendanceHolidaySubstituteExportTooLarge"
@@ -8704,6 +8810,7 @@ export interface components {
       | "overlappingOvertimeExtensions"
       | "overlappingShift"
       | "overtimeAgreementRequired"
+      | "overtimeStarted"
       | "parentalChildExists"
       | "parentalChildInUse"
       | "parentalChildMismatch"
@@ -9892,7 +9999,8 @@ export interface components {
       | "endsAt"
       | "year"
       | "grantedMinutes"
-      | "usedMinutes";
+      | "usedMinutes"
+      | "remainingMinutes";
     /** @enum {string} */
     AttendanceLeaveBalanceSortField:
       | "employeeName"
@@ -9903,7 +10011,8 @@ export interface components {
       | "endsAt"
       | "year"
       | "grantedMinutes"
-      | "usedMinutes";
+      | "usedMinutes"
+      | "remainingMinutes";
     AttendanceLeaveBalanceResponseDto: {
       id: string;
       organizationId: string;
@@ -9916,6 +10025,7 @@ export interface components {
       year: number;
       grantedMinutes: number;
       usedMinutes: number;
+      remainingMinutes: number;
       statutory: boolean;
       /** Format: date-time */
       startsAt?: string | null;
@@ -12654,6 +12764,7 @@ export interface components {
       | "bonus"
       | "overtimePay"
       | "holidayPay"
+      | "dayOffSickPay"
       | "calendarLeavePay"
       | "injuryCompensation"
       | "annualLeavePay"
@@ -16948,6 +17059,8 @@ export interface components {
       offer: components["schemas"]["OfferResponseDto"] | null;
       /** @description 由本店這個品項的食譜推算 */
       labels: components["schemas"]["MenuLabelsDto"];
+      /** @description 本店的促銷價高於原價，前台顯示與下單都不套用；品牌調降建議售價後會發生 */
+      promoPriceIgnored: boolean;
     };
     MenuItemResponseDto: {
       id: string;
@@ -17444,6 +17557,8 @@ export interface components {
       image: string | null;
       /** Format: date-time */
       requestedAt: string;
+      /** Format: date-time */
+      expiresAt: string;
       id: string;
       nickname: string;
     };
@@ -17669,6 +17784,7 @@ export interface components {
       | "waitlistPhoneInQueue"
       | "waitlistQrRequired"
       | "waitlistQrSessionNotFound"
+      | "waitlistReservedToday"
       | "waitlistTicketNotFound"
       | "waitlistTicketOffBoard"
       | "waitlistTransitionInvalid";
@@ -17776,22 +17892,6 @@ export interface components {
       status: components["schemas"]["WaitlistTicketStatus"];
       /** @example A012 */
       ticketNumber: string;
-    };
-    StaffWaitlistTicketDto: {
-      /** Format: email */
-      email?: string;
-      name: string;
-      partySize: number;
-      /**
-       * @description E.164
-       * @example +886912345678
-       */
-      phoneNumber: string;
-      /**
-       * @description 顧客收候位通知信的語言（email 屬於已驗證會員時改用其帳號語言）；未帶時，代客登記取請求語系、修改保留原值
-       * @enum {string}
-       */
-      lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
     };
     WaitlistGroupDto: {
       /** @example 4 */
@@ -17921,6 +18021,16 @@ export interface components {
       data: components["schemas"]["WaitlistTicketListItemDto"][];
       total: number;
     };
+    NoShowWaitlistTicketDto: {
+      id: string;
+      /**
+       * @description 電話末 3 碼
+       * @example 678
+       */
+      phoneSuffix: string;
+      /** @example A012 */
+      ticketNumber: string;
+    };
     WaitlistStatsResponseDto: {
       /** @description 期間內取號組數，含仍在進行中的號碼牌 */
       total: number;
@@ -17965,6 +18075,19 @@ export interface components {
        * @example B003
        */
       currentTicketNumber?: string | null;
+      /**
+       * Format: date-time
+       * @description 過號後可以回來報到的期限，不能報到為 null
+       */
+      rejoinUntil?: string | null;
+    };
+    RejoinWaitlistDto: {
+      /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會報到 */
+      ticketIds: string[];
+    };
+    RejoinWaitlistResponseDto: {
+      /** @description 重新排隊的號碼牌，沒有可以報到的為 null */
+      ticket: components["schemas"]["WaitlistTicketResponseDto"] | null;
     };
     SeatWaitlistTicketsDto: {
       /** @description 這支手機持有的號碼牌；已登入會員自己取的號碼牌不必帶也會入座 */
@@ -17972,6 +18095,22 @@ export interface components {
     };
     SeatWaitlistTicketsResponseDto: {
       tickets: components["schemas"]["WaitlistTicketResponseDto"][];
+    };
+    StaffWaitlistTicketDto: {
+      /** Format: email */
+      email?: string;
+      name: string;
+      partySize: number;
+      /**
+       * @description E.164
+       * @example +886912345678
+       */
+      phoneNumber: string;
+      /**
+       * @description 顧客收候位通知信的語言（email 屬於已驗證會員時改用其帳號語言）；未帶時保留原值
+       * @enum {string}
+       */
+      lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
     };
     WaitlistSettingsResponseDto: {
       /** @description 打烊前幾分鐘停止顧客自助取號 */
@@ -18024,6 +18163,11 @@ export interface components {
       closedBySpecialHours: boolean;
       /** @description 快到開始時間，桌上還有其他客人；沒有空位可換時，這組客人排第一順位，等最先空出來的桌 */
       tableInUse: boolean;
+      /**
+       * @description 預約小單：pending 還沒印出（發票機離線時會停在這裡）、printed 已印出、unknown 送出後沒收到結果；還不用印時為 null
+       * @enum {string|null}
+       */
+      slipStatus: "pending" | "printed" | "unknown" | null;
     };
     AdminReservationsResponseDto: {
       /** @example 2027-01-15 */
@@ -18285,6 +18429,44 @@ export interface components {
       value: number;
       total: number;
     };
+    RedeemMemberBarcodeDto: {
+      /** @description 掃到的會員條碼內容 */
+      token: string;
+      items: components["schemas"]["CreateOrderItemDto"][];
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+    };
+    TabletMemberGrantResponseDto: {
+      /** @description 下單時帶的會員授權，只能用一次 */
+      id: string;
+      /**
+       * @description 遮蔽後的會員名稱
+       * @example 許*碩
+       */
+      memberName: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    MemberBarcodeResponseDto: {
+      /** @description 條碼內容 */
+      token: string;
+      /** @description 查詢這組條碼是否已使用時帶的識別值 */
+      nonce: string;
+      qrSvg: string;
+      /** Format: date-time */
+      expiresAt: string;
+      /**
+       * Format: date-time
+       * @description 倒數以它為準，不依賴手機的時鐘
+       */
+      serverTime: string;
+    };
+    MemberBarcodeStatusResponseDto: {
+      /** Format: date-time */
+      usedAt: string | null;
+      /** @description 使用這組條碼的門市 */
+      organizationName: string | null;
+    };
     /** @enum {string} */
     OperatingCostFilterField:
       | "category"
@@ -18406,7 +18588,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -18454,7 +18639,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -18542,7 +18730,10 @@ export interface components {
       readonly pickupMaxAdvanceDays: number;
       /** @description 打烊前幾分鐘停止自取，全品牌統一，不能由門市設定 */
       readonly pickupCutoffMinutes: number;
-      /** @description 內用桌數，桌號為 1 到此數；null 代表不開放內用 */
+      /**
+       * @deprecated
+       * @description 最大的內用桌號，由桌位資料（dining-tables）推導；null 代表不開放內用
+       */
       dineInTableCount?: number | null;
       /**
        * Format: date-time
@@ -20961,7 +21152,13 @@ export interface components {
       purpose: components["schemas"]["TabletPurpose"];
       organizationSlug: string;
       organizationName: string;
+      /**
+       * @deprecated
+       * @description 最大的桌號；桌號不一定連續，改用 tableNumbers
+       */
       dineInTableCount: number | null;
+      /** @description 可以選的內用桌號，由小到大；空陣列代表不開放內用 */
+      tableNumbers: number[];
       /** @description 以 joinTablet 加入平板 socket room 時帶的 accessToken */
       socketToken: string;
     };
@@ -27812,6 +28009,40 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ReservationErrorResponseDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminReservationsController_reprintSlip: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reservationId: string;
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description 不是已訂位，或發票機沒設定、離線 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -35380,41 +35611,6 @@ export interface operations {
       };
     };
   };
-  WaitlistController_createTicketByStaff: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description 同一次登記重試請帶同一把鍵，重送會回傳既有號碼牌 */
-        "Idempotency-Key"?: string;
-      };
-      path: {
-        organizationSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["StaffWaitlistTicketDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WaitlistTicketResponseDto"];
-        };
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   WaitlistController_listTickets: {
     parameters: {
       query?: {
@@ -35443,6 +35639,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["WaitlistTicketListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_listNoShowTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NoShowWaitlistTicketDto"][];
         };
       };
       /** @description Internal server error */
@@ -35596,6 +35820,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["WaitlistTicketResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_rejoin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RejoinWaitlistDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RejoinWaitlistResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -36005,6 +36261,116 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MyLeaderboardRankDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MemberBarcodeRedemptionsController_redeem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RedeemMemberBarcodeDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberGrantResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyMemberBarcodeController_issue: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberBarcodeResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyMemberBarcodeController_reset: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberBarcodeResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyMemberBarcodeController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        nonce: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberBarcodeStatusResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -41079,6 +41445,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "activeShiftExists",
   "annualLeaveDeferralInUse",
   "annualLeaveDeferralInvalid",
+  "annualLeaveOnDayOff",
   "attendanceAnnualLeaveNoticeExportTooLarge",
   "attendanceEmployeeExportTooLarge",
   "attendanceHolidaySubstituteExportTooLarge",
@@ -41170,6 +41537,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "overlappingOvertimeExtensions",
   "overlappingShift",
   "overtimeAgreementRequired",
+  "overtimeStarted",
   "parentalChildExists",
   "parentalChildInUse",
   "parentalChildMismatch",
@@ -41510,6 +41878,7 @@ export const attendanceLeaveBalanceFilterFieldValues: ReadonlyArray<
   "year",
   "grantedMinutes",
   "usedMinutes",
+  "remainingMinutes",
 ];
 export const attendanceLeaveBalanceSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceLeaveBalanceSortField"]
@@ -41523,6 +41892,7 @@ export const attendanceLeaveBalanceSortFieldValues: ReadonlyArray<
   "year",
   "grantedMinutes",
   "usedMinutes",
+  "remainingMinutes",
 ];
 export const attendanceAnnualLeaveNoticeFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceAnnualLeaveNoticeFilterField"]
@@ -42080,6 +42450,9 @@ export const checklistTimingValues: ReadonlyArray<
 export const checklistItemTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ChecklistItemType"]
 > = ["check", "number"];
+export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
+> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const adminReservationDtoStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["status"]
 > = ["booked", "seated", "noShow", "cancelled"];
@@ -42089,6 +42462,9 @@ export const adminReservationDtoCancelReasonValues: ReadonlyArray<
 export const adminReservationDtoAvailableTransitionsValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["availableTransitions"]
 > = ["booked", "seated", "noShow", "cancelled"];
+export const adminReservationDtoSlipStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminReservationDto"]["slipStatus"]
+> = ["pending", "printed", "unknown"];
 export const reservedTableDtoWalkInValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReservedTableDto"]["walkIn"]
 > = ["any", "group", "unavailable"];
@@ -42228,6 +42604,7 @@ export const payrollEarningLineCodeValues: ReadonlyArray<
   "bonus",
   "overtimePay",
   "holidayPay",
+  "dayOffSickPay",
   "calendarLeavePay",
   "injuryCompensation",
   "annualLeavePay",
@@ -43283,6 +43660,7 @@ export const waitlistErrorCodeValues: ReadonlyArray<
   "waitlistPhoneInQueue",
   "waitlistQrRequired",
   "waitlistQrSessionNotFound",
+  "waitlistReservedToday",
   "waitlistTicketNotFound",
   "waitlistTicketOffBoard",
   "waitlistTransitionInvalid",
@@ -43290,9 +43668,6 @@ export const waitlistErrorCodeValues: ReadonlyArray<
 export const waitlistTicketStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTicketStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled", "expired"];
-export const staffWaitlistTicketDtoLangValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["StaffWaitlistTicketDto"]["lang"]
-> = ["en", "ja", "ko", "zh-CN", "zh-TW"];
 export const waitlistTransitionStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WaitlistTransitionStatus"]
 > = ["waiting", "called", "seated", "noShow", "cancelled"];
@@ -43342,6 +43717,9 @@ export const leaderboardDisplayValues: ReadonlyArray<
 export const moderationStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ModerationStatus"]
 > = ["pending", "passed", "rejected"];
+export const redeemMemberBarcodeDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["RedeemMemberBarcodeDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
 export const operatingCostFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OperatingCostFilterField"]
 > = [

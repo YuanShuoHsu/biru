@@ -61,6 +61,7 @@ interface CartActions {
     slug: Organization["slug"] | null,
   ) => void;
   setLastOrderId: (orderId: string | null) => void;
+  setPlacedOrder: (orderId: string, orderKey: string | null) => void;
   setPrepaidQuantity: (item: CartItem, quantity: number) => void;
   updateCartItem: (oldItem: CartItem, newItem: CartItem) => void;
 }
@@ -203,6 +204,13 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
             }));
           },
           setLastOrderId: (orderId) => set({ lastOrderId: orderId }),
+          // 完成頁會清空 lastOrderId 對應的購物車，送單後改過的購物車要留著
+          setPlacedOrder: (orderId, orderKey) =>
+            set(({ checkoutKeys }) =>
+              Object.values(checkoutKeys).some((key) => key === orderKey)
+                ? { lastOrderId: orderId }
+                : {},
+            ),
           setPrepaidQuantity: (item, quantity) =>
             set(({ prepaidQuantities }) => ({
               ...nextCheckoutKey(),

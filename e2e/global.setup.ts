@@ -20,6 +20,7 @@ import {
   PLATFORM_ADMIN_STATE,
   STORE,
 } from "./fixtures";
+import { addDiningTables } from "./stores";
 
 const DINE_IN_TABLES = { dineIn: "1", dineInOther: "2" };
 
@@ -71,7 +72,7 @@ setup("signs in as a platform admin", async ({ request }) => {
 // seed 沒開內用桌，由店主開兩桌，再取得櫃檯與各桌印出的 QR code 網址
 setup(
   "prints the in-store order QR codes as the owner",
-  async ({ baseURL, request }) => {
+  async ({ request }) => {
     const getJson = async <T>(path: string) => {
       const response = await request.get(`${API_URL}${path}`);
       expect(response.ok()).toBe(true);
@@ -83,18 +84,11 @@ setup(
     await request.storageState({ path: OWNER_STATE });
 
     const organizationPath = `/api/organizations/${STORE.slug}`;
-    const { id } = await getJson<{ id: string }>(organizationPath);
-    const updated = await request.post(
-      `${API_URL}/api/auth/organization/update`,
-      {
-        data: {
-          data: { dineInTableCount: Object.keys(DINE_IN_TABLES).length },
-          organizationId: id,
-        },
-        headers: { origin: String(baseURL) },
-      },
+    await addDiningTables(
+      request,
+      STORE.slug,
+      Object.values(DINE_IN_TABLES).map(Number),
     );
-    expect(updated.ok()).toBe(true);
 
     const modeUrl = async (mode: "counter" | "driveThru", segment: string) => {
       const { token } = await getJson<{ token: string }>(

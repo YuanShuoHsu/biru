@@ -13,7 +13,7 @@ import {
   infoRow,
   scanOrderQr,
 } from "./fixtures";
-import { type StoreFixture, createStore } from "./stores";
+import { type StoreFixture, addDiningTables, createStore } from "./stores";
 
 const {
   cancel,
@@ -40,17 +40,6 @@ const test = base.extend<{ store: StoreFixture }>({
     await store.remove();
   },
 });
-
-const addTables = async (
-  { request, slug }: StoreFixture,
-  tableNumbers: number[],
-) => {
-  const response = await request.post(
-    `${API_URL}/api/organizations/${slug}/dining-tables`,
-    { data: { maxPartySize: 4, minPartySize: 1, tableNumbers } },
-  );
-  expect(response.ok(), await response.text()).toBe(true);
-};
 
 const reservationsPath = (slug: string) => `/zh-TW/reservations/${slug}`;
 
@@ -94,7 +83,7 @@ test("asks a guest to sign in and keeps the time they picked", async ({
   await page.goto(reservationsPath(store.slug));
   await expect(page.getByText(reservations.closed)).toBeVisible();
 
-  await addTables(store, [1, 2]);
+  await addDiningTables(store.request, store.slug, [1, 2]);
   await page.reload();
   await expect(page.getByText(rules.hold)).toBeVisible();
   await chooseTime(page, 2, "12:00");
@@ -117,7 +106,7 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
 }) => {
   test.slow();
 
-  await addTables(store, [7, 8]);
+  await addDiningTables(store.request, store.slug, [7, 8]);
   await registerMember(page);
   await page.goto(reservationsPath(store.slug));
   await chooseTime(page, 2, "12:00");
