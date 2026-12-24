@@ -96,7 +96,9 @@ test.describe("as a member", () => {
       ),
       submit.click(),
     ]);
-    expect((await rejected.json()).code).toBe("planChanged");
+    const { code, message } = await rejected.json();
+    expect(code).toBe("planChanged");
+    await expect(page.getByText(message)).toBeVisible();
 
     await page.unroute(purchasesUrl);
     await submit.click();
