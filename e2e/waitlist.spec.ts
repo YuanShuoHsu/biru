@@ -21,7 +21,7 @@ import {
 } from "./fixtures";
 import { type StoreFixture, createStore } from "./stores";
 
-const { board, form, groups, ticket, unavailable } = waitlist;
+const { board, form, groups, rejoin, ticket, unavailable } = waitlist;
 
 const ALWAYS_OPEN = "Mo-Su 00:00-00:00";
 // 沒連上即時更新時每 15 秒輪詢一次
@@ -65,7 +65,7 @@ const moveTicket = async (
   request: APIRequestContext,
   slug: string,
   ticketId: string,
-  status: "called" | "seated",
+  status: "called" | "noShow" | "seated",
 ) => {
   const response = await request.patch(
     `${waitlistUrl(slug)}/tickets/${ticketId}/transitions/${status}`,
@@ -145,7 +145,9 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
   const ahead = await register(store.request, store.slug);
 
   await page.goto(waitlistPath(store.slug));
-  await expect(page.getByText(waitlist.qrRequired)).toBeVisible();
+  await expect(
+    page.getByText(waitlist.qrRequired).filter({ visible: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: form.submit })).toBeHidden();
 
   await scanWaitlistQr(page, store);
@@ -291,6 +293,57 @@ test("keeps one ticket per phone number and reopens it when the reply was lost",
   await expect(another.getByText("此電話號碼已在候位中")).toBeVisible();
   expect(new URL(another.url()).pathname).toBe(waitlistPath(store.slug));
   await another.context().close();
+});
+
+test("queues a skipped ticket again once its guest comes back and scans the QR code", async ({
+  page,
+  store,
+}) => {
+  await scanWaitlistQr(page, store);
+  await fillTicketForm(page, newPhone());
+  await submitTicketForm(page);
+  const ticketPath = await waitForTicket(page, store.slug);
+  const ticketId = String(ticketPath.split("/").pop());
+  for (let count = 0; count < 3; count++)
+    await register(store.request, store.slug);
+  const skip = async () => {
+    for (const status of ["called", "noShow"] as const)
+      await moveTicket(store.request, store.slug, ticketId, status);
+  };
+
+  await skip();
+  await expect(statusChip(page, "noShow")).toBeVisible(LIVE_UPDATE);
+  await expect(page.getByText(ticket.message.rejoin)).toBeVisible();
+  await expect(statTile(page, ticket.stats.deadline)).toContainText(
+    /\d{1,2}:\d{2}/,
+  );
+  await expect(page.getByRole("button", { name: ticket.again })).toBeHidden();
+
+  // 過號前掃的 QR code 不算回到店內
+  const unscanned = page.waitForResponse("**/waitlist/tickets/rejoin");
+  await page.goto(waitlistPath(store.slug));
+  expect(await (await unscanned).json()).toEqual({ ticket: null });
+
+  const rejoined = page.waitForResponse("**/waitlist/tickets/rejoin");
+  await scanWaitlistQr(page, store);
+  expect(await (await rejoined).json()).toMatchObject({
+    ticket: { aheadCount: 2, id: ticketId },
+  });
+  await page.waitForURL(({ pathname }) => pathname === ticketPath);
+  await expect(
+    page.getByText(
+      rejoin.success.replace("{ticketNumber}", "A001").replace("{count}", "2"),
+    ),
+  ).toBeVisible();
+  await expect(statusChip(page, "waiting")).toBeVisible();
+  await expect(statTile(page, ticket.stats.ahead)).toContainText(
+    ticket.stats.aheadValue.replace("{count}", "2"),
+  );
+
+  await skip();
+  await expect(statusChip(page, "noShow")).toBeVisible(LIVE_UPDATE);
+  await expect(page.getByText(ticket.message.noShow)).toBeVisible();
+  await expect(page.getByRole("button", { name: ticket.again })).toBeVisible();
 });
 
 test("seats the held ticket when the table QR code is scanned", async ({
