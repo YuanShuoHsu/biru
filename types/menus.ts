@@ -5,6 +5,8 @@ export type OrderMenuSection =
   components["schemas"]["OrderMenuSectionResponseDto"];
 export type OrderMenuItem = components["schemas"]["OrderMenuItemResponseDto"];
 export type OrderMenuOffer = components["schemas"]["OrderMenuOfferResponseDto"];
+export type OrderMenuPromotion =
+  components["schemas"]["OrderMenuPromotionResponseDto"];
 export type OrderMenuAddOn = components["schemas"]["OrderMenuAddOnResponseDto"];
 export type OrderMenuAddOnItem =
   components["schemas"]["OrderMenuAddOnItemResponseDto"];

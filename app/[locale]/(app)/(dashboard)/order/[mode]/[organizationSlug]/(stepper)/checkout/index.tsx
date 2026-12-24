@@ -160,7 +160,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { menu } = useMenuStore((state) => state);
 
   const hasInvalidItems = useCartHasInvalidItems();
-  const { isQuoted, total } = useCartQuote();
+  const { isQuoted, refreshQuote, total } = useCartQuote();
 
   const { refreshPurchasedToday } = usePurchasedToday();
 
@@ -193,7 +193,7 @@ const OrderModeOrganizationSlugCheckout = ({
   );
   const isOrderUnconfirmed = !!orderKey && unconfirmedOrderKey === orderKey;
 
-  const { sendAction } = useSharedCartAction();
+  const { requestAction } = useSharedCartAction();
   const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
     joinedSharedCart,
     !isRedirecting,
@@ -451,7 +451,18 @@ const OrderModeOrganizationSlugCheckout = ({
     let completePath: string | null = null;
 
     try {
-      if (joinedSharedCart) await sendAction("POST", "checkout");
+      const lockedSharedCart =
+        joinedSharedCart && (await requestAction("POST", "checkout"));
+      const isRepriced = joinedSharedCart
+        ? !!lockedSharedCart &&
+          lockedSharedCart.subtotal !== joinedSharedCart.subtotal
+        : await refreshQuote();
+      if (!isOrderUnconfirmed && isRepriced) {
+        refreshCoupons();
+        enqueueSnackbar(tOrder("checkout.repriced"), { variant: "warning" });
+
+        return;
+      }
 
       const order = await triggerOrder({
         customer: {

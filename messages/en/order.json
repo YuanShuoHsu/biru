@@ -107,6 +107,7 @@
       "max": "Up to {count, plural, one {# voucher} other {# vouchers}}",
       "ownCupCoupon": "This order has nothing left to discount for {count, plural, one {# own-cup drink} other {# own-cup drinks}}, so you will get the discount as coupons in your account."
     },
+    "repriced": "The total just changed. Check the new total, then place your order again.",
     "title": "Customer info",
     "tradeDesc": "Meal payment"
   },
@@ -310,6 +311,7 @@
         "Vegan": "Vegan"
       }
     },
+    "memberPrice": "Member price {price}",
     "modifierExcludes": "Can't be chosen with {names}",
     "modifierNotOnItem": "Not available for this item",
     "modifierRequires": "{count, plural, one {Choose {names} first} other {Choose one of {names} first}}",
@@ -319,6 +321,11 @@
     "preparationTime": "Ready in about {value} min",
     "priceFrom": "from {price}",
     "promoUntil": "Offer ends {date}",
+    "promotion": {
+      "price": "{name}: {price}",
+      "signIn": "sign in to get this price",
+      "startsAt": "from {date}"
+    },
     "recommended": "Recommended",
     "selectAtLeast": "Select at least {count}",
     "selectUpTo": "Select up to {count}",

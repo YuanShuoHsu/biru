@@ -21,9 +21,10 @@ import type { OrderQuoteDto, OrderQuoteResponse } from "@/types/orders";
 import type { RouteParams } from "@/types/routeParams";
 
 import { sendRequest } from "@/utils/fetcher";
-import { getItemKey } from "@/utils/menus";
+import { getItemKey, hasPromotions } from "@/utils/menus";
 
 const QUOTE_DEBOUNCE_MS = 300;
+const PROMOTION_REFRESH_MS = 60_000;
 
 type QuoteKey = [string, OrderCartItem[], OrderQuoteDto["mode"]];
 
@@ -79,10 +80,14 @@ const useCartQuote = () => {
   const keyOf = (items: OrderCartItem[]) =>
     quoteKeyOf(organizationSlug, items, API_ORDER_MODE[mode]);
 
-  const { data, error } = useSWR(
+  const { data, error, mutate } = useSWR(
     debouncedItems.length ? keyOf(debouncedItems) : null,
     fetchQuote,
-    { keepPreviousData: true },
+    {
+      keepPreviousData: true,
+      // 促銷的時段開始或結束時，購物車開著也要換成新的金額
+      refreshInterval: hasPromotions(menu) ? PROMOTION_REFRESH_MS : 0,
+    },
   );
 
   const isQuoted =
@@ -95,6 +100,14 @@ const useCartQuote = () => {
       amount ? formatMoney(Number(amount), menu?.currency) : "–",
     getItemPrice: (item: CartItem) => quote?.prices.get(getItemKey(item)),
     isQuoted,
+    // 有促銷時送單前重新試算；金額和畫面上的不同時回傳 true
+    refreshQuote: async () => {
+      if (!hasPromotions(menu)) return false;
+
+      const refreshed = await mutate();
+
+      return !!refreshed && !!data && refreshed.total !== data.total;
+    },
     ownCupCouponQuantity: isCartEmpty ? 0 : (quote?.ownCupCouponQuantity ?? 0),
     staffDiscount: isCartEmpty ? null : quote?.staffDiscount,
     subtotal: isCartEmpty ? "0" : quote?.subtotal,

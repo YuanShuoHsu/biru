@@ -21,6 +21,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useOpeningHoursText } from "@/hooks/useOpeningHoursText";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
@@ -49,6 +50,7 @@ import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useTablet } from "@/providers/tablet-provider";
 
 import type { CartItem } from "@/stores/cart-store";
 
@@ -90,6 +92,7 @@ import {
   getOptionCost,
   getOptionKey,
   getOptionPrice,
+  getOtherPromotions,
   getConflictingModifiers,
   getMissingRequiredModifiers,
   getRequiredSelectionCount,
@@ -234,8 +237,6 @@ const CardDialogContent = ({
   const stockUnit = offer?.inventoryLevel?.unitText;
   const leadTimeMinutes = offer?.deliveryLeadTimeMinutes;
 
-  const promoInfo = getActivePromo(offer);
-  const price = promoInfo?.price ?? basePrice;
   const showStockLeft = isStockLeftShown(offer);
   const isDailyLimited = offer?.dailyLimit != null;
   const maxPurchaseQuantity = offer?.eligibleQuantity?.maxValue;
@@ -249,6 +250,14 @@ const CardDialogContent = ({
 
   const { getModifierPurchasedToday, getPurchasedToday, isMember } =
     usePurchasedToday();
+  const promoInfo = getActivePromo(offer, isMember);
+  const price = promoInfo?.price ?? basePrice;
+
+  const tablet = useTablet();
+  // 平板不能登入會員
+  const otherPromotions = getOtherPromotions(offer, isMember).filter(
+    ({ isMemberOnly }) => isMember || !isMemberOnly || !tablet,
+  );
   const { data: sharedCart } = useSharedCartData({ revalidateOnMount: false });
 
   const format = useFormatter();
@@ -259,6 +268,7 @@ const CardDialogContent = ({
   const apiMode = API_ORDER_MODE[mode];
 
   const getAvailableHoursLabel = useAvailableHoursLabel();
+  const getOpeningHoursText = useOpeningHoursText();
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const getServingTemperatureLabel = useServingTemperatureLabel();
   const itemAvailableHoursLabel = getAvailableHoursLabel(offer?.availableHours);
@@ -402,7 +412,8 @@ const CardDialogContent = ({
   const modifierExtraCost = getGroupsExtraCost(modifierGroups, choices, price);
 
   const optionsCost = selectedOptions.reduce(
-    (sum, { item, key }) => sum + getOptionCost(item, addOnChoices[key] || {}),
+    (sum, { item, key }) =>
+      sum + getOptionCost(item, addOnChoices[key] || {}, isMember),
     0,
   );
 
@@ -629,6 +640,7 @@ const CardDialogContent = ({
     menuItem,
     apiMode,
     isOutsideAvailableHours,
+    isMember,
   );
 
   const handleComboUpgrade = ({ combo, mainGroupId }: ComboUpgrade) => {
@@ -1116,7 +1128,7 @@ const CardDialogContent = ({
       ) : undefined,
       label: name,
       secondary: [
-        formatPriceAdjustment(getOptionPrice(item)),
+        formatPriceAdjustment(getOptionPrice(item, isMember)),
         getAvailableHoursLabel(offers[0]?.availableHours),
       ]
         .filter(Boolean)
@@ -1337,6 +1349,17 @@ const CardDialogContent = ({
           >
             {displayPrice}
           </PriceTypography>
+          {promoInfo?.name && (
+            <Typography color="error" variant="caption">
+              {[
+                promoInfo.name,
+                promoInfo.availableHours &&
+                  getOpeningHoursText(promoInfo.availableHours),
+              ]
+                .filter(Boolean)
+                .join(tCommon("middleDot"))}
+            </Typography>
+          )}
           {promoInfo?.validThrough && (
             <Typography color="error" variant="caption">
               {tOrder("menuItem.promoUntil", {
@@ -1346,6 +1369,36 @@ const CardDialogContent = ({
               })}
             </Typography>
           )}
+          {otherPromotions.map((promotion) => (
+            <Typography
+              color="textSecondary"
+              key={promotion.id}
+              variant="caption"
+            >
+              {[
+                tOrder("menuItem.promotion.price", {
+                  name: promotion.name,
+                  price: formatMoney(Number(promotion.price), priceCurrency),
+                }),
+                promotion.availableHours &&
+                  getOpeningHoursText(promotion.availableHours),
+                promotion.validFrom &&
+                  new Date(promotion.validFrom) > new Date() &&
+                  tOrder("menuItem.promotion.startsAt", {
+                    date: format.dateTime(
+                      new Date(promotion.validFrom),
+                      "monthDay",
+                      { timeZone: STORE_TIMEZONE },
+                    ),
+                  }),
+                promotion.isMemberOnly &&
+                  !isMember &&
+                  tOrder("menuItem.promotion.signIn"),
+              ]
+                .filter(Boolean)
+                .join(tCommon("middleDot"))}
+            </Typography>
+          ))}
           {isDailyLimited && (
             <Typography color="textSecondary" variant="caption">
               {tOrder("menuItem.dailyLimit")}

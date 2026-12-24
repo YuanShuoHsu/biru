@@ -107,6 +107,7 @@
       "max": "最多用 {count} 張",
       "ownCupCoupon": "有 {count} 杯的自備杯優惠這張單折不到，會改成優惠券存進您的帳號。"
     },
+    "repriced": "金額剛剛有變動，請確認新的金額後再下單",
     "title": "顧客資訊",
     "tradeDesc": "餐點付款"
   },
@@ -310,6 +311,7 @@
         "Vegan": "全素或純素"
       }
     },
+    "memberPrice": "會員價 {price}",
     "modifierExcludes": "不能和{names}一起選",
     "modifierNotOnItem": "此品項不提供",
     "modifierRequires": "{count, plural, =1 {需先選擇{names}} other {需先選擇其中一項：{names}}}",
@@ -319,6 +321,11 @@
     "preparationTime": "預計準備約 {value} 分鐘",
     "priceFrom": "{price} 起",
     "promoUntil": "優惠至 {date}",
+    "promotion": {
+      "price": "{name}：{price}",
+      "signIn": "登入會員適用",
+      "startsAt": "{date} 起"
+    },
     "recommended": "推薦",
     "selectAtLeast": "請至少選擇 {count} 項",
     "selectUpTo": "最多可選 {count} 項",
