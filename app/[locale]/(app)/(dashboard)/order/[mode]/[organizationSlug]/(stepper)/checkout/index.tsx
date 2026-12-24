@@ -188,6 +188,10 @@ const OrderModeOrganizationSlugCheckout = ({
     crypto.randomUUID(),
   );
   const orderKey = joinedSharedCart ? sharedCartOrderKey : checkoutKey;
+  const [unconfirmedOrderKey, setUnconfirmedOrderKey] = useState<string | null>(
+    null,
+  );
+  const isOrderUnconfirmed = !!orderKey && unconfirmedOrderKey === orderKey;
 
   const { sendAction } = useSharedCartAction();
   const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
@@ -384,14 +388,17 @@ const OrderModeOrganizationSlugCheckout = ({
           key[0] === `/api/organizations/${organizationSlug}/coupons/validate`),
     );
 
-  const appliedCoupon = (!couponError && coupon) || null;
+  const appliedCoupon =
+    ((!couponError || isOrderUnconfirmed) && coupon) || null;
   const isCouponUnresolved = !!couponCode && !appliedCoupon;
 
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
   const isNothingDue =
-    !joinedSharedCart &&
-    !isCartEmpty &&
-    Number(appliedCoupon ? appliedCoupon.total : (total ?? 1)) === 0;
+    (joinedSharedCart
+      ? canCheckOutSharedCart(joinedSharedCart)
+      : !isCartEmpty) &&
+    Number(appliedCoupon?.total ?? joinedSharedCart?.subtotal ?? total ?? 1) ===
+      0;
   if (isFree !== isNothingDue) setIsFree(isNothingDue);
 
   const paymentOptions = [
@@ -510,15 +517,17 @@ const OrderModeOrganizationSlugCheckout = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
       refreshPurchasedToday();
+      const { status = 0 } = error as FetchError;
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
-      if (!completePath && (error as FetchError).status === 400) {
+      if (!completePath && status !== 429)
+        setUnconfirmedOrderKey(!status || status >= 500 ? orderKey : null);
+      if (!completePath && status === 400) {
         refreshCoupons();
         void refreshPrepaidTickets();
       }
 
       if (completePath) router.replace(completePath);
-      else if (!joinedSharedCart && (error as FetchError).status === 409)
-        renewCheckoutKey();
+      else if (!joinedSharedCart && status === 409) renewCheckoutKey();
     }
   }, handleRefreshNow);
 
@@ -571,8 +580,12 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
             <CouponAutocomplete
               disabled={!orderItems.length}
-              error={!!couponError}
-              helperText={couponError && getErrorMessage(couponError)}
+              error={isCouponUnresolved && !!couponError}
+              helperText={
+                isCouponUnresolved &&
+                couponError &&
+                getErrorMessage(couponError)
+              }
               label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
               loading={isValidatingCoupon}
               placeholder={tOrder("checkout.coupon.placeholder")}

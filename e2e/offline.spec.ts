@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   networkErrorMessages,
+  serverErrorMessages,
   tooManyRequestsMessages,
 } from "../constants/errors";
 import auth from "../messages/zh-TW/auth.json";
@@ -34,6 +35,20 @@ test("translates the rate limit message", async ({ page }) => {
   await clickUntilVisible(
     page.getByRole("button", { name: auth.google.signIn }),
     page.getByText(tooManyRequestsMessages["zh-TW"]).first(),
+  );
+});
+
+test("says to try again later when the server fails without a message", async ({
+  page,
+}) => {
+  await page.route(`${API_URL}/api/auth/sign-in/social`, (route) =>
+    route.fulfill({ status: 500 }),
+  );
+  await page.goto("/zh-TW/auth/sign-in");
+
+  await clickUntilVisible(
+    page.getByRole("button", { name: auth.google.signIn }),
+    page.getByText(serverErrorMessages["zh-TW"]).first(),
   );
 });
 

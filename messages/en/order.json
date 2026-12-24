@@ -14,10 +14,17 @@
   },
   "cart": {
     "back": "Back to menu",
+    "comboSuggestion": {
+      "apply": "Switch to set",
+      "saving": "Switch to “{name}” and save {amount}",
+      "upgrade": "Make “{name}” a set, {price} more"
+    },
     "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
+    "staffDiscount": "15% staff discount: {amount} off",
+    "staffDiscountReplaced": "The 15% staff discount does not apply when you use a promo code",
     "title": "Shopping cart",
     "view": "View cart"
   },
@@ -258,6 +265,10 @@
     "addOn": "Add-ons",
     "availableHours": "Available {value}",
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names} cannot be added to this set and has been removed.",
+      "label": "Make it a set"
+    },
     "customizationChanged": "Some of your last choices have changed. Please check them before adding to cart.",
     "dailyLimit": "Limited daily",
     "diet": {

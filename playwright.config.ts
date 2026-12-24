@@ -20,6 +20,8 @@ export default defineConfig({
     baseURL,
     locale: "zh-TW",
     timezoneId: "Asia/Taipei",
+    // 平滑捲動時按鈕還在移動，Safari 的點擊會落空
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
   projects: [

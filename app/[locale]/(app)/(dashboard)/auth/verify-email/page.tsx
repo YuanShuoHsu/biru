@@ -8,6 +8,19 @@ import type { Locale } from "@/i18n/routing";
 
 import { toLocalPath } from "@/utils/href";
 
+// biru-api 寄出的更換信箱連結，token 帶 better-auth 的 requestType；只用來選畫面，有效與否由 API 判斷
+const isEmailChangeToken = (token: string) => {
+  try {
+    const { requestType } = JSON.parse(
+      Buffer.from(token.split(".")[1] ?? "", "base64url").toString(),
+    ) as { requestType?: string };
+
+    return !!requestType?.startsWith("change-email-");
+  } catch {
+    return false;
+  }
+};
+
 interface AuthVerifyEmailPageProps {
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<{
@@ -44,6 +57,7 @@ const AuthVerifyEmailPage = async ({
   return (
     <AuthVerifyEmail
       email={safeEmail}
+      isEmailChange={isEmailChangeToken(safeToken)}
       locale={locale}
       redirectTo={safeRedirectTo}
       token={safeToken}
