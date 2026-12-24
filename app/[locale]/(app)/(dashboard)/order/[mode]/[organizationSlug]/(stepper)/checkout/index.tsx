@@ -117,6 +117,10 @@ import { rememberTabletOrder } from "@/utils/tablet";
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
+const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
+
+const isUnconfirmed = ({ status }: FetchError) => !status || status >= 500;
+
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
   fontWeight: "bold",
@@ -342,6 +346,21 @@ const OrderModeOrganizationSlugCheckout = ({
     { onError: () => {} },
   );
 
+  // 要重送同一份內容：訂單若已成立，共享單已清空、預購券張數也變少，重組的內容會被當成另一張單
+  const createOrder = async (dto: CreateOrderDto) => {
+    for (const delay of ORDER_RETRY_DELAYS_MS) {
+      try {
+        return await triggerOrder(dto);
+      } catch (error) {
+        if (!isUnconfirmed(error as FetchError)) throw error;
+
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
+
+    return triggerOrder(dto);
+  };
+
   const isContactRequired = isFree || !!invoiceType;
   const isEmailRequired = isContactRequired && !telephone;
   const isTelephoneRequired = isPickup || (isContactRequired && !email);
@@ -453,7 +472,7 @@ const OrderModeOrganizationSlugCheckout = ({
     try {
       if (joinedSharedCart) await sendAction("POST", "checkout");
 
-      const order = await triggerOrder({
+      const order = await createOrder({
         customer: {
           ...toOrderCustomer(customer),
           remark: customer.remark || undefined,
@@ -517,10 +536,12 @@ const OrderModeOrganizationSlugCheckout = ({
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
       refreshPurchasedToday();
-      const { status = 0 } = error as FetchError;
+      const { status } = error as FetchError;
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
       if (!completePath && status !== 429)
-        setUnconfirmedOrderKey(!status || status >= 500 ? orderKey : null);
+        setUnconfirmedOrderKey(
+          isUnconfirmed(error as FetchError) ? orderKey : null,
+        );
       if (!completePath && status === 400) {
         refreshCoupons();
         void refreshPrepaidTickets();

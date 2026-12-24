@@ -96,6 +96,7 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   const { search } = await enterDineIn(page, "dineIn");
   await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
 
+  let isOffline = true;
   let usedUp = false;
   const discountCodes: string[] = [];
   const idempotencyKeys: string[] = [];
@@ -120,7 +121,7 @@ test("drops the discount when the coupon runs out while placing the order", asyn
     );
     discountCodes.push(route.request().postDataJSON().discountCode);
     usedUp = true;
-    if (idempotencyKeys.length === 1) return route.abort();
+    if (isOffline) return route.abort();
     return route.fulfill({ json: { message }, status: 400 });
   });
 
@@ -139,8 +140,9 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(submit).toBeEnabled();
 
   await submit.click();
-  await expect.poll(() => idempotencyKeys.length).toBe(1);
+  await expect.poll(() => idempotencyKeys.length).toBe(3);
   await expect(submit).toBeEnabled();
+  isOffline = false;
 
   await Promise.all([
     page.waitForResponse("**/coupons/validate"),
@@ -156,7 +158,7 @@ test("drops the discount when the coupon runs out while placing the order", asyn
   await expect(field).toHaveAccessibleDescription(message);
   await expect(submit).toBeDisabled();
   expect(new Set(idempotencyKeys).size).toBe(1);
-  expect(discountCodes).toEqual(["SAVE", "SAVE"]);
+  expect(discountCodes).toEqual(["SAVE", "SAVE", "SAVE", "SAVE"]);
 });
 
 test("pays cash at a dine-in table as a guest", async ({ page }) => {
