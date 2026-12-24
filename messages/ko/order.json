@@ -109,6 +109,7 @@
       "max": "최대 {count}장",
       "ownCupCoupon": "개인 컵 할인 {count}잔은 이 주문에서 할인할 금액이 없어 쿠폰으로 계정에 넣어 드립니다."
     },
+    "repriced": "금액이 방금 바뀌었습니다. 새 금액을 확인한 뒤 다시 주문해 주세요",
     "tabletMember": {
       "approvalHint": "휴대폰으로 QR 코드를 스캔하고 로그인한 뒤 쿠폰을 선택하고 승인해 주세요. QR 코드는 5분 동안 유효합니다.",
       "approvalQrCode": "휴대폰 승인 QR 코드",
@@ -356,6 +357,7 @@
         "Vegan": "완전 채식(비건)"
       }
     },
+    "memberPrice": "회원가 {price}",
     "modifierExcludes": "{names}와(과) 함께 선택할 수 없습니다",
     "modifierNotOnItem": "이 상품에서는 선택할 수 없습니다",
     "modifierRequires": "{count, plural, =1 {먼저 {names}을(를) 선택하세요} other {먼저 {names} 중 하나를 선택하세요}}",
@@ -365,6 +367,11 @@
     "preparationTime": "준비 시간 약 {value}분",
     "priceFrom": "{price}부터",
     "promoUntil": "{date}까지",
+    "promotion": {
+      "price": "{name}: {price}",
+      "signIn": "로그인하면 적용",
+      "startsAt": "{date}부터"
+    },
     "recommended": "추천",
     "selectAtLeast": "최소 {count}개를 선택해 주세요",
     "selectUpTo": "최대 {count}개까지 선택 가능합니다",

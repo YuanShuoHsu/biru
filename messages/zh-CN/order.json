@@ -109,6 +109,7 @@
       "max": "最多用 {count} 张",
       "ownCupCoupon": "有 {count} 杯的自带杯优惠这张单折不到，会改成优惠券存进您的账号。"
     },
+    "repriced": "金额刚刚有变动，请确认新的金额后再下单",
     "tabletMember": {
       "approvalHint": "用手机扫描二维码，登录会员后选择优惠券并核准。二维码 5 分钟内有效。",
       "approvalQrCode": "手机核准二维码",
@@ -356,6 +357,7 @@
         "Vegan": "全素或纯素"
       }
     },
+    "memberPrice": "会员价 {price}",
     "modifierExcludes": "不能和{names}一起选",
     "modifierNotOnItem": "此品项不提供",
     "modifierRequires": "{count, plural, =1 {需先选择{names}} other {需先选择其中一项：{names}}}",
@@ -365,6 +367,11 @@
     "preparationTime": "预计准备约 {value} 分钟",
     "priceFrom": "{price} 起",
     "promoUntil": "优惠至 {date}",
+    "promotion": {
+      "price": "{name}：{price}",
+      "signIn": "登录会员适用",
+      "startsAt": "{date} 起"
+    },
     "recommended": "推荐",
     "selectAtLeast": "请至少选择 {count} 项",
     "selectUpTo": "最多可选 {count} 项",

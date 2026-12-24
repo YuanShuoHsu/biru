@@ -68,12 +68,14 @@ const StyledBox = styled(Box)({
 interface CartAccordionProps extends Omit<AccordionProps, "children"> {
   coupon: ValidateCouponResponse | null;
   couponUnresolved?: boolean;
+  memberGrantId?: string;
   showExpectedPoints?: boolean;
 }
 
 const CartAccordion = ({
   coupon,
   couponUnresolved,
+  memberGrantId,
   showExpectedPoints = false,
   ...props
 }: CartAccordionProps) => {
@@ -83,7 +85,7 @@ const CartAccordion = ({
     staffDiscount,
     subtotal,
     total: quotedTotal,
-  } = useCartQuote();
+  } = useCartQuote(memberGrantId);
   const total = coupon ? coupon.total : quotedTotal;
   const isDiscounted = !!coupon || total !== subtotal;
   const { orderItems } = useCartOrderItems();
@@ -151,9 +153,12 @@ const CartAccordion = ({
         }
         {...props}
       >
-        <CartItemList compact />
+        <CartItemList compact memberGrantId={memberGrantId} />
       </CustomizedAccordions>
-      {!coupon && !couponUnresolved && <CartComboSuggestion />}
+      {/* 換套餐會改變購物車，刷過的會員授權就不能用了 */}
+      {!coupon && !couponUnresolved && !memberGrantId && (
+        <CartComboSuggestion />
+      )}
       {staffDiscount && (
         <ChipBox>
           {coupon ? (
