@@ -1,4 +1,14 @@
 {
+  "claim": {
+    "confirm": "<bold>{ticketNumber}</bold>（電話番号の末尾 {phoneSuffix}）はお客様の番号ですか？このまま着席済みにします。",
+    "description": "あなたの番号を選んで着席を済ませてから、テーブル番号を選んでご注文ください。",
+    "label": "順番待ちからの着席",
+    "memberNumber": "{ticketNumber}・電話番号の末尾 {phoneSuffix}・{memberName}",
+    "number": "{ticketNumber}・電話番号の末尾 {phoneSuffix}",
+    "skip": "順番待ちをしていない",
+    "title": "順番待ちの番号は呼ばれましたか？",
+    "unavailable": "{ticketNumber} は現在着席できません。スタッフにお声がけください。"
+  },
   "complete": {
     "board": "受取番号ボードをご確認のうえ、番号が呼ばれたらお受け取りください。",
     "cash": {
