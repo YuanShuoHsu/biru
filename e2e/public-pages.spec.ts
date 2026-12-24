@@ -246,6 +246,19 @@ test("ranks a member by spending after the order is picked up", async ({
   await expect(
     mine.getByRole("listitem").filter({ hasText: leaderboards.board.visits }),
   ).toContainText("1 天");
+  await expect(
+    page
+      .locator(".MuiCard-root")
+      .filter({ hasText: leaderboards.mySerials.label })
+      .getByRole("listitem")
+      .filter({ hasText: STORE.name }),
+  ).toContainText(/第 [\d,]+ 位顧客/);
+  await expect(
+    page
+      .locator(".MuiCard-root")
+      .filter({ hasText: leaderboards.milestones.label })
+      .getByText("第 1 位顧客"),
+  ).toBeVisible();
   // 沒有同意公開的會員只會顯示匿名
   await expect(
     page.getByText(leaderboards.anonymous).visible().first(),

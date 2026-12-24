@@ -16,6 +16,7 @@ import { getPageSizeOptions } from "@/constants/pagination";
 import { usePathname, useRouter } from "@/i18n/navigation";
 
 import {
+  EmojiEvents,
   LocalOffer,
   ShoppingBag,
   Stars,
@@ -185,6 +186,8 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
                   {transaction.type === "earn" ||
                   transaction.type === "revoke" ? (
                     <ShoppingBag fontSize="small" />
+                  ) : transaction.isReward ? (
+                    <EmojiEvents fontSize="small" />
                   ) : transaction.type === "adjust" ? (
                     <Storefront fontSize="small" />
                   ) : (
@@ -217,7 +220,15 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
               ]
                 .filter(Boolean)
                 .join(tCommon("middleDot"))}
-              title={tAuth(`points.type.${transaction.type}`)}
+              title={tAuth(
+                `points.type.${
+                  !transaction.isReward
+                    ? transaction.type
+                    : transaction.points > 0
+                      ? "reward"
+                      : "rewardWithdrawn"
+                }`,
+              )}
             />
           </Card>
         ))}

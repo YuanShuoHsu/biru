@@ -26,5 +26,14 @@
     "signIn": "Sign in to see your own rank",
     "unranked": "Not ranked",
     "total": "{total, plural, one {# member} other {# members}} ranked"
+  },
+  "serial": "Customer No. {serial, number}",
+  "milestones": {
+    "label": "Milestones",
+    "empty": "No one has reached a milestone yet"
+  },
+  "mySerials": {
+    "label": "My Customer Numbers",
+    "empty": "You'll get your customer number after your first purchase at a store"
   }
 }

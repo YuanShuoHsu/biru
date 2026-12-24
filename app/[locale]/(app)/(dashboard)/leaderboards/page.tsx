@@ -19,7 +19,9 @@ import { leaderboardBoardValues, leaderboardScopeValues } from "@/types/api";
 import type {
   Leaderboard,
   LeaderboardBoard,
+  LeaderboardMilestone,
   LeaderboardScope,
+  MyCustomerSerial,
   MyLeaderboardRank,
 } from "@/types/leaderboards";
 
@@ -99,28 +101,50 @@ const LeaderboardsPage = async ({
     clientIpHeaders(),
   ]);
 
-  const [{ data: leaderboard, error }, { data: myRanks, error: myRanksError }] =
-    await Promise.all([
-      settle(
-        fetcher<Leaderboard>(
-          `/api/leaderboards?${new URLSearchParams({
-            ...scopeQuery,
-            board,
-            limit: String(pageSize),
-            offset: String((page - 1) * pageSize),
-          })}`,
-          { headers: ipHeaders },
-        ),
+  const memberHeaders = { cookie: cookieStore.toString(), ...ipHeaders };
+
+  const [
+    { data: leaderboard, error },
+    { data: milestones, error: milestonesError },
+    { data: myRanks, error: myRanksError },
+    { data: mySerials, error: mySerialsError },
+  ] = await Promise.all([
+    settle(
+      fetcher<Leaderboard>(
+        `/api/leaderboards?${new URLSearchParams({
+          ...scopeQuery,
+          board,
+          limit: String(pageSize),
+          offset: String((page - 1) * pageSize),
+        })}`,
+        { headers: ipHeaders },
       ),
-      session
-        ? settle(
-            fetcher<MyLeaderboardRank[]>(
-              `/api/users/me/leaderboards?${new URLSearchParams(scopeQuery)}`,
-              { headers: { cookie: cookieStore.toString(), ...ipHeaders } },
-            ),
-          )
-        : { data: undefined, error: undefined },
-    ]);
+    ),
+    settle(
+      fetcher<LeaderboardMilestone[]>(
+        `/api/leaderboards/milestones?${new URLSearchParams({
+          scope,
+          ...(scope === "store" && { organizationSlug }),
+        })}`,
+        { headers: ipHeaders },
+      ),
+    ),
+    session
+      ? settle(
+          fetcher<MyLeaderboardRank[]>(
+            `/api/users/me/leaderboards?${new URLSearchParams(scopeQuery)}`,
+            { headers: memberHeaders },
+          ),
+        )
+      : { data: undefined, error: undefined },
+    session
+      ? settle(
+          fetcher<MyCustomerSerial[]>("/api/users/me/customer-serials", {
+            headers: memberHeaders,
+          }),
+        )
+      : { data: undefined, error: undefined },
+  ]);
   if (error) return <ErrorAlert />;
 
   const lastPage = Math.max(1, Math.ceil(leaderboard.total / pageSize));
@@ -141,9 +165,11 @@ const LeaderboardsPage = async ({
       board={board}
       isSignedIn={!!session}
       leaderboard={leaderboard}
+      milestones={milestones}
+      milestonesFailed={!!milestonesError}
       months={months}
-      myRanks={myRanks}
-      myRanksFailed={!!myRanksError}
+      mine={myRanks && mySerials && { ranks: myRanks, serials: mySerials }}
+      mineFailed={!!myRanksError || !!mySerialsError}
       organizations={organizations}
       organizationSlug={organizationSlug}
       page={page}

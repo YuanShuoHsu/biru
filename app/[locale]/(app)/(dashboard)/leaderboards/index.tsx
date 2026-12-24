@@ -20,7 +20,13 @@ import { useRoutes } from "@/hooks/useRoutes";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
-import { Edit, EmojiEvents, Login, Person } from "@mui/icons-material";
+import {
+  Celebration,
+  Edit,
+  EmojiEvents,
+  Login,
+  Person,
+} from "@mui/icons-material";
 import {
   Alert,
   Avatar,
@@ -40,7 +46,9 @@ import { leaderboardBoardValues, leaderboardScopeValues } from "@/types/api";
 import type {
   Leaderboard,
   LeaderboardBoard,
+  LeaderboardMilestone,
   LeaderboardScope,
+  MyCustomerSerial,
   MyLeaderboardRank,
 } from "@/types/leaderboards";
 import type { OrganizationResponse } from "@/types/organizations";
@@ -99,9 +107,11 @@ interface LeaderboardsProps {
   board: LeaderboardBoard;
   isSignedIn: boolean;
   leaderboard: Leaderboard;
+  milestones?: LeaderboardMilestone[];
+  milestonesFailed: boolean;
+  mine?: { ranks: MyLeaderboardRank[]; serials: MyCustomerSerial[] };
+  mineFailed: boolean;
   months: string[];
-  myRanks?: MyLeaderboardRank[];
-  myRanksFailed: boolean;
   organizationSlug: string;
   organizations: OrganizationResponse[];
   page: number;
@@ -114,9 +124,11 @@ const Leaderboards = ({
   board,
   isSignedIn,
   leaderboard,
+  milestones,
+  milestonesFailed,
+  mine,
+  mineFailed,
   months,
-  myRanks,
-  myRanksFailed,
   organizationSlug,
   organizations,
   page,
@@ -254,8 +266,8 @@ const Leaderboards = ({
             {tLeaderboards("mine.signIn")}
           </StyledAlert>
         )}
-        {myRanksFailed && <ErrorAlert />}
-        {myRanks && (
+        {mineFailed && <ErrorAlert />}
+        {mine && (
           <Card variant="outlined">
             <StyledCardHeader
               action={
@@ -275,7 +287,7 @@ const Leaderboards = ({
             />
             <StyledCardContent>
               <List disablePadding>
-                {myRanks.map((myRank) => (
+                {mine.ranks.map((myRank) => (
                   <RankListItem
                     disableGutters
                     key={myRank.board}
@@ -302,6 +314,45 @@ const Leaderboards = ({
                   </RankListItem>
                 ))}
               </List>
+            </StyledCardContent>
+          </Card>
+        )}
+        {mine && (
+          <Card variant="outlined">
+            <StyledCardHeader
+              title={
+                <StyledTypography color="primary" variant="h6">
+                  {tLeaderboards("mySerials.label")}
+                </StyledTypography>
+              }
+            />
+            <StyledCardContent>
+              {mine.serials.length === 0 ? (
+                <Typography color="textSecondary" variant="body2">
+                  {tLeaderboards("mySerials.empty")}
+                </Typography>
+              ) : (
+                <List disablePadding>
+                  {mine.serials.map(({ issuedAt, organization, serial }) => (
+                    <RankListItem
+                      disableGutters
+                      key={organization?.slug ?? "brand"}
+                      secondaryAction={
+                        <StyledTypography color="primary" variant="subtitle1">
+                          {tLeaderboards("serial", { serial })}
+                        </StyledTypography>
+                      }
+                    >
+                      <NameListItemText
+                        primary={
+                          organization?.name ?? tLeaderboards("scope.brand")
+                        }
+                        secondary={format.dateTime(new Date(issuedAt), "date")}
+                      />
+                    </RankListItem>
+                  ))}
+                </List>
+              )}
             </StyledCardContent>
           </Card>
         )}
@@ -341,7 +392,14 @@ const Leaderboards = ({
                     </ListItemAvatar>
                     <NameListItemText
                       primary={entry.name ?? tLeaderboards("anonymous")}
-                      secondary={tLeaderboards("rank", { rank: entry.rank })}
+                      secondary={[
+                        tLeaderboards("rank", { rank: entry.rank }),
+                        ...(entry.serial === null
+                          ? []
+                          : [
+                              tLeaderboards("serial", { serial: entry.serial }),
+                            ]),
+                      ].join(tCommon("middleDot"))}
                     />
                   </RankListItem>
                 ))}
@@ -369,6 +427,49 @@ const Leaderboards = ({
             )}
           </StyledCardContent>
         </Card>
+        {milestonesFailed && <ErrorAlert />}
+        {milestones && (
+          <Card variant="outlined">
+            <StyledCardHeader
+              title={
+                <StyledTypography color="primary" variant="h6">
+                  {tLeaderboards("milestones.label")}
+                </StyledTypography>
+              }
+            />
+            <StyledCardContent>
+              {milestones.length === 0 ? (
+                <Typography color="textSecondary" variant="body2">
+                  {tLeaderboards("milestones.empty")}
+                </Typography>
+              ) : (
+                <List disablePadding>
+                  {milestones.map(({ imageUrl, name, reachedAt, serial }) => (
+                    <RankListItem
+                      disableGutters
+                      key={serial}
+                      secondaryAction={
+                        <StyledTypography color="primary" variant="subtitle1">
+                          {tLeaderboards("serial", { serial })}
+                        </StyledTypography>
+                      }
+                    >
+                      <ListItemAvatar>
+                        <StyledAvatar alt="" src={imageUrl ?? undefined}>
+                          <Celebration fontSize="small" />
+                        </StyledAvatar>
+                      </ListItemAvatar>
+                      <NameListItemText
+                        primary={name ?? tLeaderboards("anonymous")}
+                        secondary={format.dateTime(new Date(reachedAt), "date")}
+                      />
+                    </RankListItem>
+                  ))}
+                </List>
+              )}
+            </StyledCardContent>
+          </Card>
+        )}
       </ResultsStack>
     </StyledStack>
   );
