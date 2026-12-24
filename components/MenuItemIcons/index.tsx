@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 
+import CaffeineIcon from "@/components/CaffeineIcon";
 import ChiliIcon from "@/components/ChiliIcon";
 
 import {
@@ -56,7 +57,12 @@ const MenuItemIcons = ({
 }: MenuItemIconsProps) => {
   const tOrder = useTranslations("order");
 
-  const { fixedSpiceLevel, servingTemperatures, suitableForDiet } = menuItem;
+  const {
+    caffeineLevel,
+    fixedSpiceLevel,
+    servingTemperatures,
+    suitableForDiet,
+  } = menuItem;
   const diets = suitableForDiet || [];
   const chilies = fixedSpiceLevel ? CHILI_COUNT[fixedSpiceLevel] : 0;
   const spiceAdjustable = !fixedSpiceLevel && hasSpiceOptions(menuItem);
@@ -65,6 +71,7 @@ const MenuItemIcons = ({
     !isTopSold &&
     !isLatest &&
     servingTemperatures.length === 0 &&
+    !caffeineLevel &&
     !diets.some((value) => RESTRICTED_DIET_ICONS[value]) &&
     chilies === 0 &&
     !spiceAdjustable
@@ -97,6 +104,7 @@ const MenuItemIcons = ({
           />
         );
       })}
+      {caffeineLevel && <CaffeineIcon level={caffeineLevel} />}
       {fixedSpiceLevel && chilies > 0 && (
         <ChiliBox
           aria-label={tOrder(`menuItem.spiceLevels.${fixedSpiceLevel}`)}

@@ -168,6 +168,7 @@ export const useSharedCart = (organizationId: string) => {
       sharedCart?.expiresAt,
       sharedCart?.checkout?.lockedUntil,
       sharedCart?.outgoingRequest?.expiresAt,
+      ...(sharedCart?.requests.map(({ expiresAt }) => expiresAt) ?? []),
     ].map((value) => (value ? new Date(value).getTime() : Infinity)),
   );
 
