@@ -20,27 +20,36 @@ import type { CartItem } from "@/stores/cart-store";
 import type { OrderQuoteDto, OrderQuoteResponse } from "@/types/orders";
 import type { RouteParams } from "@/types/routeParams";
 
-import { sendRequest } from "@/utils/fetcher";
-import { getItemKey } from "@/utils/menus";
+import { type FetchError, sendRequest } from "@/utils/fetcher";
+import { getItemKey, hasPromotions } from "@/utils/menus";
+import { isMemberGrantError } from "@/utils/tabletMember";
 
 const QUOTE_DEBOUNCE_MS = 300;
+export const PROMOTION_REFRESH_MS = 60_000;
 
-type QuoteKey = [string, OrderCartItem[], OrderQuoteDto["mode"]];
+type QuoteKey = [
+  string,
+  OrderCartItem[],
+  OrderQuoteDto["mode"],
+  string | undefined,
+];
 
 export const quoteKeyOf = (
   organizationSlug: string,
   items: OrderCartItem[],
   mode: OrderQuoteDto["mode"],
+  memberGrantId?: string,
 ): QuoteKey => [
   `/api/organizations/${organizationSlug}/orders/quote`,
   items,
   mode,
+  memberGrantId,
 ];
 
 export const fetchQuote = async (key: QuoteKey) => {
-  const [url, items, mode] = key;
+  const [url, items, mode, memberGrantId] = key;
   const quote = await sendRequest<OrderQuoteResponse, OrderQuoteDto>()(url, {
-    arg: { items, mode },
+    arg: { items, memberGrantId, mode },
   });
 
   return {
@@ -55,7 +64,8 @@ export const fetchQuote = async (key: QuoteKey) => {
   };
 };
 
-const useCartQuote = () => {
+// memberGrantId：點餐平板刷到的會員，以該會員的身分計價
+const useCartQuote = (memberGrantId?: string) => {
   const { isCartEmpty } = useCartStore((state) => state);
   const { orderItems } = useCartOrderItems();
   const { menu } = useMenuStore((state) => state);
@@ -77,12 +87,19 @@ const useCartQuote = () => {
   }, [orderItems]);
 
   const keyOf = (items: OrderCartItem[]) =>
-    quoteKeyOf(organizationSlug, items, API_ORDER_MODE[mode]);
+    quoteKeyOf(organizationSlug, items, API_ORDER_MODE[mode], memberGrantId);
 
-  const { data, error } = useSWR(
+  const { data, error, mutate } = useSWR(
     debouncedItems.length ? keyOf(debouncedItems) : null,
     fetchQuote,
-    { keepPreviousData: true },
+    {
+      keepPreviousData: true,
+      // 促銷的時段開始或結束時，購物車開著也要換成新的金額
+      refreshInterval: hasPromotions(menu) ? PROMOTION_REFRESH_MS : 0,
+      // 會員授權過期後重試也不會過，要重新刷條碼
+      shouldRetryOnError: (error: FetchError) =>
+        error.status !== 401 && !isMemberGrantError(error),
+    },
   );
 
   const isQuoted =
@@ -95,6 +112,14 @@ const useCartQuote = () => {
       amount ? formatMoney(Number(amount), menu?.currency) : "–",
     getItemPrice: (item: CartItem) => quote?.prices.get(getItemKey(item)),
     isQuoted,
+    // 有促銷時送單前重新試算；金額和畫面上的不同時回傳 true
+    refreshQuote: async () => {
+      if (!hasPromotions(menu)) return false;
+
+      const refreshed = await mutate();
+
+      return !!refreshed && !!data && refreshed.total !== data.total;
+    },
     ownCupCouponQuantity: isCartEmpty ? 0 : (quote?.ownCupCouponQuantity ?? 0),
     staffDiscount: isCartEmpty ? null : quote?.staffDiscount,
     subtotal: isCartEmpty ? "0" : quote?.subtotal,

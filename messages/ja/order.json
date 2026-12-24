@@ -108,6 +108,7 @@
       "max": "最大{count}枚",
       "ownCupCoupon": "マイカップ割引のうち{count}杯分はこの注文で値引きできないため、クーポンとしてアカウントに追加します。"
     },
+    "repriced": "金額が変わりました。新しい金額を確認してから、もう一度注文してください",
     "tabletMember": {
       "approvalHint": "スマートフォンで QR コードを読み取り、ログインしてクーポンを選び、承認してください。QR コードの有効時間は 5 分です。",
       "approvalQrCode": "スマートフォンで承認するための QR コード",
@@ -355,6 +356,7 @@
         "Vegan": "完全菜食（ヴィーガン）"
       }
     },
+    "memberPrice": "会員価格 {price}",
     "modifierExcludes": "{names}と一緒には選べません",
     "modifierNotOnItem": "この商品では選べません",
     "modifierRequires": "{count, plural, =1 {先に{names}を選んでください} other {先に{names}のいずれかを選んでください}}",
@@ -364,6 +366,11 @@
     "preparationTime": "提供まで約{value}分",
     "priceFrom": "{price}から",
     "promoUntil": "{date}まで",
+    "promotion": {
+      "price": "{name}：{price}",
+      "signIn": "ログインすると適用",
+      "startsAt": "{date}から"
+    },
     "recommended": "おすすめ",
     "selectAtLeast": "{count}個以上お選びください",
     "selectUpTo": "最大{count}個まで選択できます",

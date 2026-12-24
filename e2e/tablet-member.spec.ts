@@ -24,7 +24,14 @@ import {
   addLatteWithOatMilk,
   clickUntilVisible,
   fillCashCheckout,
+  placeOrder,
 } from "./fixtures";
+import {
+  addToCart,
+  createPromotedItem,
+  newAdmin,
+  openMenuItem,
+} from "./menuItems";
 import { TABLETS_URL, TABLET_PATH, homeTitle, pairTablet } from "./tablets";
 
 const DISCOUNT = 20;
@@ -112,11 +119,15 @@ const giveMemberCoupon = async () => {
   return code;
 };
 
-const openTabletCheckout = async (page: Page, name: string) => {
+const openTabletCheckout = async (
+  page: Page,
+  name: string,
+  addItem = addLatteWithOatMilk,
+) => {
   const { id } = await pairTablet(page, owner, name, "order");
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
   const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
-  await addLatteWithOatMilk(page, menuPath);
+  await addItem(page, menuPath);
   await page.goto(`${menuPath}/checkout`);
   await fillCashCheckout(page);
 
@@ -127,6 +138,24 @@ const expectMemberConfirmed = (page: Page) =>
   expect(
     page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
   ).toBeVisible({ timeout: 30_000 });
+
+const scanMemberBarcode = async (page: Page) => {
+  const barcode = await member.get(`${API_URL}/api/users/me/member-barcode`);
+  const { qrSvg } = (await barcode.json()) as { qrSvg: string };
+  await page.evaluate(async (svg) => {
+    const phone = new Image(400, 400);
+    phone.id = "e2e-phone";
+    phone.hidden = true;
+    phone.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    document.body.append(phone);
+    await phone.decode();
+  }, qrSvg);
+  await clickUntilVisible(
+    page.getByRole("button", { name: tabletMember.scan }),
+    page.getByRole("dialog", { name: tabletMember.scan }),
+  );
+  await expectMemberConfirmed(page);
+};
 
 const placeMemberOrder = async (page: Page, code: string) => {
   const [response] = await Promise.all([
@@ -165,21 +194,7 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
     `E2E member ${testInfo.project.name}`,
   );
 
-  const barcode = await member.get(`${API_URL}/api/users/me/member-barcode`);
-  const { qrSvg } = (await barcode.json()) as { qrSvg: string };
-  await page.evaluate(async (svg) => {
-    const phone = new Image(400, 400);
-    phone.id = "e2e-phone";
-    phone.hidden = true;
-    phone.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-    document.body.append(phone);
-    await phone.decode();
-  }, qrSvg);
-  await clickUntilVisible(
-    page.getByRole("button", { name: tabletMember.scan }),
-    page.getByRole("dialog", { name: tabletMember.scan }),
-  );
-  await expectMemberConfirmed(page);
+  await scanMemberBarcode(page);
 
   const option = page.getByRole("option", { name: code });
   await clickUntilVisible(
@@ -230,6 +245,47 @@ test("spends a member's coupon on a store tablet after approving on their phone"
     page.getByRole("combobox", { name: checkout.coupon.label }),
   ).toHaveValue(code);
   await placeMemberOrder(page, code);
+
+  await owner.delete(`${TABLETS_URL}/${tabletId}`);
+});
+
+test("charges the member price on a store tablet after scanning the barcode", async ({
+  page,
+  playwright,
+}, testInfo) => {
+  test.slow();
+
+  const promotionAdmin = await newAdmin(playwright);
+  const { name } = await createPromotedItem(promotionAdmin, {
+    isMemberOnly: true,
+  });
+  await promotionAdmin.dispose();
+
+  await page.addInitScript(canvasAsCamera);
+  const tabletId = await openTabletCheckout(
+    page,
+    `E2E member price ${testInfo.project.name}`,
+    async (page, menuPath) => {
+      await page.goto(String(menuPath));
+      await openMenuItem(page, name);
+      await addToCart(page, name);
+    },
+  );
+
+  const amount = (text: string) =>
+    page.getByText(text, { exact: true }).filter({ visible: true }).first();
+  await expect(amount("TWD 100")).toBeVisible();
+  await scanMemberBarcode(page);
+  await expect(amount("TWD 80")).toBeVisible();
+
+  const { id } = await placeOrder(
+    page,
+    `${TABLET_PATH}/order/counter/${STORE.slug}`,
+  );
+  const placed = await owner.get(
+    `${API_URL}/api/organizations/${STORE.slug}/orders/${id}`,
+  );
+  expect(Number(((await placed.json()) as { total: string }).total)).toBe(80);
 
   await owner.delete(`${TABLETS_URL}/${tabletId}`);
 });

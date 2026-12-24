@@ -42,7 +42,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
-import useCartQuote from "@/hooks/useCartQuote";
+import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
 import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
@@ -101,7 +101,7 @@ import {
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
-import { getCartAvailableHours } from "@/utils/menus";
+import { getCartAvailableHours, hasPromotions } from "@/utils/menus";
 import {
   getPickupWindow,
   hasPickupTimeInHour,
@@ -187,7 +187,6 @@ const OrderModeOrganizationSlugCheckout = ({
   const { menu } = useMenuStore((state) => state);
 
   const hasInvalidItems = useCartHasInvalidItems();
-  const { isQuoted, total } = useCartQuote();
 
   const { refreshPurchasedToday } = usePurchasedToday();
 
@@ -220,7 +219,7 @@ const OrderModeOrganizationSlugCheckout = ({
   );
   const isOrderUnconfirmed = !!orderKey && unconfirmedOrderKey === orderKey;
 
-  const { sendAction } = useSharedCartAction();
+  const { requestAction } = useSharedCartAction();
   const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
     joinedSharedCart,
     !isRedirecting,
@@ -299,6 +298,8 @@ const OrderModeOrganizationSlugCheckout = ({
     (!isConfirmedCartChanged && confirmedMember?.grant) || null;
   // 在手機上核准的會員已經選好優惠券，不把錢包攤在店裡的螢幕上
   const isApprovedOnPhone = !!confirmedMember?.isApprovedOnPhone;
+
+  const { isQuoted, refreshQuote, total } = useCartQuote(memberGrant?.id);
 
   const handleMemberGrantChange = (grant: TabletMemberGrant | null) => {
     setConfirmedMember(grant && { cartKey, grant, isApprovedOnPhone: false });
@@ -418,6 +419,7 @@ const OrderModeOrganizationSlugCheckout = ({
     data: coupon,
     error: couponError,
     isLoading: isValidatingCoupon,
+    mutate: refreshCoupon,
   } = useSWR<ValidateCouponResponse>(
     couponCode && orderItems.length
       ? [
@@ -438,7 +440,12 @@ const OrderModeOrganizationSlugCheckout = ({
       sendRequest<ValidateCouponResponse, ValidateCouponDto>()(url, {
         arg: { code, items, memberGrantId, mode },
       }),
-    { onError: () => {}, shouldRetryOnError: false },
+    {
+      onError: () => {},
+      refreshInterval:
+        hasPromotions(menu) && !isOrderUnconfirmed ? PROMOTION_REFRESH_MS : 0,
+      shouldRetryOnError: false,
+    },
   );
 
   const refreshCoupons = () =>
@@ -503,6 +510,21 @@ const OrderModeOrganizationSlugCheckout = ({
     },
   ];
 
+  // 有優惠碼時畫面上的應付金額是驗證優惠碼的結果，要一起重算
+  const isRepriced = async (sharedCartSubtotal?: string) => {
+    const [isQuoteChanged, refreshedCoupon] = await Promise.all([
+      joinedSharedCart
+        ? !!sharedCartSubtotal &&
+          sharedCartSubtotal !== joinedSharedCart.subtotal
+        : refreshQuote(),
+      appliedCoupon && hasPromotions(menu) ? refreshCoupon() : null,
+    ]);
+
+    return appliedCoupon
+      ? !!refreshedCoupon && refreshedCoupon.total !== appliedCoupon.total
+      : isQuoteChanged;
+  };
+
   const onSubmit = handleSubmit(async ({ customer, invoice, payment }) => {
     if (!isFree && !(await checkMobileCarrier(invoice))) {
       setError("invoice.carrierNum", {
@@ -515,7 +537,17 @@ const OrderModeOrganizationSlugCheckout = ({
     let completePath: string | null = null;
 
     try {
-      if (joinedSharedCart) await sendAction("POST", "checkout");
+      const lockedSharedCart =
+        joinedSharedCart && (await requestAction("POST", "checkout"));
+      // 沒收到回應的訂單可能已成立，要照原樣重送，不能因為新的金額擋下
+      if (
+        !isOrderUnconfirmed &&
+        (await isRepriced(lockedSharedCart?.subtotal))
+      ) {
+        enqueueSnackbar(tOrder("checkout.repriced"), { variant: "warning" });
+
+        return;
+      }
 
       const order = await triggerOrder({
         customer: {
@@ -622,6 +654,7 @@ const OrderModeOrganizationSlugCheckout = ({
               coupon={appliedCoupon}
               couponUnresolved={isCouponUnresolved}
               defaultExpanded={false}
+              memberGrantId={memberGrant?.id}
               showExpectedPoints={!tablet}
               variant="elevation"
             />
@@ -782,7 +815,9 @@ const OrderModeOrganizationSlugCheckout = ({
               (joinedSharedCart
                 ? !isSharedCartCheckoutHolder ||
                   !canCheckOutSharedCart(joinedSharedCart)
-                : isCartEmpty || hasInvalidItems || !isQuoted) ||
+                : isCartEmpty ||
+                  // 可能已成立的訂單用掉了預購券，重新試算會說券不夠，仍要能重送
+                  (!isOrderUnconfirmed && (hasInvalidItems || !isQuoted))) ||
               isCouponUnresolved
             }
             endIcon={<TaskAlt />}
