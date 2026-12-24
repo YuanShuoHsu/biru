@@ -38,7 +38,9 @@ test("signs up, verifies the email and signs in", async ({ page }) => {
     [auth.confirmPassword.label]: account.password,
   });
   expect(signedUp.ok()).toBe(true);
-  await expect(page.getByText(auth.verifyEmail.default.title)).toBeVisible();
+  await expect(
+    page.getByText(auth.verifyEmail.default.title).visible(),
+  ).toBeVisible();
 
   const unverified = await postAuth(page.request, "sign-in/email", account);
   expect(unverified.status()).toBe(403);
