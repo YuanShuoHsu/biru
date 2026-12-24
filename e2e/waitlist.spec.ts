@@ -411,7 +411,9 @@ test("seats the held ticket when the table QR code is scanned", async ({
 
   await page.goto(ticketPath);
   await expect(statusChip(page, "seated")).toBeVisible();
-  await expect(page.getByText(ticket.message.seated)).toBeVisible();
+  await expect(
+    page.getByText(ticket.message.seated).filter({ visible: true }),
+  ).toBeVisible();
 });
 
 test("shows the called numbers and waiting parties on the board", async ({
