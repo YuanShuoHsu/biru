@@ -1,5 +1,7 @@
 import type { components } from "@/types/api";
 
+export type CalledWaitlistTicket =
+  components["schemas"]["CalledWaitlistTicketDto"];
 export type CreateWaitlistTicketDto =
   components["schemas"]["CreateWaitlistTicketDto"];
 export type NoShowWaitlistTicket =

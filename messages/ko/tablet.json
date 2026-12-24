@@ -1,4 +1,14 @@
 {
+  "claim": {
+    "confirm": "<bold>{ticketNumber}</bold>(전화번호 끝자리 {phoneSuffix})이 고객님의 번호가 맞습니까? 지금 착석 처리합니다.",
+    "description": "고객님의 번호를 선택해 착석을 확인한 뒤 테이블 번호를 선택해 주문해 주세요.",
+    "label": "대기 번호 착석",
+    "memberNumber": "{ticketNumber} · 전화번호 끝자리 {phoneSuffix} · {memberName}",
+    "number": "{ticketNumber} · 전화번호 끝자리 {phoneSuffix}",
+    "skip": "대기 번호가 없습니다",
+    "title": "대기 번호가 호출되었나요?",
+    "unavailable": "{ticketNumber}은(는) 지금 착석할 수 없습니다. 직원에게 문의해 주세요."
+  },
   "complete": {
     "board": "픽업 번호 화면을 확인하시고 번호가 호출되면 받아 가세요.",
     "cash": {
