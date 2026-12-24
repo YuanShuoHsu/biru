@@ -178,7 +178,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const { orderItems: cartOrderItems, refreshPrepaidTickets } =
     useCartOrderItems();
 
-  const { checkoutKey, isCartEmpty, renewCheckoutKey, setLastOrderId } =
+  const { checkoutKey, isCartEmpty, renewCheckoutKey, setPlacedOrder } =
     useCartStore((state) => state);
 
   const { menu } = useMenuStore((state) => state);
@@ -504,7 +504,7 @@ const OrderModeOrganizationSlugCheckout = ({
       });
 
       if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
-      else setLastOrderId(order.id);
+      else setPlacedOrder(order.id, orderKey);
       if (tablet) rememberTabletOrder(order.id);
       refreshPurchasedToday();
       void refreshPrepaidTickets();

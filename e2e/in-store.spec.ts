@@ -195,6 +195,11 @@ test("places one order when another tab changes the cart while its response is l
   );
   expect(orderIds).toHaveLength(3);
   expect(new Set(orderIds).size).toBe(1);
+
+  await page.goto(`${DINE_IN_PATH}/cart${search}`);
+  await expect(
+    page.getByRole("textbox", { name: common.quantity }),
+  ).toHaveValue("2");
 });
 
 test("pays cash at a dine-in table as a guest", async ({ page }) => {
