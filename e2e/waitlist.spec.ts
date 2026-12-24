@@ -398,14 +398,15 @@ for (const [reason, fields] of [
   }) => {
     await store.update(fields());
 
-    const explanation = page
+    // 串流載入時，隱藏的伺服器內容會和畫面上的內容短暫並存
+    const notice = page
       .getByText(unavailable[reason])
       .filter({ visible: true });
 
     await scanWaitlistQr(page, store);
-    await expect(explanation).toBeVisible();
+    await expect(notice).toBeVisible();
     await expect(page.getByRole("button", { name: form.submit })).toBeHidden();
 
     await page.goto(`/zh-TW/waitlist-board/${store.slug}`);
-    await expect(explanation).toBeVisible();
+    await expect(notice).toBeVisible();
   });

@@ -14,6 +14,7 @@ import TabletOrderNumber from "./TabletOrderNumber";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
+import OrderCancellation from "@/components/OrderCancellation";
 import ReturnedPayments from "@/components/ReturnedPayments";
 
 import { ORDER_MODE } from "@/constants/orderMode";
@@ -126,6 +127,7 @@ const PointsBox = styled(Box)({
 });
 
 const STATUS_ICON = {
+  cancelling: StyledHourglassEmpty,
   error: StyledErrorOutline,
   notFound: StyledErrorOutline,
   pending: StyledHourglassEmpty,
@@ -299,8 +301,11 @@ const OrderModeOrganizationSlugComplete = ({
 
   const isCashDue =
     order?.paymentMethod === "Cash" && order.orderStatus === "OrderPaymentDue";
+  const isCancelling = !!order?.cancellationPending;
   const isSuccess =
-    !!order && SUCCESS_ORDER_STATUSES.includes(order.orderStatus);
+    !!order &&
+    !isCancelling &&
+    SUCCESS_ORDER_STATUSES.includes(order.orderStatus);
   const isPlaced = isCashDue || isSuccess;
   const isPaid = !!order && order.orderStatus !== "OrderPaymentDue";
   const orderNo = order ? order.confirmationNumber || order.orderNumber : "";
@@ -354,11 +359,13 @@ const OrderModeOrganizationSlugComplete = ({
 
   const status: keyof typeof STATUS_ICON = !order
     ? "notFound"
-    : isSuccess
-      ? "success"
-      : order.orderStatus === "OrderPaymentDue"
-        ? "pending"
-        : "error";
+    : isCancelling
+      ? "cancelling"
+      : isSuccess
+        ? "success"
+        : order.orderStatus === "OrderPaymentDue"
+          ? "pending"
+          : "error";
   const StatusIcon = STATUS_ICON[status];
   const isEmbeddedPaymentOpen =
     status === "pending" &&
@@ -456,7 +463,7 @@ const OrderModeOrganizationSlugComplete = ({
       <StyledCardContent>
         <StatusIcon
           color={
-            status === "pending" || status === "notFound" ? "warning" : status
+            status === "error" || status === "success" ? status : "warning"
           }
         />
         <Stack>
@@ -787,6 +794,14 @@ const OrderModeOrganizationSlugComplete = ({
                     : "complete.transaction.amount",
                 )}
                 value={formatMoney(totalAmount, currency)}
+              />
+              <OrderCancellation
+                accessToken={accessToken}
+                onSettled={(receipt) =>
+                  receipt ? mutate(receipt, { revalidate: false }) : mutate()
+                }
+                order={order}
+                organizationSlug={organizationSlug}
               />
             </StyledCardContent>
           </Card>
