@@ -21,7 +21,7 @@ const { tabletMember } = checkout;
 
 // 用畫布當平板的前鏡頭，畫出頁面上 id 為 e2e-phone 的圖
 const canvasAsCamera = () => {
-  navigator.mediaDevices.getUserMedia = async () => {
+  const getUserMedia = async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = 480;
@@ -40,6 +40,13 @@ const canvasAsCamera = () => {
 
     return canvas.captureStream(10);
   };
+  // Linux 的 WebKit 沒有 mediaDevices
+  if (navigator.mediaDevices)
+    navigator.mediaDevices.getUserMedia = getUserMedia;
+  else
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia },
+    });
 };
 
 test("spends a member's coupon on a store tablet after scanning their barcode", async ({
@@ -101,9 +108,47 @@ test("spends a member's coupon on a store tablet after scanning their barcode", 
     page.getByRole("button", { name: tabletMember.scan }),
     page.getByRole("dialog", { name: tabletMember.scan }),
   );
-  await expect(
-    page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
-  ).toBeVisible({ timeout: 30_000 });
+  try {
+    await expect(
+      page.getByText(tabletMember.confirmed.replace("{name}", "E*r")),
+    ).toBeVisible({ timeout: 30_000 });
+  } catch (error) {
+    const state = await page.evaluate(async () => {
+      const video = document.querySelector("video");
+      const lit = (source: CanvasImageSource) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 640;
+        canvas.height = 480;
+        const drawing = canvas.getContext("2d");
+        drawing?.drawImage(source, 0, 0);
+
+        return drawing
+          ?.getImageData(0, 0, 640, 480)
+          .data.filter((value, index) => index % 4 === 0 && value > 128).length;
+      };
+
+      return {
+        dialog: document.querySelector("[role=dialog]")?.textContent,
+        mediaDevices: String(navigator.mediaDevices),
+        getUserMedia: String(navigator.mediaDevices?.getUserMedia).slice(0, 80),
+        native: "BarcodeDetector" in globalThis,
+        video: video && {
+          currentTime: video.currentTime,
+          height: video.videoHeight,
+          lit: lit(video),
+          paused: video.paused,
+          readyState: video.readyState,
+          stream: String(video.srcObject),
+          width: video.videoWidth,
+        },
+        wasm: performance
+          .getEntriesByType("resource")
+          .filter(({ name }) => name.includes("zxing"))
+          .map(({ duration, name }) => `${name} ${duration}`),
+      };
+    });
+    throw new Error(`SCANNER ${JSON.stringify(state)}`, { cause: error });
+  }
 
   const option = page.getByRole("option", { name: code });
   await clickUntilVisible(
