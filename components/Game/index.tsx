@@ -5,9 +5,15 @@
 import dynamic from "next/dynamic";
 
 import { GAME_ASPECT_RATIO } from "./constants";
+import GameLeaderboard from "./Leaderboard";
 
-import { Skeleton } from "@mui/material";
+import { Skeleton, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
+
+const StyledStack = styled(Stack)(({ theme }) => ({
+  width: "100%",
+  gap: theme.spacing(2),
+}));
 
 const StyledSkeleton = styled(Skeleton)({
   width: "100%",
@@ -15,9 +21,20 @@ const StyledSkeleton = styled(Skeleton)({
   aspectRatio: GAME_ASPECT_RATIO,
 });
 
-const Game = dynamic(() => import("./Runner"), {
+const GameRunner = dynamic(() => import("./Runner"), {
   loading: () => <StyledSkeleton variant="rounded" />,
   ssr: false,
 });
+
+interface GameProps {
+  autoFocus?: boolean;
+}
+
+const Game = ({ autoFocus }: GameProps) => (
+  <StyledStack>
+    <GameRunner autoFocus={autoFocus} />
+    <GameLeaderboard />
+  </StyledStack>
+);
 
 export default Game;

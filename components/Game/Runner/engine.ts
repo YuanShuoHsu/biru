@@ -7,6 +7,7 @@ const START_SPEED = 260;
 const MAX_SPEED = 520;
 const ACCELERATION = 5;
 const MAX_DELTA_SECONDS = 0.05;
+// 和 biru-api 的 src/game-runs/game-rules.ts 一致，否則成績會被當成作弊擋下
 const SCORE_PER_SECOND = 10;
 const RESTART_DELAY_MS = 500;
 const STRIDE_LENGTH = 30;
@@ -59,6 +60,12 @@ export interface GameSnapshot {
   status: GameStatus;
 }
 
+interface GameListeners {
+  onChange: (snapshot: GameSnapshot) => void;
+  onOver: (score: number) => void;
+  onStart: () => void;
+}
+
 const readBestScore = () => {
   try {
     const best = Number(localStorage.getItem(BEST_SCORE_KEY));
@@ -90,7 +97,7 @@ const createObstacle = (): Obstacle => {
 
 export const createGame = (
   canvas: HTMLCanvasElement,
-  onChange: (snapshot: GameSnapshot) => void,
+  { onChange, onOver, onStart }: GameListeners,
 ) => {
   const context = canvas.getContext("2d")!;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -233,6 +240,7 @@ export const createGame = (
       overAt = performance.now();
       recordBestScore();
       setStatus("over");
+      onOver(score);
     } else if (scoreChanged) emit();
   };
 
@@ -260,6 +268,7 @@ export const createGame = (
       obstacles = [];
       score = 0;
       velocity = 0;
+      onStart();
     }
 
     lastTime = null;

@@ -1,12 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { GAME_ASPECT_RATIO } from "../constants";
 import { createGame, type GameEngine, type GameSnapshot } from "./engine";
 
 import { StyledCardContent } from "@/components/FormCard";
+
+import { useGameRun } from "@/hooks/useGameRun";
 
 import { Button, Card, Stack, Typography } from "@mui/material";
 import { styled, useColorScheme } from "@mui/material/styles";
@@ -61,10 +63,19 @@ const GameRunner = ({ autoFocus = false }: GameRunnerProps) => {
 
   const tGame = useTranslations("game");
 
+  const { hasFailed, start, submit } = useGameRun();
+
+  const handleStart = useEffectEvent(start);
+  const handleOver = useEffectEvent(submit);
+
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    const game = createGame(canvasRef.current, setSnapshot);
+    const game = createGame(canvasRef.current, {
+      onChange: setSnapshot,
+      onOver: (finalScore) => void handleOver(finalScore),
+      onStart: () => handleStart(),
+    });
     gameRef.current = game;
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -128,6 +139,11 @@ const GameRunner = ({ autoFocus = false }: GameRunnerProps) => {
         <StatusTypography color="textSecondary" role="status" variant="body2">
           {tGame(`status.${status}`, { score })}
         </StatusTypography>
+        {hasFailed && status === "over" && (
+          <StatusTypography color="textSecondary" role="status" variant="body2">
+            {tGame("leaderboard.notSubmitted")}
+          </StatusTypography>
+        )}
         <Button
           loading={status === "loading"}
           onClick={() => gameRef.current?.act()}

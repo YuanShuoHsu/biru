@@ -2,7 +2,8 @@
   "label": "ランキング",
   "board": {
     "spending": "ご利用金額ランキング",
-    "visits": "来店日数ランキング"
+    "visits": "来店日数ランキング",
+    "game": "ミニゲームスコアランキング"
   },
   "scope": {
     "brand": "全店舗",
@@ -19,8 +20,10 @@
   },
   "rank": "{rank} 位",
   "days": "{count, plural, other {# 日}}",
+  "points": "{count, plural, other {# 点}}",
   "anonymous": "匿名会員",
   "empty": "この期間はまだランキングに入った方がいません",
+  "gameStoreHint": "店舗のミニゲームスコアランキングには、その店舗でご購入いただいた会員のみが表示されます",
   "mine": {
     "label": "あなたの順位",
     "signIn": "ログインするとあなたの順位を確認できます",

@@ -16,5 +16,11 @@
     "over": "Ouch! You scored {score}",
     "paused": "Paused. Press Space or tap the screen to resume",
     "running": "Press Space or the up arrow, or tap the screen, to jump"
+  },
+  "leaderboard": {
+    "view": "Full Leaderboards",
+    "unavailable": "The leaderboard is temporarily unavailable",
+    "notSubmitted": "This score wasn't added to the leaderboard",
+    "signIn": "Sign in to add your scores to the leaderboard"
   }
 }
