@@ -133,26 +133,46 @@ const cartRegion = (page: Page, amount: number) =>
     name: new RegExp(`^${common.subtotal}.*\\D${amount}$`),
   });
 
-test("turns single items in the cart into a cheaper set", async ({ page }) => {
+const addSingles = async (page: Page) => {
   const { combo, drink, main } = await createSet();
   await page.goto(MENU_PATH);
   await addSpicyMain(page, main.name);
   await openMenuItem(page, drink.name);
   await addToCart(page, drink.name);
 
-  const suggestion = page.getByRole("alert").filter({
+  return combo;
+};
+
+const comboSuggestionAlert = (page: Page, name: string) =>
+  page.getByRole("alert").filter({
     hasText: comboSuggestion.saving
-      .replace("{name}", combo.name)
+      .replace("{name}", name)
       .replace("{amount}", "TWD 21"),
   });
-  await page.goto(`${MENU_PATH}/checkout`);
-  await expect(suggestion).toBeVisible();
 
+test("turns single items in the cart into a cheaper set", async ({ page }) => {
+  const combo = await addSingles(page);
+  const suggestion = comboSuggestionAlert(page, combo.name);
   await page.goto(`${MENU_PATH}/cart`);
   await expect(cartRegion(page, 250)).toBeVisible();
+
   await suggestion.getByRole("button", { name: comboSuggestion.apply }).click();
+  await expect(
+    page.getByRole("region", { name: new RegExp(`^${common.subtotal}`) }),
+  ).toContainText(combo.name);
   await expect(cartRegion(page, 229)).toContainText("Spicy");
-  await expect(cartRegion(page, 229)).toContainText(combo.name);
+  await expect(suggestion).toBeHidden();
+});
+
+test("suggests the cheaper set again at checkout", async ({ page }) => {
+  const combo = await addSingles(page);
+  const suggestion = comboSuggestionAlert(page, combo.name);
+  await page.goto(`${MENU_PATH}/checkout`);
+
+  await suggestion.getByRole("button", { name: comboSuggestion.apply }).click();
+  await expect(
+    page.getByRole("button", { name: new RegExp(`^${common.subtotal}`) }),
+  ).toContainText("TWD 229");
   await expect(suggestion).toBeHidden();
 });
 
