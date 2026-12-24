@@ -2,6 +2,7 @@ import {
   type Browser,
   type Page,
   type PlaywrightWorkerArgs,
+  type Request,
   expect,
   test,
 } from "@playwright/test";
@@ -462,4 +463,43 @@ test("changes the nickname and avatar, and shares the link", async ({
       () => (window as unknown as { copied: string[] }).copied,
     ),
   ).toEqual([link]);
+});
+
+test("keeps renewing the checkout lock after a renewal gets no response", async ({
+  page,
+  playwright,
+}) => {
+  const admin = await newAdmin(playwright);
+  const item = await createMenuItem(admin, { offer: { price: "100" } });
+  await admin.dispose();
+
+  await page.clock.install();
+  await page.goto(MENU_PATH);
+  await startSharedCart(page);
+  await openMenuItem(page, item.name);
+  await addToCart(page, item.name);
+  await page.goto(`${MENU_PATH}/cart`);
+  await page.getByRole("button", { name: order.cart.next }).click();
+  await page.waitForURL(`${MENU_PATH}/checkout`);
+  await expect(
+    page.getByRole("textbox", { name: order.checkout.customer.name.label }),
+  ).toBeEditable();
+
+  const isRenewal = (request: Request) =>
+    request.method() === "POST" &&
+    request.url().endsWith("/shared-carts/current/checkout");
+  await page.route("**/shared-carts/current/checkout", (route) =>
+    route.abort(),
+  );
+  await Promise.all([
+    page.waitForRequest(isRenewal),
+    page.clock.runFor(31_000),
+  ]);
+  await page.unroute("**/shared-carts/current/checkout");
+
+  const [renewed] = await Promise.all([
+    page.waitForResponse((response) => isRenewal(response.request())),
+    page.clock.runFor(31_000),
+  ]);
+  expect(renewed.ok()).toBe(true);
 });
