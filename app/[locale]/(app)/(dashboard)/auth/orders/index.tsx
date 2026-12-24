@@ -8,6 +8,7 @@ import FormCard, {
   StyledCardContent,
   StyledCardHeader,
 } from "@/components/FormCard";
+import OrderCancellation from "@/components/OrderCancellation";
 import PaginationActions, {
   StyledTablePagination,
 } from "@/components/PaginationActions";
@@ -28,6 +29,8 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import {
+  Alert,
+  AlertTitle,
   Button,
   Chip,
   DialogContentText,
@@ -305,6 +308,14 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                     </AmountTypography>
                   </ItemRowStack>
                 )}
+                {order.cancellationPending && (
+                  <Alert severity="info">
+                    <AlertTitle>
+                      {tOrder("complete.cancelling.title")}
+                    </AlertTitle>
+                    {tOrder("complete.cancelling.subtitle")}
+                  </Alert>
+                )}
                 {!!order.returnedPayments.length && (
                   <ReturnedPayments
                     currency={currency}
@@ -317,6 +328,11 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                     {order.invoice.invoiceNumber}
                   </Typography>
                 )}
+                <OrderCancellation
+                  onSettled={() => router.refresh()}
+                  order={order}
+                  organizationSlug={order.seller.slug}
+                />
                 <SummaryRowStack direction="row">
                   <Typography color="textSecondary" variant="body2">
                     {Number(order.total) > 0 &&
