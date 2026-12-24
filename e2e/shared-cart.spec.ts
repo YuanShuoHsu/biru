@@ -18,6 +18,8 @@ import {
   clickUntilVisible,
   dineInLabel,
   enterDineIn,
+  fillCustomer,
+  placeOrder,
   scanOrderQr,
   submitCashCheckout,
 } from "./fixtures";
@@ -201,6 +203,47 @@ test("orders from the shared cart at the table the party moved to", async ({
   await expect(
     page.getByText(dineInLabel(moved.tableNumber), { exact: true }),
   ).toBeVisible();
+});
+
+test("asks for no payment method or invoice when a coupon covers a shared cart", async ({
+  page,
+  playwright,
+}) => {
+  const code = `E2E${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  const admin = await newAdmin(playwright);
+  const item = await createMenuItem(admin, { offer: { price: "50" } });
+  await admin.send("post", "/coupons", {
+    code,
+    discountType: "fixed",
+    discountValue: 50,
+  });
+  await admin.dispose();
+
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+  await startSharedCart(page);
+  await openMenuItem(page, item.name);
+  await addToCart(page, item.name);
+  await page.goto(`${COUNTER_PATH}/cart`);
+  await page.getByRole("button", { name: order.cart.next }).click();
+  await page.waitForURL(`${COUNTER_PATH}/checkout`);
+
+  const payment = page.getByRole("radiogroup", {
+    name: order.checkout.paymentMethod,
+  });
+  await expect(payment).toBeVisible();
+  const coupon = page.getByRole("combobox", {
+    name: new RegExp(`^${order.checkout.coupon.label}`),
+  });
+  await coupon.fill(code);
+  await coupon.press("Enter");
+  await expect(payment).toBeHidden();
+  await expect(
+    page.getByRole("radio", { name: order.checkout.invoice.personal }),
+  ).toBeHidden();
+
+  await fillCustomer(page);
+  await placeOrder(page, COUNTER_PATH);
 });
 
 test("puts items in the personal cart while in another order mode", async ({
