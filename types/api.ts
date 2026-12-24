@@ -6220,6 +6220,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/tablets/current/member-grants/{grantId}/benefits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 以會員授權查詢該會員可用的優惠券與點數 */
+    get: operations["TabletMemberGrantsController_find"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tablets/current/member-grants/{grantId}/point-redemptions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 以會員授權用點數兌換這間門市可用的優惠券 */
+    post: operations["TabletMemberGrantsController_redeemPoints"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/operating-costs": {
     parameters: {
       query?: never;
@@ -10956,6 +10990,8 @@ export interface components {
       items: components["schemas"]["CreateOrderItemDto"][];
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的優惠券驗證。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
     };
     ValidateCouponResponseDto: {
       code: string;
@@ -15541,6 +15577,8 @@ export interface components {
       sharedCart?: boolean;
       /** @description 未帶 sharedCart 時必填；帶 sharedCart 時不可帶 */
       items?: components["schemas"]["CreateOrderItemDto"][];
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的身分下單，只能用一次。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
       partySize?: number;
       /** @example 2026-08-31T09:15:00+08:00 */
       pickupTime?: string;
@@ -15721,7 +15759,7 @@ export interface components {
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -15746,6 +15784,8 @@ export interface components {
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       items: components["schemas"]["CreateOrderItemDto"][];
+      /** @description 點餐平板核銷會員條碼取得的授權：以該會員的身分計價，和送單時相同。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
+      memberGrantId?: string;
     };
     OrderItemUnavailableDto: {
       /** @description 與送單時會回的錯誤代碼相同 */
@@ -16161,7 +16201,7 @@ export interface components {
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -16333,7 +16373,7 @@ export interface components {
       cashCollector: components["schemas"]["CashCollector"] | null;
       /** @description 有還沒全部退款的自備杯飲品，客人要把杯子交給店員 */
       customerProvidedCup: boolean;
-      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null */
+      /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
@@ -16935,21 +16975,6 @@ export interface components {
       /** @description 限購；只有設了每日限量才可設，且不得大於每日限量。null 代表不限購；需 menu:update 才能改 */
       eligibleQuantity?: components["schemas"]["EligibleQuantityDto"] | null;
     };
-    OrderMenuPromotionResponseDto: {
-      id: string;
-      /** @description 依請求語系的促銷名稱 */
-      name: string;
-      /** @description 套用後每份的價格，不含客製與加購；一定低於 offer.price，但可能高於 priceSpecification 的價格 */
-      price: string;
-      /** @description 只有登入的會員才套用 */
-      isMemberOnly: boolean;
-      /** @description 每週重複的時段，以下單時間判斷；null = 不限時段 */
-      availableHours: string | null;
-      /** Format: date-time */
-      validFrom: string | null;
-      /** Format: date-time */
-      validThrough: string | null;
-    };
     ModifierResponseDto: {
       id: string;
       menuId: string;
@@ -17006,6 +17031,21 @@ export interface components {
       caloriesMaxKcal: number | null;
       /** @description 咖啡因紅黃綠等級，依 caffeineMaxMg：100 毫克以下綠、101 到 200 黃、201 以上紅；0 或還沒填時為 null */
       caffeineLevel: components["schemas"]["CaffeineLevel"] | null;
+    };
+    OrderMenuPromotionResponseDto: {
+      id: string;
+      /** @description 依請求語系的促銷名稱 */
+      name: string;
+      /** @description 套用後每份的價格，不含客製與加購；一定低於 offer.price，但可能高於 priceSpecification 的價格 */
+      price: string;
+      /** @description 只有登入的會員才套用 */
+      isMemberOnly: boolean;
+      /** @description 每週重複的時段，以下單時間判斷；null = 不限時段 */
+      availableHours: string | null;
+      /** Format: date-time */
+      validFrom: string | null;
+      /** Format: date-time */
+      validThrough: string | null;
     };
     OrderMenuOfferResponseDto: {
       id: string;
@@ -18080,6 +18120,14 @@ export interface components {
       usedAt: string | null;
       /** @description 使用這組條碼的門市 */
       organizationName: string | null;
+    };
+    TabletMemberBenefitsResponseDto: {
+      /** @description 這間門市可用的優惠券：公開券與會員錢包裡還沒用的券 */
+      coupons: components["schemas"]["AvailableCouponDto"][];
+      /** @description 點數餘額 */
+      pointsBalance: number;
+      /** @description 能用點數兌換、在這間門市使用的優惠券 */
+      redeemableCoupons: components["schemas"]["PointsCouponDto"][];
     };
     /** @enum {string} */
     OperatingCostFilterField:
@@ -35398,6 +35446,66 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MemberBarcodeStatusResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberGrantsController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grantId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TabletMemberBenefitsResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TabletMemberGrantsController_redeemPoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grantId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RedeemPointsDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserCouponResponseDto"];
         };
       };
       /** @description Internal server error */

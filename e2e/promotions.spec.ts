@@ -13,8 +13,7 @@ import {
 import {
   type Admin,
   addToCart,
-  createMenuItem,
-  localized,
+  createPromotedItem,
   menuCard,
   newAdmin,
   openMenuItem,
@@ -30,26 +29,10 @@ test.beforeAll(async ({ playwright }) => {
 
 test.afterAll(() => admin.dispose());
 
-const createPromotedItem = async (promotion: object = {}) => {
-  const item = await createMenuItem(admin, { offer: { price: "100" } });
-  const promotionName = `${item.name} deal`;
-  await admin.send("post", "/promotions", {
-    // 單店獨家的品項只能用在只適用該門市的促銷
-    applicableOrganizationIds: [item.ownerOrganizationId],
-    catalogItemIds: [item.catalogItemId],
-    discountType: "percentage",
-    discountValue: 20,
-    name: localized(promotionName),
-    ...promotion,
-  });
-
-  return { ...item, promotionName };
-};
-
 const memberPrice = menuItem.memberPrice.replace("{price}", "TWD 80");
 
 test("shows the promotion price and charges it", async ({ page }) => {
-  const { name, promotionName } = await createPromotedItem();
+  const { name, promotionName } = await createPromotedItem(admin);
   await scanOrderQr(page, "counter");
   await page.waitForURL(COUNTER_PATH);
 
@@ -72,7 +55,7 @@ test("shows the promotion price and charges it", async ({ page }) => {
 test("asks to confirm when the total changed before ordering", async ({
   page,
 }) => {
-  const { name } = await createPromotedItem();
+  const { name } = await createPromotedItem(admin);
   await scanOrderQr(page, "counter");
   await page.waitForURL(COUNTER_PATH);
   await openMenuItem(page, name);
@@ -95,7 +78,7 @@ test("asks to confirm when the total changed before ordering", async ({
 });
 
 test("tells guests about the member price", async ({ page }) => {
-  const { name, promotionName } = await createPromotedItem({
+  const { name, promotionName } = await createPromotedItem(admin, {
     isMemberOnly: true,
   });
   await page.goto(MENU_PATH);
@@ -117,7 +100,7 @@ test.describe("as a member", () => {
   test.use({ storageState: CUSTOMER_STATE });
 
   test("gets the member price without the hint", async ({ page }) => {
-    const { name } = await createPromotedItem({ isMemberOnly: true });
+    const { name } = await createPromotedItem(admin, { isMemberOnly: true });
     await page.goto(MENU_PATH);
 
     const card = menuCard(page, name);

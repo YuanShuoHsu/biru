@@ -120,6 +120,26 @@ export const createMenuItem = async (
   };
 };
 
+// 售價 100、預設打 8 折的品項
+export const createPromotedItem = async (
+  admin: Admin,
+  promotion: object = {},
+) => {
+  const item = await createMenuItem(admin, { offer: { price: "100" } });
+  const promotionName = `${item.name} deal`;
+  await admin.send("post", "/promotions", {
+    // 單店獨家的品項只能用在只適用該門市的促銷
+    applicableOrganizationIds: [item.ownerOrganizationId],
+    catalogItemIds: [item.catalogItemId],
+    discountType: "percentage",
+    discountValue: 20,
+    name: localized(promotionName),
+    ...promotion,
+  });
+
+  return { ...item, promotionName };
+};
+
 // 標示由食譜裡的食材推算
 export const addIngredient = async (
   admin: Admin,

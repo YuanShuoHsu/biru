@@ -123,12 +123,17 @@ const StyledNumberSpinner = styled(NumberSpinner)({
 interface CartItemRowProps {
   compact?: boolean;
   item: CartItem;
+  memberGrantId?: string;
 }
 
-const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
+const CartItemRow = ({
+  compact = false,
+  item,
+  memberGrantId,
+}: CartItemRowProps) => {
   const { addOns, menuItemId, quantity } = item;
 
-  const { formatAmount, getItemPrice, isQuoted } = useCartQuote();
+  const { formatAmount, getItemPrice, isQuoted } = useCartQuote(memberGrantId);
   const { orderItems } = useCartOrderItems();
   const prepaidQuantity = orderItems.find(
     (orderItem) => getItemKey(orderItem) === getItemKey(item),
