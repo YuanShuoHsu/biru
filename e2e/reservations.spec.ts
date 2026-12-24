@@ -81,11 +81,15 @@ test("asks a guest to sign in and keeps the time they picked", async ({
   store,
 }) => {
   await page.goto(reservationsPath(store.slug));
-  await expect(page.getByText(reservations.closed)).toBeVisible();
+  await expect(
+    page.getByText(reservations.closed).filter({ visible: true }),
+  ).toBeVisible();
 
   await addDiningTables(store.request, store.slug, [1, 2]);
   await page.reload();
-  await expect(page.getByText(rules.hold)).toBeVisible();
+  await expect(
+    page.getByText(rules.hold).filter({ visible: true }),
+  ).toBeVisible();
   await chooseTime(page, 2, "12:00");
   await page.getByRole("link", { name: form.signIn }).click();
   await page.waitForURL(({ pathname }) => pathname === "/zh-TW/auth/sign-in");
@@ -145,7 +149,7 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
   await expect(page.getByText(keep.done)).toBeVisible();
 
   await page.goto(reservationsPath(store.slug));
-  await expect(page.getByText(mine)).toBeVisible();
+  await expect(page.getByText(mine).filter({ visible: true })).toBeVisible();
   await page.getByRole("link", { name: /13:00/ }).click();
 
   const confirmation = page.getByRole("dialog", { name: cancel.label });
