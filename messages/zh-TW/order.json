@@ -109,11 +109,14 @@
       "ownCupCoupon": "有 {count} 杯的自備杯優惠這張單折不到，會改成優惠券存進您的帳號。"
     },
     "tabletMember": {
+      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券並核准。QR code 5 分鐘內有效。",
+      "approvalQrCode": "手機核准 QR code",
+      "approveOnPhone": "用手機核准",
       "camera": "相機畫面",
       "cameraUnavailable": "無法使用相機。請確認平板的瀏覽器已允許使用相機，再試一次。",
-      "cartChanged": "餐點已變更，請再掃一次會員條碼。",
+      "cartChanged": "餐點已變更，請重新確認會員。",
       "confirmed": "會員 {name}",
-      "description": "出示手機上的會員條碼，就能使用優惠券和貓罐頭。會員條碼在官網登入後的帳號選單裡。",
+      "description": "掃描手機上的會員條碼，或用手機核准，就能使用優惠券和累積貓罐頭。會員條碼在官網登入後的帳號選單裡。",
       "remove": "取消",
       "scan": "掃描會員條碼",
       "scanHint": "把手機上的會員條碼對準平板的前鏡頭。"

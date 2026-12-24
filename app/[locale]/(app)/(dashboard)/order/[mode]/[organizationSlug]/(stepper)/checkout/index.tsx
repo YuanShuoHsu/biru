@@ -293,25 +293,38 @@ const OrderModeOrganizationSlugCheckout = ({
 
   // 會員授權綁住核銷時的購物車，餐點一改就不能再用
   const cartKey = JSON.stringify([mode, orderItems]);
-  const [scannedMember, setScannedMember] = useState<{
+  const [confirmedMember, setConfirmedMember] = useState<{
     cartKey: string;
     grant: TabletMemberGrant;
+    isApprovedOnPhone: boolean;
   } | null>(null);
-  const isScannedCartChanged =
-    !!scannedMember && scannedMember.cartKey !== cartKey;
-  const memberGrant = (!isScannedCartChanged && scannedMember?.grant) || null;
+  const isConfirmedCartChanged =
+    !!confirmedMember && confirmedMember.cartKey !== cartKey;
+  const memberGrant =
+    (!isConfirmedCartChanged && confirmedMember?.grant) || null;
+  // 在手機上核准的會員已經選好優惠券，不把錢包攤在店裡的螢幕上
+  const isApprovedOnPhone = !!confirmedMember?.isApprovedOnPhone;
 
   const handleMemberGrantChange = (grant: TabletMemberGrant | null) => {
-    setScannedMember(grant && { cartKey, grant });
+    setConfirmedMember(grant && { cartKey, grant, isApprovedOnPhone: false });
     setValue("coupon", "");
     setIsCouponChosen(false);
+    setSubmittedOffer(null);
+  };
+
+  const handlePhoneApprove = (
+    grant: TabletMemberGrant,
+    couponCode: string | null,
+  ) => {
+    setConfirmedMember({ cartKey, grant, isApprovedOnPhone: true });
+    setValue("coupon", couponCode ?? "", { shouldDirty: true });
     setSubmittedOffer(null);
   };
 
   const suggestedOffer = useNewCustomerOffer(
     orderItems,
     !!session,
-    memberGrant?.id,
+    isApprovedOnPhone ? undefined : memberGrant?.id,
   );
   const newCustomerOffer = isCouponChosen
     ? ""
@@ -661,8 +674,10 @@ const OrderModeOrganizationSlugCheckout = ({
             {tablet && (
               <TabletMember
                 cart={{ items: orderItems, mode: API_ORDER_MODE[mode] }}
-                isCartChanged={isScannedCartChanged}
+                isApprovedOnPhone={isApprovedOnPhone}
+                isCartChanged={isConfirmedCartChanged}
                 memberGrant={memberGrant}
+                onApprove={handlePhoneApprove}
                 onChange={handleMemberGrantChange}
                 onCouponRedeem={(code) =>
                   setValue("coupon", code, { shouldDirty: true })
@@ -679,7 +694,7 @@ const OrderModeOrganizationSlugCheckout = ({
               }
               label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
               loading={isValidatingCoupon}
-              memberGrantId={memberGrant?.id}
+              memberGrantId={isApprovedOnPhone ? undefined : memberGrant?.id}
               placeholder={tOrder("checkout.coupon.placeholder")}
               value={couponCode}
               {...register("coupon", {

@@ -47,6 +47,7 @@ import {
   SportsEsports,
   Stars,
   Storefront,
+  TabletAndroid,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
@@ -273,6 +274,11 @@ const routes: Route[] = [
         label: "auth.signUp.label",
         query: ["redirectTo"],
         segment: "sign-up",
+      },
+      {
+        icon: TabletAndroid,
+        label: "auth.tabletApproval.label",
+        segment: "tablet-approval",
       },
       {
         icon: Security,
