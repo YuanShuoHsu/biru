@@ -160,6 +160,24 @@ test("tells a guest when they are removed but not when they leave", async ({
   await guestContext.close();
 });
 
+test("counts the shared cart on the menu section tabs", async ({
+  page,
+  playwright,
+}) => {
+  const admin = await newAdmin(playwright);
+  const item = await createMenuItem(admin, { offer: { price: "100" } });
+  await admin.dispose();
+
+  await page.goto(MENU_PATH);
+  await startSharedCart(page);
+  await openMenuItem(page, item.name);
+  await addToCart(page, item.name);
+
+  await expect(page.getByRole("tab", { name: item.name })).toHaveText(
+    `${item.name} section1`,
+  );
+});
+
 test("orders from the shared cart at the table the party moved to", async ({
   page,
 }) => {

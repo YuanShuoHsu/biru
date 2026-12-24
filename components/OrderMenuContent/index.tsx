@@ -41,6 +41,7 @@ import { styled } from "@mui/material/styles";
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 import { useOrderSearchStore } from "@/providers/order-search-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
 import type { FrequentItem } from "@/types/orders";
@@ -152,6 +153,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   const isOutsideAvailableHours = useOutsideAvailableHours();
 
   const { cartItemsList } = useCartStore((state) => state);
+  const orderedItems = useJoinedSharedCart()?.items ?? cartItemsList;
 
   const { menu } = useMenuStore((state) => state);
 
@@ -244,7 +246,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   const getSectionQuantity = (menuItems: OrderMenuItem[]) => {
     const menuItemIds = new Set(menuItems.map(({ id }) => id));
 
-    return cartItemsList.reduce(
+    return orderedItems.reduce(
       (sum, { addOns, menuItemId, quantity }) =>
         sum +
         (menuItemIds.has(menuItemId) ||
