@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 
+import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 
@@ -152,6 +153,7 @@ const CartAccordion = ({
       >
         <CartItemList compact />
       </CustomizedAccordions>
+      {!coupon && !couponUnresolved && <CartComboSuggestion />}
       {staffDiscount && (
         <ChipBox>
           {coupon ? (

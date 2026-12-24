@@ -51,6 +51,54 @@ test("signs up, verifies the email and signs in", async ({ page }) => {
   await expectSignedIn(page, account);
 });
 
+test("sends the verification email of another account without waiting", async ({
+  page,
+}) => {
+  const accounts = [newAccount(), newAccount()];
+
+  for (const account of accounts) {
+    const signedUp = await postAuth(page.request, "sign-up/email", {
+      ...account,
+      emailSubscribed: false,
+      firstName: "E2E",
+      lang: "zh-TW",
+      lastName: "",
+      name: "E2E",
+    });
+    expect(signedUp.ok()).toBe(true);
+
+    const [requested] = await Promise.all([
+      page.waitForRequest(`${API_URL}/api/auth/send-verification-email`),
+      signIn(page, account),
+    ]);
+    expect(requested.postDataJSON()).toMatchObject({ email: account.email });
+    await page.waitForURL(/\/auth\/verify-email/);
+  }
+});
+
+test("lets a mistyped email be corrected right after requesting a reset", async ({
+  page,
+}) => {
+  await page.goto("/zh-TW/auth/forgot-password");
+  const requested = await submitAuth(
+    page,
+    "request-password-reset",
+    auth.sendPasswordResetLink,
+    { [auth.email.label]: newAccount().email },
+  );
+  expect(requested.ok()).toBe(true);
+
+  const submit = page.getByRole("button", {
+    name: auth.sendPasswordResetLink,
+    exact: true,
+  });
+  await expect(submit).toBeHidden();
+  await page
+    .getByRole("textbox", { name: auth.email.label })
+    .fill(newAccount().email);
+  await expect(submit).toBeEnabled();
+});
+
 test("resets a forgotten password from the emailed link", async ({ page }) => {
   const account = await registerMember(page);
   const renewed = { ...newAccount(), email: account.email };
@@ -234,6 +282,15 @@ test("signs in with the emailed two-step code", async ({ page }) => {
   );
   expect(signedIn.ok()).toBe(true);
   await expectSignedIn(page, account);
+
+  // 新的登入要用新的驗證碼，不能被上一次的倒數擋住
+  await signOut(page);
+  expect((await signIn(page, account)).ok()).toBe(true);
+  await page.waitForURL(/\/auth\/two-factor\?/);
+  await page.getByRole("button", { name: otp.switch }).click();
+  await expect(
+    page.getByRole("button", { name: otp.actions, exact: true }),
+  ).toBeEnabled();
 });
 
 test("deletes the account from the emailed link", async ({ page }) => {

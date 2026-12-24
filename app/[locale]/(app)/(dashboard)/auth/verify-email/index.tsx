@@ -31,6 +31,8 @@ import { styled } from "@mui/material/styles";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { getHref } from "@/utils/href";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
@@ -45,6 +47,7 @@ const VERIFY_STATUS = {
   DEFAULT: "default",
   FAILED: "failed",
   VERIFIED: "verified",
+  VERIFIED_SIGNED_OUT: "verifiedSignedOut",
   VERIFYING: "verifying",
 } as const;
 
@@ -113,6 +116,16 @@ const AuthVerifyEmail = ({
             const { data, error } = await authClient.getSession();
             if (!error) setSession(data);
 
+            // 連結已經用過，或在沒登入的裝置完成更換信箱時，better-auth 不會建立 session
+            if (!error && !data) {
+              setVerifyState({
+                errorMessage: "",
+                status: VERIFY_STATUS.VERIFIED_SIGNED_OUT,
+              });
+
+              return;
+            }
+
             setVerifyState({
               errorMessage: "",
               status: VERIFY_STATUS.VERIFIED,
@@ -138,7 +151,8 @@ const AuthVerifyEmail = ({
     token,
   ]);
 
-  const countdown = items["verify-email"];
+  const countdownKey = getEmailCountdownKey("verify-email", email);
+  const countdown = items[countdownKey];
   const isCountingDown = countdown > 0;
 
   const verifyEmailFormSchema = useVerifyEmailFormSchema();
@@ -200,7 +214,7 @@ const AuthVerifyEmail = ({
           if (code === "EMAIL_ALREADY_VERIFIED") router.replace(signInHref);
         },
         onSuccess: () => {
-          startCountdown("verify-email");
+          startCountdown(countdownKey);
         },
       },
     );
@@ -261,6 +275,17 @@ const AuthVerifyEmail = ({
       color: "primary",
       icon: MarkEmailRead,
       subtitle: tAuth("verifyEmail.verified.subtitle"),
+      title: tAuth("verifyEmail.verified.title"),
+    },
+    [VERIFY_STATUS.VERIFIED_SIGNED_OUT]: {
+      actions: (
+        <Button fullWidth href={signInHref} size="large" variant="contained">
+          {tAuth("signIn.label")}
+        </Button>
+      ),
+      color: "primary",
+      icon: MarkEmailRead,
+      subtitle: tAuth("verifyEmail.verifiedSignedOut.subtitle"),
       title: tAuth("verifyEmail.verified.title"),
     },
     [VERIFY_STATUS.VERIFYING]: {

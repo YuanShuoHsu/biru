@@ -22,6 +22,7 @@ const { checkout, complete } = order;
 const PLANS_PATH = `/zh-TW/prepaid/${STORE.slug}`;
 // biru-api scripts/seed-e2e.ts 建立的方案與會員已經買好的券
 const PLAN_NAME = "Latte prepaid 5 + 1";
+const PREPAID_ORDER = "E2EPREPAID";
 const LATTE_PRICE = 120;
 
 test("asks for a sign-in before buying a plan", async ({ page }) => {
@@ -64,6 +65,43 @@ test.describe("as a member", () => {
     ]);
 
     expect(response.ok()).toBe(true);
+    await page.waitForURL(
+      ({ pathname }) => pathname === `${MENU_PATH}/complete`,
+    );
+  });
+
+  test("asks to check the plan again when it changed after the page opened", async ({
+    page,
+  }) => {
+    await page.goto(PLANS_PATH);
+    await page
+      .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
+      .click();
+    await pickCarrier(page, checkout.invoice.none);
+    const purchasesUrl = `${API_URL}/api/organizations/${STORE.slug}/prepaid-plans/*/orders`;
+    await page.route(purchasesUrl, (route) =>
+      route.request().method() === "POST"
+        ? route.continue({
+            postData: { ...route.request().postDataJSON(), giftQuantity: 99 },
+          })
+        : route.fallback(),
+    );
+    const submit = page.getByRole("button", { name: prepaid.purchase.submit });
+
+    const [rejected] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url().endsWith("/orders"),
+      ),
+      submit.click(),
+    ]);
+    const { code, message } = await rejected.json();
+    expect(code).toBe("planChanged");
+    await expect(page.getByText(message)).toBeVisible();
+
+    await page.unroute(purchasesUrl);
+    await submit.click();
     await page.waitForURL(
       ({ pathname }) => pathname === `${MENU_PATH}/complete`,
     );
@@ -120,10 +158,18 @@ test.describe("as a member", () => {
   test("lists the vouchers bought earlier", async ({ page }) => {
     await page.goto("/zh-TW/auth/prepaid-tickets");
 
+    await page
+      .getByRole("button", { name: new RegExp(PLAN_NAME.replace("+", "\\+")) })
+      .click();
     await expect(
-      page.getByRole("button", {
-        name: new RegExp(PLAN_NAME.replace("+", "\\+")),
-      }),
+      page.getByText(
+        prepaid.tickets.purchasedFrom.replace("{organizationName}", STORE.name),
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        prepaid.tickets.orderNumber.replace("{orderNumber}", PREPAID_ORDER),
+      ),
     ).toBeVisible();
   });
 });

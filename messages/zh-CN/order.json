@@ -14,6 +14,11 @@
   },
   "cart": {
     "back": "返回菜单",
+    "comboSuggestion": {
+      "apply": "改成套餐",
+      "saving": "改成“{name}”可省 {amount}",
+      "upgrade": "“{name}”可升级套餐，加 {price}"
+    },
     "expectedPoints": "可得 {points} 个猫罐头",
     "next": "前往结账",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
@@ -251,6 +256,10 @@
       "Red": "咖啡因 201 毫克以上（红）"
     },
     "calories": "热量 {value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "套餐不能加购{names}，已取消选取",
+      "label": "升级套餐"
+    },
     "customizationChanged": "上次的定制选项有变动，请确认后再加入购物车",
     "dailyLimit": "每日限量",
     "diet": {

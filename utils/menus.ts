@@ -321,6 +321,19 @@ export const hasVariableComboPrice = (
     return surcharges.some((surcharge) => surcharge > included);
   });
 
+export const isMenuItemOrderable = (
+  { availableModes, comboGroups, modifierGroups, offers }: OrderMenuItem,
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): boolean =>
+  availableModes.includes(mode) &&
+  !isOutsideAvailableHours(offers[0]?.availableHours) &&
+  getOfferStock(offers[0]) !== 0 &&
+  !hasUnsatisfiableModifierGroup(modifierGroups, mode) &&
+  !hasUnsatisfiableComboGroup(comboGroups, mode, isOutsideAvailableHours);
+
 export const ADD_ON_OPTION_ID = "addOns";
 
 const getAddOnItems = (item: OrderMenuItem): OrderMenuAddOnItem[] => {
@@ -427,6 +440,173 @@ export const getOptionCost = (
       "surcharge" in option ? Number(option.offers[0]?.price || 0) : price,
     )
   );
+};
+
+export interface ComboUpgrade {
+  combo: OrderMenuItem;
+  extraCost: number;
+  hasVariablePrice: boolean;
+  mainGroupId: string;
+}
+
+export const getComboUpgrades = (
+  menu: OrderMenu | null,
+  menuItem: OrderMenuItem,
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): ComboUpgrade[] =>
+  (menu?.sections ?? [])
+    .flatMap(({ menuItems }) => menuItems)
+    .flatMap((combo) => {
+      // 套餐的第一個群組是主餐；飲料等配餐不列升級，否則每杯飲料都會列出所有套餐
+      const [mainGroup, ...sideGroups] = combo.comboGroups;
+      const main = mainGroup?.menuItems.find(({ id }) => id === menuItem.id);
+
+      if (!main || !isMenuItemOrderable(combo, mode, isOutsideAvailableHours))
+        return [];
+
+      const sideCost = sideGroups
+        .flatMap(({ menuItems, minSelectionCount }) =>
+          menuItems
+            .filter(
+              ({ availableModes, offers }) =>
+                availableModes.includes(mode) && getOfferStock(offers[0]) !== 0,
+            )
+            .map(({ surcharge }) => Number(surcharge))
+            .sort((a, b) => a - b)
+            .slice(0, minSelectionCount),
+        )
+        .reduce((sum, surcharge) => sum + surcharge, 0);
+
+      return [
+        {
+          combo,
+          extraCost:
+            getItemPrice(combo.offers[0]) +
+            Number(main.surcharge) +
+            sideCost -
+            getItemPrice(menuItem.offers[0]),
+          hasVariablePrice: hasVariableComboPrice(sideGroups, mode),
+          mainGroupId: mainGroup.id,
+        },
+      ];
+    });
+
+export interface ComboMatch {
+  combo: OrderMenuItem;
+  items: CartItem[];
+}
+
+export const findComboMatch = (
+  menu: OrderMenu | null,
+  cartItemsList: CartItem[],
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+  getQuantityLeft: (combo: OrderMenuItem) => number,
+): ComboMatch | null => {
+  const singles = cartItemsList.flatMap((item) => {
+    const menuItem = findItemById(menu, item.menuItemId);
+
+    return menuItem && item.addOns.length === 0
+      ? [{ item, price: getItemPrice(menuItem.offers[0]) }]
+      : [];
+  });
+
+  const matches = (menu?.sections ?? [])
+    .flatMap(({ menuItems }) => menuItems)
+    .filter(
+      (combo) =>
+        combo.comboGroups.length > 0 &&
+        isMenuItemOrderable(combo, mode, isOutsideAvailableHours),
+    )
+    .flatMap((combo) => {
+      const picks: { comboGroupId: string; item: CartItem; value: number }[] =
+        [];
+
+      for (const {
+        id: comboGroupId,
+        menuItems,
+        minSelectionCount,
+      } of combo.comboGroups) {
+        const candidates = singles
+          .flatMap(({ item, price }) => {
+            const choice = menuItems.find(({ id }) => id === item.menuItemId);
+
+            return choice && !picks.some((pick) => pick.item === item)
+              ? [
+                  {
+                    comboGroupId,
+                    item,
+                    value: price - Number(choice.surcharge),
+                  },
+                ]
+              : [];
+          })
+          .sort((a, b) => b.value - a.value)
+          .filter(
+            ({ item }, index, sorted) =>
+              sorted.findIndex(
+                (other) => other.item.menuItemId === item.menuItemId,
+              ) === index,
+          )
+          .slice(0, minSelectionCount);
+
+        if (candidates.length < minSelectionCount) return [];
+
+        picks.push(...candidates);
+      }
+
+      const comboItem: CartItem = {
+        addOns: picks.map(({ comboGroupId, item }) => ({
+          comboGroupId,
+          menuItemId: item.menuItemId,
+          modifiers: item.modifiers,
+          servingTemperatureLevel: item.servingTemperatureLevel,
+          sweetnessLevel: item.sweetnessLevel,
+        })),
+        menuItemId: combo.id,
+        modifiers: {},
+        quantity: Math.min(
+          getQuantityLeft(combo),
+          ...picks.map(({ item }) => item.quantity),
+        ),
+        servingTemperatureLevel: null,
+        sweetnessLevel: null,
+      };
+      const saving =
+        picks.reduce((sum, { value }) => sum + value, 0) -
+        getItemPrice(combo.offers[0]);
+
+      return picks.length > 0 &&
+        comboItem.quantity > 0 &&
+        saving > 0 &&
+        !hasInvalidChoices(menu, comboItem, mode)
+        ? [{ combo, comboItem, picks, saving }]
+        : [];
+    })
+    .sort((a, b) => b.saving - a.saving);
+
+  if (matches.length === 0) return null;
+
+  const [{ combo, comboItem, picks }] = matches;
+
+  return {
+    combo,
+    items: [
+      comboItem,
+      ...cartItemsList.flatMap((item) => {
+        const quantity = picks.some((pick) => pick.item === item)
+          ? item.quantity - comboItem.quantity
+          : item.quantity;
+
+        return quantity > 0 ? [{ ...item, quantity }] : [];
+      }),
+    ],
+  };
 };
 
 const getCartMenuItems = (
