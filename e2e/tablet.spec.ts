@@ -10,6 +10,7 @@ import {
   TABLET_IDLE_MS,
   TABLET_MANIFEST_PATH,
 } from "../constants/tablet";
+import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 import tablet from "../messages/zh-TW/tablet.json";
 import waitlist from "../messages/zh-TW/waitlist.json";
@@ -207,7 +208,7 @@ test("picks a table on the tablet and clears everything after it is left idle", 
   await expect(homeTitle(page)).toBeVisible();
 });
 
-test("takes a waitlist number on the waitlist tablet", async ({
+test("takes a waitlist number on the waitlist tablet and checks in again after being skipped", async ({
   page,
 }, testInfo) => {
   await pairTablet(
@@ -222,6 +223,8 @@ test("takes a waitlist number on the waitlist tablet", async ({
   );
 
   const { form } = waitlist;
+  const phone =
+    testInfo.project.name === "Mobile Chrome" ? "0911000001" : "0911000002";
   await clickUntilVisible(
     page.getByRole("combobox", { name: form.partySize.label }),
     page.getByRole("listbox"),
@@ -234,19 +237,49 @@ test("takes a waitlist number on the waitlist tablet", async ({
     .fill("E2E");
   await page
     .getByRole("textbox", { name: order.checkout.customer.telephone.label })
-    .fill(
-      testInfo.project.name === "Mobile Chrome" ? "0911000001" : "0911000002",
-    );
+    .fill(phone);
+  const taken = page.waitForResponse("**/waitlist/tickets");
   await page.getByRole("button", { name: form.submit }).click();
+  const { id, ticketNumber } = (await (await taken).json()) as {
+    id: string;
+    ticketNumber: string;
+  };
 
   await expect(
     page.getByRole("heading", { name: tablet.ticket.title }),
   ).toBeVisible();
-  await expect(page.getByText(/^A\d{3}$/)).toBeVisible();
+  await expect(page.getByText(ticketNumber, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: tablet.ticket.done }).click();
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
   ).toHaveValue("");
+
+  for (const status of ["called", "noShow"]) {
+    const moved = await owner.patch(
+      `${API_URL}/api/organizations/${STORE.slug}/waitlist/tickets/${id}/transitions/${status}`,
+    );
+    expect(moved.ok(), await moved.text()).toBe(true);
+  }
+  const { rejoin } = tablet;
+  const skipped = page.getByRole("button", {
+    name: rejoin.number
+      .replace("{ticketNumber}", ticketNumber)
+      .replace("{phoneSuffix}", phone.slice(-3)),
+  });
+  await clickUntilVisible(
+    page.getByRole("button", { name: rejoin.label }),
+    skipped,
+  );
+  await skipped.click();
+  const confirmation = page.getByRole("dialog", { name: rejoin.label });
+  await expect(confirmation).toContainText(ticketNumber);
+  await confirmation
+    .getByRole("button", { exact: true, name: dialog.confirm })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: tablet.ticket.rejoinedTitle }),
+  ).toBeVisible();
+  await expect(page.getByText(ticketNumber, { exact: true })).toBeVisible();
 });
 
 test.describe("at a table", () => {
