@@ -55,6 +55,8 @@ import { styled } from "@mui/material/styles";
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 import { useUploadAvatarStore } from "@/providers/upload-avatar-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { formatFullName } from "@/utils/auth";
 import { getHref } from "@/utils/href";
 import {
@@ -225,7 +227,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
           });
         },
         onSuccess: () => {
-          startCountdown("verify-email");
+          startCountdown(getEmailCountdownKey("verify-email", email));
 
           router.push({
             pathname: "/auth/verify-email",

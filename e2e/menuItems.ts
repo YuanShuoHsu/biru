@@ -16,7 +16,7 @@ type PlaywrightLibrary = PlaywrightWorkerArgs["playwright"];
 const LANGUAGES = ["zh-TW", "zh-CN", "en", "ja", "ko"];
 const CATALOG_PATH = `/organizations/${STORE.slug}/catalog`;
 
-const localized = (text: string) =>
+export const localized = (text: string) =>
   Object.fromEntries(LANGUAGES.map((language) => [language, text]));
 
 export interface Modifier {
@@ -106,13 +106,48 @@ export const createMenuItem = async (
       suggestedPrice: offer.price,
     },
   );
-  const listing = await admin.send<{ offer: { id: string } }>(
+  const listing = await admin.send<{ id: string; offer: { id: string } }>(
     "post",
     `/organizations/${STORE.slug}/menu-items`,
     { catalogItemId, offer },
   );
 
-  return { catalogItemId, name, offerId: listing.offer.id };
+  return {
+    catalogItemId,
+    menuItemId: listing.id,
+    name,
+    offerId: listing.offer.id,
+  };
+};
+
+// 標示由食譜裡的食材推算
+export const addIngredient = async (
+  admin: Admin,
+  menuItemId: string,
+  labels: object,
+) => {
+  const name = localized(`E2E ${randomUUID().slice(0, 8)}`);
+  const { id: ingredientId } = await admin.send<{ id: string }>(
+    "post",
+    `/organizations/${STORE.slug}/ingredients`,
+    {
+      ...labels,
+      eligibleQuantity: "1000",
+      eligibleQuantityUnitCode: "GRM",
+      name,
+      price: "100",
+      unitCode: "GRM",
+    },
+  );
+  const recipe = await admin.send<{ id: string }>(
+    "post",
+    `/organizations/${STORE.slug}/recipes`,
+    { menuItemId, name },
+  );
+  await admin.send("post", `/recipes/${recipe.id}/recipe-ingredients`, {
+    ingredientId,
+    requiredQuantity: "10",
+  });
 };
 
 // 上方的推薦列也有同一張卡片，菜單裡的排在最後

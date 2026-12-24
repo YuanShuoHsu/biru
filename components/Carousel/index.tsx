@@ -72,6 +72,7 @@ const Carousel = ({
       grabCursor={true}
       keyboard={{
         enabled: true,
+        pageUpDown: false,
       }}
       modules={[FreeMode, Keyboard, Pagination, ...modules]}
       navigation={
