@@ -9591,7 +9591,8 @@ export interface components {
       | "endsAt"
       | "year"
       | "grantedMinutes"
-      | "usedMinutes";
+      | "usedMinutes"
+      | "remainingMinutes";
     /** @enum {string} */
     AttendanceLeaveBalanceSortField:
       | "employeeName"
@@ -9602,7 +9603,8 @@ export interface components {
       | "endsAt"
       | "year"
       | "grantedMinutes"
-      | "usedMinutes";
+      | "usedMinutes"
+      | "remainingMinutes";
     AttendanceLeaveBalanceResponseDto: {
       id: string;
       organizationId: string;
@@ -9615,6 +9617,7 @@ export interface components {
       year: number;
       grantedMinutes: number;
       usedMinutes: number;
+      remainingMinutes: number;
       statutory: boolean;
       /** Format: date-time */
       startsAt?: string | null;
@@ -16433,6 +16436,8 @@ export interface components {
       offer: components["schemas"]["OfferResponseDto"] | null;
       /** @description 由本店這個品項的食譜推算 */
       labels: components["schemas"]["MenuLabelsDto"];
+      /** @description 本店的促銷價高於原價，前台顯示與下單都不套用；品牌調降建議售價後會發生 */
+      promoPriceIgnored: boolean;
     };
     MenuItemResponseDto: {
       id: string;
@@ -39972,6 +39977,7 @@ export const attendanceLeaveBalanceFilterFieldValues: ReadonlyArray<
   "year",
   "grantedMinutes",
   "usedMinutes",
+  "remainingMinutes",
 ];
 export const attendanceLeaveBalanceSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceLeaveBalanceSortField"]
@@ -39985,6 +39991,7 @@ export const attendanceLeaveBalanceSortFieldValues: ReadonlyArray<
   "year",
   "grantedMinutes",
   "usedMinutes",
+  "remainingMinutes",
 ];
 export const attendanceAnnualLeaveNoticeFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AttendanceAnnualLeaveNoticeFilterField"]
