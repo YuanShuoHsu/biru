@@ -135,6 +135,9 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
           arg: {
             customer: toOrderCustomer(customer),
             invoice: toOrderInvoice(invoice, invoice.type),
+            giftQuantity: plan.giftQuantity,
+            paidQuantity: plan.paidQuantity,
+            unitPrice: plan.unitPrice,
           },
         },
       );
@@ -175,9 +178,11 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
+      const { info, status } = error as FetchError;
+
       if (completePath) router.replace(completePath);
-      else if ((error as FetchError).status === 409)
-        setIdempotencyKey(crypto.randomUUID());
+      else if (info?.code === "planChanged") router.refresh();
+      else if (status === 409) setIdempotencyKey(crypto.randomUUID());
     }
   });
 

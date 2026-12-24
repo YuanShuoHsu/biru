@@ -2013,6 +2013,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/catalog/items/{catalogItemId}/combos": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 取得把這個目錄品項列為選項的套餐 */
+    get: operations["AdminCatalogController_findItemCombos"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/catalog/items/{catalogItemId}/promote": {
     parameters: {
       query?: never;
@@ -4335,6 +4352,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/dine-in-tables/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印內用桌卡小單（58×90 mm，一桌一張，送到發票印表機） */
+    post: operations["DineInTablesController_printCards"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/dine-in-tables/{tableNumber}/token": {
     parameters: {
       query?: never;
@@ -4397,6 +4431,23 @@ export interface paths {
     get: operations["OrderModesController_cardPdf"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/order-modes/{mode}/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印現場外帶／貓速通 QR 小單（58×90 mm，送到發票印表機） */
+    post: operations["OrderModesController_printCard"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5684,6 +5735,23 @@ export interface paths {
     get: operations["WaitlistController_qrPdf"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/waitlist/qr-print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列印門市現場候位 QR 小單（58×90 mm，送到發票印表機） */
+    post: operations["WaitlistController_qrPrint"];
     delete?: never;
     options?: never;
     head?: never;
@@ -8404,6 +8472,7 @@ export interface components {
       | "attendanceLeaveBalanceExportTooLarge"
       | "attendanceLeaveCaseExportTooLarge"
       | "attendanceParentalReturnExportTooLarge"
+      | "attendanceSettingsModified"
       | "attendanceShiftExportTooLarge"
       | "availabilityDateOutOfRange"
       | "belowMinimumWorkingAge"
@@ -8903,6 +8972,11 @@ export interface components {
       payday?: number | null;
       /** @description 發薪日在薪資月份的次月 */
       paydayNextMonth: boolean;
+      /**
+       * Format: date-time
+       * @description 畫面讀到的 updatedAt，還沒設定過時為 null；設定之後被改過就回 409 attendanceSettingsModified
+       */
+      expectedUpdatedAt?: string | null;
       latitude: number;
       longitude: number;
       radiusMeters: number;
@@ -10688,7 +10762,7 @@ export interface components {
       usedAt?: string | null;
       /**
        * Format: date-time
-       * @description 實際到期時間：券自己的到期日與優惠券使用期限取較早者；都沒有時為 null
+       * @description 最後可用的時刻：券自己的到期日（到期當下即失效，取前 1 毫秒）與優惠券使用期限取較早者；都沒有時為 null
        */
       expiresAt: string | null;
       /** @description 使用這張券的訂單的訂單編號；未使用或訂單已刪除時為 null */
@@ -10876,6 +10950,8 @@ export interface components {
       applicableOrganizationNames?: string[] | null;
       /** @description 限定店家的 slug 清單；null = 全部店家通用 */
       applicableOrganizationSlugs?: string[] | null;
+      /** @description 限定的店家都已停業，這張券用不了；全部店家通用時為 false */
+      applicableOrganizationsClosed: boolean;
     };
     MyClaimableCouponDto: {
       id: string;
@@ -11728,6 +11804,14 @@ export interface components {
     };
     CatalogItemListingListResponseDto: {
       data: components["schemas"]["CatalogItemListingResponseDto"][];
+      total: number;
+    };
+    CatalogItemReferenceDto: {
+      id: string;
+      name: components["schemas"]["LocalizedTextDto"];
+    };
+    CatalogItemReferenceListResponseDto: {
+      data: components["schemas"]["CatalogItemReferenceDto"][];
       total: number;
     };
     StoreCatalogItemResponseDto: {
@@ -12913,6 +12997,7 @@ export interface components {
      *     - paymentProblem：綠界回報付款異常
      *     - callbackFailed：綠界通知驗簽失敗或處理失敗
      *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
+     *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
      * @enum {string}
      */
     EcpayAttentionType:
@@ -12924,7 +13009,8 @@ export interface components {
       | "invoicePrintUnknown"
       | "paymentProblem"
       | "callbackFailed"
-      | "unmatchedPayment";
+      | "unmatchedPayment"
+      | "prepaidNotIssued";
     /**
      * @description 退回狀態
      *     - pending：等待自動退回
@@ -12988,6 +13074,7 @@ export interface components {
        *     - paymentProblem：綠界回報付款異常
        *     - callbackFailed：綠界通知驗簽失敗或處理失敗
        *     - unmatchedPayment：已收款但沒有認列進訂單，需要退回
+       *     - prepaidNotIssued：預購券已付款，但綠界拒絕發行，或超過 1 小時還沒發行完成
        */
       type: components["schemas"]["EcpayAttentionType"];
       orderId: string | null;
@@ -13488,6 +13575,80 @@ export interface components {
      * @enum {string}
      */
     RefundChannel: "ecpay" | "manual";
+    AdminOrderListItemResponseDto: {
+      id: string;
+      sellerId: string;
+      userId?: string | null;
+      /** @enum {string} */
+      mode: "counter" | "dineIn" | "driveThru" | "pickup";
+      orderNumber: string;
+      customer: components["schemas"]["OrderCustomerDto"];
+      /** @enum {string} */
+      paymentMethod:
+        | "ApplePay"
+        | "Cash"
+        | "Credit"
+        | "iPASS"
+        | "Jkopay"
+        | "TWQR"
+        | "WeiXin";
+      paymentMethodId?: string | null;
+      /** @enum {string} */
+      orderStatus:
+        | "OrderPaymentDue"
+        | "OrderProcessing"
+        | "OrderPickupAvailable"
+        | "OrderDelivered"
+        | "OrderCancelled"
+        | "OrderProblem"
+        | "OrderReturned";
+      confirmationNumber?: string | null;
+      /** Format: date-time */
+      orderDate: string;
+      /** Format: date-time */
+      paymentDate?: string | null;
+      /** Format: date-time */
+      paymentDueDate?: string | null;
+      tradeNo?: string | null;
+      partySize?: number | null;
+      /** Format: date-time */
+      pickupTime?: string | null;
+      /**
+       * Format: date-time
+       * @description 付款時排定的開始製作時間：預約單為取餐時間減去預估製作分鐘數，且至少提前自取前置時間；付款時已過或不是預約單則為付款時間。未付款，或此欄位上線時已取消或轉異常的訂單為 null
+       */
+      fireAt?: string | null;
+      /**
+       * Format: date-time
+       * @description 實際開始製作的時間；還沒開始製作為 null
+       */
+      firedAt?: string | null;
+      tableNumber?: number | null;
+      /** @description 購買預購券的訂單所買的方案；一般訂單為 null */
+      prepaidPlanId?: string | null;
+      discount?: string | null;
+      discountCode?: string | null;
+      discountCurrency?: string | null;
+      /** @description discount 裡，用預購券的品項自備杯而折的金額；沒有時為 null */
+      ownCupDiscount?: string | null;
+      subtotal: string;
+      total: string;
+      invoice?: components["schemas"]["OrderInvoiceDto"] | null;
+      items: components["schemas"]["OrderItemResponseDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
+      detailPrintable: boolean;
+      /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
+      refundable: boolean;
+      /** @description ecpay：可直接透過綠界退刷；manual：綠界不支援此付款方式的退款 API，系統僅登錄，需店家自行退款 */
+      refundChannel: components["schemas"]["RefundChannel"];
+      /** @description 已確認退出的退款總額；不含結果未明的退款 */
+      refundedAmount: string;
+    };
     RefundItemSnapshotDto: {
       /** @description 訂單品項 ID */
       orderItemId: string;
@@ -15360,9 +15521,11 @@ export interface components {
       ownCupDiscount: string;
       /** @description 這張單折不掉、餐點可取時改發 5 元優惠券的自備杯杯數；不考慮優惠券 */
       ownCupCouponQuantity: number;
+      /** @description 員工在自己門市有排班當天的 85 折金額；使用優惠碼時不折。不是員工、當天沒有排班或沒有折到時為 null */
+      staffDiscount: string | null;
       /** @description 可計價品項的 amount 合計，四捨五入到整數；不含優惠券與點數折抵 */
       subtotal: string;
-      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount */
+      /** @description 不用優惠券與點數時的應付金額：subtotal 扣掉 ownCupDiscount 與 staffDiscount */
       total: string;
     };
     /** @enum {string} */
@@ -15494,7 +15657,7 @@ export interface components {
       refundChannel: components["schemas"]["RefundChannel"];
     };
     AdminOrderListResponseDto: {
-      data: components["schemas"]["AdminOrderResponseDto"][];
+      data: components["schemas"]["AdminOrderListItemResponseDto"][];
       total: number;
     };
     /** @enum {string} */
@@ -18088,11 +18251,16 @@ export interface components {
       catalogItem: components["schemas"]["PrepaidPlanCatalogItemDto"];
       /** Format: date-time */
       purchasedAt: string;
+      confirmationNumber: string | null;
+      /** @description 賣出的門市；只有這間門市能退券 */
+      organizationName: string;
       /**
        * Format: date-time
        * @description 票券發行完成的時間；null 表示綠界還在發行，通常 5 分鐘內完成
        */
       issuedAt: string | null;
+      /** @description 綠界拒絕發行，或付款超過 1 小時還沒發行完成；仍會自動重試，賣出的門市已收到提醒 */
+      isIssueOverdue: boolean;
       /** @description 價金保管到期日；過了這天券仍可使用 */
       escrowExpiresOn: string | null;
       tickets: components["schemas"]["PrepaidTicketResponseDto"][];
@@ -18101,6 +18269,12 @@ export interface components {
       /** @description 電子郵件與電話至少要有一項，綠界的付款欄位需要 */
       customer: components["schemas"]["CreateOrderCustomerDto"];
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
+      /** @description 顧客確認時看到的付費張數；與方案目前的不同就拒絕購買 */
+      paidQuantity?: number;
+      /** @description 顧客確認時看到的贈送張數；與方案目前的不同就拒絕購買 */
+      giftQuantity?: number;
+      /** @description 顧客確認時看到的每張售價；與方案目前的不同就拒絕購買 */
+      unitPrice?: string;
     };
     PrepaidRefundPreviewDto: {
       /** @description 會退給客人的總金額，不收手續費 */
@@ -19535,7 +19709,7 @@ export interface components {
       spending: number;
       /** @description 消費金額名次，同分同名次（1、1、3） */
       spendingRank: number;
-      /** @description 來店天數：有效訂單的台北曆日數 */
+      /** @description 來店天數：有效訂單的台北曆日數，線上買預購券的訂單不算 */
       visits: number;
       /** @description 來店天數名次，同分同名次（1、1、3） */
       visitsRank: number;
@@ -25288,6 +25462,34 @@ export interface operations {
       };
     };
   };
+  AdminCatalogController_findItemCombos: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        catalogItemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogItemReferenceListResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AdminCatalogController_promoteItem: {
     parameters: {
       query?: never;
@@ -30918,6 +31120,37 @@ export interface operations {
       };
     };
   };
+  DineInTablesController_printCards: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+        /** @description 未帶時印出全部桌號 */
+        tableNumber?: number;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   DineInTablesController_findToken: {
     parameters: {
       query?: never;
@@ -31031,6 +31264,36 @@ export interface operations {
         content: {
           "application/pdf": string;
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrderModesController_printCard: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        mode: "counter" | "driveThru";
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -33726,6 +33989,35 @@ export interface operations {
         content: {
           "application/pdf": string;
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  WaitlistController_qrPrint: {
+    parameters: {
+      query?: {
+        /** @description 未帶或不支援時依 x-lang、Accept-Language */
+        lang?: "en" | "ja" | "ko" | "zh-CN" | "zh-TW";
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -39787,6 +40079,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "attendanceLeaveBalanceExportTooLarge",
   "attendanceLeaveCaseExportTooLarge",
   "attendanceParentalReturnExportTooLarge",
+  "attendanceSettingsModified",
   "attendanceShiftExportTooLarge",
   "availabilityDateOutOfRange",
   "belowMinimumWorkingAge",
@@ -41258,6 +41551,7 @@ export const ecpayAttentionTypeValues: ReadonlyArray<
   "paymentProblem",
   "callbackFailed",
   "unmatchedPayment",
+  "prepaidNotIssued",
 ];
 export const ecpayAttemptRefundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["EcpayAttemptRefundStatus"]
@@ -41316,6 +41610,23 @@ export const ecpayCallbackEndpointValues: ReadonlyArray<
 export const refundChannelValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RefundChannel"]
 > = ["ecpay", "manual"];
+export const adminOrderListItemResponseDtoModeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminOrderListItemResponseDto"]["mode"]
+> = ["counter", "dineIn", "driveThru", "pickup"];
+export const adminOrderListItemResponseDtoPaymentMethodValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminOrderListItemResponseDto"]["paymentMethod"]
+> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
+export const adminOrderListItemResponseDtoOrderStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminOrderListItemResponseDto"]["orderStatus"]
+> = [
+  "OrderPaymentDue",
+  "OrderProcessing",
+  "OrderPickupAvailable",
+  "OrderDelivered",
+  "OrderCancelled",
+  "OrderProblem",
+  "OrderReturned",
+];
 export const refundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RefundStatus"]
 > = ["pending", "refunded", "settling", "settled"];

@@ -3,6 +3,7 @@
 import dayjs from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
+import { useNow } from "next-intl";
 import { useParams } from "next/navigation";
 
 import { ORDER_MODE } from "@/constants/orderMode";
@@ -51,11 +52,10 @@ const isOutsidePickupWindow = (
 export const useOutsideAvailableHours = () => {
   const { mode } = useParams<RouteParams<"mode">>();
   const organization = useOrganization();
+  const now = dayjs(useNow({ updateInterval: 60_000 })).tz(STORE_TIMEZONE);
 
   return (availableHours: string | null | undefined) => {
     if (!availableHours) return false;
-
-    const now = dayjs().tz(STORE_TIMEZONE);
 
     if (mode !== ORDER_MODE.Pickup) return !isOpenAt(availableHours, now);
 

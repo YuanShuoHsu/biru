@@ -2,6 +2,7 @@ import {
   type Browser,
   type Page,
   type PlaywrightWorkerArgs,
+  type Request,
   expect,
   test,
 } from "@playwright/test";
@@ -18,6 +19,8 @@ import {
   clickUntilVisible,
   dineInLabel,
   enterDineIn,
+  fillCustomer,
+  placeOrder,
   scanOrderQr,
   submitCashCheckout,
 } from "./fixtures";
@@ -160,6 +163,24 @@ test("tells a guest when they are removed but not when they leave", async ({
   await guestContext.close();
 });
 
+test("counts the shared cart on the menu section tabs", async ({
+  page,
+  playwright,
+}) => {
+  const admin = await newAdmin(playwright);
+  const item = await createMenuItem(admin, { offer: { price: "100" } });
+  await admin.dispose();
+
+  await page.goto(MENU_PATH);
+  await startSharedCart(page);
+  await openMenuItem(page, item.name);
+  await addToCart(page, item.name);
+
+  await expect(page.getByRole("tab", { name: item.name })).toHaveText(
+    `${item.name} section1`,
+  );
+});
+
 test("orders from the shared cart at the table the party moved to", async ({
   page,
 }) => {
@@ -183,6 +204,47 @@ test("orders from the shared cart at the table the party moved to", async ({
   await expect(
     page.getByText(dineInLabel(moved.tableNumber), { exact: true }),
   ).toBeVisible();
+});
+
+test("asks for no payment method or invoice when a coupon covers a shared cart", async ({
+  page,
+  playwright,
+}) => {
+  const code = `E2E${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  const admin = await newAdmin(playwright);
+  const item = await createMenuItem(admin, { offer: { price: "50" } });
+  await admin.send("post", "/coupons", {
+    code,
+    discountType: "fixed",
+    discountValue: 50,
+  });
+  await admin.dispose();
+
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+  await startSharedCart(page);
+  await openMenuItem(page, item.name);
+  await addToCart(page, item.name);
+  await page.goto(`${COUNTER_PATH}/cart`);
+  await page.getByRole("button", { name: order.cart.next }).click();
+  await page.waitForURL(`${COUNTER_PATH}/checkout`);
+
+  const payment = page.getByRole("radiogroup", {
+    name: order.checkout.paymentMethod,
+  });
+  await expect(payment).toBeVisible();
+  const coupon = page.getByRole("combobox", {
+    name: new RegExp(`^${order.checkout.coupon.label}`),
+  });
+  await coupon.fill(code);
+  await coupon.press("Enter");
+  await expect(payment).toBeHidden();
+  await expect(
+    page.getByRole("radio", { name: order.checkout.invoice.personal }),
+  ).toBeHidden();
+
+  await fillCustomer(page);
+  await placeOrder(page, COUNTER_PATH);
 });
 
 test("puts items in the personal cart while in another order mode", async ({
@@ -462,4 +524,43 @@ test("changes the nickname and avatar, and shares the link", async ({
       () => (window as unknown as { copied: string[] }).copied,
     ),
   ).toEqual([link]);
+});
+
+test("keeps renewing the checkout lock after a renewal gets no response", async ({
+  page,
+  playwright,
+}) => {
+  const admin = await newAdmin(playwright);
+  const item = await createMenuItem(admin, { offer: { price: "100" } });
+  await admin.dispose();
+
+  await page.clock.install();
+  await page.goto(MENU_PATH);
+  await startSharedCart(page);
+  await openMenuItem(page, item.name);
+  await addToCart(page, item.name);
+  await page.goto(`${MENU_PATH}/cart`);
+  await page.getByRole("button", { name: order.cart.next }).click();
+  await page.waitForURL(`${MENU_PATH}/checkout`);
+  await expect(
+    page.getByRole("textbox", { name: order.checkout.customer.name.label }),
+  ).toBeEditable();
+
+  const isRenewal = (request: Request) =>
+    request.method() === "POST" &&
+    request.url().endsWith("/shared-carts/current/checkout");
+  await page.route("**/shared-carts/current/checkout", (route) =>
+    route.abort(),
+  );
+  await Promise.all([
+    page.waitForRequest(isRenewal),
+    page.clock.runFor(31_000),
+  ]);
+  await page.unroute("**/shared-carts/current/checkout");
+
+  const [renewed] = await Promise.all([
+    page.waitForResponse((response) => isRenewal(response.request())),
+    page.clock.runFor(31_000),
+  ]);
+  expect(renewed.ok()).toBe(true);
 });
