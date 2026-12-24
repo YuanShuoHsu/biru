@@ -153,6 +153,9 @@ const comboSuggestionAlert = (page: Page, name: string) =>
 test("turns single items in the cart into a cheaper set", async ({ page }) => {
   const combo = await addSingles(page);
   const suggestion = comboSuggestionAlert(page, combo.name);
+  await page.goto(`${MENU_PATH}/checkout`);
+  await expect(suggestion).toBeVisible();
+
   await page.goto(`${MENU_PATH}/cart`);
   await expect(cartRegion(page, 250)).toBeVisible();
 
