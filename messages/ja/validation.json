@@ -123,6 +123,15 @@
     "notSelected": "受け取り時間を選択してください。",
     "storeUnavailable": "予約可能な期間内に受け取り可能な時間がありません。しばらくしてからもう一度お試しいただくか、店舗にお問い合わせください。"
   },
+  "reservationDate": {
+    "required": "日付を選択してください。"
+  },
+  "reservationNote": {
+    "maxLength": "備考は {max} 文字以内で入力してください。"
+  },
+  "reservationSlot": {
+    "required": "時間を選択してください。"
+  },
   "telephone": {
     "invalid": "電話番号が無効です。",
     "required": "電話番号は必須です。"

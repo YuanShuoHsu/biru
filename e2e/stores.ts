@@ -1,10 +1,58 @@
 import { randomUUID } from "node:crypto";
 
-import { type PlaywrightWorkerArgs, expect } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type PlaywrightWorkerArgs,
+  expect,
+} from "@playwright/test";
 
 import { postAuth } from "./accounts";
 import { API_URL } from "./fixtures";
 import { newAdmin } from "./menuItems";
+
+const diningTablesUrl = (slug: string) =>
+  `${API_URL}/api/organizations/${slug}/dining-tables`;
+
+const findDiningTables = async (request: APIRequestContext, slug: string) => {
+  const response = await request.get(diningTablesUrl(slug));
+  expect(response.ok(), await response.text()).toBe(true);
+  const { tables } = (await response.json()) as {
+    tables: { id: string; tableNumber: number }[];
+  };
+
+  return tables;
+};
+
+// 重試時桌位可能已經建好，只補還沒有的桌號
+export const addDiningTables = async (
+  request: APIRequestContext,
+  slug: string,
+  tableNumbers: number[],
+) => {
+  const existing = new Set(
+    (await findDiningTables(request, slug)).map(
+      ({ tableNumber }) => tableNumber,
+    ),
+  );
+  const missing = tableNumbers.filter((number) => !existing.has(number));
+  if (!missing.length) return;
+
+  const response = await request.post(diningTablesUrl(slug), {
+    data: { maxPartySize: 4, minPartySize: 1, tableNumbers: missing },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+};
+
+export const removeDiningTables = async (
+  request: APIRequestContext,
+  slug: string,
+) => {
+  const tables = await findDiningTables(request, slug);
+  const response = await request.delete(diningTablesUrl(slug), {
+    data: { ids: tables.map(({ id }) => id) },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+};
 
 export const createStore = async (
   playwright: PlaywrightWorkerArgs["playwright"],

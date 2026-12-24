@@ -255,7 +255,7 @@ test("stops selling an item when its serving hours end while the menu is open", 
       .slice(0, 2),
   );
   const { name } = await createMenuItem(admin, {
-    offer: { price: "100", availableHours: `${days.join(",")} 00:00-23:59` },
+    offer: { price: "100", availableHours: `${days.join(",")} 00:00-00:00` },
   });
   // 快轉會讓 socket 重連並重抓菜單，不擋掉就測不出畫面有沒有隨時間更新
   await page.route("**/socket.io/**", (route) => route.abort());

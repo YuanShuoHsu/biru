@@ -22,6 +22,7 @@ import { styled } from "@mui/material/styles";
 const FAQ_KEYS = [
   "pickup",
   "dineIn",
+  "reservation",
   "waitlist",
   "points",
   "payment",

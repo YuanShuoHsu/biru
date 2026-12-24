@@ -142,6 +142,20 @@ test("renews the backup codes, then turns two-step verification off", async ({
   });
   expect(verified.ok()).toBe(true);
 
+  // 剛啟用時的登入沒有經過兩步驟驗證，不能變更設定
+  const refused = await postAuth(
+    page.request,
+    "two-factor/generate-backup-codes",
+    { password: account.password },
+  );
+  expect(refused.status()).toBe(403);
+  await signOut(page);
+  await postAuth(page.request, "sign-in/email", account);
+  const signedIn = await postAuth(page.request, "two-factor/verify-totp", {
+    code: totpOf(secretOf(totpURI)),
+  });
+  expect(signedIn.ok()).toBe(true);
+
   const submitPassword = async (
     button: string,
     title: string,

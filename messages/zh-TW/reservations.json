@@ -1,0 +1,95 @@
+{
+  "again": "再訂一次",
+  "cancel": {
+    "confirm": "確定要取消這筆訂位嗎？取消後無法復原。",
+    "label": "取消訂位",
+    "penalty": "現在距離用餐不到 1 小時，取消會記 {points} 次未到。12 個月內累計滿 2 次，會暫停線上訂位。",
+    "success": "已取消訂位"
+  },
+  "closed": "這間門市目前不開放線上訂位，歡迎直接到現場候位。",
+  "details": {
+    "date": "日期",
+    "heldUntil": "桌位保留到 {time}，晚到請先打電話告訴門市。",
+    "partySize": "人數",
+    "tables": "桌號",
+    "time": "時間"
+  },
+  "edit": {
+    "label": "修改訂位",
+    "submit": "儲存修改",
+    "success": "已更新訂位",
+    "unavailable": "開始前 2 小時內不能修改，需要調整請打電話給門市。"
+  },
+  "form": {
+    "contact": "聯絡資料",
+    "date": {
+      "label": "日期",
+      "placeholder": "請選擇日期"
+    },
+    "note": {
+      "label": "備註",
+      "placeholder": "例如：需要兒童椅"
+    },
+    "partySize": {
+      "label": "用餐人數",
+      "placeholder": "請選擇您的用餐人數"
+    },
+    "signIn": "登入後完成訂位",
+    "signInHint": "線上訂位需要登入會員，選好的人數和時段會保留。",
+    "slot": {
+      "empty": "這天沒有可以訂的時段，請換一天。",
+      "full": "這天的線上訂位都滿了，請換一天，或到現場候位。",
+      "fullOption": "{time}，已滿",
+      "label": "時段"
+    },
+    "submit": "確認訂位",
+    "title": "選擇人數和時段"
+  },
+  "keep": {
+    "done": "已告訴門市您會來",
+    "label": "我會準時到",
+    "success": "已通知門市，期待您的光臨"
+  },
+  "label": "線上訂位",
+  "limit": "您已經有 2 筆還沒開始的訂位，取消其中一筆才能再訂。",
+  "mine": "您的訂位",
+  "partySize": "{count} 位",
+  "reservation": "訂位資料",
+  "rules": {
+    "hold": "遲到最多保留 10 分鐘。",
+    "modify": "開始前 2 小時可以修改；用餐前 1 小時內才取消記 0.5 次未到，沒來也沒取消記 1 次。",
+    "suspension": "12 個月內累計滿 2 次未到，會暫停線上訂位；現場候位和點餐不受影響。",
+    "stay": "1 位用餐不限時，座位有預約時可能會請您換到其他空位；2 位以上桌位保留 2 小時。",
+    "title": "訂位須知"
+  },
+  "status": {
+    "booked": "已訂位",
+    "cancelled": "已取消",
+    "noShow": "未到",
+    "seated": "已入座"
+  },
+  "statusMessage": {
+    "booked": "到店後掃描桌上的 QR code 就能入座點餐，開始前 15 分鐘起可以入座。",
+    "cancelled": "這筆訂位已取消。",
+    "noShow": "這筆訂位已標記為未到。有疑問請聯絡門市。",
+    "overdue": "已經超過保留時間，請直接聯絡門市。",
+    "seated": "祝您用餐愉快。",
+    "storeClosed": "門市當天臨時公休，這筆訂位已取消，造成不便請見諒。"
+  },
+  "store": "門市資訊",
+  "success": "訂位完成，確認信已寄到您的信箱",
+  "suspended": "因為多次未到，線上訂位暫停到 {date}。現場候位和點餐不受影響。",
+  "table": {
+    "checkIn": {
+      "confirm": "這桌是 <bold>{name}</bold> {time} 的訂位，共 {count} 位。確認入座嗎？",
+      "decline": "我不是這組客人",
+      "guest": "會員",
+      "submit": "確認入座",
+      "success": "已完成入座，請開始點餐",
+      "title": "這張桌有訂位"
+    },
+    "next": "這張桌 {time} 有訂位。如果是您的訂位，開始前 15 分鐘起可以在這裡確認入座；如果不是，請在那之前用餐完畢，或請店員換一張桌。"
+  },
+  "tableNumber": "{number} 桌",
+  "title": "{organizationName} 線上訂位"
+}
