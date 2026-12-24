@@ -462,6 +462,59 @@ export const getSelectedOptions = (
     ),
   );
 
+export interface GalleryImage {
+  key: string;
+  name: string;
+  position: number;
+  src: string;
+  total: number;
+}
+
+const toGalleryImages = (
+  key: string,
+  name: string,
+  { imageUrl, media }: Pick<OrderMenuModifier, "imageUrl" | "media">,
+): GalleryImage[] =>
+  imageUrl
+    ? [imageUrl, ...media.map(({ imageUrl }) => imageUrl)].map(
+        (src, index, { length }) => ({
+          key: `${key}/${index}`,
+          name,
+          position: index + 1,
+          src,
+          total: length,
+        }),
+      )
+    : [];
+
+export const getGalleryImages = (
+  menuItem: OrderMenuItem,
+  choices: Record<string, string[]>,
+  selectedOptions: MenuItemOption[],
+  addOnChoices: Record<string, Record<string, string[]>>,
+): GalleryImage[] =>
+  [
+    { item: menuItem, key: "", selections: choices },
+    ...selectedOptions.map(({ item, key }) => ({
+      item,
+      key,
+      selections: addOnChoices[key] || {},
+    })),
+  ].flatMap(({ item, key, selections }) => [
+    ...toGalleryImages(key, item.name, item),
+    ...item.modifierGroups.flatMap(({ id: groupId, modifiers }) =>
+      modifiers
+        .filter(({ id }) => selections[groupId]?.includes(id))
+        .flatMap((modifier) =>
+          toGalleryImages(
+            `${key}/${groupId}/${modifier.id}`,
+            modifier.displayName,
+            modifier,
+          ),
+        ),
+    ),
+  ]);
+
 const findOptionItem = (
   item: OrderMenuItem,
   addOn: CartAddOn,

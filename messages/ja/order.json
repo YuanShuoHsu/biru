@@ -311,6 +311,7 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
+    "imagePosition": "{name}（{total} 枚中 {position} 枚目）",
     "labels": {
       "allergens": {
         "label": "アレルゲン",

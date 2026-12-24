@@ -10753,6 +10753,7 @@ export interface components {
         | "catalogSection"
         | "catalogItem"
         | "catalogModifier"
+        | "catalogMedia"
         | "ingredient"
         | "menuSection"
         | "menuItem"
@@ -11466,6 +11467,10 @@ export interface components {
       /** @description 其下品項算哪一種員工免費額度；null 時沿用上層分類，最上層為 null 則不適用 */
       staffBenefit?: components["schemas"]["StaffBenefit"] | null;
     };
+    CatalogMediaDto: {
+      /** @description 以 catalogMedia 上傳後取得的網址；從封面移過來的圖片可以沿用原網址 */
+      image: string;
+    };
     /**
      * @description 可供應的飲品溫度；省略代表不適用
      * @enum {string}
@@ -11585,6 +11590,8 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
         | "GlutenFreeDiet"
@@ -11639,6 +11646,10 @@ export interface components {
       /** @description 這個品項的加購目標，依陣列順序排列；整組取代 */
       addOns?: components["schemas"]["CatalogItemAddOnDto"][];
     };
+    CatalogMediaResponseDto: {
+      id: string;
+      imageUrl: string;
+    };
     CatalogItemAddOnResponseDto: {
       catalogItemId: string | null;
       catalogSectionId: string | null;
@@ -11652,6 +11663,8 @@ export interface components {
       id: string;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       suitableForDiet?:
         | (
             | "DiabeticDiet"
@@ -11714,6 +11727,8 @@ export interface components {
       id: string;
       description?: components["schemas"]["LocalizedTextDto"] | null;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       suitableForDiet?:
         | (
             | "DiabeticDiet"
@@ -11788,6 +11803,8 @@ export interface components {
       name?: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
         | "GlutenFreeDiet"
@@ -12013,6 +12030,8 @@ export interface components {
        */
       displayName: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
+      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       /**
        * @description 加價金額；省略代表不影響價格
        * @example 10.00
@@ -12039,6 +12058,8 @@ export interface components {
       id: string;
       displayName: components["schemas"]["LocalizedTextDto"];
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       catalogModifierGroupId: string;
       /**
        * @description 建議加價；null 代表不影響價格
@@ -12079,6 +12100,8 @@ export interface components {
        */
       displayName?: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
+      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       /**
        * @description 加價金額；省略代表不影響價格
        * @example 10.00
@@ -12272,6 +12295,8 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
+      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
         | "GlutenFreeDiet"
@@ -12502,6 +12527,7 @@ export interface components {
       | "catalog_modifier_group"
       | "catalog_modifier"
       | "catalog_item_modifier_group"
+      | "catalog_media"
       | "coupon"
       | "banner"
       | "cash_device"
@@ -17229,6 +17255,8 @@ export interface components {
       modifierGroupId: string;
       displayName: string;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       /** @description 加價金額；null 代表不影響價格 */
       priceAdjustment?: string | null;
       /** @description 選了這個自備杯選項時每杯折的金額，最多折到這杯 0 元；同一杯選了多個自備杯選項也只折一次。不是自備杯選項時為 null */
@@ -17279,6 +17307,8 @@ export interface components {
       id: string;
       name: string;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       /** @description 可供應的飲品溫度；空陣列代表不適用 */
@@ -17331,6 +17361,8 @@ export interface components {
       id: string;
       name: string;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       /** @description 可販售的點餐模式 */
       availableModes: components["schemas"]["OrderMode"][];
       /** @description 可供應的飲品溫度；空陣列代表不適用 */
@@ -17393,6 +17425,8 @@ export interface components {
       name: string;
       description?: string | null;
       imageUrl: string | null;
+      /** @description 封面之後的圖片，依排列順序 */
+      media: components["schemas"]["CatalogMediaResponseDto"][];
       suitableForDiet?:
         | (
             | "DiabeticDiet"
@@ -24944,6 +24978,7 @@ export interface operations {
           | "catalogSection"
           | "catalogItem"
           | "catalogModifier"
+          | "catalogMedia"
           | "organization";
       };
       cookie?: never;
@@ -27604,7 +27639,11 @@ export interface operations {
       header?: never;
       path: {
         organizationSlug: string;
-        kind: "catalogSection" | "catalogItem" | "catalogModifier";
+        kind:
+          | "catalogSection"
+          | "catalogItem"
+          | "catalogModifier"
+          | "catalogMedia";
       };
       cookie?: never;
     };
@@ -41125,6 +41164,7 @@ export const pathsApiImagesKindPostParametersPathKindValues: ReadonlyArray<
   "catalogSection",
   "catalogItem",
   "catalogModifier",
+  "catalogMedia",
   "organization",
 ];
 export const pathsApiOrganizationsOrganizationSlugImagesKindPostParametersPathKindValues: ReadonlyArray<
@@ -41144,7 +41184,7 @@ export const pathsApiCatalogImportsKindPostParametersPathKindValues: ReadonlyArr
 > = ["modifiers", "items", "sections", "modifier-groups"];
 export const pathsApiOrganizationsOrganizationSlugCatalogImagesKindPostParametersPathKindValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/catalog/images/{kind}"]["post"]["parameters"]["path"]["kind"]
-> = ["catalogSection", "catalogItem", "catalogModifier"];
+> = ["catalogSection", "catalogItem", "catalogModifier", "catalogMedia"];
 export const pathsApiOrganizationsOrganizationSlugIngredientsGetParametersQueryLowStockValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/organizations/{organizationSlug}/ingredients"]["get"]["parameters"]["query"]["lowStock"]
 > = ["true"];
@@ -41942,6 +41982,7 @@ export const imageOrphanKindDtoKindValues: ReadonlyArray<
   "catalogSection",
   "catalogItem",
   "catalogModifier",
+  "catalogMedia",
   "ingredient",
   "menuSection",
   "menuItem",
@@ -42249,6 +42290,7 @@ export const deletedRecordTableValues: ReadonlyArray<
   "catalog_modifier_group",
   "catalog_modifier",
   "catalog_item_modifier_group",
+  "catalog_media",
   "coupon",
   "banner",
   "cash_device",

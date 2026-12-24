@@ -311,6 +311,7 @@
       "reached": "已達限購上限",
       "reachedToday": "今日已達限購"
     },
+    "imagePosition": "{name}（第 {position} 張，共 {total} 張）",
     "labels": {
       "allergens": {
         "label": "過敏原",

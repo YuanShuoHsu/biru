@@ -1,0 +1,132 @@
+import { type Page, expect, test } from "@playwright/test";
+
+import common from "../messages/zh-TW/common.json";
+import order from "../messages/zh-TW/order.json";
+
+import { MENU_PATH } from "./fixtures";
+import {
+  type Admin,
+  createMenuItem,
+  newAdmin,
+  openMenuItem,
+} from "./menuItems";
+
+const { S3_PUBLIC_URL } = process.env;
+
+const { imagePosition } = order.menuItem;
+
+let admin: Admin;
+
+test.beforeAll(async ({ playwright }) => {
+  admin = await newAdmin(playwright);
+});
+
+test.afterAll(() => admin.dispose());
+
+test.skip(!S3_PUBLIC_URL, "needs the storage biru-api accepts images from");
+
+const imageUrl = (
+  kind: "catalogItem" | "catalogMedia" | "catalogModifier",
+  version: number,
+) => `${S3_PUBLIC_URL}/${kind}/${String(version).padStart(16, "0")}.png`;
+
+const altOf = (name: string, position: number, total: number) =>
+  imagePosition
+    .replace("{name}", name)
+    .replace("{position}", String(position))
+    .replace("{total}", String(total));
+
+const openGallery = async (page: Page, name: string) => {
+  // 測試環境的儲存空間沒有這些檔案
+  await page.route("**/_next/image?*", (route) =>
+    route.fulfill({ path: "public/icon-192x192.png" }),
+  );
+  await page.goto(MENU_PATH);
+  const itemDialog = await openMenuItem(page, name);
+
+  return {
+    itemDialog,
+    slide: (alt: string) =>
+      itemDialog
+        .locator("[data-image-key]")
+        .getByRole("img", { exact: true, name: alt }),
+  };
+};
+
+test("slides through an item's images and to the images of a selected modifier", async ({
+  page,
+}) => {
+  const { name } = await createMenuItem(admin, {
+    fields: {
+      image: imageUrl("catalogItem", 1),
+      media: [{ image: imageUrl("catalogMedia", 2) }],
+    },
+    modifiers: [
+      {
+        displayName: "Pearls",
+        image: imageUrl("catalogModifier", 3),
+        media: [{ image: imageUrl("catalogMedia", 4) }],
+      },
+      { displayName: "Jelly", image: imageUrl("catalogModifier", 5) },
+      { displayName: "Plain" },
+    ],
+    offer: { price: "100" },
+  });
+  const { itemDialog, slide } = await openGallery(page, name);
+  const cover = slide(altOf(name, 1, 2));
+  const second = slide(altOf(name, 2, 2));
+  const pearls = slide(altOf("Pearls", 1, 2));
+  const modifier = (displayName: string) =>
+    itemDialog.getByRole("checkbox", { name: new RegExp(`^${displayName}`) });
+
+  await expect(cover).toBeInViewport();
+  await expect(second).not.toBeInViewport();
+  await itemDialog.getByRole("button", { name: common.carousel.next }).click();
+  await expect(second).toBeInViewport({ ratio: 1 });
+
+  await modifier("Plain").check();
+  await expect(second).toBeInViewport({ ratio: 1 });
+
+  await modifier("Jelly").check();
+  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
+  // 選項依群組裡的順序排，珍珠排在椰果前面
+  await modifier("Pearls").check();
+  await expect(pearls).toBeInViewport({ ratio: 1 });
+  await expect(itemDialog.locator("[data-image-key]")).toHaveCount(5);
+
+  await itemDialog.getByRole("button", { exact: true, name: "Jelly" }).click();
+  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
+  await modifier("Pearls").uncheck();
+  await expect(pearls).toHaveCount(0);
+  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
+
+  await modifier("Jelly").uncheck();
+  await expect(cover).toBeInViewport({ ratio: 1 });
+});
+
+test("shows a selected add-on's image next to an item with one image", async ({
+  page,
+}) => {
+  const addOn = await createMenuItem(admin, {
+    fields: { image: imageUrl("catalogItem", 6) },
+    offer: { price: "50" },
+  });
+  const { name } = await createMenuItem(admin, {
+    addOns: [{ catalogItemId: addOn.catalogItemId, price: "50" }],
+    fields: { image: imageUrl("catalogItem", 7) },
+    offer: { price: "100" },
+  });
+  const { itemDialog, slide } = await openGallery(page, name);
+  const thumb = itemDialog.getByRole("button", { exact: true, name });
+
+  await expect(slide(name)).toBeInViewport({ ratio: 1 });
+  await expect(thumb).toHaveCount(0);
+
+  await itemDialog
+    .getByRole("checkbox", { name: new RegExp(`^${addOn.name}`) })
+    .check();
+  await expect(slide(addOn.name)).toBeInViewport({ ratio: 1 });
+
+  await thumb.click();
+  await expect(slide(name)).toBeInViewport({ ratio: 1 });
+});
