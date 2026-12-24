@@ -9,6 +9,7 @@ import auth from "../messages/zh-TW/auth.json";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 
+import { registerMember } from "./accounts";
 import {
   API_URL,
   COUNTER_PATH,
@@ -235,4 +236,47 @@ test.describe("as a member", () => {
     await placeOrder(checkout, COUNTER_PATH);
     await expectDiscounted(checkout, code);
   });
+});
+
+test("offers a new member's best first-purchase coupon once", async ({
+  page,
+  playwright,
+}) => {
+  test.slow();
+
+  const offer = { isClaimable: true, newCustomerOnly: true };
+  const best = await createCoupon(playwright, offer);
+  const other = await createCoupon(playwright, { ...offer, discountValue: 10 });
+  await registerMember(page);
+  await page.goto(COUPONS_PATH);
+  for (const code of [other, best])
+    await clickUntilVisible(
+      couponCard(page, code).getByRole("button", {
+        name: auth.coupons.claim.label,
+      }),
+      page.getByText(auth.coupons.claim.success.replace("{code}", code)),
+    );
+
+  await startCounterCheckout(page);
+  await expect(couponField(page)).toHaveValue(best);
+
+  await test.step("lets the member go without it", async () => {
+    await couponField(page).clear();
+    await couponField(page).blur();
+    await expect(couponField(page)).toHaveValue("");
+  });
+
+  await page.reload();
+  await expect(couponField(page)).toHaveValue(best);
+  await fillCashCheckout(page);
+  await placeOrder(page, COUNTER_PATH);
+  await expectDiscounted(page, best);
+
+  const refusal = auth.coupons.newCustomerRefusal;
+  await page.goto(COUPONS_PATH);
+  await expect(
+    couponCard(page, other).getByRole("button", {
+      name: refusal.newCustomerOfferUsed,
+    }),
+  ).toBeDisabled();
 });

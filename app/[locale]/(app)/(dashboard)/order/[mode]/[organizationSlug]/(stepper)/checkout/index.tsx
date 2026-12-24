@@ -43,6 +43,7 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
 import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
@@ -168,11 +169,13 @@ const OrderModeOrganizationSlugCheckout = ({
   const [submittedOrderPath, setSubmittedOrderPath] = useState<string | null>(
     null,
   );
+  const [submittedOffer, setSubmittedOffer] = useState<string | null>(null);
 
   // https://nextjs.org/docs/app/guides/preserving-ui-state
   useLayoutEffect(
     () => () => {
       setIsRedirecting(false);
+      setSubmittedOffer(null);
       setSubmittedOrderPath(null);
     },
     [],
@@ -238,7 +241,7 @@ const OrderModeOrganizationSlugCheckout = ({
     setValue,
   } = form;
 
-  const [couponCode, email, telephone, invoiceType, payment, pickupTime] =
+  const [chosenCoupon, email, telephone, invoiceType, payment, pickupTime] =
     useWatch({
       control,
       name: [
@@ -250,6 +253,13 @@ const OrderModeOrganizationSlugCheckout = ({
         "pickupTime",
       ],
     });
+
+  const [isCouponChosen, setIsCouponChosen] = useState(false);
+  const suggestedOffer = useNewCustomerOffer(orderItems, !!session);
+  const newCustomerOffer = isCouponChosen
+    ? ""
+    : (submittedOffer ?? suggestedOffer);
+  const couponCode = chosenCoupon || newCustomerOffer;
 
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
@@ -385,7 +395,10 @@ const OrderModeOrganizationSlugCheckout = ({
             `/api/organizations/${organizationSlug}/coupons/available?`,
           )) ||
         (Array.isArray(key) &&
-          key[0] === `/api/organizations/${organizationSlug}/coupons/validate`),
+          [
+            `/api/organizations/${organizationSlug}/coupons/new-customer-suggestion`,
+            `/api/organizations/${organizationSlug}/coupons/validate`,
+          ].includes(key[0])),
     );
 
   const appliedCoupon =
@@ -449,6 +462,9 @@ const OrderModeOrganizationSlugCheckout = ({
     }
 
     let completePath: string | null = null;
+
+    // 訂單成立後就不再有預設的優惠，固定住才能用同一把 key 重送
+    setSubmittedOffer(newCustomerOffer);
 
     try {
       if (joinedSharedCart) await sendAction("POST", "checkout");
@@ -522,6 +538,7 @@ const OrderModeOrganizationSlugCheckout = ({
       if (!completePath && status !== 429)
         setUnconfirmedOrderKey(!status || status >= 500 ? orderKey : null);
       if (!completePath && status === 400) {
+        setSubmittedOffer(null);
         refreshCoupons();
         void refreshPrepaidTickets();
       }
@@ -590,7 +607,9 @@ const OrderModeOrganizationSlugCheckout = ({
               loading={isValidatingCoupon}
               placeholder={tOrder("checkout.coupon.placeholder")}
               value={couponCode}
-              {...register("coupon")}
+              {...register("coupon", {
+                onChange: () => setIsCouponChosen(true),
+              })}
             />
           </StyledCardContent>
         </Card>
