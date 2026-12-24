@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 
 import MemberBarcodeScanner from "./MemberBarcodeScanner";
+import PhoneApproval from "./PhoneApproval";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import {
@@ -15,7 +16,7 @@ import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useTabletMemberBenefits } from "@/hooks/useTabletMemberBenefits";
 
-import { QrCodeScanner } from "@mui/icons-material";
+import { PhoneAndroid, QrCodeScanner } from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -30,6 +31,7 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import type { UserCoupon } from "@/types/coupons";
 import type {
+  MemberGrantCart,
   RedeemMemberBarcodeDto,
   TabletMemberGrant,
 } from "@/types/memberBarcodes";
@@ -52,17 +54,24 @@ const StyledList = styled(List)(({ theme }) => ({
 }));
 
 interface TabletMemberProps {
-  cart: Pick<RedeemMemberBarcodeDto, "items" | "mode">;
+  cart: MemberGrantCart;
+  isApprovedOnPhone: boolean;
   isCartChanged: boolean;
   memberGrant: TabletMemberGrant | null;
+  onApprove: (
+    memberGrant: TabletMemberGrant,
+    couponCode: string | null,
+  ) => void;
   onChange: (memberGrant: TabletMemberGrant | null) => void;
   onCouponRedeem: (code: string) => void;
 }
 
 const TabletMember = ({
   cart,
+  isApprovedOnPhone,
   isCartChanged,
   memberGrant,
+  onApprove,
   onChange,
   onCouponRedeem,
 }: TabletMemberProps) => {
@@ -70,7 +79,7 @@ const TabletMember = ({
     data: benefits,
     error,
     mutate,
-  } = useTabletMemberBenefits(memberGrant?.id);
+  } = useTabletMemberBenefits(isApprovedOnPhone ? undefined : memberGrant?.id);
 
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
@@ -100,6 +109,23 @@ const TabletMember = ({
       open: true,
       showConfirm: false,
       title: tOrder("checkout.tabletMember.scan"),
+    });
+
+  const handleApprovalDialog = () =>
+    setDialog({
+      content: (
+        <PhoneApproval
+          cart={cart}
+          onApprove={(memberGrant, couponCode) => {
+            onApprove(memberGrant, couponCode);
+            closeDialog();
+          }}
+          requestId={crypto.randomUUID()}
+        />
+      ),
+      open: true,
+      showConfirm: false,
+      title: tOrder("checkout.tabletMember.approveOnPhone"),
     });
 
   const handleRedeemDialog = (
@@ -148,6 +174,15 @@ const TabletMember = ({
           variant="outlined"
         >
           {tOrder("checkout.tabletMember.scan")}
+        </Button>
+        <Button
+          disabled={!cart.items.length}
+          fullWidth
+          onClick={handleApprovalDialog}
+          startIcon={<PhoneAndroid />}
+          variant="outlined"
+        >
+          {tOrder("checkout.tabletMember.approveOnPhone")}
         </Button>
         <Typography color="textSecondary" variant="caption">
           {tOrder("checkout.tabletMember.description")}

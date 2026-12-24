@@ -109,11 +109,14 @@
       "ownCupCoupon": "This order has nothing left to discount for {count, plural, one {# own-cup drink} other {# own-cup drinks}}, so you will get the discount as coupons in your account."
     },
     "tabletMember": {
+      "approvalHint": "Scan the QR code with your phone, sign in, choose a coupon and approve. The QR code is valid for 5 minutes.",
+      "approvalQrCode": "QR code for approving on your phone",
+      "approveOnPhone": "Approve on your phone",
       "camera": "Camera view",
       "cameraUnavailable": "The camera isn't available. Allow camera access in this tablet's browser, then try again.",
-      "cartChanged": "The items have changed. Scan the member barcode again.",
+      "cartChanged": "The items have changed. Confirm your membership again.",
       "confirmed": "Member {name}",
-      "description": "Show the member barcode on your phone to use your coupons and Cat Treats. Find it in the account menu after signing in on our website.",
+      "description": "Scan the member barcode on your phone, or approve on your phone, to use coupons and earn Cat Treats. Find the barcode in the account menu after signing in on our website.",
       "remove": "Remove",
       "scan": "Scan member barcode",
       "scanHint": "Hold the member barcode on your phone up to the tablet's front camera."

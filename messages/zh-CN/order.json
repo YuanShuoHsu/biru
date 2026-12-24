@@ -109,11 +109,14 @@
       "ownCupCoupon": "有 {count} 杯的自带杯优惠这张单折不到，会改成优惠券存进您的账号。"
     },
     "tabletMember": {
+      "approvalHint": "用手机扫描二维码，登录会员后选择优惠券并核准。二维码 5 分钟内有效。",
+      "approvalQrCode": "手机核准二维码",
+      "approveOnPhone": "用手机核准",
       "camera": "相机画面",
       "cameraUnavailable": "无法使用相机。请确认平板的浏览器已允许使用相机，再试一次。",
-      "cartChanged": "餐点已变更，请再扫一次会员条码。",
+      "cartChanged": "餐点已变更，请重新确认会员。",
       "confirmed": "会员 {name}",
-      "description": "出示手机上的会员条码，就能使用优惠券和猫罐头。会员条码在官网登录后的账号菜单里。",
+      "description": "扫描手机上的会员条码，或用手机核准，就能使用优惠券和累积猫罐头。会员条码在官网登录后的账号菜单里。",
       "remove": "取消",
       "scan": "扫描会员条码",
       "scanHint": "把手机上的会员条码对准平板的前置镜头。"
