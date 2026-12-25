@@ -13,7 +13,7 @@ import {
 
 const { S3_PUBLIC_URL } = process.env;
 
-const { imagePosition } = order.menuItem;
+const { position: mediaPosition } = order.menuItem.media;
 
 // Safari 的圖片寬度會四捨五入，整張都在畫面裡時比例也可能是 0.9996
 const FULLY_SHOWN = { ratio: 0.99 };
@@ -34,7 +34,7 @@ const imageUrl = (
 ) => `${S3_PUBLIC_URL}/${kind}/${String(version).padStart(16, "0")}.png`;
 
 const altOf = (name: string, position: number, total: number) =>
-  imagePosition
+  mediaPosition
     .replace("{name}", name)
     .replace("{position}", String(position))
     .replace("{total}", String(total));

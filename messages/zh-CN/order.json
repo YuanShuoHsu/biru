@@ -321,7 +321,6 @@
       "reached": "已达限购上限",
       "reachedToday": "今日已达限购"
     },
-    "imagePosition": "{name}（第 {position} 张，共 {total} 张）",
     "labels": {
       "allergens": {
         "label": "过敏原",
@@ -366,6 +365,15 @@
         "OvoLacto": "奶蛋素",
         "Vegan": "全素或纯素"
       }
+    },
+    "media": {
+      "modelLabel": "{label}，3D 模型",
+      "mute": "静音",
+      "pause": "暂停视频",
+      "play": "播放视频",
+      "position": "{name}（第 {position} 个，共 {total} 个）",
+      "unmute": "打开声音",
+      "videoLabel": "{label}，视频"
     },
     "memberPrice": "会员价 {price}",
     "modifierExcludes": "不能和{names}一起选",

@@ -37,10 +37,17 @@ export default defineConfig({
       dependencies: ["setup"],
     },
   ],
-  webServer: {
-    command: process.env.CI ? "pnpm start" : "pnpm dev",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: process.env.CI ? "pnpm start" : "pnpm dev",
+      url: baseURL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      command: "node e2e/storage.mts",
+      url: "http://localhost:3003",
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

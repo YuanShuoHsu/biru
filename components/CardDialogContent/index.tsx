@@ -76,7 +76,7 @@ import {
   getActivePromo,
   getAddOnsCap,
   getComboUpgrades,
-  getGalleryImages,
+  getGalleryMedia,
   getGroupsExtraCost,
   getItemKey,
   getItemModifiers,
@@ -1173,7 +1173,7 @@ const CardDialogContent = ({
   return (
     <FormBox id="add-to-cart-form" onSubmit={onSubmit}>
       <MediaGallery
-        images={getGalleryImages(
+        media={getGalleryMedia(
           menuItem,
           choices,
           selectedOptions,

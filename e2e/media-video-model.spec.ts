@@ -1,0 +1,177 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
+import { type Page, expect, test } from "@playwright/test";
+
+import common from "../messages/zh-TW/common.json";
+import order from "../messages/zh-TW/order.json";
+
+import { MENU_PATH } from "./fixtures";
+import {
+  type Admin,
+  CATALOG_PATH,
+  createMenuItem,
+  newAdmin,
+  openMenuItem,
+} from "./menuItems";
+
+const { S3_PUBLIC_URL } = process.env;
+
+const { media } = order.menuItem;
+
+let admin: Admin;
+
+test.beforeAll(async ({ playwright }) => {
+  admin = await newAdmin(playwright);
+});
+
+test.afterAll(() => admin.dispose());
+
+test.skip(
+  !S3_PUBLIC_URL?.startsWith("http://localhost"),
+  "needs e2e/storage.mts as the storage of biru-api",
+);
+
+test.skip(
+  ({ browserName }) => browserName !== "chromium",
+  "the fixture uses VP9, which Chromium plays without proprietary codecs",
+);
+
+const newImage = (kind: "catalogItem" | "catalogMedia") =>
+  `${S3_PUBLIC_URL}/${kind}/${randomUUID().replaceAll("-", "").slice(0, 16)}.png`;
+
+const FIXTURES = { model: "cube.glb", video: "portrait.mp4" };
+
+const uploadMedia = async (type: keyof typeof FIXTURES) => {
+  const body = await readFile(`e2e/fixtures/${FIXTURES[type]}`);
+  const { headers, uploadUrl, url } = await admin.send<{
+    headers: Record<string, string>;
+    uploadUrl: string;
+    url: string;
+  }>("post", `${CATALOG_PATH}/media-uploads`, { size: body.length, type });
+  expect((await fetch(uploadUrl, { body, headers, method: "PUT" })).ok).toBe(
+    true,
+  );
+
+  return { image: newImage("catalogMedia"), type, url };
+};
+
+const openItem = async (page: Page, types: (keyof typeof FIXTURES)[]) => {
+  const files = [];
+  for (const type of types) files.push(await uploadMedia(type));
+  const { name } = await createMenuItem(admin, {
+    fields: { image: newImage("catalogItem"), media: files },
+    offer: { price: "100" },
+  });
+  // 測試環境的儲存空間沒有預覽圖
+  await page.route("**/_next/image?*", (route) =>
+    route.fulfill({ path: "public/icon-192x192.png" }),
+  );
+  await page.goto(MENU_PATH);
+  const itemDialog = await openMenuItem(page, name);
+  const button = (label: string) =>
+    itemDialog.getByRole("button", { exact: true, name: label });
+
+  return {
+    button,
+    itemDialog,
+    next: button(common.carousel.next),
+    previous: button(common.carousel.previous),
+    slides: itemDialog.locator("[data-image-key]"),
+    urls: files.map(({ url }) => url),
+    video: itemDialog.locator("video"),
+  };
+};
+
+test("plays only the video on screen and keeps the sound on for the next one", async ({
+  page,
+}) => {
+  const { button, next, previous, slides, video } = await openItem(page, [
+    "video",
+    "video",
+  ]);
+  const isMuted = () => video.evaluate(({ muted }: HTMLVideoElement) => muted);
+  const currentTime = () =>
+    video.evaluate(({ currentTime }: HTMLVideoElement) => currentTime);
+
+  await expect(slides).toHaveCount(3);
+  await expect(video).toHaveCount(0);
+
+  await next.click();
+  await expect(video).toHaveCount(1);
+  await expect.poll(currentTime).toBeGreaterThan(0);
+  expect(await isMuted()).toBe(true);
+
+  await button(media.unmute).click();
+  await expect.poll(isMuted).toBe(false);
+
+  await next.click();
+  await expect(slides.nth(1).locator("video")).toHaveCount(0);
+  await expect(slides.nth(2).locator("video")).toHaveCount(1);
+  await expect.poll(currentTime).toBeGreaterThan(0);
+  expect(await isMuted()).toBe(false);
+
+  await button(media.pause).click();
+  await expect(button(media.play)).toBeVisible();
+
+  await previous.click();
+  await previous.click();
+  await expect(video).toHaveCount(0);
+});
+
+test("waits for a tap before playing when motion is reduced", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { button, next, video } = await openItem(page, ["video"]);
+
+  await next.click();
+  await expect(video).toHaveJSProperty("paused", true);
+  await button(media.play).click();
+  await expect(button(media.pause)).toBeVisible();
+  await expect(video).toHaveJSProperty("paused", false);
+});
+
+test("shows the preview image when a video or 3D model can't be loaded", async ({
+  page,
+}) => {
+  for (const extension of ["mp4", "glb"])
+    await page.route(`**/*.${extension}`, (route) => route.abort());
+  const { itemDialog, next, slides } = await openItem(page, ["video", "model"]);
+
+  await next.click();
+  await expect(slides.nth(1).getByRole("img").last()).toBeInViewport();
+  await expect(itemDialog.locator("video")).toHaveCount(0);
+
+  await next.click();
+  await expect(slides.nth(2).locator("img")).toBeInViewport();
+  await expect(itemDialog.locator("canvas")).toHaveCount(0);
+});
+
+test("draws the 3D model only while it is on screen", async ({ page }) => {
+  const { itemDialog, next, previous, slides } = await openItem(page, [
+    "model",
+  ]);
+  const canvas = itemDialog.locator("canvas");
+  const preview = slides.nth(1).locator("img");
+
+  await expect(canvas).toHaveCount(0);
+  await next.click();
+  await expect(canvas).toBeVisible();
+  await expect(preview).toHaveCount(0);
+
+  await previous.click();
+  await expect(canvas).toHaveCount(0);
+  await expect(preview).toHaveCount(1);
+});
+
+test("leaves the 3D model out when the browser can't draw it", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  const { slides } = await openItem(page, ["model"]);
+
+  await expect(slides).toHaveCount(1);
+});

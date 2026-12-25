@@ -321,7 +321,6 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
-    "imagePosition": "{name}（{total} 枚中 {position} 枚目）",
     "labels": {
       "allergens": {
         "label": "アレルゲン",
@@ -366,6 +365,15 @@
         "OvoLacto": "乳卵菜食",
         "Vegan": "完全菜食（ヴィーガン）"
       }
+    },
+    "media": {
+      "modelLabel": "{label}、3D モデル",
+      "mute": "ミュート",
+      "pause": "動画を一時停止",
+      "play": "動画を再生",
+      "position": "{name}（{total} 件中 {position} 件目）",
+      "unmute": "音声をオンにする",
+      "videoLabel": "{label}、動画"
     },
     "memberPrice": "会員価格 {price}",
     "modifierExcludes": "{names}と一緒には選べません",
