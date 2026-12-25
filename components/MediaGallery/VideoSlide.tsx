@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import MediaPreview from "./MediaPreview";
 
@@ -151,12 +151,17 @@ const VideoPlayer = ({
     }
   };
 
+  // 手機不會先下載影片，等不到 canplay，所以一滑到就播
   // https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay
-  const handleCanPlay = () => {
-    if (autoPlay && videoRef.current?.currentTime === 0) void play();
-  };
+  const start = useEffectEvent(() => {
+    if (autoPlay) void play();
+  });
 
-  useEffect(() => drawBackdrop(videoRef.current!, canvasRef.current!), []);
+  useEffect(() => {
+    start();
+
+    return drawBackdrop(videoRef.current!, canvasRef.current!);
+  }, []);
 
   return (
     <>
@@ -170,7 +175,6 @@ const VideoPlayer = ({
         aria-label={alt}
         loop
         muted={muted}
-        onCanPlay={handleCanPlay}
         onError={onError}
         onPause={() => setPaused(true)}
         onPlay={() => setPaused(false)}

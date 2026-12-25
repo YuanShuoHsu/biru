@@ -129,7 +129,11 @@ test("waits for a tap before playing when motion is reduced", async ({
   await expect(video).toHaveJSProperty("paused", true);
   await button(media.play).click();
   await expect(button(media.pause)).toBeVisible();
-  await expect(video).toHaveJSProperty("paused", false);
+  await expect
+    .poll(() =>
+      video.evaluate(({ currentTime }: HTMLVideoElement) => currentTime),
+    )
+    .toBeGreaterThan(0);
 });
 
 test("shows the preview image when a video or 3D model can't be loaded", async ({
