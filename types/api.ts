@@ -14660,6 +14660,8 @@ export interface components {
        * @example /AB12345
        */
       barCode: string;
+      /** @description 開立發票的門市代稱 */
+      organizationSlug: string;
     };
     CheckBarcodeEcpayResponseDto: {
       /**

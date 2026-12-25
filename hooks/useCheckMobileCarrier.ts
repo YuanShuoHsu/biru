@@ -8,7 +8,7 @@ import type {
 import type { CustomerInvoiceFormValues } from "@/utils/customerInvoice";
 import { sendRequest } from "@/utils/fetcher";
 
-export const useCheckMobileCarrier = () => {
+export const useCheckMobileCarrier = (organizationSlug: string) => {
   const { trigger } = useSWRMutation(
     "/api/ecpay/check-barcode",
     sendRequest<CheckBarcodeEcpayResponse, CheckBarcodeEcpayDto>(),
@@ -22,7 +22,10 @@ export const useCheckMobileCarrier = () => {
   }: CustomerInvoiceFormValues["invoice"]) => {
     if (type !== "personal" || carrierType !== "mobile") return true;
 
-    const barcode = await trigger({ barCode: carrierNum }).catch(() => null);
+    const barcode = await trigger({
+      barCode: carrierNum,
+      organizationSlug,
+    }).catch(() => null);
 
     return !barcode || barcode.isExist;
   };
