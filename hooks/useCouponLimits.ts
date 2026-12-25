@@ -12,6 +12,8 @@ export const useCouponLimits = () => {
       ? [tAuth("coupons.newCustomerOnly")]
       : [];
     if (coupon.scope !== "item") return customerLimits;
+    if (coupon.freeDrink)
+      return [...customerLimits, tAuth("coupons.freeDrink")];
 
     const listNames = (
       names: string[],
