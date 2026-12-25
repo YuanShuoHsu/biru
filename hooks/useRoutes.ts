@@ -23,6 +23,7 @@ import {
   ConfirmationNumber,
   DeleteForever,
   DirectionsCar,
+  Diversity3,
   Edit,
   Email,
   EmojiEvents,
@@ -276,6 +277,11 @@ const routes: Route[] = [
         icon: CardGiftcard,
         label: "prepaid.tickets.label",
         segment: "prepaid-tickets",
+      },
+      {
+        icon: Diversity3,
+        label: "auth.referral.label",
+        segment: "referral",
       },
       {
         icon: LockReset,

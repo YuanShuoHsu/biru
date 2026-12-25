@@ -23,6 +23,7 @@ const AuthContainer = ({ children }: AuthContainerProps) => {
     "/auth/coupons",
     "/auth/orders",
     "/auth/points",
+    "/auth/referral",
     "/auth/settings",
   ].some((prefix) => pathname.startsWith(prefix));
 
