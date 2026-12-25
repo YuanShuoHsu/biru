@@ -102,7 +102,8 @@
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内タブレットではご利用いただけません",
         "cashUnavailableForMode": "オンライン受取ではご利用いただけません",
-        "cashUnavailableForStore": "この店舗では現在ご利用いただけません"
+        "cashUnavailableForStore": "この店舗では現在ご利用いただけません",
+        "onlinePaymentUnavailableForStore": "この店舗では現在ご利用いただけません"
       },
       "WeiXin": "WeChat Pay"
     },
