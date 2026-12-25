@@ -77,12 +77,13 @@ test("slides through an item's images and to the images of a selected modifier",
   const cover = slide(altOf(name, 1, 2));
   const second = slide(altOf(name, 2, 2));
   const pearls = slide(altOf("Pearls", 1, 2));
+  const next = itemDialog.getByRole("button", { name: common.carousel.next });
   const modifier = (displayName: string) =>
     itemDialog.getByRole("checkbox", { name: new RegExp(`^${displayName}`) });
 
   await expect(cover).toBeInViewport();
   await expect(second).not.toBeInViewport();
-  await itemDialog.getByRole("button", { name: common.carousel.next }).click();
+  await next.click();
   await expect(second).toBeInViewport({ ratio: 1 });
 
   await modifier("Plain").check();
@@ -95,7 +96,9 @@ test("slides through an item's images and to the images of a selected modifier",
   await expect(pearls).toBeInViewport({ ratio: 1 });
   await expect(itemDialog.locator("[data-image-key]")).toHaveCount(5);
 
-  await itemDialog.getByRole("button", { exact: true, name: "Jelly" }).click();
+  await next.click();
+  await expect(slide(altOf("Pearls", 2, 2))).toBeInViewport({ ratio: 1 });
+  await next.click();
   await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
   await modifier("Pearls").uncheck();
   await expect(pearls).toHaveCount(0);
