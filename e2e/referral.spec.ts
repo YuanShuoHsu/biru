@@ -103,7 +103,9 @@ test("gives an invited member the first-order coupon once", async ({
   ).toBeVisible();
 
   await page.goto(`${REFERRAL_PATH}?ref=${code}`);
-  await expect(page.getByText(referral.invitation.ineligible)).toBeVisible();
+  await expect(
+    page.getByText(referral.invitation.ineligible).visible(),
+  ).toBeVisible();
 });
 
 test.describe("as a member", () => {
@@ -112,7 +114,7 @@ test.describe("as a member", () => {
   test("shows the member's own code", async ({ page }) => {
     await page.goto(REFERRAL_PATH);
 
-    await expect(page.getByText(code, { exact: true })).toBeVisible();
+    await expect(page.getByText(code, { exact: true }).visible()).toBeVisible();
     await expect(
       page.getByRole("img", { name: referral.qrCode }),
     ).toBeVisible();
