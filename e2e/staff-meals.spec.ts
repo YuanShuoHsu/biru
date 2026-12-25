@@ -156,22 +156,26 @@ test("agrees to sign the meal roster, withdraws, then orders the free staff drin
 
   const agree = page.getByRole("button", { name: cart.staffMeal.agree });
   const withdraw = page.getByRole("button", { name: cart.staffMeal.withdraw });
-  const freeDrink = page.getByText(FREE_DRINK).filter({ visible: true });
+  const freeDrink = page.getByText(FREE_DRINK).visible();
 
   await test.step("the drink is only 15% off until the employee agrees", async () => {
     await expect(
-      page.getByText(cart.staffMeal.mealSignatureRequired),
+      page.getByText(cart.staffMeal.mealSignatureRequired).visible(),
     ).toBeVisible();
-    await expect(page.getByText("TWD 85", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("TWD 85", { exact: true }).visible(),
+    ).toBeVisible();
 
     await clickUntilVisible(agree, withdraw);
     await expect(freeDrink.first()).toBeVisible();
     await expect(
-      page.getByText("TWD 0", { exact: true }).first(),
+      page.getByText("TWD 0", { exact: true }).visible().first(),
     ).toBeVisible();
 
     await clickUntilVisible(withdraw, agree);
-    await expect(page.getByText("TWD 85", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("TWD 85", { exact: true }).visible(),
+    ).toBeVisible();
     await clickUntilVisible(agree, withdraw);
   });
 
@@ -203,7 +207,7 @@ test("agrees to sign the meal roster, withdraws, then orders the free staff drin
   await expect(
     page
       .getByText(staffBenefitUsed.drink.replace("{amount}", "TWD 100"))
-      .filter({ visible: true }),
+      .visible(),
   ).toBeVisible();
 
   // 有未完成訂單的門市不能停業

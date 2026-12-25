@@ -74,22 +74,18 @@ const statusChip = (page: Page, name: keyof typeof status) =>
   page
     .locator(".MuiChip-root")
     .getByText(status[name], { exact: true })
-    .filter({ visible: true });
+    .visible();
 
 test("asks a guest to sign in and keeps the time they picked", async ({
   page,
   store,
 }) => {
   await page.goto(reservationsPath(store.slug));
-  await expect(
-    page.getByText(reservations.closed).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(page.getByText(reservations.closed).visible()).toBeVisible();
 
   await addDiningTables(store.request, store.slug, [1, 2]);
   await page.reload();
-  await expect(
-    page.getByText(rules.hold).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(page.getByText(rules.hold).visible()).toBeVisible();
   await chooseTime(page, 2, "12:00");
   await page.getByRole("link", { name: form.signIn }).click();
   await page.waitForURL(({ pathname }) => pathname === "/zh-TW/auth/sign-in");
@@ -151,7 +147,7 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
   // 送出後畫面會重抓一次，Safari 這時換網址會被 Next.js 拉回原頁，所以另開分頁回來看
   const later = await page.context().newPage();
   await later.goto(reservationsPath(store.slug));
-  await expect(later.getByText(mine).filter({ visible: true })).toBeVisible();
+  await expect(later.getByText(mine).visible()).toBeVisible();
   await later.getByRole("link", { name: /13:00/ }).click();
 
   const confirmation = later.getByRole("dialog", { name: cancel.label });

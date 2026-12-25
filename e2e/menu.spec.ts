@@ -114,7 +114,7 @@ test("takes 5 off for a customer's own cup", async ({ page }) => {
   await orderAtCounter(page);
 
   await expectOrderTotal(page, 95);
-  await expect(page.getByText(order.ownCupNotice)).toBeVisible();
+  await expect(page.getByText(order.ownCupNotice).visible()).toBeVisible();
 });
 
 test("stops at the purchase limit", async ({ page }) => {
@@ -352,7 +352,7 @@ test("edits and removes an item in the cart", async ({ page }) => {
   const cart = cartWithSubtotal(page, 120);
   await expect(cart.getByText("Whole milk")).toBeVisible();
   await cart.getByRole("button", { name: common.delete }).click();
-  await expect(page.getByText(common.empty).first()).toBeVisible();
+  await expect(page.getByText(common.empty).visible().first()).toBeVisible();
   await expect(
     page.getByRole("button", { name: order.cart.next }),
   ).toBeDisabled();
@@ -387,7 +387,7 @@ test("follows the store's new price and removal in the cart", async ({
     page.getByRole("button", { name: order.cart.next }),
   ).toBeDisabled();
   await discontinued.click();
-  await expect(page.getByText(common.empty).first()).toBeVisible();
+  await expect(page.getByText(common.empty).visible().first()).toBeVisible();
 });
 
 test("finds an item by keyword", async ({ page }) => {

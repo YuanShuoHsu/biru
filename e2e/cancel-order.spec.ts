@@ -65,9 +65,7 @@ const reserveFreeOrder = async (
 };
 
 const cancelButton = (page: Page) =>
-  page
-    .getByRole("button", { name: cancel.label, exact: true })
-    .filter({ visible: true });
+  page.getByRole("button", { name: cancel.label, exact: true }).visible();
 
 const openCancelDialog = async (page: Page) => {
   const dialog = page.getByRole("dialog", { name: cancel.label });
@@ -82,7 +80,7 @@ test("cancels a scheduled pickup from its order page", async ({
 }) => {
   await reserveFreeOrder(page, playwright);
   await expect(
-    page.getByText(cancel.until.split("{time}")[0]).first(),
+    page.getByText(cancel.until.split("{time}")[0]).visible().first(),
   ).toBeVisible();
 
   const kept = await openCancelDialog(page);
@@ -154,10 +152,11 @@ test.describe("as a member", () => {
     const summaries = page.getByRole("button", {
       name: auth.orders.status.OrderProcessing,
     });
-    const orderNoText = page.getByText(
-      `${order.complete.transaction.orderNo} ${orderNo}`,
-      { exact: true },
-    );
+    const orderNoText = page
+      .getByText(`${order.complete.transaction.orderNo} ${orderNo}`, {
+        exact: true,
+      })
+      .visible();
     await expect(summaries.first()).toBeVisible();
     // 其他測試也用同一個會員下單，逐筆展開找出這一筆
     for (const summary of await summaries.all()) {

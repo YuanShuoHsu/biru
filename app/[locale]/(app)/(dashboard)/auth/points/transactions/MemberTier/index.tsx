@@ -53,12 +53,15 @@ interface MemberTierProps {
 const MemberTier = ({ memberTier }: MemberTierProps) => {
   const format = useFormatter();
 
+  const giftId = useId();
   const qualifyingPointsId = useId();
 
   const tAuth = useTranslations("auth");
 
   const {
     expiresAt,
+    gifts,
+    giftValidDays,
     name,
     nextTierName,
     pointsToNextTier,
@@ -139,6 +142,30 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
         <Typography color="textSecondary" variant="caption">
           {tAuth("points.tier.rules")}
         </Typography>
+        <div>
+          <Typography id={giftId} variant="subtitle2">
+            {tAuth("points.tier.gift.label")}
+          </Typography>
+          <Typography variant="body2">
+            {tAuth("points.tier.gift.description", { days: giftValidDays })}
+          </Typography>
+          <List aria-labelledby={giftId} dense disablePadding>
+            {gifts.map(({ name, requiredPoints, tier }) => (
+              <ListItem disableGutters key={tier}>
+                <ListItemText
+                  primary={name}
+                  secondary={tAuth("points.tier.gift.requiredPoints", {
+                    count: requiredPoints,
+                    points: format.number(requiredPoints),
+                  })}
+                />
+              </ListItem>
+            ))}
+          </List>
+          <Typography color="textSecondary" variant="caption">
+            {tAuth("points.tier.gift.rules")}
+          </Typography>
+        </div>
       </StyledCardContent>
     </FormCard>
   );

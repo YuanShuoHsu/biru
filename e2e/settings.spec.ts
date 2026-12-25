@@ -42,7 +42,8 @@ const sessionUser = async (page: Page) => {
 const cardOf = (page: Page, title: string) =>
   page
     .locator(".MuiCard-root")
-    .filter({ has: page.getByText(title, { exact: true }) });
+    .filter({ has: page.getByText(title, { exact: true }) })
+    .visible();
 
 const confirmDialog = async (page: Page, title: string) => {
   const dialog = page.getByRole("dialog", { name: title });
@@ -418,7 +419,9 @@ test("tells the owner of a registered email instead of opening a second account"
   });
   expect(signedUp.ok()).toBe(true);
   // 畫面和新註冊一樣，不透露信箱已經註冊過
-  await expect(page.getByText(auth.verifyEmail.default.title)).toBeVisible();
+  await expect(
+    page.getByText(auth.verifyEmail.default.title).visible(),
+  ).toBeVisible();
   await readMail(
     account.email,
     new RegExp(`href="(${ORIGIN}/[^"]*/auth/sign-in)"`),
