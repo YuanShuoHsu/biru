@@ -8,6 +8,7 @@ import FormCard, {
   StyledCardContent,
   StyledCardHeader,
 } from "@/components/FormCard";
+import LineVerificationButton from "@/components/LineVerificationButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
@@ -141,6 +142,9 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                               ),
                             }),
                           ...couponLimits(coupon),
+                          "verificationRequired" in item &&
+                            item.verificationRequired &&
+                            tAuth("lineVerification.limit"),
                           "source" in item &&
                             tAuth(`coupons.source.${item.source}`),
                           "source" in item &&
@@ -201,6 +205,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                               {tAuth("coupons.use")}
                             </Button>
                           )
+                        ) : item.verificationRequired ? (
+                          <LineVerificationButton variant="contained">
+                            {tAuth("lineVerification.claim")}
+                          </LineVerificationButton>
                         ) : (
                           <Button
                             loading={claimingId === item.id}

@@ -15,6 +15,7 @@ import React, { useRef, useState } from "react";
 import useSWR from "swr";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import LineVerificationButton from "@/components/LineVerificationButton";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useCouponValue } from "@/hooks/useCouponValue";
@@ -39,6 +40,7 @@ import {
 import { darken, lighten, styled } from "@mui/material/styles";
 
 import { useMenuStore } from "@/providers/menu-store-provider";
+import { useTablet } from "@/providers/tablet-provider";
 
 import type { AvailableCoupon } from "@/types/coupons";
 
@@ -149,6 +151,9 @@ const CouponAutocomplete = ({
 
   const { organizationSlug } = useParams();
 
+  const tablet = useTablet();
+
+  const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
@@ -335,6 +340,8 @@ const CouponAutocomplete = ({
                   </Typography>
                 }
                 secondary={[
+                  option.verificationRequired &&
+                    tAuth("lineVerification.required"),
                   ...couponLimits(option, MAX_LIMIT_NAMES),
                   Number(minSubtotal) > 0 &&
                     tOrder("checkout.coupon.minSubtotal", {
@@ -356,6 +363,14 @@ const CouponAutocomplete = ({
         }}
         value={value}
       />
+      {!tablet &&
+        availableCoupons.some(
+          ({ verificationRequired }) => verificationRequired,
+        ) && (
+          <LineVerificationButton variant="outlined">
+            {tAuth("lineVerification.use")}
+          </LineVerificationButton>
+        )}
       {error && <ErrorAlert onRetry={() => mutate()} />}
     </>
   );

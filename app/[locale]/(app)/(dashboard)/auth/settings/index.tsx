@@ -10,14 +10,21 @@ import Profile from "./Profile";
 import Sessions from "./Sessions";
 import TwoFactor from "./TwoFactor";
 
-const Settings = ({ twoFactorRequired }: { twoFactorRequired: boolean }) => (
+import type { LinkProvider } from "@/types/linkProviders";
+
+interface SettingsProps {
+  linkProviders: LinkProvider[];
+  twoFactorRequired: boolean;
+}
+
+const Settings = ({ linkProviders, twoFactorRequired }: SettingsProps) => (
   <>
     <Profile />
     <Accounts />
     <Organizations />
     <TwoFactor required={twoFactorRequired} />
     <Passkeys />
-    <LinkedAccounts />
+    <LinkedAccounts linkProviders={linkProviders} />
     <Password />
     <Sessions />
     <Leaderboard />

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import appBarEn from "../messages/en/appBar.json";
 import appBar from "../messages/zh-TW/appBar.json";
+import auth from "../messages/zh-TW/auth.json";
 import common from "../messages/zh-TW/common.json";
 import home from "../messages/zh-TW/home.json";
 import order from "../messages/zh-TW/order.json";
@@ -149,6 +150,57 @@ test("applies only the coupon code the customer picks or types", async ({
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
   ).toHaveAttribute("aria-invalid", "false");
+});
+
+test("sends the member to LINE to verify a new customer offer", async ({
+  page,
+}) => {
+  await addLatteWithOatMilk(page);
+  await page.route("**/coupons/available?*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          code: "WELCOME",
+          discountCurrency: "TWD",
+          discountType: "fixed",
+          discountValue: "20",
+          expiresAt: null,
+          id: "welcome",
+          isActive: true,
+          newCustomerOnly: true,
+          scope: "order",
+          userCouponId: null,
+          verificationRequired: true,
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/auth/link-social", (route) =>
+    route.fulfill({ json: { redirect: false } }),
+  );
+  await page.goto(`${MENU_PATH}/checkout`);
+
+  const { lineVerification } = auth;
+  const { label } = order.checkout.coupon;
+  await clickUntilVisible(
+    page.getByRole("combobox", { name: new RegExp(`^${label}`) }),
+    page.getByRole("option", { name: lineVerification.required }),
+  );
+  await page.getByRole("heading", { name: order.checkout.title }).click();
+  await page.getByRole("button", { name: lineVerification.use }).click();
+
+  const dialog = page.getByRole("dialog", { name: lineVerification.title });
+  await expect(dialog).toContainText(lineVerification.description);
+  const [linked] = await Promise.all([
+    page.waitForRequest("**/api/auth/link-social"),
+    dialog.getByRole("button", { name: lineVerification.confirm }).click(),
+  ]);
+  const { callbackURL, provider } = linked.postDataJSON();
+  expect(provider).toBe("line");
+  expect(callbackURL).toContain(`${MENU_PATH}/checkout`);
+
+  await page.goto(callbackURL);
+  await expect(page.getByText(lineVerification.success)).toBeVisible();
 });
 
 test("offers to remove an item the store just took off the menu", async ({
