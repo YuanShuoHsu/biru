@@ -86,6 +86,7 @@ const openItem = async (page: Page, types: (keyof typeof FIXTURES)[]) => {
 test("plays only the video on screen and keeps the sound on for the next one", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const { button, next, previous, slides, video } = await openItem(page, [
     "video",
     "video",
@@ -141,9 +142,13 @@ test("shows the preview image when a video or 3D model can't be loaded", async (
 }) => {
   for (const extension of ["mp4", "glb"])
     await page.route(`**/*.${extension}`, (route) => route.abort());
-  const { itemDialog, next, slides } = await openItem(page, ["video", "model"]);
+  const { button, itemDialog, next, slides } = await openItem(page, [
+    "video",
+    "model",
+  ]);
 
   await next.click();
+  await button(media.play).click();
   await expect(slides.nth(1).getByRole("img").last()).toBeInViewport();
   await expect(itemDialog.locator("video")).toHaveCount(0);
 
@@ -154,8 +159,6 @@ test("shows the preview image when a video or 3D model can't be loaded", async (
 
 test("draws the 3D model only while it is on screen", async ({ page }) => {
   test.slow();
-  // 減少動態時只畫一次，CI 用軟體一直畫會卡住整頁
-  await page.emulateMedia({ reducedMotion: "reduce" });
 
   const { itemDialog, next, previous, slides } = await openItem(page, [
     "model",
