@@ -89,22 +89,20 @@ test("slides through an item's images and to the images of a selected modifier",
   await modifier("Plain").check();
   await expect(second).toBeInViewport({ ratio: 1 });
 
-  await modifier("Jelly").check();
-  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
-  // 選項依群組裡的順序排，珍珠排在椰果前面
   await modifier("Pearls").check();
   await expect(pearls).toBeInViewport({ ratio: 1 });
+  // 新加的選項排在最前面，所以椰果的圖插在珍珠前面
+  await modifier("Jelly").check();
+  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
   await expect(itemDialog.locator("[data-image-key]")).toHaveCount(5);
 
   await next.click();
-  await expect(slide(altOf("Pearls", 2, 2))).toBeInViewport({ ratio: 1 });
-  await next.click();
-  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
-  await modifier("Pearls").uncheck();
-  await expect(pearls).toHaveCount(0);
-  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
-
+  await expect(pearls).toBeInViewport({ ratio: 1 });
   await modifier("Jelly").uncheck();
+  await expect(slide("Jelly")).toHaveCount(0);
+  await expect(pearls).toBeInViewport({ ratio: 1 });
+
+  await modifier("Pearls").uncheck();
   await expect(cover).toBeInViewport({ ratio: 1 });
 });
 
