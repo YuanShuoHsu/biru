@@ -24,7 +24,16 @@
     "quantityExceedsStock": "{label} 残り {stock} 個",
     "signInForPoints": "ログインでねこ缶 {points} 個獲得",
     "staffDiscount": "スタッフ割引 15% オフ（{amount} 引き）",
-    "staffDiscountReplaced": "クーポンコードを使う場合、スタッフ割引（15% オフ）は適用されません",
+    "staffDiscountReplaced": "クーポンコードを使う場合、従業員無料枠とスタッフ割引（15% オフ）は適用されません",
+    "staffMeal": {
+      "agree": "同意して使う",
+      "agreed": "まかない利用者名簿の電子署名に同意しました",
+      "applied": "従業員無料枠（{amount} 引き）",
+      "mealSignatureRequired": "本日の無料まかないまたはドリンクを利用できます。「同意して使う」を押すと、ご本人のアカウントでログインして注文することを、まかない利用者名簿への電子署名とすることに同意したものとみなされます。いつでも撤回できます。",
+      "twoFactorRequired": "本日の無料まかないまたはドリンクを利用できます。一度ログアウトし、パスワードと認証アプリまたはバックアップコード、もしくはパスキーでログインすると自動で適用されます。Google やメールの認証コードでのログインは対象外です。",
+      "withdraw": "電子署名の同意を撤回",
+      "withdrawn": "同意を撤回しました。今後のまかないは 15% オフで計算されます"
+    },
     "title": "カート",
     "view": "カートを見る"
   },
@@ -93,7 +102,8 @@
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内タブレットではご利用いただけません",
         "cashUnavailableForMode": "オンライン受取ではご利用いただけません",
-        "cashUnavailableForStore": "この店舗では現在ご利用いただけません"
+        "cashUnavailableForStore": "この店舗では現在ご利用いただけません",
+        "onlinePaymentUnavailableForStore": "この店舗では現在ご利用いただけません"
       },
       "WeiXin": "WeChat Pay"
     },
@@ -580,5 +590,9 @@
       "qrRequired": "友だちに店内またはテーブルの注文用 QR コードを読み取ってもらってから、この番号を入力して参加してもらってください",
       "title": "共有"
     }
+  },
+  "staffBenefitUsed": {
+    "drink": "従業員無料ドリンク（{amount} 引き）",
+    "meal": "無料まかない（{amount} 引き）"
   }
 }

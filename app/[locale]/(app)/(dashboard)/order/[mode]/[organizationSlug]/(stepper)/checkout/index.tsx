@@ -304,7 +304,10 @@ const OrderModeOrganizationSlugCheckout = ({
   // 在手機上核准的會員已經選好優惠券，不把錢包攤在店裡的螢幕上
   const isApprovedOnPhone = !!confirmedMember?.isApprovedOnPhone;
 
-  const { isQuoted, refreshQuote, total } = useCartQuote(memberGrant?.id);
+  const { isQuoted, refreshQuote, revalidateQuote, total } = useCartQuote(
+    memberGrant?.id,
+    pickupTime || undefined,
+  );
 
   const handleMemberGrantChange = (grant: TabletMemberGrant | null) => {
     setConfirmedMember(grant && { cartKey, grant, isApprovedOnPhone: false });
@@ -328,6 +331,7 @@ const OrderModeOrganizationSlugCheckout = ({
       items: orderItems,
       memberGrantId: isApprovedOnPhone ? undefined : memberGrant?.id,
       mode: API_ORDER_MODE[mode],
+      pickupTime: pickupTime || undefined,
     },
     isSignedIn: !!session,
     organizationSlug,
@@ -657,7 +661,10 @@ const OrderModeOrganizationSlugCheckout = ({
       }
 
       if (completePath) router.replace(completePath);
-      else if (!joinedSharedCart && status === 409) renewCheckoutKey();
+      else if (!joinedSharedCart && status === 409) {
+        renewCheckoutKey();
+        void revalidateQuote();
+      }
     }
   }, handleRefreshNow);
 
@@ -685,6 +692,7 @@ const OrderModeOrganizationSlugCheckout = ({
               couponUnresolved={isCouponUnresolved}
               defaultExpanded={false}
               memberGrantId={memberGrant?.id}
+              pickupTime={pickupTime || undefined}
               showExpectedPoints={!tablet}
               variant="elevation"
             />

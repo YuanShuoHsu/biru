@@ -194,6 +194,11 @@ export const expectSignedIn = async (page: Page, { email }: Account) => {
   await expect(
     page.getByText(auth.signIn.success.replace("{email}", email)),
   ).toBeVisible();
+  // 登入成功的提示比跳轉早出現，跳完再換頁，不然兩次換頁會互相打斷
+  // https://playwright.dev/docs/navigations
+  await page.waitForURL(
+    ({ pathname }) => !/\/auth\/(sign-in|two-factor)$/.test(pathname),
+  );
 };
 
 export const expectRejected = async (

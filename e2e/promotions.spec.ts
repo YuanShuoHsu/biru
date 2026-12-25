@@ -48,7 +48,7 @@ test("shows the promotion price and charges it", async ({ page }) => {
   await fillCashCheckout(page);
   await placeOrder(page, COUNTER_PATH);
   await expect(
-    page.getByText("TWD 80", { exact: true }).filter({ visible: true }).first(),
+    page.getByText("TWD 80", { exact: true }).visible().first(),
   ).toBeVisible();
 });
 

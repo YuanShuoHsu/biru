@@ -12,14 +12,14 @@ import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 import waitlist from "../messages/zh-TW/waitlist.json";
 
+import { STORE, clickUntilVisible, enterDineIn, newOwner } from "./fixtures";
 import {
-  API_URL,
-  STORE,
-  clickUntilVisible,
-  enterDineIn,
-  newOwner,
-} from "./fixtures";
-import { type StoreFixture, createStore } from "./stores";
+  type StoreFixture,
+  addDiningTables,
+  createStore,
+  removeDiningTables,
+} from "./stores";
+import { takeWaitlistTicket, waitlistQrPath, waitlistUrl } from "./waitlists";
 
 const { board, form, groups, rejoin, ticket, unavailable } = waitlist;
 
@@ -31,9 +31,9 @@ const test = base.extend<{ store: StoreFixture }>({
   // 叫號和組數會互相影響，每個測試一間自己的門市
   store: async ({ playwright }, provide) => {
     const store = await createStore(playwright, {
-      dineInTableCount: 1,
       openingHours: ALWAYS_OPEN,
     });
+    await addDiningTables(store.request, store.slug, [1]);
     await provide(store);
     await store.remove();
   },
@@ -41,25 +41,11 @@ const test = base.extend<{ store: StoreFixture }>({
 
 const newPhone = () => `09${String(randomInt(1e8)).padStart(8, "0")}`;
 
-const waitlistUrl = (slug: string) =>
-  `${API_URL}/api/organizations/${slug}/waitlist`;
-
-const register = async (
+const register = (
   request: APIRequestContext,
   slug: string,
-  partySize = 2,
-) => {
-  const response = await request.post(`${waitlistUrl(slug)}/tickets/admin`, {
-    data: {
-      name: "E2E",
-      partySize,
-      phoneNumber: newPhone().replace(/^0/, "+886"),
-    },
-  });
-  expect(response.ok(), await response.text()).toBe(true);
-
-  return (await response.json()) as { id: string; ticketNumber: string };
-};
+  partySize?: number,
+) => takeWaitlistTicket(request, slug, newPhone(), partySize);
 
 const moveTicket = async (
   request: APIRequestContext,
@@ -76,13 +62,7 @@ const moveTicket = async (
 const waitlistPath = (slug: string) => `/zh-TW/waitlist/${slug}`;
 
 const scanWaitlistQr = async (page: Page, { request, slug }: StoreFixture) => {
-  const response = await request.get(`${waitlistUrl(slug)}/qr-token`);
-  expect(response.ok(), await response.text()).toBe(true);
-  const { token } = (await response.json()) as { token: string };
-
-  await page.goto(
-    `/api/organizations/${slug}/waitlist/qr?${new URLSearchParams({ token })}`,
-  );
+  await page.goto(await waitlistQrPath(request, slug));
   await page.waitForURL(({ pathname }) => pathname === waitlistPath(slug));
 };
 
@@ -124,16 +104,13 @@ const showsTicketNumber = (page: Page, ticketNumber: string) =>
 
 // 統計格的標籤和數值在同一個容器，隱藏的是 Next.js 保留的上一頁
 const statTile = (page: Page, label: string) =>
-  page
-    .getByText(label, { exact: true })
-    .filter({ visible: true })
-    .locator("../..");
+  page.getByText(label, { exact: true }).visible().locator("../..");
 
 const statusChip = (page: Page, status: keyof typeof ticket.status) =>
   page
     .locator(".MuiChip-root")
     .getByText(ticket.status[status], { exact: true })
-    .filter({ visible: true });
+    .visible();
 
 const newGuest = async (browser: Browser) =>
   (await browser.newContext()).newPage();
@@ -145,9 +122,7 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
   const ahead = await register(store.request, store.slug);
 
   await page.goto(waitlistPath(store.slug));
-  await expect(
-    page.getByText(waitlist.qrRequired).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(page.getByText(waitlist.qrRequired).visible()).toBeVisible();
   await expect(page.getByRole("button", { name: form.submit })).toBeHidden();
 
   await scanWaitlistQr(page, store);
@@ -205,6 +180,31 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
   await expect(nameField(page)).toHaveValue("");
 });
 
+// 候位平板故障時，店員用自己的手機幫沒有手機的客人取號
+test("takes tickets for two parties in a row on the same phone", async ({
+  page,
+  store,
+}) => {
+  await scanWaitlistQr(page, store);
+  await fillTicketForm(page, newPhone());
+  await submitTicketForm(page);
+  const firstPath = await waitForTicket(page, store.slug);
+  await showsTicketNumber(page, "A001");
+
+  await page.getByRole("button", { name: ticket.done }).click();
+  await page.waitForURL(
+    ({ pathname }) => pathname === waitlistPath(store.slug),
+  );
+  await fillTicketForm(page, newPhone());
+  await submitTicketForm(page);
+
+  expect(await waitForTicket(page, store.slug)).not.toBe(firstPath);
+  await showsTicketNumber(page, "A002");
+  await expect(statTile(page, ticket.stats.ahead)).toContainText(
+    ticket.stats.aheadValue.replace("{count}", "1"),
+  );
+});
+
 test("shares the ticket with a companion who gives it up", async ({
   browser,
   page,
@@ -254,7 +254,9 @@ test("shares the ticket with a companion who gives it up", async ({
   await companion.context().close();
 
   await expect(statusChip(page, "cancelled")).toBeVisible(LIVE_UPDATE);
-  await expect(page.getByText(ticket.message.cancelled)).toBeVisible();
+  await expect(
+    page.getByText(ticket.message.cancelled).visible(),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: ticket.confirm.label }),
   ).toBeHidden();
@@ -313,7 +315,7 @@ test("queues a skipped ticket again once its guest comes back and scans the QR c
 
   await skip();
   await expect(statusChip(page, "noShow")).toBeVisible(LIVE_UPDATE);
-  await expect(page.getByText(ticket.message.rejoin)).toBeVisible();
+  await expect(page.getByText(ticket.message.rejoin).visible()).toBeVisible();
   await expect(statTile(page, ticket.stats.deadline)).toContainText(
     /\d{1,2}:\d{2}/,
   );
@@ -342,7 +344,7 @@ test("queues a skipped ticket again once its guest comes back and scans the QR c
 
   await skip();
   await expect(statusChip(page, "noShow")).toBeVisible(LIVE_UPDATE);
-  await expect(page.getByText(ticket.message.noShow)).toBeVisible();
+  await expect(page.getByText(ticket.message.noShow).visible()).toBeVisible();
   await expect(page.getByRole("button", { name: ticket.again })).toBeVisible();
 });
 
@@ -373,7 +375,7 @@ test("seats the held ticket when the table QR code is scanned", async ({
 
   await page.goto(ticketPath);
   await expect(statusChip(page, "seated")).toBeVisible();
-  await expect(page.getByText(ticket.message.seated)).toBeVisible();
+  await expect(page.getByText(ticket.message.seated).visible()).toBeVisible();
 });
 
 test("shows the called numbers and waiting parties on the board", async ({
@@ -433,7 +435,7 @@ const timeFromNow = (hours: number) =>
   }).format(Date.now() + hours * HOUR_MS);
 
 for (const [reason, fields] of [
-  ["disabled", () => ({ dineInTableCount: null, openingHours: ALWAYS_OPEN })],
+  ["disabled", () => ({ openingHours: ALWAYS_OPEN })],
   [
     "closed",
     () => ({ openingHours: `Mo-Su ${timeFromNow(3)}-${timeFromNow(5)}` }),
@@ -448,11 +450,11 @@ for (const [reason, fields] of [
     store,
   }) => {
     await store.update(fields());
+    if (reason === "disabled")
+      await removeDiningTables(store.request, store.slug);
 
     // 串流載入時，隱藏的伺服器內容會和畫面上的內容短暫並存
-    const notice = page
-      .getByText(unavailable[reason])
-      .filter({ visible: true });
+    const notice = page.getByText(unavailable[reason]).visible();
 
     await scanWaitlistQr(page, store);
     await expect(notice).toBeVisible();

@@ -124,9 +124,9 @@ test("opens the terms from the home page and goes back", async ({ page }) => {
   await page.goto("/zh-TW");
   await page.locator("footer").getByRole("link", { name: "服務條款" }).click();
   await expect(page).toHaveURL(/\/zh-TW\/company\/terms/);
-  await expect(
-    page.getByRole("heading", { level: 1 }).filter({ visible: true }),
-  ).toHaveText(/服務條款/);
+  await expect(page.getByRole("heading", { level: 1 }).visible()).toHaveText(
+    /服務條款/,
+  );
 
   await page.getByRole("link", { name: company.legal.back }).click();
   await page.waitForURL(({ pathname }) => pathname === "/zh-TW");
@@ -199,7 +199,9 @@ test("moves the customer's number across the order board without a reload", asyn
   await moveOrder(owner, orderId, "OrderPickupAvailable");
   await expect(mineIn("OrderPickupAvailable")).toBeVisible({ timeout: 20_000 });
   await moveOrder(owner, orderId, "OrderDelivered");
-  await expect(page.getByText(board.mine)).toBeHidden({ timeout: 20_000 });
+  await expect(page.getByText(board.mine).visible()).toBeHidden({
+    timeout: 20_000,
+  });
 
   await owner.dispose();
 });
@@ -213,7 +215,9 @@ test("ranks a member by spending after the order is picked up", async ({
   test.slow();
 
   await page.goto("/zh-TW/leaderboards");
-  await expect(page.getByText(leaderboards.mine.signIn)).toBeVisible();
+  await expect(
+    page.getByText(leaderboards.mine.signIn).visible(),
+  ).toBeVisible();
 
   await registerMember(page);
   const owner = await newOwner(playwright, baseURL);
@@ -243,5 +247,7 @@ test("ranks a member by spending after the order is picked up", async ({
     mine.getByRole("listitem").filter({ hasText: leaderboards.board.visits }),
   ).toContainText("1 天");
   // 沒有同意公開的會員只會顯示匿名
-  await expect(page.getByText(leaderboards.anonymous).first()).toBeVisible();
+  await expect(
+    page.getByText(leaderboards.anonymous).visible().first(),
+  ).toBeVisible();
 });

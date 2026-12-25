@@ -66,8 +66,7 @@ const approve = (host: Page) =>
     .click();
 
 // 收合的購物車抽屜也留在頁面上，內容和購物車頁一樣
-const shownText = (page: Page, text: string) =>
-  page.getByText(text).filter({ visible: true });
+const shownText = (page: Page, text: string) => page.getByText(text).visible();
 
 const codeHeading = (page: Page, code: string) =>
   page.getByRole("heading", {
@@ -202,7 +201,7 @@ test("orders from the shared cart at the table the party moved to", async ({
   await submitCashCheckout(page, DINE_IN_PATH);
 
   await expect(
-    page.getByText(dineInLabel(moved.tableNumber), { exact: true }),
+    page.getByText(dineInLabel(moved.tableNumber), { exact: true }).visible(),
   ).toBeVisible();
 });
 
@@ -282,11 +281,13 @@ test("puts items in the personal cart while in another order mode", async ({
 
   await scanOrderQr(page, "counter");
   await page.waitForURL(COUNTER_PATH);
-  const otherMode = page.getByText(
-    sharedCart.otherMode
-      .replace("{mode}", order.mode.dineIn.label)
-      .replace("{code}", code),
-  );
+  const otherMode = page
+    .getByText(
+      sharedCart.otherMode
+        .replace("{mode}", order.mode.dineIn.label)
+        .replace("{code}", code),
+    )
+    .visible();
   await expect(otherMode).toBeVisible();
 
   await addLatteWithOatMilk(page, COUNTER_PATH);

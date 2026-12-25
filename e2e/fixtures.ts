@@ -144,10 +144,7 @@ export const placeOrder = async (page: Page, menuPath: string) => {
 
 // 訂單完成頁的一列：標籤和值在同一個容器，隱藏的是 Next.js 保留的上一頁
 export const infoRow = (page: Page, label: string) =>
-  page
-    .getByText(label, { exact: true })
-    .filter({ visible: true })
-    .locator("..");
+  page.getByText(label, { exact: true }).visible().locator("..");
 
 export const submitCashCheckout = async (page: Page, menuPath: string) => {
   await fillCashCheckout(page);
@@ -157,7 +154,9 @@ export const submitCashCheckout = async (page: Page, menuPath: string) => {
     page.getByRole("heading", { name: order.complete.cashDue.title }),
   ).toBeVisible();
   await expect(
-    page.getByText(order.complete.transaction.unpaid, { exact: true }),
+    page
+      .getByText(order.complete.transaction.unpaid, { exact: true })
+      .visible(),
   ).toBeVisible();
   await expect(infoRow(page, order.complete.transaction.orderNo)).toContainText(
     orderNo,

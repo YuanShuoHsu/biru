@@ -124,16 +124,21 @@ interface CartItemRowProps {
   compact?: boolean;
   item: CartItem;
   memberGrantId?: string;
+  pickupTime?: string;
 }
 
 const CartItemRow = ({
   compact = false,
   item,
   memberGrantId,
+  pickupTime,
 }: CartItemRowProps) => {
   const { addOns, menuItemId, quantity } = item;
 
-  const { formatAmount, getItemPrice, isQuoted } = useCartQuote(memberGrantId);
+  const { formatAmount, getItemPrice, isQuoted } = useCartQuote(
+    memberGrantId,
+    pickupTime,
+  );
   const { orderItems } = useCartOrderItems();
   const prepaidQuantity = orderItems.find(
     (orderItem) => getItemKey(orderItem) === getItemKey(item),
@@ -298,6 +303,10 @@ const CartItemRow = ({
               choiceNames,
               prepaidQuantity &&
                 tOrder("prepaidUsed", { count: prepaidQuantity }),
+              Number(price?.staffMealDiscount) > 0 &&
+                tOrder("cart.staffMeal.applied", {
+                  amount: formatAmount(price?.staffMealDiscount),
+                }),
             ]
               .filter(Boolean)
               .join("\n")}
