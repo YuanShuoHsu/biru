@@ -17,6 +17,7 @@ import useSWR from "swr";
 import ErrorAlert from "@/components/ErrorAlert";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
+import { useCouponValue } from "@/hooks/useCouponValue";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useTabletMemberBenefits } from "@/hooks/useTabletMemberBenefits";
 
@@ -140,6 +141,7 @@ const CouponAutocomplete = ({
   const format = useFormatter();
 
   const couponLimits = useCouponLimits();
+  const couponValue = useCouponValue();
 
   const formatMoney = useFormatMoney();
 
@@ -278,9 +280,7 @@ const CouponAutocomplete = ({
                           <StyledStack direction="row">
                             {value && (
                               <Typography color="primary" variant="subtitle2">
-                                {value.discountType === "percentage"
-                                  ? `-${format.number(Number(value.discountValue))}%`
-                                  : `-${formatMoney(Number(value.discountValue), menu?.currency)}`}
+                                {couponValue(value)}
                               </Typography>
                             )}
                             <CheckCircle color="success" fontSize="small" />
@@ -301,7 +301,7 @@ const CouponAutocomplete = ({
           { inputValue },
           ownerState,
         ) => {
-          const { discountType, discountValue, minSubtotal } = option;
+          const { minSubtotal } = option;
           const validUntil = couponValidUntil(
             option.validThrough,
             option.expiresAt,
@@ -349,9 +349,7 @@ const CouponAutocomplete = ({
                   .join(tCommon("middleDot"))}
               />
               <Typography color="primary" variant="subtitle2">
-                {discountType === "percentage"
-                  ? `-${format.number(Number(discountValue))}%`
-                  : `-${formatMoney(Number(discountValue), menu?.currency)}`}
+                {couponValue(option)}
               </Typography>
             </ListItem>
           );
