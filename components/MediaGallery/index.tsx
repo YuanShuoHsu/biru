@@ -46,18 +46,8 @@ const ThumbsSwiper = styled(Swiper)(({ theme }) => ({
   width: "100%",
   flexShrink: 0,
 
-  "&[hidden]": {
-    display: "none",
-  },
-
   ".swiper-slide": {
-    width: theme.spacing(9),
-    opacity: 0.5,
-    transition: theme.transitions.create("opacity"),
-  },
-
-  ".swiper-slide-thumb-active": {
-    opacity: 1,
+    width: `${theme.spacing(9)} !important`,
   },
 }));
 
@@ -69,6 +59,12 @@ const ThumbButton = styled(ButtonBase)(({ theme }) => ({
   borderRadius: theme.shape.borderRadius,
   aspectRatio: "16/9",
   overflow: "hidden",
+  opacity: 0.5,
+  transition: theme.transitions.create("opacity"),
+
+  ".swiper-slide-thumb-active &": {
+    opacity: 1,
+  },
 
   "&.Mui-focusVisible": {
     outline: `2px solid ${theme.vars.palette.primary.main}`,
