@@ -373,6 +373,12 @@ const OrderModeOrganizationSlugComplete = ({
     !!paymentAttemptId;
   useTabletPaying(isEmbeddedPaymentOpen);
 
+  // 預約的單還沒到開始製作的時間
+  const isScheduled =
+    order?.orderStatus === "OrderProcessing" &&
+    !!order.fireAt &&
+    !order.firedAt;
+
   const statusText = isEmbeddedPaymentOpen
     ? "embeddedPayment"
     : isCashDue
@@ -387,7 +393,9 @@ const OrderModeOrganizationSlugComplete = ({
           ? "returned"
           : order?.orderStatus === "OrderCancelled"
             ? "cancelled"
-            : status;
+            : status === "success" && isScheduled
+              ? "scheduled"
+              : status;
 
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;
@@ -766,18 +774,16 @@ const OrderModeOrganizationSlugComplete = ({
                   )}
                 />
               )}
-              {order.orderStatus === "OrderProcessing" &&
-                order.fireAt &&
-                !order.firedAt && (
-                  <InfoRow
-                    label={tOrder("complete.transaction.firing")}
-                    value={tOrder("complete.transaction.scheduledFireAt", {
-                      time: format.dateTime(new Date(order.fireAt), "time", {
-                        timeZone: STORE_TIMEZONE,
-                      }),
-                    })}
-                  />
-                )}
+              {isScheduled && order.fireAt && (
+                <InfoRow
+                  label={tOrder("complete.transaction.firing")}
+                  value={tOrder("complete.transaction.scheduledFireAt", {
+                    time: format.dateTime(new Date(order.fireAt), "time", {
+                      timeZone: STORE_TIMEZONE,
+                    }),
+                  })}
+                />
+              )}
               {order.tradeNo && (
                 <InfoRow
                   label={tOrder("complete.transaction.tradeNo")}

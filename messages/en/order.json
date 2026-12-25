@@ -198,6 +198,10 @@
       "update": "Update feedback",
       "updated": "Feedback updated"
     },
+    "scheduled": {
+      "subtitle": "We have received your order and will prepare it in time for your pickup",
+      "title": "Payment successful"
+    },
     "success": {
       "subtitle": "We have received your order and are preparing it",
       "title": "Payment successful"
