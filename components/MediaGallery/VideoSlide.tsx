@@ -2,12 +2,15 @@ import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import MediaPreview from "./MediaPreview";
+import { PlayButton, PlayIcon } from "./PlayButton";
 
-import { PlayArrow, VolumeOff, VolumeUp } from "@mui/icons-material";
-import { ButtonBase, IconButton, useMediaQuery } from "@mui/material";
+import { VolumeOff, VolumeUp } from "@mui/icons-material";
+import { IconButton, useMediaQuery } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useViewStore } from "@/providers/view-store-provider";
+
+import { isSavingData } from "@/utils/media/isSavingData";
 
 const BACKDROP_WIDTH = 64;
 const BACKDROP_HEIGHT = 36;
@@ -28,25 +31,6 @@ const StyledVideo = styled("video")({
   height: "100%",
   objectFit: "contain",
 });
-
-const PlayButton = styled(ButtonBase)(({ theme }) => ({
-  position: "absolute",
-  inset: 0,
-
-  "&.Mui-focusVisible": {
-    outline: `2px solid ${theme.vars.palette.primary.main}`,
-    outlineOffset: "-2px",
-  },
-}));
-
-const PlayIcon = styled(PlayArrow)(({ theme }) => ({
-  padding: theme.spacing(1),
-  backgroundColor: theme.vars.palette.background.paper,
-  borderRadius: "50%",
-  boxShadow: theme.shadows[2],
-  color: theme.vars.palette.text.primary,
-  fontSize: theme.spacing(7),
-}));
 
 const SoundButton = styled(IconButton)(({ theme }) => ({
   position: "absolute",
@@ -126,7 +110,7 @@ const VideoPlayer = ({
     "(prefers-reduced-motion: reduce)",
     { noSsr: true },
   );
-  const [saveData] = useState(() => !!navigator.connection?.saveData);
+  const [saveData] = useState(isSavingData);
   const autoPlay = !prefersReducedMotion && !saveData;
 
   const tOrder = useTranslations("order");

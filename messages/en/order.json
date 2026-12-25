@@ -373,7 +373,8 @@
       "play": "Play video",
       "position": "{name} ({position} of {total})",
       "unmute": "Turn on sound",
-      "videoLabel": "{label}, video"
+      "videoLabel": "{label}, video",
+      "viewModel": "View 3D model"
     },
     "memberPrice": "Member price {price}",
     "modifierExcludes": "Can't be chosen with {names}",

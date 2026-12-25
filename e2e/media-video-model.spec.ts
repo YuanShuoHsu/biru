@@ -180,6 +180,37 @@ test("draws the 3D model only while it is on screen", async ({ page }) => {
   await expect(preview).toHaveCount(1);
 });
 
+test("downloads a video or 3D model only after a tap when saving data", async ({
+  page,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+    }),
+  );
+  const downloads: string[] = [];
+  page.on("request", (request) => {
+    const extension = /\.(glb|mp4)$/.exec(request.url())?.[1];
+    if (extension) downloads.push(extension);
+  });
+  const { button, itemDialog, next } = await openItem(page, ["video", "model"]);
+
+  await next.click();
+  await expect(button(media.play)).toBeVisible();
+  await next.click();
+  await expect(button(media.viewModel)).toBeVisible();
+  await expect(itemDialog.locator("canvas")).toHaveCount(0);
+  expect(downloads).toEqual([]);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await button(media.viewModel).click();
+  await expect(itemDialog.locator("canvas")).toBeVisible();
+  await expect.poll(() => downloads).toContain("glb");
+  expect(downloads).not.toContain("mp4");
+});
+
 test("leaves the 3D model out when the browser can't draw it", async ({
   page,
 }) => {

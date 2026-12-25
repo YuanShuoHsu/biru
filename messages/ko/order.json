@@ -373,7 +373,8 @@
       "play": "동영상 재생",
       "position": "{name} ({total}개 중 {position}번째)",
       "unmute": "소리 켜기",
-      "videoLabel": "{label}, 동영상"
+      "videoLabel": "{label}, 동영상",
+      "viewModel": "3D 모델 보기"
     },
     "memberPrice": "회원가 {price}",
     "modifierExcludes": "{names}와(과) 함께 선택할 수 없습니다",

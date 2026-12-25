@@ -373,7 +373,8 @@
       "play": "動画を再生",
       "position": "{name}（{total} 件中 {position} 件目）",
       "unmute": "音声をオンにする",
-      "videoLabel": "{label}、動画"
+      "videoLabel": "{label}、動画",
+      "viewModel": "3D モデルを表示"
     },
     "memberPrice": "会員価格 {price}",
     "modifierExcludes": "{names}と一緒には選べません",
