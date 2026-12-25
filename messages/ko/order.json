@@ -321,7 +321,6 @@
       "reached": "구매 한도에 도달했어요",
       "reachedToday": "오늘 구매 한도에 도달했어요"
     },
-    "imagePosition": "{name} ({total}장 중 {position}번째)",
     "labels": {
       "allergens": {
         "label": "알레르기 유발 성분",
@@ -366,6 +365,15 @@
         "OvoLacto": "락토오보 채식",
         "Vegan": "완전 채식(비건)"
       }
+    },
+    "media": {
+      "modelLabel": "{label}, 3D 모델",
+      "mute": "음소거",
+      "pause": "동영상 일시정지",
+      "play": "동영상 재생",
+      "position": "{name} ({total}개 중 {position}번째)",
+      "unmute": "소리 켜기",
+      "videoLabel": "{label}, 동영상"
     },
     "memberPrice": "회원가 {price}",
     "modifierExcludes": "{names}와(과) 함께 선택할 수 없습니다",

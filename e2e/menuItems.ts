@@ -14,7 +14,7 @@ import {
 type PlaywrightLibrary = PlaywrightWorkerArgs["playwright"];
 
 const LANGUAGES = ["zh-TW", "zh-CN", "en", "ja", "ko"];
-const CATALOG_PATH = `/organizations/${STORE.slug}/catalog`;
+export const CATALOG_PATH = `/organizations/${STORE.slug}/catalog`;
 
 export const localized = (text: string) =>
   Object.fromEntries(LANGUAGES.map((language) => [language, text]));

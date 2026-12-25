@@ -321,7 +321,6 @@
       "reached": "Purchase limit reached",
       "reachedToday": "Today's purchase limit reached"
     },
-    "imagePosition": "{name} ({position} of {total})",
     "labels": {
       "allergens": {
         "label": "Allergens",
@@ -366,6 +365,15 @@
         "OvoLacto": "Lacto-ovo vegetarian",
         "Vegan": "Vegan"
       }
+    },
+    "media": {
+      "modelLabel": "{label}, 3D model",
+      "mute": "Mute",
+      "pause": "Pause video",
+      "play": "Play video",
+      "position": "{name} ({position} of {total})",
+      "unmute": "Turn on sound",
+      "videoLabel": "{label}, video"
     },
     "memberPrice": "Member price {price}",
     "modifierExcludes": "Can't be chosen with {names}",

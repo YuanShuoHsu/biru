@@ -32,6 +32,7 @@ import type {
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
 
+import { canUseWebgl } from "@/utils/media/canUseWebgl";
 import { isOpenAt } from "@/utils/openingHours";
 
 dayjs.extend(utc);
@@ -462,37 +463,42 @@ export const getSelectedOptions = (
     ),
   );
 
-export interface GalleryImage {
+export interface GalleryMedia {
   key: string;
   name: string;
   position: number;
   src: string;
   total: number;
+  type: OrderMenuItem["media"][number]["type"];
+  url: string | null;
 }
 
-const toGalleryImages = (
+const toGalleryMedia = (
   key: string,
   name: string,
   { imageUrl, media }: Pick<OrderMenuModifier, "imageUrl" | "media">,
-): GalleryImage[] =>
+): GalleryMedia[] =>
   imageUrl
-    ? [imageUrl, ...media.map(({ imageUrl }) => imageUrl)].map(
-        (src, index, { length }) => ({
-          key: `${key}/${index}`,
-          name,
-          position: index + 1,
-          src,
-          total: length,
-        }),
-      )
+    ? [
+        { imageUrl, type: "image" as const, url: null },
+        ...media.filter(({ type }) => type !== "model" || canUseWebgl()),
+      ].map(({ imageUrl, type, url }, index, { length }) => ({
+        key: `${key}/${index}`,
+        name,
+        position: index + 1,
+        src: imageUrl,
+        total: length,
+        type,
+        url,
+      }))
     : [];
 
-export const getGalleryImages = (
+export const getGalleryMedia = (
   menuItem: OrderMenuItem,
   choices: Record<string, string[]>,
   selectedOptions: MenuItemOption[],
   addOnChoices: Record<string, Record<string, string[]>>,
-): GalleryImage[] =>
+): GalleryMedia[] =>
   [
     { item: menuItem, key: "", selections: choices },
     ...selectedOptions.map(({ item, key }) => ({
@@ -501,12 +507,12 @@ export const getGalleryImages = (
       selections: addOnChoices[key] || {},
     })),
   ].flatMap(({ item, key, selections }) => [
-    ...toGalleryImages(key, item.name, item),
+    ...toGalleryMedia(key, item.name, item),
     ...item.modifierGroups.flatMap(({ id: groupId, modifiers }) =>
       modifiers
         .filter(({ id }) => selections[groupId]?.includes(id))
         .flatMap((modifier) =>
-          toGalleryImages(
+          toGalleryMedia(
             `${key}/${groupId}/${modifier.id}`,
             modifier.displayName,
             modifier,
