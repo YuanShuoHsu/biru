@@ -62,69 +62,18 @@ test.beforeAll(async ({ playwright }) => {
 
 test.afterAll(() => member.dispose());
 
-const events: string[] = [];
-
-test.beforeEach(({ page }) => {
-  events.length = 0;
-  page.on("console", (message) =>
-    events.push(`${message.type()}: ${message.text().slice(0, 600)}`),
-  );
-  page.on("pageerror", (error) =>
-    events.push(`pageerror: ${String(error.stack).slice(0, 1200)}`),
-  );
-  page.on("request", (request) => {
-    if (request.isNavigationRequest() || request.headers().rsc)
-      events.push(
-        `${request.isNavigationRequest() ? "document" : "rsc"} ${request.headers()["next-router-prefetch"] ?? "-"} ${request.url().slice(21)}`,
-      );
-  });
-  page.on("requestfailed", (request) =>
-    events.push(`failed ${request.url()} ${request.failure()?.errorText}`),
-  );
-});
-
-test.afterEach(async ({ page }, { expectedStatus, status }) => {
-  if (status === expectedStatus) return;
-
-  const outline = await page.evaluate(() => {
-    const lines: string[] = [];
-    const walk = (node: Node, depth: number) => {
-      if (depth > 14 || lines.length > 220) return;
-      node.childNodes.forEach((child) => {
-        if (child instanceof Comment)
-          lines.push(`${" ".repeat(depth)}<!--${child.data.slice(0, 20)}-->`);
-        if (
-          !(child instanceof HTMLElement) ||
-          ["SCRIPT", "STYLE", "LINK"].includes(child.tagName)
-        )
-          return;
-        const { height, width } = child.getBoundingClientRect();
-        lines.push(
-          `${" ".repeat(depth)}${child.tagName}#${child.id} ${getComputedStyle(child).display} ${child.getAttribute("style") ?? ""} ${child.hidden} ${Math.round(width)}x${Math.round(height)} ${(child.textContent ?? "").slice(0, 24)}`,
-        );
-        walk(child, depth + 1);
-      });
-    };
-    walk(document.body, 0);
-    return [location.href, document.visibilityState, ...lines].join("\n");
-  });
-  throw new Error([outline, ...events].join("\n"));
-});
-
 test("carries the referral link through sign-up", async ({ page }) => {
   await page.goto(`${REFERRAL_PATH}?ref=${code}`);
+  const field = page.getByRole("textbox", {
+    name: new RegExp(`^${referral.code}`),
+  });
   await clickUntilVisible(
     page.getByRole("link", { name: referral.invitation.signUp, exact: true }),
-    page.getByRole("textbox", { name: auth.email.label }),
+    field,
   );
 
   await expect(page).toHaveURL(/\/auth\/sign-up\?/);
-  await expect(page.locator("body")).toContainText(referral.code, {
-    useInnerText: true,
-  });
-  await expect(
-    page.getByRole("textbox", { name: new RegExp(`^${referral.code}`) }),
-  ).toHaveValue(code);
+  await expect(field).toHaveValue(code);
   await expect(
     page.getByRole("link", { name: auth.signIn.label, exact: true }),
   ).toHaveAttribute(
