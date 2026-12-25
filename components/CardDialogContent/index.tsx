@@ -464,6 +464,13 @@ const CardDialogContent = ({
 
   const amount = Math.max(0, price + extraCost) * quantity;
   const displayPrice = formatMoney(amount, priceCurrency);
+  const originalAmount =
+    Math.max(
+      0,
+      basePrice +
+        getGroupsExtraCost(modifierGroups, choices, basePrice) +
+        optionsCost,
+    ) * quantity;
   const isAtLimit = quantity >= availableToAdd;
 
   const limitingLabel = [
@@ -1332,7 +1339,7 @@ const CardDialogContent = ({
               isPromo
               variant="caption"
             >
-              {formatMoney(basePrice, priceCurrency)}
+              {formatMoney(originalAmount, priceCurrency)}
             </OriginalPriceTypography>
           )}
           <PriceTypography
