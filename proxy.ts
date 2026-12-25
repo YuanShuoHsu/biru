@@ -43,6 +43,10 @@ export const proxy = async (request: NextRequest) => {
   if (isMaintenancePath)
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
 
+  const isInvitation =
+    pathname === `/${locale}/auth/referral` &&
+    request.nextUrl.searchParams.has(query.ref);
+
   const isAccountPage = [
     `/${locale}/auth/coupons`,
     `/${locale}/auth/delete-account`,
@@ -50,11 +54,12 @@ export const proxy = async (request: NextRequest) => {
     `/${locale}/auth/orders`,
     `/${locale}/auth/points`,
     `/${locale}/auth/prepaid-tickets`,
+    `/${locale}/auth/referral`,
     `/${locale}/auth/settings`,
     `/${locale}/auth/tablet-approval`,
   ].some((prefix) => pathname.startsWith(prefix));
 
-  if (isAccountPage) {
+  if (isAccountPage && !isInvitation) {
     const { data: session, error } = await authClient.getSession({
       fetchOptions: {
         headers: {

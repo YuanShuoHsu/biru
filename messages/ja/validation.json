@@ -123,6 +123,10 @@
     "notSelected": "受け取り時間を選択してください。",
     "storeUnavailable": "予約可能な期間内に受け取り可能な時間がありません。しばらくしてからもう一度お試しいただくか、店舗にお問い合わせください。"
   },
+  "referralCode": {
+    "invalid": "紹介コードが正しくありません",
+    "required": "紹介コードを入力してください"
+  },
   "reservationDate": {
     "required": "日付を選択してください。"
   },

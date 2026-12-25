@@ -32,6 +32,7 @@ import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 import InvoiceFields from "@/components/InvoiceFields";
 import ListRadioGroup from "@/components/ListRadioGroup";
+import ReferralCodeButton from "@/components/ReferralCodeButton";
 import SharedCartList from "@/components/SharedCartList";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -44,6 +45,7 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useMyReferral } from "@/hooks/useMyReferral";
 import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
 import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
@@ -489,6 +491,14 @@ const OrderModeOrganizationSlugCheckout = ({
           ].includes(key[0])),
     );
 
+  const { data: { referral: myReferral } = {}, mutate: refreshReferral } =
+    useMyReferral(!!session);
+
+  const handleReferralBind = () => {
+    void refreshReferral();
+    refreshCoupons();
+  };
+
   const appliedCoupon =
     ((!couponError || isOrderUnconfirmed) && coupon) || null;
   const isCouponUnresolved = !!couponCode && !appliedCoupon;
@@ -747,6 +757,12 @@ const OrderModeOrganizationSlugCheckout = ({
                 onChange: () => setIsCouponChosen(true),
               })}
             />
+            {myReferral && (
+              <ReferralCodeButton
+                onBind={handleReferralBind}
+                referral={myReferral}
+              />
+            )}
           </StyledCardContent>
         </Card>
         <Card variant="outlined">
