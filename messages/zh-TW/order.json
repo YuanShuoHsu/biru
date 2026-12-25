@@ -102,7 +102,8 @@
       "unavailableReason": {
         "cardUnavailableOnTablet": "店內平板無法使用",
         "cashUnavailableForMode": "線上自取不支援現金",
-        "cashUnavailableForStore": "門市目前不收現金"
+        "cashUnavailableForStore": "門市目前不收現金",
+        "onlinePaymentUnavailableForStore": "門市目前無法線上付款"
       },
       "WeiXin": "微信支付"
     },
@@ -320,6 +321,7 @@
       "reached": "已達限購上限",
       "reachedToday": "今日已達限購"
     },
+    "imagePosition": "{name}（第 {position} 張，共 {total} 張）",
     "labels": {
       "allergens": {
         "label": "過敏原",

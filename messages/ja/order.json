@@ -102,7 +102,8 @@
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内タブレットではご利用いただけません",
         "cashUnavailableForMode": "オンライン受取ではご利用いただけません",
-        "cashUnavailableForStore": "この店舗では現在ご利用いただけません"
+        "cashUnavailableForStore": "この店舗では現在ご利用いただけません",
+        "onlinePaymentUnavailableForStore": "この店舗では現在ご利用いただけません"
       },
       "WeiXin": "WeChat Pay"
     },
@@ -320,6 +321,7 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
+    "imagePosition": "{name}（{total} 枚中 {position} 枚目）",
     "labels": {
       "allergens": {
         "label": "アレルゲン",
