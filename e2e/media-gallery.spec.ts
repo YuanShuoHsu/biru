@@ -15,6 +15,9 @@ const { S3_PUBLIC_URL } = process.env;
 
 const { imagePosition } = order.menuItem;
 
+// Safari 的圖片寬度會四捨五入，整張都在畫面裡時比例也可能是 0.9996
+const FULLY_SHOWN = { ratio: 0.99 };
+
 let admin: Admin;
 
 test.beforeAll(async ({ playwright }) => {
@@ -84,26 +87,26 @@ test("slides through an item's images and to the images of a selected modifier",
   await expect(cover).toBeInViewport();
   await expect(second).not.toBeInViewport();
   await next.click();
-  await expect(second).toBeInViewport({ ratio: 1 });
+  await expect(second).toBeInViewport(FULLY_SHOWN);
 
   await modifier("Plain").check();
-  await expect(second).toBeInViewport({ ratio: 1 });
+  await expect(second).toBeInViewport(FULLY_SHOWN);
 
   await modifier("Pearls").check();
-  await expect(pearls).toBeInViewport({ ratio: 1 });
+  await expect(pearls).toBeInViewport(FULLY_SHOWN);
   // 新加的選項排在最前面，所以椰果的圖插在珍珠前面
   await modifier("Jelly").check();
-  await expect(slide("Jelly")).toBeInViewport({ ratio: 1 });
+  await expect(slide("Jelly")).toBeInViewport(FULLY_SHOWN);
   await expect(itemDialog.locator("[data-image-key]")).toHaveCount(5);
 
   await next.click();
-  await expect(pearls).toBeInViewport({ ratio: 1 });
+  await expect(pearls).toBeInViewport(FULLY_SHOWN);
   await modifier("Jelly").uncheck();
   await expect(slide("Jelly")).toHaveCount(0);
-  await expect(pearls).toBeInViewport({ ratio: 1 });
+  await expect(pearls).toBeInViewport(FULLY_SHOWN);
 
   await modifier("Pearls").uncheck();
-  await expect(cover).toBeInViewport({ ratio: 1 });
+  await expect(cover).toBeInViewport(FULLY_SHOWN);
 });
 
 test("shows a selected add-on's image next to an item with one image", async ({
@@ -124,19 +127,19 @@ test("shows a selected add-on's image next to an item with one image", async ({
     name: new RegExp(`^${addOn.name}`),
   });
 
-  await expect(slide(name)).toBeInViewport({ ratio: 1 });
+  await expect(slide(name)).toBeInViewport(FULLY_SHOWN);
   await expect(thumb).toHaveCount(0);
 
   await checkbox.check();
-  await expect(slide(addOn.name)).toBeInViewport({ ratio: 1 });
+  await expect(slide(addOn.name)).toBeInViewport(FULLY_SHOWN);
 
   await thumb.click();
-  await expect(slide(name)).toBeInViewport({ ratio: 1 });
+  await expect(slide(name)).toBeInViewport(FULLY_SHOWN);
 
   await checkbox.uncheck();
   await expect(thumb).toHaveCount(0);
   await checkbox.check();
-  await expect(slide(addOn.name)).toBeInViewport({ ratio: 1 });
+  await expect(slide(addOn.name)).toBeInViewport(FULLY_SHOWN);
   await expect(
     itemDialog
       .locator(".swiper-slide-thumb-active")
