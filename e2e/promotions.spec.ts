@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 
 import {
@@ -42,6 +43,10 @@ test("shows the promotion price and charges it", async ({ page }) => {
 
   const itemDialog = await openMenuItem(page, name);
   await expect(itemDialog.getByText("TWD 80", { exact: true })).toBeVisible();
+  await itemDialog.getByRole("button", { name: common.increase }).click();
+  await expect(itemDialog.getByText("TWD 200", { exact: true })).toBeVisible();
+  await expect(itemDialog.getByText("TWD 160", { exact: true })).toBeVisible();
+  await itemDialog.getByRole("button", { name: common.decrease }).click();
   await addToCart(page, name);
 
   await page.goto(`${COUNTER_PATH}/checkout`);
