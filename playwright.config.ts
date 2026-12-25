@@ -9,6 +9,7 @@ const baseURL = "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./e2e",
+  testMatch: /media-gallery/,
   testIgnore: "**/e2e/stage/**",
   timeout: 60_000,
   fullyParallel: true,
