@@ -1,0 +1,148 @@
+import { type Page, expect, test } from "@playwright/test";
+
+import common from "../messages/zh-TW/common.json";
+import order from "../messages/zh-TW/order.json";
+
+import { MENU_PATH } from "./fixtures";
+import {
+  type Admin,
+  createMenuItem,
+  newAdmin,
+  openMenuItem,
+} from "./menuItems";
+
+const { S3_PUBLIC_URL } = process.env;
+
+const { imagePosition } = order.menuItem;
+
+// Safari 的圖片寬度會四捨五入，整張都在畫面裡時比例也可能是 0.9996
+const FULLY_SHOWN = { ratio: 0.99 };
+
+let admin: Admin;
+
+test.beforeAll(async ({ playwright }) => {
+  admin = await newAdmin(playwright);
+});
+
+test.afterAll(() => admin.dispose());
+
+test.skip(!S3_PUBLIC_URL, "needs the storage biru-api accepts images from");
+
+const imageUrl = (
+  kind: "catalogItem" | "catalogMedia" | "catalogModifier",
+  version: number,
+) => `${S3_PUBLIC_URL}/${kind}/${String(version).padStart(16, "0")}.png`;
+
+const altOf = (name: string, position: number, total: number) =>
+  imagePosition
+    .replace("{name}", name)
+    .replace("{position}", String(position))
+    .replace("{total}", String(total));
+
+const openGallery = async (page: Page, name: string) => {
+  // 測試環境的儲存空間沒有這些檔案；選項的小圖直接連儲存空間，讀不到會改顯示名稱的第一個字
+  for (const url of ["**/_next/image?*", `${S3_PUBLIC_URL}/**`])
+    await page.route(url, (route) =>
+      route.fulfill({ path: "public/icon-192x192.png" }),
+    );
+  await page.goto(MENU_PATH);
+  const itemDialog = await openMenuItem(page, name);
+
+  return {
+    itemDialog,
+    slide: (alt: string) =>
+      itemDialog
+        .locator("[data-image-key]")
+        .getByRole("img", { exact: true, name: alt }),
+  };
+};
+
+test("slides through an item's images and to the images of a selected modifier", async ({
+  page,
+}) => {
+  const { name } = await createMenuItem(admin, {
+    fields: {
+      image: imageUrl("catalogItem", 1),
+      media: [{ image: imageUrl("catalogMedia", 2) }],
+    },
+    modifiers: [
+      {
+        displayName: "Pearls",
+        image: imageUrl("catalogModifier", 3),
+        media: [{ image: imageUrl("catalogMedia", 4) }],
+      },
+      { displayName: "Jelly", image: imageUrl("catalogModifier", 5) },
+      { displayName: "Plain" },
+    ],
+    offer: { price: "100" },
+  });
+  const { itemDialog, slide } = await openGallery(page, name);
+  const cover = slide(altOf(name, 1, 2));
+  const second = slide(altOf(name, 2, 2));
+  const pearls = slide(altOf("Pearls", 1, 2));
+  const next = itemDialog.getByRole("button", { name: common.carousel.next });
+  const modifier = (displayName: string) =>
+    itemDialog.getByRole("checkbox", { name: new RegExp(`^${displayName}`) });
+
+  await expect(cover).toBeInViewport();
+  await expect(second).not.toBeInViewport();
+  await next.click();
+  await expect(second).toBeInViewport(FULLY_SHOWN);
+
+  await modifier("Plain").check();
+  await expect(second).toBeInViewport(FULLY_SHOWN);
+
+  await modifier("Pearls").check();
+  await expect(pearls).toBeInViewport(FULLY_SHOWN);
+  // 新加的選項排在最前面，所以椰果的圖插在珍珠前面
+  await modifier("Jelly").check();
+  await expect(slide("Jelly")).toBeInViewport(FULLY_SHOWN);
+  await expect(itemDialog.locator("[data-image-key]")).toHaveCount(5);
+
+  await next.click();
+  await expect(pearls).toBeInViewport(FULLY_SHOWN);
+  await modifier("Jelly").uncheck();
+  await expect(slide("Jelly")).toHaveCount(0);
+  await expect(pearls).toBeInViewport(FULLY_SHOWN);
+
+  await modifier("Pearls").uncheck();
+  await expect(cover).toBeInViewport(FULLY_SHOWN);
+});
+
+test("shows a selected add-on's image next to an item with one image", async ({
+  page,
+}) => {
+  const addOn = await createMenuItem(admin, {
+    fields: { image: imageUrl("catalogItem", 6) },
+    offer: { price: "50" },
+  });
+  const { name } = await createMenuItem(admin, {
+    addOns: [{ catalogItemId: addOn.catalogItemId, price: "50" }],
+    fields: { image: imageUrl("catalogItem", 7) },
+    offer: { price: "100" },
+  });
+  const { itemDialog, slide } = await openGallery(page, name);
+  const thumb = itemDialog.getByRole("button", { exact: true, name });
+  const checkbox = itemDialog.getByRole("checkbox", {
+    name: new RegExp(`^${addOn.name}`),
+  });
+
+  await expect(slide(name)).toBeInViewport(FULLY_SHOWN);
+  await expect(thumb).toHaveCount(0);
+
+  await checkbox.check();
+  await expect(slide(addOn.name)).toBeInViewport(FULLY_SHOWN);
+
+  await thumb.click();
+  await expect(slide(name)).toBeInViewport(FULLY_SHOWN);
+
+  await checkbox.uncheck();
+  await expect(thumb).toHaveCount(0);
+  await checkbox.check();
+  await expect(slide(addOn.name)).toBeInViewport(FULLY_SHOWN);
+  await expect(
+    itemDialog
+      .locator(".swiper-slide-thumb-active")
+      .getByRole("button", { exact: true, name: addOn.name }),
+  ).toBeVisible();
+});

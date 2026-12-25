@@ -321,6 +321,7 @@
       "reached": "구매 한도에 도달했어요",
       "reachedToday": "오늘 구매 한도에 도달했어요"
     },
+    "imagePosition": "{name} ({total}장 중 {position}번째)",
     "labels": {
       "allergens": {
         "label": "알레르기 유발 성분",

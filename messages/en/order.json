@@ -321,6 +321,7 @@
       "reached": "Purchase limit reached",
       "reachedToday": "Today's purchase limit reached"
     },
+    "imagePosition": "{name} ({position} of {total})",
     "labels": {
       "allergens": {
         "label": "Allergens",

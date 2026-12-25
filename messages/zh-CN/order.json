@@ -321,6 +321,7 @@
       "reached": "已达限购上限",
       "reachedToday": "今日已达限购"
     },
+    "imagePosition": "{name}（第 {position} 张，共 {total} 张）",
     "labels": {
       "allergens": {
         "label": "过敏原",
