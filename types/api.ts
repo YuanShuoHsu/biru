@@ -2572,6 +2572,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/catalog/media-uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取得品牌目錄影片或 3D 模型的上傳網址 */
+    post: operations["CatalogMediaUploadsController_createAdmin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/catalog/media-uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 取得本店獨家目錄影片或 3D 模型的上傳網址 */
+    post: operations["CatalogMediaUploadsController_createStore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/catalog": {
     parameters: {
       query?: never;
@@ -11620,7 +11654,9 @@ export interface components {
         | "menuItem"
         | "modifier"
         | "user"
-        | "organization";
+        | "organization"
+        | "video"
+        | "model";
       scanned: number;
       count: number;
       keys: string[];
@@ -12382,8 +12418,15 @@ export interface components {
       staffBenefit?: components["schemas"]["StaffBenefit"] | null;
     };
     CatalogMediaDto: {
-      /** @description 以 catalogMedia 上傳後取得的網址；從封面移過來的圖片可以沿用原網址 */
+      /**
+       * @default image
+       * @enum {string}
+       */
+      type: "image" | "video" | "model";
+      /** @description 以 catalogMedia 上傳後取得的網址；從封面移過來的圖片可以沿用原網址。影片與 3D 模型時是它的預覽圖 */
       image: string;
+      /** @description 從 media-uploads 取得並上傳完的影片或 3D 模型網址；type 為 image 時不帶 */
+      url?: string | null;
     };
     /**
      * @description 可供應的飲品溫度；省略代表不適用
@@ -12504,7 +12547,7 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
-      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
       media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
@@ -12562,7 +12605,12 @@ export interface components {
     };
     CatalogMediaResponseDto: {
       id: string;
+      /** @enum {string} */
+      type: "image" | "video" | "model";
+      /** @description 圖片；影片與 3D 模型時是它的預覽圖 */
       imageUrl: string;
+      /** @description 影片或 3D 模型的網址；type 為 image 時為 null */
+      url: string | null;
     };
     CatalogItemAddOnResponseDto: {
       catalogItemId: string | null;
@@ -12717,7 +12765,7 @@ export interface components {
       name?: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
-      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
       media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
@@ -12944,7 +12992,7 @@ export interface components {
        */
       displayName: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
-      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
       media?: components["schemas"]["CatalogMediaDto"][];
       /**
        * @description 加價金額；省略代表不影響價格
@@ -13014,7 +13062,7 @@ export interface components {
        */
       displayName?: components["schemas"]["LocalizedTextDto"];
       image?: string | null;
-      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
       media?: components["schemas"]["CatalogMediaDto"][];
       /**
        * @description 加價金額；省略代表不影響價格
@@ -13037,6 +13085,22 @@ export interface components {
       requiresModifierIds?: string[];
       /** @description 不能和這個選項一起選的目錄客製選項，雙向生效（對方不必再設定）；整組取代 */
       excludesModifierIds?: string[];
+    };
+    CreateCatalogMediaUploadDto: {
+      /** @enum {string} */
+      type: "video" | "model";
+      /** @description 檔案大小（bytes）；影片 20 MB、3D 模型 10 MB 以內 */
+      size: number;
+    };
+    CatalogMediaUploadResponseDto: {
+      /** @description 以 PUT 直接把檔案上傳到這個網址，10 分鐘內有效 */
+      uploadUrl: string;
+      /** @description PUT 時必須原樣帶上的標頭 */
+      headers: {
+        [key: string]: string;
+      };
+      /** @description 上傳完後寫入 media[].url 的網址 */
+      url: string;
     };
     /** @enum {string} */
     StoreCatalogItemFilterField:
@@ -13209,7 +13273,7 @@ export interface components {
       name: components["schemas"]["LocalizedTextDto"];
       description?: components["schemas"]["LocalizedTextDto"] | null;
       image?: string | null;
-      /** @description 封面之後的圖片，依陣列順序排列；整組取代。有圖片時封面（image）必須有值 */
+      /** @description 封面之後的圖片、影片與 3D 模型，依陣列順序排列；整組取代。有媒體時封面（image）必須有值 */
       media?: components["schemas"]["CatalogMediaDto"][];
       suitableForDiet?: (
         | "DiabeticDiet"
@@ -28904,6 +28968,68 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ImportResultDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CatalogMediaUploadsController_createAdmin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogMediaUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogMediaUploadResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  CatalogMediaUploadsController_createStore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCatalogMediaUploadDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogMediaUploadResponseDto"];
         };
       };
       /** @description Internal server error */
@@ -44949,6 +45075,8 @@ export const imageOrphanKindDtoKindValues: ReadonlyArray<
   "modifier",
   "user",
   "organization",
+  "video",
+  "model",
 ];
 export const couponDiscountTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponDiscountType"]
@@ -45108,6 +45236,9 @@ export const cashDeviceEventTypeValues: ReadonlyArray<
 export const staffBenefitValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["StaffBenefit"]
 > = ["meal", "drink"];
+export const catalogMediaDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CatalogMediaDto"]["type"]
+> = ["image", "video", "model"];
 export const servingTemperatureValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ServingTemperature"]
 > = ["Iced", "Hot"];
@@ -45135,6 +45266,9 @@ export const createCatalogItemDtoSuitableForDietValues: ReadonlyArray<
   "VeganDiet",
   "VegetarianDiet",
 ];
+export const catalogMediaResponseDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CatalogMediaResponseDto"]["type"]
+> = ["image", "video", "model"];
 export const catalogItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CatalogItemResponseDto"]["suitableForDiet"]
 > = [
@@ -46014,6 +46148,9 @@ export const inventoryTransactionSortFieldValues: ReadonlyArray<
 export const importRowResultDtoActionValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ImportRowResultDto"]["action"]
 > = ["create", "update", "error"];
+export const createCatalogMediaUploadDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CreateCatalogMediaUploadDto"]["type"]
+> = ["video", "model"];
 export const purchaseOrderFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PurchaseOrderFilterField"]
 > = [
