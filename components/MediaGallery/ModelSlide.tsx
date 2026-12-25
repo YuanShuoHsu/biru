@@ -34,27 +34,24 @@ const ModelSlide = ({ alt, isActive, preview, url }: ModelSlideProps) => {
 
   const image = <MediaPreview alt={alt} src={preview} />;
 
-  if (!requested)
-    return (
-      <>
-        {image}
-        <PlayButton
-          aria-label={tOrder("menuItem.media.viewModel")}
-          onClick={() => setRequested(true)}
-        >
-          <PlayIcon />
-        </PlayButton>
-      </>
-    );
-
   // 手機只能同時開少數幾個 WebGL，只在滑到時才畫 3D
-  return isActive ? (
+  if (!isActive) return image;
+
+  return requested ? (
     // https://swiperjs.com/swiper-api#param-noSwiping
     <ViewerBox className="swiper-no-swiping">
       <ModelViewer fallback={image} label={alt} loading={image} url={url} />
     </ViewerBox>
   ) : (
-    image
+    <>
+      {image}
+      <PlayButton
+        aria-label={tOrder("menuItem.media.viewModel")}
+        onClick={() => setRequested(true)}
+      >
+        <PlayIcon />
+      </PlayButton>
+    </>
   );
 };
 
