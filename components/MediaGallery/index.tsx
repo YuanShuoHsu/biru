@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import type { Swiper as SwiperClass } from "swiper";
-import { Thumbs } from "swiper/modules";
+import { Navigation, Thumbs } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import Carousel from "@/components/Carousel";
@@ -104,7 +104,7 @@ const MediaGallery = ({ images, onSwiper, swiper }: MediaGalleryProps) => {
       <CarouselBox>
         <Carousel
           freeMode={false}
-          modules={[Thumbs]}
+          modules={[Navigation, Thumbs]}
           navigation
           onSwiper={onSwiper}
           pagination={false}

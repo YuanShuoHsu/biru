@@ -37,10 +37,11 @@ const altOf = (name: string, position: number, total: number) =>
     .replace("{total}", String(total));
 
 const openGallery = async (page: Page, name: string) => {
-  // 測試環境的儲存空間沒有這些檔案
-  await page.route("**/_next/image?*", (route) =>
-    route.fulfill({ path: "public/icon-192x192.png" }),
-  );
+  // 測試環境的儲存空間沒有這些檔案；選項的小圖直接連儲存空間，讀不到會改顯示名稱的第一個字
+  for (const url of ["**/_next/image?*", `${S3_PUBLIC_URL}/**`])
+    await page.route(url, (route) =>
+      route.fulfill({ path: "public/icon-192x192.png" }),
+    );
   await page.goto(MENU_PATH);
   const itemDialog = await openMenuItem(page, name);
 
