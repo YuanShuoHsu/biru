@@ -88,9 +88,14 @@ test("gives an invited member the first-order coupon once", async ({
   await page.goto(`${REFERRAL_PATH}?ref=${code}`);
   await clickUntilVisible(
     page.getByRole("button", { name: referral.bind.confirm, exact: true }),
-    page.getByText(coupons.source.referral),
+    page.getByText(referral.bind.success),
   );
   await expect(page).toHaveURL(/\/auth\/coupons$/);
+  await expect(
+    page.getByText(
+      new RegExp(`${coupons.newCustomerOnly}.*${coupons.source.referral}`),
+    ),
+  ).toBeVisible();
 
   await page.goto(`${REFERRAL_PATH}?ref=${code}`);
   await expect(page.getByText(referral.invitation.ineligible)).toBeVisible();
