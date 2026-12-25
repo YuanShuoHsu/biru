@@ -198,6 +198,10 @@
       "update": "更新反馈",
       "updated": "已更新反馈"
     },
+    "scheduled": {
+      "subtitle": "已收到您的订单，店家会配合取餐时间制作",
+      "title": "付款成功"
+    },
     "success": {
       "subtitle": "已收到您的订单，餐点准备中",
       "title": "付款成功"

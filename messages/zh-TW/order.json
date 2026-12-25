@@ -198,6 +198,10 @@
       "update": "更新回饋",
       "updated": "已更新回饋"
     },
+    "scheduled": {
+      "subtitle": "已收到您的訂單，店家會配合取餐時間製作",
+      "title": "付款成功"
+    },
     "success": {
       "subtitle": "已收到您的訂單，餐點準備中",
       "title": "付款成功"

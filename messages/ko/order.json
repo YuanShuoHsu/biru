@@ -198,6 +198,10 @@
       "update": "의견 수정",
       "updated": "의견을 수정했습니다"
     },
+    "scheduled": {
+      "subtitle": "주문이 접수되었습니다. 픽업 시간에 맞춰 조리합니다",
+      "title": "결제 완료"
+    },
     "success": {
       "subtitle": "주문이 접수되어 준비 중입니다",
       "title": "결제 완료"
