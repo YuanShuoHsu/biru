@@ -6,6 +6,7 @@ import {
 } from "@playwright/test";
 
 import auth from "../messages/zh-TW/auth.json";
+import common from "../messages/zh-TW/common.json";
 
 import { registerMember } from "./accounts";
 import {
@@ -63,13 +64,16 @@ test.afterAll(() => member.dispose());
 
 test("carries the referral link through sign-up", async ({ page }) => {
   await page.goto(`${REFERRAL_PATH}?ref=${code}`);
-  await page
-    .getByRole("link", { name: referral.invitation.signUp, exact: true })
-    .click();
+  const field = page.getByRole("textbox", {
+    name: new RegExp(`^${referral.code}`),
+  });
+  await clickUntilVisible(
+    page.getByRole("link", { name: referral.invitation.signUp, exact: true }),
+    field,
+  );
 
-  await expect(
-    page.getByRole("textbox", { name: new RegExp(`^${referral.code}`) }),
-  ).toHaveValue(code);
+  await expect(page).toHaveURL(/\/auth\/sign-up\?/);
+  await expect(field).toHaveValue(code);
   await expect(
     page.getByRole("link", { name: auth.signIn.label, exact: true }),
   ).toHaveAttribute(
@@ -93,7 +97,8 @@ test("gives an invited member the first-order coupon once", async ({
   await expect(page).toHaveURL(/\/auth\/coupons$/);
   await expect(
     page.getByText(
-      new RegExp(`${coupons.newCustomerOnly}.*${coupons.source.referral}`),
+      [coupons.newCustomerOnly, coupons.source.referral].join(common.middleDot),
+      { exact: true },
     ),
   ).toBeVisible();
 
