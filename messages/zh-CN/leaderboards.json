@@ -2,7 +2,8 @@
   "label": "排行榜",
   "board": {
     "spending": "消费金额榜",
-    "visits": "来店天数榜"
+    "visits": "来店天数榜",
+    "game": "小游戏分数榜"
   },
   "scope": {
     "brand": "全品牌",
@@ -19,8 +20,10 @@
   },
   "rank": "第 {rank} 名",
   "days": "{count, plural, other {# 天}}",
+  "points": "{count, plural, other {# 分}}",
   "anonymous": "匿名会员",
   "empty": "这段期间还没有人上榜",
+  "gameStoreHint": "门店的小游戏分数榜只列出在该门店消费过的会员",
   "mine": {
     "label": "我的名次",
     "signIn": "登录后可以看到自己的名次",

@@ -2,7 +2,8 @@
   "label": "순위표",
   "board": {
     "spending": "이용 금액 순위표",
-    "visits": "방문 일수 순위표"
+    "visits": "방문 일수 순위표",
+    "game": "미니 게임 점수 순위표"
   },
   "scope": {
     "brand": "전체 매장",
@@ -19,8 +20,10 @@
   },
   "rank": "{rank}위",
   "days": "{count, plural, other {#일}}",
+  "points": "{count, plural, other {#점}}",
   "anonymous": "익명 회원",
   "empty": "이 기간에는 아직 순위표에 오른 회원이 없습니다",
+  "gameStoreHint": "매장의 미니 게임 점수 순위표에는 해당 매장에서 구매한 회원만 표시됩니다",
   "mine": {
     "label": "내 순위",
     "signIn": "로그인하면 내 순위를 볼 수 있습니다",
