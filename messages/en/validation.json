@@ -123,6 +123,10 @@
     "notSelected": "Please select your pickup time.",
     "storeUnavailable": "This store has no pickup times available within the schedulable window. Please try again later or contact the store."
   },
+  "referralCode": {
+    "invalid": "Invalid referral code",
+    "required": "Enter a referral code"
+  },
   "reservationDate": {
     "required": "Please select a date."
   },

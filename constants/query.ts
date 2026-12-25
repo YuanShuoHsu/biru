@@ -4,4 +4,5 @@ export const query = {
   methods: "methods",
   oauth: "oauth",
   redirectTo: "redirectTo",
+  ref: "ref",
 } as const;

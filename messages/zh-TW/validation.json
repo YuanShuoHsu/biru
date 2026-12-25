@@ -123,6 +123,10 @@
     "notSelected": "請選擇您的取餐時間。",
     "storeUnavailable": "本店近期沒有可預約的取餐時間，請稍後再試或聯繫店家。"
   },
+  "referralCode": {
+    "invalid": "推薦碼不正確",
+    "required": "請輸入推薦碼"
+  },
   "reservationDate": {
     "required": "請選擇日期。"
   },

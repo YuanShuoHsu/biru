@@ -123,6 +123,10 @@
     "notSelected": "픽업 시간을 선택해 주세요.",
     "storeUnavailable": "예약 가능한 기간 내에 픽업 가능한 시간이 없습니다. 잠시 후 다시 시도하거나 매장에 문의해 주세요."
   },
+  "referralCode": {
+    "invalid": "추천 코드가 올바르지 않습니다",
+    "required": "추천 코드를 입력해 주세요"
+  },
   "reservationDate": {
     "required": "날짜를 선택해 주세요."
   },

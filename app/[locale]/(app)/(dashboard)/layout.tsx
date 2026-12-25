@@ -1,4 +1,4 @@
-import { DashboardStack, HeaderStack } from "./styled";
+import { DashboardStack, HeaderStack, SlotBox } from "./styled";
 
 interface DashboardLayoutProps extends LayoutProps<"/[locale]"> {
   breadcrumb: React.ReactNode;
@@ -14,10 +14,10 @@ const DashboardLayout = ({
 }: DashboardLayoutProps) => (
   <DashboardStack>
     <HeaderStack direction="row">
-      {breadcrumb}
+      <SlotBox>{breadcrumb}</SlotBox>
       {toolbar}
     </HeaderStack>
-    {subheader}
+    <SlotBox>{subheader}</SlotBox>
     {children}
   </DashboardStack>
 );
