@@ -60,6 +60,10 @@ const OAuthSnackbar = () => {
           { variant: "success" },
         );
       });
+    } else if (provider === "line") {
+      enqueueSnackbar(tAuth("lineVerification.success"), {
+        variant: "success",
+      });
     }
   }, [error, pathname, provider, router, searchParams, tAuth]);
 

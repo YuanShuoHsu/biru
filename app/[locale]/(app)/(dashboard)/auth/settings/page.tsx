@@ -11,8 +11,11 @@ import { routing } from "@/i18n/routing";
 
 import { authClient } from "@/lib/auth-client";
 
+import type { LinkProvidersResponse } from "@/types/linkProviders";
+
 import { listAccountsKey, listOrganizationsKey } from "@/utils/auth";
 import { forwardClientIpHeaders } from "@/utils/clientIp";
+import { fetcher, settle } from "@/utils/fetcher";
 import { getSession } from "@/utils/session";
 
 export const generateMetadata = async ({
@@ -34,14 +37,26 @@ const AuthSettingsPage = async ({
     ...Object.fromEntries(reqHeaders),
     ...forwardClientIpHeaders(reqHeaders),
   };
-  const [session, { data: accounts }, { data: organizations }] =
-    await Promise.all([
-      getSession(),
-      authClient.listAccounts({ fetchOptions: { headers: authHeaders } }),
-      authClient.organization.list({
-        fetchOptions: { headers: authHeaders },
+  const [
+    session,
+    { data: accounts },
+    { data: organizations },
+    { data: linkProviders },
+  ] = await Promise.all([
+    getSession(),
+    authClient.listAccounts({ fetchOptions: { headers: authHeaders } }),
+    authClient.organization.list({
+      fetchOptions: { headers: authHeaders },
+    }),
+    settle(
+      fetcher<LinkProvidersResponse>("/api/users/me/link-providers", {
+        headers: {
+          cookie: reqHeaders.get("cookie") || "",
+          ...forwardClientIpHeaders(reqHeaders),
+        },
       }),
-    ]);
+    ),
+  ]);
 
   const fallback = session
     ? {
@@ -53,7 +68,10 @@ const AuthSettingsPage = async ({
 
   return (
     <SWRConfig value={{ fallback }}>
-      <Settings twoFactorRequired={reason === "twoFactorRequired"} />
+      <Settings
+        linkProviders={linkProviders?.providers ?? ["google"]}
+        twoFactorRequired={reason === "twoFactorRequired"}
+      />
     </SWRConfig>
   );
 };

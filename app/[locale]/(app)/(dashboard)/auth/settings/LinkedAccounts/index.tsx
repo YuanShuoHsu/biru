@@ -12,27 +12,34 @@ import FormCard, {
 } from "@/components/FormCard";
 import GoogleIcon from "@/components/GoogleIcon";
 
-import { Link } from "@mui/icons-material";
+import { Link, VerifiedUser } from "@mui/icons-material";
 import { Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import useListAccounts from "@/hooks/useListAccounts";
+
+import type { LinkProvider } from "@/types/linkProviders";
 
 const StyledTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
 export interface Provider {
-  id: string;
+  id: LinkProvider;
   Icon: ComponentType;
   label: string;
 }
 
 const providers: Provider[] = [
   { id: "google", Icon: GoogleIcon, label: "Google" },
+  { id: "line", Icon: VerifiedUser, label: "LINE" },
 ];
 
-const LinkedAccounts = () => {
+interface LinkedAccountsProps {
+  linkProviders: LinkProvider[];
+}
+
+const LinkedAccounts = ({ linkProviders }: LinkedAccountsProps) => {
   const { error, mutate } = useListAccounts();
 
   const tAuth = useTranslations("auth");
@@ -51,9 +58,11 @@ const LinkedAccounts = () => {
       <StyledCardContent>
         {error && <ErrorAlert onRetry={() => mutate()} />}
         {!error &&
-          providers.map(({ id, Icon, label }) => (
-            <ProviderRow Icon={Icon} id={id} key={id} label={label} />
-          ))}
+          providers
+            .filter(({ id }) => linkProviders.includes(id))
+            .map(({ id, Icon, label }) => (
+              <ProviderRow Icon={Icon} id={id} key={id} label={label} />
+            ))}
       </StyledCardContent>
     </FormCard>
   );

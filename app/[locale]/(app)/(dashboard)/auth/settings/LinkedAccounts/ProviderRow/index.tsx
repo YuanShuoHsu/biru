@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 
@@ -8,9 +8,9 @@ import {
   StyledListItemText,
   StyledOutlinedListItem,
 } from "@/components/FormCard";
+import LineVerificationNotice from "@/components/LineVerificationNotice";
 
-import { query } from "@/constants/query";
-
+import { useLinkSocial } from "@/hooks/useLinkSocial";
 import useListAccounts from "@/hooks/useListAccounts";
 
 import { authClient } from "@/lib/auth-client";
@@ -33,48 +33,26 @@ const StyledAvatar = styled(Avatar)(({ theme }) => ({
 }));
 
 const ProviderRow = ({ id, Icon, label }: Provider) => {
-  const [loading, setLoading] = useState(false);
+  const [unlinking, setUnlinking] = useState(false);
 
   const { setDialog } = useDialogStore((state) => state);
 
   const { data: accounts, mutate } = useListAccounts();
   const linkedAccount = accounts?.find(({ providerId }) => providerId === id);
 
-  const locale = useLocale();
+  const { link, loading } = useLinkSocial(id);
+
+  const isLine = id === "line";
 
   const { enqueueSnackbar } = useSnackbar();
 
   const tAuth = useTranslations("auth");
 
-  const handleLinkConfirm = async () => {
-    const callbackURL = `${process.env.NEXT_PUBLIC_NEXT_URL}/${locale}/auth/settings`;
-    const errorCallbackURL = new URL(callbackURL);
-    errorCallbackURL.searchParams.set(query.oauth, id);
-
-    try {
-      await authClient.linkSocial({
-        provider: id,
-        callbackURL,
-        errorCallbackURL: errorCallbackURL.toString(),
-        fetchOptions: {
-          onRequest: () => setLoading(true),
-          onError: ({ error: { message } }) => {
-            setLoading(false);
-
-            enqueueSnackbar(message, { variant: "error" });
-          },
-        },
-      });
-    } catch (error) {
-      setLoading(false);
-
-      throw error;
-    }
-  };
-
   const handleLinkDialog = () => {
     setDialog({
-      content: (
+      content: isLine ? (
+        <LineVerificationNotice />
+      ) : (
         <DialogContentText>
           {tAuth.rich("settings.linkedAccounts.confirmLinkContentText", {
             bold: (chunks) => <strong>{chunks}</strong>,
@@ -82,9 +60,11 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
           })}
         </DialogContentText>
       ),
-      onConfirm: handleLinkConfirm,
+      onConfirm: link,
       open: true,
-      title: tAuth("settings.linkedAccounts.link"),
+      title: isLine
+        ? tAuth("lineVerification.title")
+        : tAuth("settings.linkedAccounts.link"),
     });
   };
 
@@ -95,7 +75,7 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
       await authClient.unlinkAccount(
         { accountId: linkedAccount.id },
         {
-          onRequest: () => setLoading(true),
+          onRequest: () => setUnlinking(true),
           onError: ({ error: { message } }) => {
             enqueueSnackbar(message, { variant: "error" });
           },
@@ -112,7 +92,7 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
         },
       );
     } finally {
-      setLoading(false);
+      setUnlinking(false);
     }
   };
 
@@ -135,7 +115,7 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
   const secondaryAction = linkedAccount ? (
     <Button
       color="error"
-      loading={loading}
+      loading={unlinking}
       onClick={handleUnlinkDialog}
       size="small"
       startIcon={<LinkOffIcon />}
@@ -164,9 +144,11 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
       </ListItemIcon>
       <StyledListItemText
         primary={label}
-        secondary={tAuth("settings.linkedAccounts.subtitle", {
-          provider: label,
-        })}
+        secondary={
+          isLine
+            ? tAuth("lineVerification.subtitle")
+            : tAuth("settings.linkedAccounts.subtitle", { provider: label })
+        }
         slotProps={{ secondary: { variant: "caption" } }}
       />
     </StyledOutlinedListItem>
