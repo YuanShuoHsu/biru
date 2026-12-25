@@ -3219,6 +3219,93 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/customer-rewards": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 全品牌排行榜與里程碑的獎勵設定 */
+    get: operations["AdminCustomerRewardsController_get"];
+    /** 整份取代全品牌的獎勵設定；只影響之後的結算與里程碑 */
+    put: operations["AdminCustomerRewardsController_update"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/customer-rewards": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市排行榜與里程碑的獎勵設定 */
+    get: operations["OrganizationCustomerRewardsController_get"];
+    /** 整份取代門市的獎勵設定；只影響之後的結算與里程碑 */
+    put: operations["OrganizationCustomerRewardsController_update"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/customer-milestones": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 全品牌與所有門市的里程碑紀錄 */
+    get: operations["AdminCustomerMilestonesController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/customer-serials": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 我是全品牌與各門市的第幾位顧客 */
+    get: operations["MyCustomerSerialsController_listMine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/customer-milestones": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 門市的里程碑紀錄，含在這間門市達到的全品牌里程碑 */
+    get: operations["OrganizationCustomerMilestonesController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/deleted-records": {
     parameters: {
       query?: never;
@@ -6706,6 +6793,23 @@ export interface paths {
     };
     /** 會員排行榜（消費金額或來店天數，品牌或門市） */
     get: operations["LeaderboardsController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/leaderboards/milestones": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 已達成的顧客里程碑與得主（第 1、10、100…位） */
+    get: operations["LeaderboardsController_listMilestones"];
     put?: never;
     post?: never;
     delete?: never;
@@ -11080,6 +11184,7 @@ export interface components {
       | "prepaidPlan"
       | "promotion"
       | "reservation"
+      | "customerRewardSetting"
       | "employee"
       | "attendanceSetting"
       | "healthCheck"
@@ -11743,7 +11848,8 @@ export interface components {
       | "spend"
       | "redeemed"
       | "ownCup"
-      | "memberTier";
+      | "memberTier"
+      | "customerReward";
     /**
      * @description 未使用的券過了自己的到期日，或優惠券已過使用期限時為 expired；以 usedAt 欄位篩選時也用這三個值
      * @enum {string}
@@ -14914,6 +15020,8 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 這張訂單取餐完成時達到的顧客里程碑，可以當場頒獎；沒有就是空陣列或不帶 */
+      customerMilestones?: components["schemas"]["CustomerMilestoneDto"][];
       /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
       detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
@@ -16999,6 +17107,8 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 這張訂單取餐完成時達到的顧客里程碑，可以當場頒獎；沒有就是空陣列或不帶 */
+      customerMilestones?: components["schemas"]["CustomerMilestoneDto"][];
       /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
       detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
@@ -17144,6 +17254,8 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
       availableTransitions: components["schemas"]["OrderTransitionDto"][];
+      /** @description 這張訂單取餐完成時達到的顧客里程碑，可以當場頒獎；沒有就是空陣列或不帶 */
+      customerMilestones?: components["schemas"]["CustomerMilestoneDto"][];
       /** @description 是否可列印消費明細；店家有沒有發票印表機要另外看 invoice-printer/status */
       detailPrintable: boolean;
       /** @description 是否可退款；退款不走 transitions，須呼叫 orders/{orderId}/refunds */
@@ -17596,6 +17708,8 @@ export interface components {
       organizationName?: string | null;
       /** @description earn 為正；redeem、revoke 為負；adjust 正負皆可 */
       points: number;
+      /** @description 排行榜或里程碑獎勵的發放與收回；type 為 adjust，不是門市調整 */
+      isReward: boolean;
       /** @enum {string} */
       type: "earn" | "redeem" | "revoke" | "adjust";
     };
@@ -17646,6 +17760,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       expiresAt?: string | null;
+      /** @description 排行榜或里程碑獎勵的發放與收回；type 為 adjust，沒有操作者 */
+      isReward: boolean;
       orderId?: string | null;
       /** @description 訂單編號 */
       confirmationNumber?: string | null;
@@ -19324,6 +19440,58 @@ export interface components {
        */
       suspendedUntil: string | null;
     };
+    /** @enum {string} */
+    CustomerRewardType: "points" | "coupon";
+    CustomerMilestoneOrderChangeDto: {
+      before: components["schemas"]["OrderStatus"] | null;
+      after: components["schemas"]["OrderStatus"];
+      actorName: string;
+      actorEmail: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CustomerMilestoneRecordDto: {
+      /** @description 全品牌或這間門市的里程碑 */
+      scope: components["schemas"]["LeaderboardScope"];
+      /**
+       * @description 第幾位顧客
+       * @example 100
+       */
+      serial: number;
+      id: string;
+      /** Format: date-time */
+      reachedAt: string;
+      /**
+       * Format: date-time
+       * @description 有值表示得獎的消費已全額退款，號碼讓給下一位
+       */
+      revokedAt: string | null;
+      /** @description 得主；帳號刪除後為 null */
+      userName: string | null;
+      userEmail: string | null;
+      orderId: string;
+      orderNumber: string;
+      confirmationNumber: string | null;
+      organizationName: string;
+      /** @description 達到當下設定的獎勵；沒設定獎勵為 null */
+      reward: components["schemas"]["CustomerMilestoneRewardDto"] | null;
+      /** @description 得獎訂單的狀態變更與操作者，由舊到新；和異動紀錄一樣保存 12 個月 */
+      orderChanges: components["schemas"]["CustomerMilestoneOrderChangeDto"][];
+    };
+    CustomerSerialOrganizationDto: {
+      name: string;
+      slug: string;
+    };
+    MyCustomerSerialDto: {
+      /** @description null 為全品牌的序號 */
+      organization:
+        | components["schemas"]["CustomerSerialOrganizationDto"]
+        | null;
+      /** @description 第幾位顧客 */
+      serial: number;
+      /** Format: date-time */
+      issuedAt: string;
+    };
     BusinessInfoResponseDto: {
       name: string;
       address: string;
@@ -19348,8 +19516,89 @@ export interface components {
     };
     /** @enum {string} */
     LeaderboardBoard: "spending" | "visits";
-    /** @enum {string} */
+    LeaderboardRewardDto: {
+      id: string;
+      type: components["schemas"]["CustomerRewardType"];
+      points: number | null;
+      couponId: string | null;
+      couponCode: string | null;
+      /** @description 現在能不能發；優惠券停用、過期或發完時為 false，得獎者要等它能發時才拿得到 */
+      issuable: boolean;
+      board: components["schemas"]["LeaderboardBoard"];
+      maxRank: number;
+    };
+    MilestoneRewardDto: {
+      id: string;
+      type: components["schemas"]["CustomerRewardType"];
+      points: number | null;
+      couponId: string | null;
+      couponCode: string | null;
+      /** @description 現在能不能發；優惠券停用、過期或發完時為 false，得獎者要等它能發時才拿得到 */
+      issuable: boolean;
+      serial: number;
+    };
+    CustomerRewardSettingDto: {
+      id: string;
+      milestoneNoticeRemaining: number;
+      leaderboardRewards: components["schemas"]["LeaderboardRewardDto"][];
+      milestoneRewards: components["schemas"]["MilestoneRewardDto"][];
+    };
+    LeaderboardRewardInputDto: {
+      type: components["schemas"]["CustomerRewardType"];
+      /** @description type 為 points 時必填 */
+      points?: number;
+      /** @description type 為 coupon 時必填 */
+      couponId?: string;
+      board: components["schemas"]["LeaderboardBoard"];
+      /** @description 前幾名；同一個榜有多級時，每位得獎者只領名次對應的那一級 */
+      maxRank: number;
+    };
+    MilestoneRewardInputDto: {
+      type: components["schemas"]["CustomerRewardType"];
+      /** @description type 為 points 時必填 */
+      points?: number;
+      /** @description type 為 coupon 時必填 */
+      couponId?: string;
+      /**
+       * @description 第幾位顧客
+       * @enum {number}
+       */
+      serial: 1 | 10 | 100 | 1000 | 10000 | 100000 | 1000000 | 10000000;
+    };
+    UpdateCustomerRewardSettingDto: {
+      /** @description 離下一個里程碑還差幾位時提醒員工，0 為不提醒 */
+      milestoneNoticeRemaining: number;
+      leaderboardRewards: components["schemas"]["LeaderboardRewardInputDto"][];
+      milestoneRewards: components["schemas"]["MilestoneRewardInputDto"][];
+    };
+    CustomerMilestoneRewardDto: {
+      points: number | null;
+      couponCode: string | null;
+      /**
+       * Format: date-time
+       * @description 發給會員的時間；優惠券暫時不能發時為 null，之後會再試
+       */
+      issuedAt: string | null;
+      /**
+       * Format: date-time
+       * @description 因全額退款收回的時間
+       */
+      revokedAt: string | null;
+    };
+    /**
+     * @description 全品牌或這間門市的里程碑
+     * @enum {string}
+     */
     LeaderboardScope: "brand" | "store";
+    CustomerMilestoneDto: {
+      /** @description 全品牌或這間門市的里程碑 */
+      scope: components["schemas"]["LeaderboardScope"];
+      /**
+       * @description 第幾位顧客
+       * @example 100
+       */
+      serial: number;
+    };
     /** @enum {string} */
     LeaderboardDisplay: "anonymous" | "name" | "nickname";
     LeaderboardEntryDto: {
@@ -19360,6 +19609,7 @@ export interface components {
       display: components["schemas"]["LeaderboardDisplay"];
       name: string | null;
       imageUrl: string | null;
+      /** @description 這個範圍的第幾位顧客；匿名時不公開，為 null */
       serial: number | null;
     };
     LeaderboardDto: {
@@ -19369,6 +19619,18 @@ export interface components {
       scope: components["schemas"]["LeaderboardScope"];
       total: number;
       data: components["schemas"]["LeaderboardEntryDto"][];
+    };
+    LeaderboardMilestoneDto: {
+      display: components["schemas"]["LeaderboardDisplay"];
+      name: string | null;
+      imageUrl: string | null;
+      /**
+       * @description 第幾位顧客
+       * @example 100
+       */
+      serial: number;
+      /** Format: date-time */
+      reachedAt: string;
     };
     /** @enum {string} */
     ModerationStatus: "pending" | "passed" | "rejected";
@@ -21559,7 +21821,8 @@ export interface components {
       | "spending"
       | "spendingRank"
       | "visits"
-      | "visitsRank";
+      | "visitsRank"
+      | "serial";
     /** @enum {string} */
     CustomerReportSortField:
       | "name"
@@ -21567,7 +21830,8 @@ export interface components {
       | "spending"
       | "spendingRank"
       | "visits"
-      | "visitsRank";
+      | "visitsRank"
+      | "serial";
     CustomerReportRowDto: {
       userId: string;
       name: string;
@@ -21580,6 +21844,8 @@ export interface components {
       visits: number;
       /** @description 來店天數名次，同分同名次（1、1、3） */
       visitsRank: number;
+      /** @description 第幾位顧客，依報表的門市或全品牌；還沒有取餐完成的訂單時為 null */
+      serial: number | null;
     };
     CustomerReportResponseDto: {
       /** @example 2026-12 */
@@ -30148,6 +30414,196 @@ export interface operations {
       };
     };
   };
+  AdminCustomerRewardsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerRewardSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCustomerRewardsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCustomerRewardSettingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerRewardSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationCustomerRewardsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerRewardSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationCustomerRewardsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCustomerRewardSettingDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerRewardSettingDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminCustomerMilestonesController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerMilestoneRecordDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  MyCustomerSerialsController_listMine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyCustomerSerialDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrganizationCustomerMilestonesController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerMilestoneRecordDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   DeletedRecordsController_findAll: {
     parameters: {
       query?: {
@@ -37990,6 +38446,36 @@ export interface operations {
       };
     };
   };
+  LeaderboardsController_listMilestones: {
+    parameters: {
+      query: {
+        scope: components["schemas"]["LeaderboardScope"];
+        /** @description scope 為 store 時必填 */
+        organizationSlug?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeaderboardMilestoneDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   MyLeaderboardProfileController_get: {
     parameters: {
       query?: never;
@@ -44202,6 +44688,7 @@ export const auditResourceValues: ReadonlyArray<
   "prepaidPlan",
   "promotion",
   "reservation",
+  "customerRewardSetting",
   "employee",
   "attendanceSetting",
   "healthCheck",
@@ -44428,6 +44915,7 @@ export const userCouponSourceValues: ReadonlyArray<
   "redeemed",
   "ownCup",
   "memberTier",
+  "customerReward",
 ];
 export const couponRecipientStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CouponRecipientStatus"]
@@ -44687,6 +45175,9 @@ export const reservationResponseDtoStatusValues: ReadonlyArray<
 export const reservationResponseDtoCancelReasonValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReservationResponseDto"]["cancelReason"]
 > = ["customer", "staff", "storeClosed"];
+export const customerRewardTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CustomerRewardType"]
+> = ["points", "coupon"];
 export const deletedRecordFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["DeletedRecordFilterField"]
 > = ["organizationName", "tableName", "deletedAt"];
@@ -45911,6 +46402,9 @@ export const waitlistTicketListItemDtoLangValues: ReadonlyArray<
 export const leaderboardBoardValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["LeaderboardBoard"]
 > = ["spending", "visits"];
+export const milestoneRewardInputDtoSerialValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MilestoneRewardInputDto"]["serial"]
+> = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000];
 export const leaderboardScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["LeaderboardScope"]
 > = ["brand", "store"];
@@ -46196,10 +46690,26 @@ export const quantWebhookActionValues: ReadonlyArray<
 > = ["buy", "sell", "close"];
 export const customerReportFilterFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CustomerReportFilterField"]
-> = ["name", "email", "spending", "spendingRank", "visits", "visitsRank"];
+> = [
+  "name",
+  "email",
+  "spending",
+  "spendingRank",
+  "visits",
+  "visitsRank",
+  "serial",
+];
 export const customerReportSortFieldValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CustomerReportSortField"]
-> = ["name", "email", "spending", "spendingRank", "visits", "visitsRank"];
+> = [
+  "name",
+  "email",
+  "spending",
+  "spendingRank",
+  "visits",
+  "visitsRank",
+  "serial",
+];
 export const salesReportGroupByValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SalesReportGroupBy"]
 > = ["day", "hour", "paymentMethod", "mode", "menuItem", "category"];

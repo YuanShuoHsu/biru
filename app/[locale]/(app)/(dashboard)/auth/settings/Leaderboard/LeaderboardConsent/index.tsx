@@ -2,7 +2,13 @@
 
 import { useTranslations } from "next-intl";
 
-import { AccountCircle, Badge, EmojiEvents, Paid } from "@mui/icons-material";
+import {
+  AccountCircle,
+  Badge,
+  EmojiEvents,
+  Numbers,
+  Paid,
+} from "@mui/icons-material";
 import {
   DialogContentText,
   List,
@@ -55,6 +61,10 @@ const LeaderboardConsent = ({
     {
       icon: <Paid />,
       text: tAuth("settings.leaderboard.consent.value"),
+    },
+    {
+      icon: <Numbers />,
+      text: tAuth("settings.leaderboard.consent.serial"),
     },
   ];
 

@@ -26,5 +26,14 @@
     "signIn": "登录后可以看到自己的名次",
     "unranked": "未上榜",
     "total": "共 {total} 人上榜"
+  },
+  "serial": "第 {serial, number} 位顾客",
+  "milestones": {
+    "label": "里程碑",
+    "empty": "还没有人达到里程碑"
+  },
+  "mySerials": {
+    "label": "我的顾客序号",
+    "empty": "第一次到店消费后，就会有您的顾客序号"
   }
 }
