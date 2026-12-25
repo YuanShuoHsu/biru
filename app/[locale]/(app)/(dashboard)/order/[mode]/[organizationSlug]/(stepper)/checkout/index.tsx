@@ -414,7 +414,7 @@ const OrderModeOrganizationSlugCheckout = ({
     { onError: () => {} },
   );
 
-  const checkMobileCarrier = useCheckMobileCarrier();
+  const checkMobileCarrier = useCheckMobileCarrier(organizationSlug);
 
   const { trigger: triggerOrder } = useSWRMutation(
     `/api/organizations/${String(organizationSlug)}/orders`,

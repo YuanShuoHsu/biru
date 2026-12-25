@@ -92,7 +92,7 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
   const tPrepaid = useTranslations("prepaid");
   const tValidation = useTranslations("validation");
 
-  const checkMobileCarrier = useCheckMobileCarrier();
+  const checkMobileCarrier = useCheckMobileCarrier(organizationSlug);
 
   const prepaidPurchaseFormSchema = usePrepaidPurchaseFormSchema();
 
