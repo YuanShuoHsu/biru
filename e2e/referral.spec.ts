@@ -64,16 +64,18 @@ test.afterAll(() => member.dispose());
 
 test("carries the referral link through sign-up", async ({ page }) => {
   await page.goto(`${REFERRAL_PATH}?ref=${code}`);
-  const field = page.getByRole("textbox", {
-    name: new RegExp(`^${referral.code}`),
-  });
   await clickUntilVisible(
     page.getByRole("link", { name: referral.invitation.signUp, exact: true }),
-    field,
+    page.getByRole("textbox", { name: auth.email.label }),
   );
 
   await expect(page).toHaveURL(/\/auth\/sign-up\?/);
-  await expect(field).toHaveValue(code);
+  await expect(page.locator("body")).toContainText(referral.code, {
+    useInnerText: true,
+  });
+  await expect(
+    page.getByRole("textbox", { name: new RegExp(`^${referral.code}`) }),
+  ).toHaveValue(code);
   await expect(
     page.getByRole("link", { name: auth.signIn.label, exact: true }),
   ).toHaveAttribute(
