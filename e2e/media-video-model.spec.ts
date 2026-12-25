@@ -150,6 +150,8 @@ test("shows the preview image when a video or 3D model can't be loaded", async (
 
 test("draws the 3D model only while it is on screen", async ({ page }) => {
   test.slow();
+  // 減少動態時只畫一次，CI 用軟體一直畫會卡住整頁
+  await page.emulateMedia({ reducedMotion: "reduce" });
 
   const { itemDialog, next, previous, slides } = await openItem(page, [
     "model",
@@ -159,7 +161,6 @@ test("draws the 3D model only while it is on screen", async ({ page }) => {
 
   await expect(canvas).toHaveCount(0);
   await next.click();
-  // CI 用軟體畫 3D，第一次要等幾秒
   await expect(preview).toHaveCount(0, { timeout: 30_000 });
   await expect(canvas).toBeVisible();
 
