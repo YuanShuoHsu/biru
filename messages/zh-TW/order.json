@@ -373,7 +373,8 @@
       "play": "播放影片",
       "position": "{name}（第 {position} 個，共 {total} 個）",
       "unmute": "開啟聲音",
-      "videoLabel": "{label}，影片"
+      "videoLabel": "{label}，影片",
+      "viewModel": "查看 3D 模型"
     },
     "memberPrice": "會員價 {price}",
     "modifierExcludes": "不能和{names}一起選",

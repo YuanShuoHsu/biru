@@ -180,6 +180,57 @@ test("draws the 3D model only while it is on screen", async ({ page }) => {
   await expect(preview).toHaveCount(1);
 });
 
+const saveData = (page: Page) =>
+  page.addInitScript(() =>
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+    }),
+  );
+
+const downloadsOf = (page: Page, extension: string) => {
+  const urls: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith(extension)) urls.push(request.url());
+  });
+
+  return urls;
+};
+
+test("downloads a video only after a tap when saving data", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await saveData(page);
+  const downloads = downloadsOf(page, ".mp4");
+  const { button, next } = await openItem(page, ["video"]);
+
+  await next.click();
+  await expect(button(media.play)).toBeVisible();
+  expect(downloads).toEqual([]);
+
+  await button(media.play).click();
+  await expect(button(media.pause)).toBeVisible();
+  await expect.poll(() => downloads.length).toBeGreaterThan(0);
+});
+
+test("downloads a 3D model only after a tap when saving data", async ({
+  page,
+}) => {
+  test.slow();
+  await saveData(page);
+  const downloads = downloadsOf(page, ".glb");
+  const { button, itemDialog, next } = await openItem(page, ["model"]);
+
+  await next.click();
+  await expect(button(media.viewModel)).toBeVisible();
+  await expect(itemDialog.locator("canvas")).toHaveCount(0);
+  expect(downloads).toEqual([]);
+
+  await button(media.viewModel).click();
+  await expect(itemDialog.locator("canvas")).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => downloads.length).toBeGreaterThan(0);
+});
+
 test("leaves the 3D model out when the browser can't draw it", async ({
   page,
 }) => {
