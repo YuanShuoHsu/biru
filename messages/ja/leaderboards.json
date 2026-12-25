@@ -26,5 +26,14 @@
     "signIn": "ログインするとあなたの順位を確認できます",
     "unranked": "ランク外",
     "total": "{total} 人中"
+  },
+  "serial": "{serial, number}人目のお客様",
+  "milestones": {
+    "label": "節目のお客様",
+    "empty": "まだ節目に達したお客様はいません"
+  },
+  "mySerials": {
+    "label": "お客様番号",
+    "empty": "店舗で初めてご購入いただくと、お客様番号が付きます"
   }
 }

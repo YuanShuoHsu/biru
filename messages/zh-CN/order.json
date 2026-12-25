@@ -366,6 +366,15 @@
         "Vegan": "全素或纯素"
       }
     },
+    "media": {
+      "modelLabel": "{label}，3D 模型",
+      "mute": "静音",
+      "pause": "暂停视频",
+      "play": "播放视频",
+      "position": "{name}（第 {position} 个，共 {total} 个）",
+      "unmute": "打开声音",
+      "videoLabel": "{label}，视频"
+    },
     "memberPrice": "会员价 {price}",
     "modifierExcludes": "不能和{names}一起选",
     "modifierNotOnItem": "此品项不提供",

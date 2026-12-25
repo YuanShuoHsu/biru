@@ -1,9 +1,9 @@
 import { useFormatter, useTranslations } from "next-intl";
-import Image from "next/image";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import type { Swiper as SwiperClass } from "swiper";
 
 import { type AddToCartFormInput, useAddToCartFormSchema } from "./definitions";
 
@@ -11,6 +11,8 @@ import ComboUpgradeList from "@/components/ComboUpgradeList";
 import FormBox from "@/components/FormBox";
 import ListCheckboxGroup from "@/components/ListCheckboxGroup";
 import ListRadioGroup from "@/components/ListRadioGroup";
+import MediaGallery from "@/components/MediaGallery";
+import { updateGallery } from "@/components/MediaGallery/updateGallery";
 import MenuItemIcons from "@/components/MenuItemIcons";
 import MenuItemLabels from "@/components/MenuItemLabels";
 import NumberSpinner from "@/components/NumberSpinner";
@@ -30,15 +32,10 @@ import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-  AccessTime,
-  EventAvailable,
-  RestaurantMenu,
-} from "@mui/icons-material";
+import { AccessTime, EventAvailable } from "@mui/icons-material";
 import {
   Alert,
   Avatar,
-  Box,
   Chip,
   Collapse,
   Divider,
@@ -79,6 +76,7 @@ import {
   getActivePromo,
   getAddOnsCap,
   getComboUpgrades,
+  getGalleryMedia,
   getGroupsExtraCost,
   getItemKey,
   getItemModifiers,
@@ -112,22 +110,6 @@ import {
   getSharedCartInMode,
   getSharedCartItemTotalQuantity,
 } from "@/utils/sharedCarts";
-
-const ImageBox = styled(Box)(({ theme }) => ({
-  position: "relative",
-  width: "100%",
-  backgroundColor: theme.palette.action.hover,
-  borderRadius: theme.shape.borderRadius,
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  aspectRatio: "16/9",
-  overflow: "hidden",
-}));
-
-const StyledRestaurantMenu = styled(RestaurantMenu)(({ theme }) => ({
-  fontSize: theme.spacing(6),
-}));
 
 const WrapTypography = styled(Typography)({
   overflowWrap: "anywhere",
@@ -216,7 +198,6 @@ const CardDialogContent = ({
     id,
     name,
     description,
-    imageUrl,
     offers,
     suitableForDiet,
     nutrition,
@@ -277,6 +258,8 @@ const CardDialogContent = ({
   const tCommon = useTranslations("common");
   const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
+
+  const [swiper, setSwiper] = useState<SwiperClass | null>(null);
 
   const addToCartFormSchema = useAddToCartFormSchema(menuItem, apiMode);
 
@@ -514,7 +497,11 @@ const CardDialogContent = ({
     setValue(`choices.${groupId}`, next, { shouldValidate: isSubmitted });
 
   const setComboChoices = (groupId: string, next: string[]) =>
-    setValue(`comboChoices.${groupId}`, next, { shouldValidate: isSubmitted });
+    updateGallery(swiper, () =>
+      setValue(`comboChoices.${groupId}`, next, {
+        shouldValidate: isSubmitted,
+      }),
+    );
 
   const setAddOnChoices =
     (optionKey: string) => (groupId: string, next: string[]) =>
@@ -536,10 +523,15 @@ const CardDialogContent = ({
       level,
     );
 
-    ruleItem.modifierGroups.forEach(({ id }) => {
-      if (id in changed || selections[id].length !== (current[id] || []).length)
-        onGroupChange(id, selections[id]);
-    });
+    updateGallery(swiper, () =>
+      ruleItem.modifierGroups.forEach(({ id }) => {
+        if (
+          id in changed ||
+          selections[id].length !== (current[id] || []).length
+        )
+          onGroupChange(id, selections[id]);
+      }),
+    );
 
     if (removed.length > 0)
       enqueueSnackbar(
@@ -1180,20 +1172,16 @@ const CardDialogContent = ({
 
   return (
     <FormBox id="add-to-cart-form" onSubmit={onSubmit}>
-      <ImageBox>
-        {imageUrl ? (
-          <Image
-            alt={name}
-            draggable={false}
-            fill
-            sizes="(min-width: 600px) 600px, 100vw"
-            src={imageUrl}
-            style={{ objectFit: "cover" }}
-          />
-        ) : (
-          <StyledRestaurantMenu color="disabled" />
+      <MediaGallery
+        media={getGalleryMedia(
+          menuItem,
+          choices,
+          selectedOptions,
+          addOnChoices,
         )}
-      </ImageBox>
+        onSwiper={setSwiper}
+        swiper={swiper}
+      />
       <MenuItemIcons
         isLatest={isLatest}
         isTopSold={isTopSold}
@@ -1323,7 +1311,9 @@ const CardDialogContent = ({
           helperText={errors.choices?.[ADD_ON_OPTION_ID]?.message}
           label={tOrder("menuItem.addOn")}
           onChange={(event, next) =>
-            setValue(`choices.${ADD_ON_OPTION_ID}`, next)
+            updateGallery(swiper, () =>
+              setValue(`choices.${ADD_ON_OPTION_ID}`, next),
+            )
           }
           options={addOnOptions.map((option) =>
             toListOption(option, selectedAddOnIds),

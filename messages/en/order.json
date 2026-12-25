@@ -366,6 +366,15 @@
         "Vegan": "Vegan"
       }
     },
+    "media": {
+      "modelLabel": "{label}, 3D model",
+      "mute": "Mute",
+      "pause": "Pause video",
+      "play": "Play video",
+      "position": "{name} ({position} of {total})",
+      "unmute": "Turn on sound",
+      "videoLabel": "{label}, video"
+    },
     "memberPrice": "Member price {price}",
     "modifierExcludes": "Can't be chosen with {names}",
     "modifierNotOnItem": "Not available for this item",
