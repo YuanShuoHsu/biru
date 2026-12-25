@@ -152,9 +152,13 @@ test("shows the preview image when a video or 3D model can't be loaded", async (
   await expect(slides.nth(1).getByRole("img").last()).toBeInViewport();
   await expect(itemDialog.locator("video")).toHaveCount(0);
 
+  const modelFailed = page.waitForEvent("requestfailed", (request) =>
+    request.url().endsWith(".glb"),
+  );
   await next.click();
-  await expect(slides.nth(2).locator("img")).toBeInViewport();
+  await modelFailed;
   await expect(itemDialog.locator("canvas")).toHaveCount(0);
+  await expect(slides.nth(2).locator("img")).toBeInViewport();
 });
 
 test("draws the 3D model only while it is on screen", async ({ page }) => {
