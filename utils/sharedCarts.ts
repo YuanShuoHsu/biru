@@ -34,7 +34,7 @@ export const getSharedCartItemTotalQuantity = (
     (sum, { addOns, menuItemId: id, quantity }) =>
       sum +
       ((id === menuItemId ? 1 : 0) +
-        (addOns.some((addOn) => addOn.menuItemId === menuItemId) ? 1 : 0)) *
+        addOns.filter((addOn) => addOn.menuItemId === menuItemId).length) *
         quantity,
     0,
   );
@@ -56,9 +56,10 @@ export const canCheckOutSharedCart = (sharedCart: SharedCartResponse) => {
   );
 };
 
-export const isPersonalCartTarget = (
-  sharedCart: SharedCartResponse | null,
+export const getSharedCartInMode = (
+  sharedCart: SharedCartResponse | null | undefined,
   mode: OrderMode,
 ) =>
-  sharedCart?.me.status === "active" &&
-  sharedCart.mode === API_ORDER_MODE[mode];
+  sharedCart?.me.status === "active" && sharedCart.mode === API_ORDER_MODE[mode]
+    ? sharedCart
+    : null;

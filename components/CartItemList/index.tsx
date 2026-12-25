@@ -16,9 +16,15 @@ const StyledTypography = styled(Typography)(({ theme }) => ({
 
 interface CartItemListProps {
   compact?: boolean;
+  memberGrantId?: string;
+  pickupTime?: string;
 }
 
-const CartItemList = ({ compact = false }: CartItemListProps) => {
+const CartItemList = ({
+  compact = false,
+  memberGrantId,
+  pickupTime,
+}: CartItemListProps) => {
   const { isCartEmpty, cartItemsList } = useCartStore((state) => state);
 
   const tCommon = useTranslations("common");
@@ -35,7 +41,12 @@ const CartItemList = ({ compact = false }: CartItemListProps) => {
         ) : (
           cartItemsList.map((item, index) => (
             <Fragment key={getItemKey(item)}>
-              <CartItemRow compact={compact} item={item} />
+              <CartItemRow
+                compact={compact}
+                item={item}
+                memberGrantId={memberGrantId}
+                pickupTime={pickupTime}
+              />
               {index < cartItemsList.length - 1 && (
                 <Divider component="li" variant="inset" />
               )}

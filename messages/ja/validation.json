@@ -36,6 +36,7 @@
     "required": "確認用パスワードは必須です。"
   },
   "contact": {
+    "required": "メールアドレスまたは電話番号のいずれかをご入力ください。",
     "requiredForInvoice": "インボイスの発行には連絡先が必要です。メールアドレスまたは電話番号のいずれかをご入力ください。"
   },
   "countryCode": {
@@ -62,8 +63,7 @@
     "required": "寄付コードは必須です。"
   },
   "email": {
-    "invalid": "メールアドレスが無効です。",
-    "required": "メールアドレスは必須です。"
+    "invalid": "メールアドレスが無効です。"
   },
   "firstName": {
     "required": "名は必須です。"
@@ -122,6 +122,19 @@
     "minutesStep": "受け取り時間は {minutes} 分単位で選択してください。",
     "notSelected": "受け取り時間を選択してください。",
     "storeUnavailable": "予約可能な期間内に受け取り可能な時間がありません。しばらくしてからもう一度お試しいただくか、店舗にお問い合わせください。"
+  },
+  "referralCode": {
+    "invalid": "紹介コードが正しくありません",
+    "required": "紹介コードを入力してください"
+  },
+  "reservationDate": {
+    "required": "日付を選択してください。"
+  },
+  "reservationNote": {
+    "maxLength": "備考は {max} 文字以内で入力してください。"
+  },
+  "reservationSlot": {
+    "required": "時間を選択してください。"
   },
   "telephone": {
     "invalid": "電話番号が無効です。",

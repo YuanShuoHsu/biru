@@ -1,12 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
-  useParams,
-  useSearchParams,
-  useSelectedLayoutSegments,
-} from "next/navigation";
+import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
+import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
@@ -33,10 +30,8 @@ import { useDrawerStore } from "@/providers/drawer-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
-import useCartTotals from "@/hooks/useCartTotals";
-import { useFormatMoney } from "@/hooks/useFormatMoney";
-
-import type { RouteParams } from "@/types/routeParams";
+import useCartQuote from "@/hooks/useCartQuote";
+import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { useToggleDrawer } from "@/utils/drawer";
 
@@ -82,7 +77,7 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 
 const CartAnchorTemporaryDrawer = () => {
   const { isCartEmpty } = useCartStore((state) => state);
-  const { cartCurrency, cartTotalAmount } = useCartTotals();
+  const { formatAmount, isQuoted, subtotal } = useCartQuote();
   const hasInvalidItems = useCartHasInvalidItems();
   const joinedSharedCart = useJoinedSharedCart();
   const { drawer } = useDrawerStore((state) => state);
@@ -90,10 +85,7 @@ const CartAnchorTemporaryDrawer = () => {
   const toggleDrawer = useToggleDrawer();
   const handleClose = toggleDrawer("cart", false);
 
-  const formatMoney = useFormatMoney();
-
-  const { mode, organizationSlug } =
-    useParams<RouteParams<"mode" | "organizationSlug">>();
+  const basePath = useOrderPath();
   const step = useSelectedLayoutSegments().at(-1);
 
   const searchParams = useSearchParams();
@@ -108,7 +100,6 @@ const CartAnchorTemporaryDrawer = () => {
   const isCheckoutPage = step === "checkout";
   const isCartPage = step === "cart";
 
-  const basePath = `/order/${mode}/${organizationSlug}`;
   const menuHref = `${basePath}${query}`;
   const cartHref = `${basePath}/cart${query}`;
   const checkoutHref = `${basePath}/checkout${query}`;
@@ -126,7 +117,10 @@ const CartAnchorTemporaryDrawer = () => {
           <SharedCartLeftoverList />
         </SharedCartBox>
       ) : (
-        <CartItemList />
+        <>
+          <CartItemList />
+          {!isCheckoutPage && <CartComboSuggestion />}
+        </>
       )}
       <StickyFooter>
         {!joinedSharedCart && (
@@ -134,8 +128,12 @@ const CartAnchorTemporaryDrawer = () => {
             <Typography component="span" variant="subtitle1">
               {tCommon("subtotal")}
             </Typography>
-            <StyledTypography color="primary" component="span" variant="h6">
-              {formatMoney(cartTotalAmount, cartCurrency)}
+            <StyledTypography
+              color={isQuoted ? "primary" : "textDisabled"}
+              component="span"
+              variant="h6"
+            >
+              {formatAmount(subtotal)}
             </StyledTypography>
           </StyledStack>
         )}

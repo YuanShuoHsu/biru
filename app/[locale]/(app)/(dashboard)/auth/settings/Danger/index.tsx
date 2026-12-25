@@ -45,24 +45,24 @@ const Danger = () => {
   const tAuth = useTranslations("auth");
 
   const handleDeleteConfirm = async () => {
-    await authClient.deleteUser({
-      callbackURL: "/auth/sign-in",
-      fetchOptions: {
-        onRequest: () => setLoading(true),
-        onError: ({ error: { message } }) => {
-          setLoading(false);
-
-          enqueueSnackbar(message, { variant: "error" });
+    try {
+      await authClient.deleteUser({
+        callbackURL: "/auth/sign-in",
+        fetchOptions: {
+          onRequest: () => setLoading(true),
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onSuccess: () => {
+            enqueueSnackbar(tAuth("settings.danger.success"), {
+              variant: "success",
+            });
+          },
         },
-        onSuccess: () => {
-          setLoading(false);
-
-          enqueueSnackbar(tAuth("settings.danger.success"), {
-            variant: "success",
-          });
-        },
-      },
-    });
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDeleteDialog = () =>

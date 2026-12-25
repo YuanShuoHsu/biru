@@ -9,15 +9,18 @@
 
 import match from "autosuggest-highlight/match";
 import parse from "autosuggest-highlight/parse";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import React, { useRef, useState } from "react";
 import useSWR from "swr";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import LineVerificationButton from "@/components/LineVerificationButton";
 
-import useCartTotals from "@/hooks/useCartTotals";
+import { useCouponLimits } from "@/hooks/useCouponLimits";
+import { useCouponValue } from "@/hooks/useCouponValue";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useTabletMemberBenefits } from "@/hooks/useTabletMemberBenefits";
 
 import { CheckCircle, LocalOffer } from "@mui/icons-material";
 import {
@@ -36,7 +39,8 @@ import {
 } from "@mui/material";
 import { darken, lighten, styled } from "@mui/material/styles";
 
-import { useCartStore } from "@/providers/cart-store-provider";
+import { useMenuStore } from "@/providers/menu-store-provider";
+import { useTablet } from "@/providers/tablet-provider";
 
 import type { AvailableCoupon } from "@/types/coupons";
 
@@ -106,15 +110,20 @@ const filter = createFilterOptions<AvailableCoupon>({
   stringify: getOptionLabel,
 });
 
+const MAX_LIMIT_NAMES = 3;
+
 interface CouponAutocompleteProps
   extends Omit<TextFieldProps, "onBlur" | "onChange"> {
   loading: boolean;
+  memberGrantId?: string;
   onBlur?: React.FocusEventHandler;
   onChange?: (event: { target: { name: string; value: string } }) => void;
 }
 
 const CouponAutocomplete = ({
+  disabled,
   loading,
+  memberGrantId,
   name,
   onBlur,
   onChange,
@@ -129,26 +138,37 @@ const CouponAutocomplete = ({
 
   const inputValue = couponCode || code;
 
-  const { cartItemsList } = useCartStore((state) => state);
-
-  const { cartCurrency } = useCartTotals();
+  const { menu } = useMenuStore((state) => state);
 
   const format = useFormatter();
 
+  const couponLimits = useCouponLimits();
+  const couponValue = useCouponValue();
+
   const formatMoney = useFormatMoney();
+
+  const locale = useLocale();
 
   const { organizationSlug } = useParams();
 
+  const tablet = useTablet();
+
+  const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
   const {
-    data: availableCoupons = [],
+    data: sessionCoupons,
     error,
     mutate,
   } = useSWR<AvailableCoupon[]>(
-    `/api/organizations/${String(organizationSlug)}/coupons/available`,
+    memberGrantId
+      ? null
+      : `/api/organizations/${String(organizationSlug)}/coupons/available?lang=${locale}`,
   );
+  const { data: memberBenefits } = useTabletMemberBenefits(memberGrantId);
+  const availableCoupons =
+    (memberGrantId ? memberBenefits?.coupons : sessionCoupons) ?? [];
 
   const value =
     availableCoupons.find(
@@ -159,10 +179,9 @@ const CouponAutocomplete = ({
   return (
     <>
       <StyledAutocomplete
-        autoHighlight
         autoSelect
         disablePortal
-        disabled={!cartItemsList.length}
+        disabled={disabled}
         filterOptions={(options, params) => {
           if (params.inputValue === couponCode) return options;
 
@@ -206,6 +225,9 @@ const CouponAutocomplete = ({
           }
         }}
         onKeyDown={(event) => {
+          // 代碼已套用時再按 Enter，瀏覽器會直接送出結帳表單
+          if (event.key === "Enter") event.preventDefault();
+
           if (event.key === "Tab" && hint.current) {
             event.preventDefault();
 
@@ -257,15 +279,13 @@ const CouponAutocomplete = ({
                       {loading ? (
                         <CircularProgress size={20} />
                       ) : (
-                        !!cartItemsList.length &&
+                        !disabled &&
                         !textFieldProps.error &&
                         couponCode && (
                           <StyledStack direction="row">
                             {value && (
                               <Typography color="primary" variant="subtitle2">
-                                {value.discountType === "percentage"
-                                  ? `-${format.number(Number(value.discountValue))}%`
-                                  : `-${formatMoney(Number(value.discountValue), cartCurrency)}`}
+                                {couponValue(value)}
                               </Typography>
                             )}
                             <CheckCircle color="success" fontSize="small" />
@@ -286,7 +306,7 @@ const CouponAutocomplete = ({
           { inputValue },
           ownerState,
         ) => {
-          const { discountType, discountValue, minSubtotal } = option;
+          const { minSubtotal } = option;
           const validUntil = couponValidUntil(
             option.validThrough,
             option.expiresAt,
@@ -320,9 +340,12 @@ const CouponAutocomplete = ({
                   </Typography>
                 }
                 secondary={[
+                  option.verificationRequired &&
+                    tAuth("lineVerification.required"),
+                  ...couponLimits(option, MAX_LIMIT_NAMES),
                   Number(minSubtotal) > 0 &&
                     tOrder("checkout.coupon.minSubtotal", {
-                      amount: formatMoney(Number(minSubtotal), cartCurrency),
+                      amount: formatMoney(Number(minSubtotal), menu?.currency),
                     }),
                   validUntil &&
                     tOrder("checkout.coupon.validUntil", {
@@ -333,15 +356,21 @@ const CouponAutocomplete = ({
                   .join(tCommon("middleDot"))}
               />
               <Typography color="primary" variant="subtitle2">
-                {discountType === "percentage"
-                  ? `-${format.number(Number(discountValue))}%`
-                  : `-${formatMoney(Number(discountValue), cartCurrency)}`}
+                {couponValue(option)}
               </Typography>
             </ListItem>
           );
         }}
         value={value}
       />
+      {!tablet &&
+        availableCoupons.some(
+          ({ verificationRequired }) => verificationRequired,
+        ) && (
+          <LineVerificationButton variant="outlined">
+            {tAuth("lineVerification.use")}
+          </LineVerificationButton>
+        )}
       {error && <ErrorAlert onRetry={() => mutate()} />}
     </>
   );

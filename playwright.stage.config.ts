@@ -16,7 +16,15 @@ export default defineConfig({
   retries: 0,
   workers: 1,
   timeout: 5 * 60_000,
-  use: { ...baseConfig.use, baseURL, trace: "on" },
+  // repo 是公開的，trace 會把通過 stage 保護的 cookie 一起放進 artifact
+  use: {
+    ...baseConfig.use,
+    actionTimeout: 30_000,
+    baseURL,
+    screenshot: "on",
+    trace: "off",
+    video: "on",
+  },
   projects: [{ name: "Mobile Chrome", use: { ...devices["Pixel 7"] } }],
   webServer: undefined,
 });

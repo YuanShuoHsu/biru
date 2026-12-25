@@ -1,15 +1,16 @@
 {
-  "label": "랭킹",
+  "label": "순위표",
   "board": {
-    "spending": "이용 금액 랭킹",
-    "visits": "방문 일수 랭킹"
+    "spending": "이용 금액 순위표",
+    "visits": "방문 일수 순위표",
+    "game": "미니 게임 점수 순위표"
   },
   "scope": {
     "brand": "전체 매장",
     "store": "매장"
   },
   "filter": {
-    "board": "랭킹",
+    "board": "순위표",
     "scope": "범위",
     "organizationSlug": "매장",
     "period": "기간"
@@ -19,11 +20,23 @@
   },
   "rank": "{rank}위",
   "days": "{count, plural, other {#일}}",
+  "points": "{count, plural, other {#점}}",
   "anonymous": "익명 회원",
-  "empty": "이 기간에는 아직 랭킹에 오른 회원이 없습니다",
+  "empty": "이 기간에는 아직 순위표에 오른 회원이 없습니다",
+  "gameStoreHint": "매장의 미니 게임 점수 순위표에는 해당 매장에서 구매한 회원만 표시됩니다",
   "mine": {
     "label": "내 순위",
+    "signIn": "로그인하면 내 순위를 볼 수 있습니다",
     "unranked": "순위 밖",
     "total": "총 {total}명"
+  },
+  "serial": "{serial, number}번째 고객",
+  "milestones": {
+    "label": "기념 고객",
+    "empty": "아직 기념 번호에 도달한 고객이 없습니다"
+  },
+  "mySerials": {
+    "label": "내 고객 번호",
+    "empty": "매장에서 처음 구매하면 고객 번호가 생깁니다"
   }
 }

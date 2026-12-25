@@ -87,6 +87,16 @@ const Leaderboard = () => {
 
     await mutate(updated, { revalidate: false });
 
+    if (moderationStatusOf(updated) === "rejected") {
+      enqueueSnackbar(
+        tAuth("settings.leaderboard.moderation.rejected", {
+          display: updated.display,
+        }),
+        { variant: "warning" },
+      );
+      return;
+    }
+
     enqueueSnackbar(tAuth("settings.leaderboard.success"), {
       variant: "success",
     });

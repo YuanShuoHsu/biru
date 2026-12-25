@@ -4,7 +4,6 @@
     "previous": "Previous slide"
   },
   "colon": ": ",
-  "currency": "NT$",
   "decrease": "Decrease",
   "delete": "Delete",
   "delimiter": ", ",
@@ -16,7 +15,12 @@
     "retry": "Retry",
     "title": "Failed to load"
   },
-  "from": "from",
+  "image": {
+    "label": "Image",
+    "remove": "Remove image",
+    "restore": "Restore image",
+    "upload": "Upload image"
+  },
   "imageProcessingFailed": "Failed to process image",
   "increase": "Increase",
   "loading": "Loading...",

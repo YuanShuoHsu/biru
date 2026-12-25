@@ -29,6 +29,7 @@ import { LocaleEnum } from "@/enums/Locale";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useCouponValue } from "@/hooks/useCouponValue";
 import { usePasswordValidation } from "@/hooks/usePasswordValidation";
 import { useUploadAvatarSrc } from "@/hooks/useUploadAvatarSrc";
 
@@ -53,13 +54,21 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useCountdownStore } from "@/providers/countdown-store-provider";
+import { useUploadAvatarStore } from "@/providers/upload-avatar-store-provider";
+
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
+import type { ReferralOffer } from "@/types/referrals";
 
 import { formatFullName } from "@/utils/auth";
+import { getErrorMessage } from "@/utils/errors";
+import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import {
   handleMouseDownPassword,
   handleMouseUpPassword,
 } from "@/utils/password";
+import { parseReferralHref, referralHref } from "@/utils/referrals";
 
 const TitleTypography = styled(Typography)({
   fontWeight: "bold",
@@ -94,9 +103,14 @@ const SIGN_UP_AVATAR_KEY = "sign-up-avatar";
 interface AuthSignUpProps {
   locale: Locale;
   redirectTo?: string;
+  referralCoupon: ReferralOffer["coupon"];
 }
 
-const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
+const AuthSignUp = ({
+  locale,
+  redirectTo: initialRedirectTo,
+  referralCoupon,
+}: AuthSignUpProps) => {
   // 電話註冊暫停中（目前不負擔簡訊驗證費用），註解掉的國家與電話欄位連同表單 schema 的對應驗證要保留，作為恢復時的起點
   // const defaultCountry = getDefaultCountry(locale);
 
@@ -109,9 +123,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
 
   const { startCountdown } = useCountdownStore((state) => state);
 
-  const signInHref = getHref("/auth/sign-in", {
-    [query.redirectTo]: redirectTo,
-  });
+  const invitation = parseReferralHref(initialRedirectTo);
 
   const signUpFormSchema = useSignUpFormSchema();
 
@@ -120,6 +132,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
+    setError,
   } = useForm<SignUpForm>({
     defaultValues: {
       lastName: "",
@@ -132,9 +145,12 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
       // country: defaultCountry,
       // phoneNumber: "",
       emailSubscribed: false,
+      referralCode: invitation.code,
     },
     resolver: zodResolver(signUpFormSchema),
   });
+
+  const couponValue = useCouponValue();
 
   const router = useRouter();
 
@@ -142,15 +158,16 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
   const tCommon = useTranslations("common");
 
   const avatarSrc = useUploadAvatarSrc(SIGN_UP_AVATAR_KEY);
+  const { processing } = useUploadAvatarStore((state) => state);
 
   // const genderOptions = GENDER_VALUES.map((value) => ({
   //   label: tAuth("gender.options")[GENDER_LABELS[value]],
   //   value,
   // }));
 
-  const [emailSubscribed, password, confirmPassword] = useWatch({
+  const [emailSubscribed, password, confirmPassword, referralCode] = useWatch({
     control,
-    name: ["emailSubscribed", "password", "confirmPassword"],
+    name: ["emailSubscribed", "password", "confirmPassword", "referralCode"],
   });
   // const country = watch("country");
 
@@ -162,6 +179,15 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
     hasPassword,
     hasConfirmPassword,
   } = usePasswordValidation(password, confirmPassword);
+
+  const redirectTo = !referralCoupon
+    ? initialRedirectTo
+    : referralCode.trim()
+      ? referralHref(referralCode.trim(), invitation.redirectTo)
+      : invitation.redirectTo;
+  const signInHref = getHref("/auth/sign-in", {
+    [query.redirectTo]: redirectTo,
+  });
 
   const renderLegalLink = (chunks: ReactNode, type: LegalLinkType) => {
     const legalHref = getHref(`/company/${type}`, {
@@ -197,7 +223,20 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
     firstName,
     lastName,
     password,
+    referralCode,
   }: SignUpForm) => {
+    if (referralCoupon && referralCode)
+      try {
+        await fetcher(`/api/referrals/${encodeURIComponent(referralCode)}`);
+      } catch (error) {
+        setError(
+          "referralCode",
+          { message: getErrorMessage(error) },
+          { shouldFocus: true },
+        );
+        return;
+      }
+
     const name = formatFullName(locale, firstName, lastName);
     // const parsedPhoneNumber = parsePhoneNumberWithError(phoneNumber, code);
 
@@ -223,7 +262,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
           });
         },
         onSuccess: () => {
-          startCountdown("verify-email");
+          startCountdown(getEmailCountdownKey("verify-email", email));
 
           router.push({
             pathname: "/auth/verify-email",
@@ -477,6 +516,20 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
             />
           </Grid>
         </Grid> */}
+        {referralCoupon && (
+          <TextField
+            autoComplete="off"
+            error={!!errors.referralCode}
+            fullWidth
+            helperText={
+              errors.referralCode?.message ||
+              tAuth("referral.signUp", { value: couponValue(referralCoupon) })
+            }
+            label={`${tAuth("referral.code")} ${tCommon("optional")}`}
+            slotProps={{ htmlInput: { autoCapitalize: "characters" } }}
+            {...register("referralCode")}
+          />
+        )}
         <OptionsStack>
           <FormControlLabel
             control={
@@ -494,7 +547,7 @@ const AuthSignUp = ({ locale, redirectTo }: AuthSignUpProps) => {
       <StyledCardActions disableSpacing>
         <Button
           fullWidth
-          loading={isSubmitting}
+          loading={isSubmitting || processing}
           loadingPosition="end"
           size="large"
           type="submit"

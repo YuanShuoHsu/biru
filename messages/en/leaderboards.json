@@ -2,7 +2,8 @@
   "label": "Leaderboards",
   "board": {
     "spending": "Top Spenders",
-    "visits": "Most Visits"
+    "visits": "Most Visits",
+    "game": "Mini Game Scores"
   },
   "scope": {
     "brand": "All Stores",
@@ -19,11 +20,23 @@
   },
   "rank": "Rank #{rank}",
   "days": "{count, plural, one {# day} other {# days}}",
+  "points": "{count, plural, one {# point} other {# points}}",
   "anonymous": "Anonymous Member",
   "empty": "No one is on the board for this period yet",
+  "gameStoreHint": "A store's mini game board only lists members who have purchased at that store",
   "mine": {
     "label": "My Rank",
+    "signIn": "Sign in to see your own rank",
     "unranked": "Not ranked",
     "total": "{total, plural, one {# member} other {# members}} ranked"
+  },
+  "serial": "Customer No. {serial, number}",
+  "milestones": {
+    "label": "Milestones",
+    "empty": "No one has reached a milestone yet"
+  },
+  "mySerials": {
+    "label": "My Customer Numbers",
+    "empty": "You'll get your customer number after your first purchase at a store"
   }
 }

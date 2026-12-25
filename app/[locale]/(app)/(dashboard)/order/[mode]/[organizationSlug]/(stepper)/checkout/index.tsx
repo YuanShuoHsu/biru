@@ -3,35 +3,37 @@
 import dayjs, { type Dayjs } from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
-import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useCallback, useLayoutEffect, useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import useSWR, { useSWRConfig } from "swr";
-import useSWRImmutable from "swr/immutable";
 import useSWRMutation from "swr/mutation";
 
 import {
-  type CarrierType,
-  CUSTOMER_ADDR_MAX_LENGTH,
-  CUSTOMER_NAME_MAX_LENGTH,
   type CustomerPaymentFormValues,
-  type InvoiceType,
   useCustomerPaymentFormSchema,
 } from "./definitions";
+import PrepaidTickets from "./PrepaidTickets";
+import TabletMember from "./TabletMember";
 
 import CartAccordion from "@/components/CartAccordion";
-import CountryAutocomplete from "@/components/CountryAutocomplete";
+import ContactFields from "@/components/ContactFields";
 import CouponAutocomplete from "@/components/CouponAutocomplete";
-import DonateCodeAutocomplete from "@/components/DonateCodeAutocomplete";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
+import InvoiceFields from "@/components/InvoiceFields";
 import ListRadioGroup from "@/components/ListRadioGroup";
+import ReferralCodeButton from "@/components/ReferralCodeButton";
 import SharedCartList from "@/components/SharedCartList";
-import TextMaskCustom from "@/components/TextMaskCustom";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { PICKUP_MINUTES_STEP } from "@/constants/pickup";
@@ -40,6 +42,12 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
+import { useCartOrderItems } from "@/hooks/useCartOrderItems";
+import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
+import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useMyReferral } from "@/hooks/useMyReferral";
+import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
+import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useSession } from "@/hooks/useSession";
@@ -49,21 +57,16 @@ import { useSharedCartCheckoutLock } from "@/hooks/useSharedCartCheckoutLock";
 import { useRouter } from "@/i18n/navigation";
 
 import {
-  Business,
   CreditCard,
   Payments,
-  Person,
   ShoppingCart,
   TaskAlt,
-  VolunteerActivism,
 } from "@mui/icons-material";
 import {
   Alert,
   Button,
   Card,
   Divider,
-  Grid,
-  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -75,37 +78,33 @@ import type { TimeView } from "@mui/x-date-pickers/models";
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
+import { useTablet } from "@/providers/tablet-provider";
 
 import type {
   ValidateCouponDto,
   ValidateCouponResponse,
 } from "@/types/coupons";
-import type {
-  CheckBarcodeEcpayDto,
-  CheckBarcodeEcpayResponse,
-  CheckoutEcpayDto,
-  CheckoutEcpayResponse,
-} from "@/types/ecpay";
-import type { BusinessInfoResponse } from "@/types/gcis";
+import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
+import type { TabletMemberGrant } from "@/types/memberBarcodes";
 import type {
   CreateOrderDto,
   CreateOrderPayment,
   CreateOrderResponse,
+  PaymentAvailability,
 } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 import type { RouteParams } from "@/types/routeParams";
 
 import { enableAlerts } from "@/utils/alerts";
-import { formatFullName } from "@/utils/auth";
 import {
-  BUSINESS_NUMBER_PATTERN,
-  isValidBusinessNumber,
-} from "@/utils/businessNumber";
-import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
+  getCustomerInvoiceDefaults,
+  toOrderCustomer,
+  toOrderInvoice,
+} from "@/utils/customerInvoice";
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
-import { getCartAvailableHours } from "@/utils/menus";
+import { getCartAvailableHours, hasPromotions } from "@/utils/menus";
 import {
   getPickupWindow,
   hasPickupTimeInHour,
@@ -118,17 +117,39 @@ import {
   getCheckoutHolder,
   toCartItem,
 } from "@/utils/sharedCarts";
+import { rememberTabletOrder } from "@/utils/tablet";
+import { isMemberGrantError } from "@/utils/tabletMember";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
+const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
+
+const isUnconfirmed = ({ status }: FetchError) => !status || status >= 500;
+
+const sendUntilConfirmed = async <T,>(send: () => Promise<T>): Promise<T> => {
+  let unconfirmedError: unknown;
+
+  for (const delay of [0, ...ORDER_RETRY_DELAYS_MS]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+
+    try {
+      return await send();
+    } catch (error) {
+      const fetchError = error as FetchError;
+      if (!isUnconfirmed(fetchError))
+        throw (fetchError.status === 429 && unconfirmedError) || error;
+
+      unconfirmedError = error;
+    }
+  }
+
+  throw unconfirmedError;
+};
+
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
   fontWeight: "bold",
-});
-
-const StyledGrid = styled(Grid)({
-  width: "100%",
 });
 
 const StyledStack = styled(Stack)({
@@ -146,30 +167,25 @@ const PaymentImage = ({ method }: { method: CreateOrderPayment }) => (
   />
 );
 
-const INVOICE_TYPES: { icon: React.ElementType; type: InvoiceType }[] = [
-  { icon: Person, type: "personal" },
-  { icon: Business, type: "company" },
-  { icon: VolunteerActivism, type: "donate" },
-];
-
-const CARRIER_TYPES: CarrierType[] = ["none", "mobile", "certificate"];
-
 interface OrderModeOrganizationSlugCheckoutProps {
   organization: OrganizationResponse;
+  paymentMethods: PaymentAvailability[];
 }
 
 const OrderModeOrganizationSlugCheckout = ({
   organization,
+  paymentMethods,
 }: OrderModeOrganizationSlugCheckoutProps) => {
-  const session = useSession();
+  const tablet = useTablet();
 
-  const {
-    cartItemsList,
-    checkoutKey,
-    isCartEmpty,
-    renewCheckoutKey,
-    setLastOrderId,
-  } = useCartStore((state) => state);
+  const signedInSession = useSession();
+  const session = tablet ? null : signedInSession;
+
+  const { orderItems: cartOrderItems, refreshPrepaidTickets } =
+    useCartOrderItems();
+
+  const { checkoutKey, isCartEmpty, renewCheckoutKey, setPlacedOrder } =
+    useCartStore((state) => state);
 
   const { menu } = useMenuStore((state) => state);
 
@@ -178,22 +194,37 @@ const OrderModeOrganizationSlugCheckout = ({
   const { refreshPurchasedToday } = usePurchasedToday();
 
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [submittedOrderPath, setSubmittedOrderPath] = useState<string | null>(
+    null,
+  );
+  const [submittedOffer, setSubmittedOffer] = useState<string | null>(null);
 
   // https://nextjs.org/docs/app/guides/preserving-ui-state
-  useLayoutEffect(() => () => setIsRedirecting(false), []);
+  useLayoutEffect(
+    () => () => {
+      setIsRedirecting(false);
+      setSubmittedOffer(null);
+      setSubmittedOrderPath(null);
+    },
+    [],
+  );
 
   const joinedSharedCart = useJoinedSharedCart();
   const sharedCartItems = joinedSharedCart?.items;
   const orderItems = useMemo(
-    () => sharedCartItems?.map(toCartItem) ?? cartItemsList,
-    [cartItemsList, sharedCartItems],
+    () => sharedCartItems?.map(toCartItem) ?? cartOrderItems,
+    [cartOrderItems, sharedCartItems],
   );
   const [sharedCartOrderKey, setSharedCartOrderKey] = useState(() =>
     crypto.randomUUID(),
   );
   const orderKey = joinedSharedCart ? sharedCartOrderKey : checkoutKey;
+  const [unconfirmedOrderKey, setUnconfirmedOrderKey] = useState<string | null>(
+    null,
+  );
+  const isOrderUnconfirmed = !!orderKey && unconfirmedOrderKey === orderKey;
 
-  const { sendAction } = useSharedCartAction();
+  const { requestAction } = useSharedCartAction();
   const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
     joinedSharedCart,
     !isRedirecting,
@@ -201,94 +232,116 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const { enqueueSnackbar } = useSnackbar();
 
+  const [isFree, setIsFree] = useState(false);
+  const freeOrderPayment =
+    paymentMethods.find(({ unavailableReason }) => !unavailableReason)
+      ?.paymentMethod ?? "Credit";
+
   const customerPaymentFormSchema = useCustomerPaymentFormSchema(
     organization,
     orderItems,
+    isFree,
   );
 
   const locale = useLocale();
 
-  const phoneDefaults = getPhoneDefaults(session?.user.phoneNumber, locale);
+  const customerInvoiceDefaults = getCustomerInvoiceDefaults(
+    session?.user,
+    locale,
+  );
 
+  const form = useForm<CustomerPaymentFormValues>({
+    defaultValues: {
+      ...customerInvoiceDefaults,
+      coupon: "",
+      customer: { ...customerInvoiceDefaults.customer, remark: "" },
+      payment: null,
+      pickupTime: "",
+    },
+    resolver: zodResolver(customerPaymentFormSchema),
+  });
   const {
-    clearErrors,
     control,
     formState: { errors, isSubmitted, isSubmitting },
     handleSubmit,
     register,
     setError,
     setValue,
-    trigger: triggerValidation,
-  } = useForm<CustomerPaymentFormValues>({
-    defaultValues: {
-      coupon: "",
-      customer: {
-        countryCode: phoneDefaults.countryCode,
-        email: session?.user.email || "",
-        name: session
-          ? formatFullName(
-              session.user.lang,
-              session.user.firstName,
-              session.user.lastName,
-            )
-          : "",
-        remark: "",
-        telephone: phoneDefaults.telephone,
-      },
-      invoice: {
-        carrierType: "",
-        carrierNum: "",
-        customerAddr: "",
-        customerIdentifier: "",
-        customerName: "",
-        donateCode: "",
-        type: null,
-      },
-      payment: null,
-      pickupTime: "",
-    },
-    resolver: zodResolver(customerPaymentFormSchema),
-  });
+  } = form;
 
-  const [
-    couponCode,
-    countryCode,
-    email,
-    telephone,
-    carrierType,
-    customerAddr,
-    customerIdentifier,
-    customerName,
-    donateCode,
-    invoiceType,
-    payment,
-    pickupTime,
-  ] = useWatch({
-    control,
-    name: [
-      "coupon",
-      "customer.countryCode",
-      "customer.email",
-      "customer.telephone",
-      "invoice.carrierType",
-      "invoice.customerAddr",
-      "invoice.customerIdentifier",
-      "invoice.customerName",
-      "invoice.donateCode",
-      "invoice.type",
-      "payment",
-      "pickupTime",
-    ],
-  });
-
-  const { mask, placeholder } = getPhoneFormatting(countryCode);
+  const [chosenCoupon, email, telephone, invoiceType, payment, pickupTime] =
+    useWatch({
+      control,
+      name: [
+        "coupon",
+        "customer.email",
+        "customer.telephone",
+        "invoice.type",
+        "payment",
+        "pickupTime",
+      ],
+    });
 
   const { mode, organizationSlug } =
     useParams<RouteParams<"mode" | "organizationSlug">>();
   const isPickup = mode === ORDER_MODE.Pickup;
+  const orderPath = useOrderPath();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const query = search ? `?${search}` : "";
+
+  const [isCouponChosen, setIsCouponChosen] = useState(false);
+
+  // 會員授權綁住核銷時的購物車，餐點一改就不能再用
+  const cartKey = JSON.stringify([mode, orderItems]);
+  const [confirmedMember, setConfirmedMember] = useState<{
+    cartKey: string;
+    grant: TabletMemberGrant;
+    isApprovedOnPhone: boolean;
+  } | null>(null);
+  const isConfirmedCartChanged =
+    !!confirmedMember && confirmedMember.cartKey !== cartKey;
+  const memberGrant =
+    (!isConfirmedCartChanged && confirmedMember?.grant) || null;
+  // 在手機上核准的會員已經選好優惠券，不把錢包攤在店裡的螢幕上
+  const isApprovedOnPhone = !!confirmedMember?.isApprovedOnPhone;
+
+  const { isQuoted, refreshQuote, revalidateQuote, total } = useCartQuote(
+    memberGrant?.id,
+    pickupTime || undefined,
+  );
+
+  const handleMemberGrantChange = (grant: TabletMemberGrant | null) => {
+    setConfirmedMember(grant && { cartKey, grant, isApprovedOnPhone: false });
+    setValue("coupon", "");
+    setIsCouponChosen(false);
+    setSubmittedOffer(null);
+  };
+
+  const handlePhoneApprove = (
+    grant: TabletMemberGrant,
+    couponCode: string | null,
+  ) => {
+    setConfirmedMember({ cartKey, grant, isApprovedOnPhone: true });
+    setValue("coupon", couponCode ?? "", { shouldDirty: true });
+    setIsCouponChosen(true);
+    setSubmittedOffer(null);
+  };
+
+  const suggestedOffer = useNewCustomerOffer({
+    cart: {
+      items: orderItems,
+      memberGrantId: isApprovedOnPhone ? undefined : memberGrant?.id,
+      mode: API_ORDER_MODE[mode],
+      pickupTime: pickupTime || undefined,
+    },
+    isSignedIn: !!session,
+    organizationSlug,
+  });
+  const newCustomerOffer = isCouponChosen
+    ? ""
+    : (submittedOffer ?? suggestedOffer);
+  const couponCode = chosenCoupon || newCustomerOffer;
 
   const cartAvailableHours = useMemo(
     () =>
@@ -346,84 +399,56 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const router = useRouter();
 
+  // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
+  useEffect(() => {
+    const handlePageShow = ({ persisted }: PageTransitionEvent) => {
+      if (persisted && submittedOrderPath) router.replace(submittedOrderPath);
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, [router, submittedOrderPath]);
+
   const { trigger: triggerEcpay } = useSWRMutation(
     "/api/ecpay",
     sendRequest<CheckoutEcpayResponse, CheckoutEcpayDto>(),
+    { onError: () => {} },
   );
 
-  const { trigger: triggerCheckBarcode } = useSWRMutation(
-    "/api/ecpay/check-barcode",
-    sendRequest<CheckBarcodeEcpayResponse, CheckBarcodeEcpayDto>(),
-  );
+  const checkMobileCarrier = useCheckMobileCarrier(organizationSlug);
 
   const { trigger: triggerOrder } = useSWRMutation(
     `/api/organizations/${String(organizationSlug)}/orders`,
-    sendRequest<CreateOrderResponse, CreateOrderDto>({
-      ...(orderKey && { headers: { "Idempotency-Key": orderKey } }),
-    }),
+    // 重送要用同一份內容與同一把 key；等待時購物車、共享單或預購券一變，trigger 會改讀新的 key
+    (url: string, options: { arg: CreateOrderDto }) => {
+      if (!orderKey)
+        return sendRequest<CreateOrderResponse, CreateOrderDto>()(url, options);
+
+      const send = sendRequest<CreateOrderResponse, CreateOrderDto>({
+        headers: { "Idempotency-Key": orderKey },
+      });
+
+      return sendUntilConfirmed(() => send(url, options));
+    },
+    { onError: () => {} },
   );
 
-  const shouldFetch =
-    invoiceType === "company" && isValidBusinessNumber(customerIdentifier);
-
-  const isEmailRequired = !!invoiceType && !telephone;
-  const isTelephoneRequired = isPickup || (!!invoiceType && !email);
+  const isContactRequired = isFree || !!invoiceType;
+  const isEmailRequired = isContactRequired && !telephone;
+  const isTelephoneRequired = isPickup || (isContactRequired && !email);
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
   const tValidation = useTranslations("validation");
 
-  const fillBusinessInfo = (
-    { address, name }: Pick<BusinessInfoResponse, "address" | "name">,
-    options: { shouldValidate: boolean },
-  ) => {
-    setValue("invoice.customerAddr", address, options);
-    setValue("invoice.customerName", name, options);
-    // setValue 不受 maxLength 限制，超長的登記資料要馬上標出來讓使用者縮短
-    const overflowing = [
-      ...(address.trim().length > CUSTOMER_ADDR_MAX_LENGTH
-        ? (["invoice.customerAddr"] as const)
-        : []),
-      ...(name.trim().length > CUSTOMER_NAME_MAX_LENGTH
-        ? (["invoice.customerName"] as const)
-        : []),
-    ];
-    if (overflowing.length) void triggerValidation(overflowing);
-  };
-
-  const [businessInfoIdentifier, setBusinessInfoIdentifier] = useState("");
-
-  // https://swr.vercel.app/docs/advanced/cache#access-current-cache-provider
-  const { cache } = useSWRConfig();
-
-  // https://swr.vercel.app/docs/revalidation#disable-automatic-revalidations
-  const { data: businessInfo, error: businessInfoError } = useSWRImmutable<
-    BusinessInfoResponse,
-    FetchError
-  >(shouldFetch ? `/api/gcis/${customerIdentifier}` : null, {
-    onError: () => {
-      if (isSubmitted)
-        void triggerValidation([
-          "invoice.customerAddr",
-          "invoice.customerName",
-        ]);
-    },
-    onSuccess: (data) =>
-      fillBusinessInfo(data, { shouldValidate: isSubmitted }),
-    shouldRetryOnError: false,
-  });
-
-  const businessInfoErrorMessage =
-    !!businessInfoError &&
-    !customerName.trim() &&
-    getErrorMessage(businessInfoError);
-  const isBusinessInfoNotFound =
-    !!businessInfoErrorMessage && businessInfoError?.status === 404;
+  const { mutate } = useSWRConfig();
 
   const {
     data: coupon,
     error: couponError,
     isLoading: isValidatingCoupon,
+    mutate: refreshCoupon,
   } = useSWR<ValidateCouponResponse>(
     couponCode && orderItems.length
       ? [
@@ -431,32 +456,64 @@ const OrderModeOrganizationSlugCheckout = ({
           couponCode,
           orderItems,
           API_ORDER_MODE[mode],
+          memberGrant?.id,
         ]
       : null,
-    ([url, code, items, mode]: [
+    ([url, code, items, mode, memberGrantId]: [
       string,
       string,
       ValidateCouponDto["items"],
       ValidateCouponDto["mode"],
+      string | undefined,
     ]) =>
       sendRequest<ValidateCouponResponse, ValidateCouponDto>()(url, {
-        arg: { code, items, mode },
+        arg: { code, items, memberGrantId, mode },
       }),
-    { onError: () => {}, shouldRetryOnError: false },
+    {
+      onError: () => {},
+      refreshInterval:
+        hasPromotions(menu) && !isOrderUnconfirmed ? PROMOTION_REFRESH_MS : 0,
+      shouldRetryOnError: false,
+    },
   );
 
-  const isCouponUnresolved = !!couponCode && (!coupon || !!couponError);
+  const refreshCoupons = () =>
+    void mutate(
+      (key) =>
+        (typeof key === "string" &&
+          key.startsWith(
+            `/api/organizations/${organizationSlug}/coupons/available?`,
+          )) ||
+        (Array.isArray(key) &&
+          [
+            `/api/organizations/${organizationSlug}/coupons/new-customer-suggestion`,
+            `/api/organizations/${organizationSlug}/coupons/validate`,
+          ].includes(key[0])),
+    );
 
-  const cashUnavailableReason = isPickup
-    ? tOrder("checkout.payment.pickupUnavailable")
-    : null;
+  const { data: { referral: myReferral } = {}, mutate: refreshReferral } =
+    useMyReferral(!!session);
+
+  const handleReferralBind = () => {
+    void refreshReferral();
+    refreshCoupons();
+  };
+
+  const appliedCoupon =
+    ((!couponError || isOrderUnconfirmed) && coupon) || null;
+  const isCouponUnresolved = !!couponCode && !appliedCoupon;
+
+  // https://react.dev/reference/react/useState#storing-information-from-previous-renders
+  const isNothingDue =
+    (joinedSharedCart
+      ? canCheckOutSharedCart(joinedSharedCart)
+      : !isCartEmpty) &&
+    Number(appliedCoupon?.total ?? joinedSharedCart?.subtotal ?? total ?? 1) ===
+      0;
+  if (isFree !== isNothingDue) setIsFree(isNothingDue);
 
   const paymentOptions = [
     {
-      ...(cashUnavailableReason && {
-        disabled: true,
-        disabledReason: cashUnavailableReason,
-      }),
       icon: <Payments fontSize="small" />,
       id: "Cash",
       label: tOrder("checkout.payment.Cash"),
@@ -493,78 +550,91 @@ const OrderModeOrganizationSlugCheckout = ({
     },
   ];
 
+  // 有優惠碼時畫面上的應付金額是驗證優惠碼的結果，要一起重算
+  const isRepriced = async (sharedCartSubtotal?: string) => {
+    const [isQuoteChanged, refreshedCoupon] = await Promise.all([
+      joinedSharedCart
+        ? !!sharedCartSubtotal &&
+          sharedCartSubtotal !== joinedSharedCart.subtotal
+        : refreshQuote(),
+      appliedCoupon && hasPromotions(menu) ? refreshCoupon() : null,
+    ]);
+
+    return appliedCoupon
+      ? !!refreshedCoupon && refreshedCoupon.total !== appliedCoupon.total
+      : isQuoteChanged;
+  };
+
   const onSubmit = handleSubmit(async ({ customer, invoice, payment }) => {
-    if (!payment || !invoice.type) return;
+    if (!isFree && !(await checkMobileCarrier(invoice))) {
+      setError("invoice.carrierNum", {
+        message: tValidation("carrierNum.mobile.notFound"),
+      });
 
-    const carrier = invoice.type === "personal" ? invoice.carrierType : "";
-    const company = invoice.type === "company" ? invoice : null;
-
-    if (carrier === "mobile") {
-      const barcode = await triggerCheckBarcode({
-        barCode: invoice.carrierNum,
-      }).catch(() => null);
-
-      if (barcode && !barcode.isExist) {
-        setError("invoice.carrierNum", {
-          message: tValidation("carrierNum.mobile.notFound"),
-        });
-
-        return;
-      }
+      return;
     }
 
     let completePath: string | null = null;
 
     try {
-      if (joinedSharedCart) await sendAction("POST", "checkout");
+      const lockedSharedCart =
+        joinedSharedCart && (await requestAction("POST", "checkout"));
+      // 沒收到回應的訂單可能已成立，要照原樣重送，不能因為新的金額擋下
+      if (
+        !isOrderUnconfirmed &&
+        (await isRepriced(lockedSharedCart?.subtotal))
+      ) {
+        enqueueSnackbar(tOrder("checkout.repriced"), { variant: "warning" });
+
+        return;
+      }
+
+      // 訂單成立後就不再有預設的優惠，固定住才能用同一把 key 重送
+      setSubmittedOffer(newCustomerOffer);
 
       const order = await triggerOrder({
         customer: {
-          email: customer.email || undefined,
-          name: customer.name,
+          ...toOrderCustomer(customer),
           remark: customer.remark || undefined,
-          telephone: customer.telephone
-            ? parsePhoneNumberWithError(
-                customer.telephone,
-                customer.countryCode as CountryCode,
-              ).number
-            : undefined,
         },
-        discountCode: coupon?.code,
-        invoice: {
-          carrierType: carrier && carrier !== "none" ? carrier : undefined,
-          carrierNum:
-            carrier === "mobile" || carrier === "certificate"
-              ? invoice.carrierNum
-              : undefined,
-          customerAddr: company?.customerAddr || undefined,
-          customerIdentifier: company?.customerIdentifier || undefined,
-          customerName: company?.customerName || undefined,
-          donateCode:
-            invoice.type === "donate" ? invoice.donateCode : undefined,
-          type: invoice.type,
-        },
-        ...(joinedSharedCart ? { sharedCart: true } : { items: cartItemsList }),
+        discountCode: appliedCoupon?.code,
+        invoice: toOrderInvoice(
+          invoice,
+          (!isFree && invoice.type) || "personal",
+        ),
+        ...(joinedSharedCart ? { sharedCart: true } : { items: orderItems }),
+        memberGrantId: memberGrant?.id,
         mode: API_ORDER_MODE[mode],
         partySize: Number(searchParams.get("partySize")) || undefined,
-        payment,
+        payment: payment ?? freeOrderPayment,
         pickupTime: pickupTime || undefined,
         tableNumber: Number(searchParams.get("tableNumber")) || undefined,
       });
 
       if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
-      else setLastOrderId(order.id);
+      else setPlacedOrder(order.id, orderKey);
+      if (tablet) rememberTabletOrder(order.id);
       refreshPurchasedToday();
+      void refreshPrepaidTickets();
 
       const completeSearchParams = new URLSearchParams(search);
       completeSearchParams.set("orderId", order.id);
       completeSearchParams.set("accessToken", order.accessToken);
-      completePath = `/order/${mode}/${organizationSlug}/complete?${completeSearchParams}`;
+      completePath = `${orderPath}/complete?${completeSearchParams}`;
 
       setIsRedirecting(true);
 
-      if (payment === "Cash" || order.orderStatus !== "OrderPaymentDue") {
+      if (
+        order.paymentMethod === "Cash" ||
+        order.orderStatus !== "OrderPaymentDue"
+      ) {
         router.replace(completePath);
+
+        return;
+      }
+
+      if (order.paymentIntegration === "embedded") {
+        router.replace(`${completePath}&pay=1`);
 
         return;
       }
@@ -580,446 +650,244 @@ const OrderModeOrganizationSlugCheckout = ({
         TradeDesc: tOrder("checkout.tradeDesc"),
       };
 
-      submitEcpayCheckout(await triggerEcpay(dto));
+      const ecpayCheckout = await triggerEcpay(dto);
+      setSubmittedOrderPath(completePath);
+      submitEcpayCheckout(ecpayCheckout);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       handleRefreshNow();
       refreshPurchasedToday();
+      if (isMemberGrantError(error)) handleMemberGrantChange(null);
+      const { status } = error as FetchError;
+      // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
+      if (!completePath && status !== 429)
+        setUnconfirmedOrderKey(
+          isUnconfirmed(error as FetchError) ? orderKey : null,
+        );
+      if (!completePath && status === 400) {
+        setSubmittedOffer(null);
+        refreshCoupons();
+        void refreshPrepaidTickets();
+      }
 
       if (completePath) router.replace(completePath);
-      else if (!joinedSharedCart && (error as FetchError).status === 409)
+      else if (!joinedSharedCart && status === 409) {
         renewCheckoutKey();
+        void revalidateQuote();
+      }
     }
   }, handleRefreshNow);
 
   return (
-    <FormBox onSubmit={onSubmit}>
-      <Card variant="outlined">
-        {joinedSharedCart ? (
-          <StyledCardContent>
-            {!isRedirecting &&
-              !isSharedCartCheckoutHolder &&
-              !getCheckoutHolder(joinedSharedCart) && (
-                <Alert severity="warning">
-                  {tOrder("sharedCart.checkoutExpired")}
-                </Alert>
-              )}
-            <SharedCartList
-              coupon={coupon || null}
-              sharedCart={joinedSharedCart}
-            />
-          </StyledCardContent>
-        ) : (
-          <CartAccordion
-            coupon={coupon || null}
-            couponUnresolved={isCouponUnresolved}
-            defaultExpanded={false}
-            showExpectedPoints
-            variant="elevation"
-          />
-        )}
-        <Divider />
-        <StyledCardContent>
-          <TextField
-            error={!!errors.customer?.remark}
-            fullWidth
-            helperText={errors.customer?.remark?.message}
-            label={`${tOrder("checkout.customer.remark.label")} ${tCommon("optional")}`}
-            maxRows={4}
-            multiline
-            placeholder={tOrder("checkout.customer.remark.placeholder")}
-            slotProps={{
-              htmlInput: {
-                maxLength: 160,
-              },
-            }}
-            {...register("customer.remark")}
-          />
-          <CouponAutocomplete
-            error={!!couponError}
-            helperText={couponError && getErrorMessage(couponError)}
-            label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
-            loading={isValidatingCoupon}
-            placeholder={tOrder("checkout.coupon.placeholder")}
-            value={couponCode}
-            {...register("coupon")}
-          />
-        </StyledCardContent>
-      </Card>
-      <Card variant="outlined">
-        <StyledCardContent>
-          <StyledTypography color="textSecondary" variant="subtitle2">
-            {tOrder("checkout.title")}
-          </StyledTypography>
-          <TextField
-            autoComplete="name"
-            error={!!errors.customer?.name}
-            fullWidth
-            helperText={errors.customer?.name?.message}
-            label={tOrder("checkout.customer.name.label")}
-            placeholder={tOrder("checkout.customer.name.placeholder")}
-            required
-            {...register("customer.name")}
-          />
-          <StyledGrid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CountryAutocomplete
-                error={!!errors.customer?.countryCode}
-                helperText={errors.customer?.countryCode?.message}
-                label={tOrder("checkout.customer.countryCode.label")}
-                placeholder={tOrder(
-                  "checkout.customer.countryCode.placeholder",
+    <FormProvider {...form}>
+      <FormBox onSubmit={onSubmit}>
+        <Card inert={isSubmitting || isRedirecting} variant="outlined">
+          {joinedSharedCart ? (
+            <StyledCardContent>
+              {!isRedirecting &&
+                !isSharedCartCheckoutHolder &&
+                !getCheckoutHolder(joinedSharedCart) && (
+                  <Alert severity="warning">
+                    {tOrder("sharedCart.checkoutExpired")}
+                  </Alert>
                 )}
-                required
-                value={countryCode}
-                {...register("customer.countryCode")}
+              <SharedCartList
+                coupon={appliedCoupon}
+                sharedCart={joinedSharedCart}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField
-                {...register("customer.telephone")}
-                autoComplete="tel"
-                error={!!errors.customer?.telephone}
-                fullWidth
-                helperText={errors.customer?.telephone?.message}
-                label={`${tOrder("checkout.customer.telephone.label")}${isTelephoneRequired ? "" : ` ${tCommon("optional")}`}`}
-                onChange={(e) => {
-                  setValue("customer.telephone", e.target.value, {
-                    shouldValidate: isSubmitted,
-                  });
-                  if (isSubmitted) void triggerValidation("customer.email");
-                }}
-                required={isTelephoneRequired}
-                slotProps={{
-                  input: {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    inputComponent: TextMaskCustom as any,
-                    inputProps: { mask, placeholder },
-                  },
-                }}
-                type="tel"
-                value={telephone}
-              />
-            </Grid>
-          </StyledGrid>
-          <TextField
-            {...register("customer.email")}
-            autoComplete="email"
-            error={!!errors.customer?.email}
-            fullWidth
-            helperText={errors.customer?.email?.message}
-            label={
-              isEmailRequired
-                ? tOrder("checkout.customer.email.label")
-                : `${tOrder("checkout.customer.email.label")} ${tCommon("optional")}`
-            }
-            onChange={(e) => {
-              setValue("customer.email", e.target.value, {
-                shouldValidate: isSubmitted,
-              });
-              if (isSubmitted) void triggerValidation("customer.telephone");
-            }}
-            placeholder={tOrder("checkout.customer.email.placeholder")}
-            required={isEmailRequired}
-            type="email"
-            value={email}
-          />
-          {isPickup && (
-            <>
-              <Divider flexItem />
-              <DateTimePicker
-                disablePast
-                label={tOrder("checkout.pickupTime.label")}
-                maxDateTime={pickupWindow.to}
-                minDateTime={pickupWindow.from}
-                minutesStep={PICKUP_MINUTES_STEP}
-                onChange={(value) =>
-                  setValue(
-                    "pickupTime",
-                    value?.isValid()
-                      ? value.second(0).millisecond(0).toISOString()
-                      : "",
-                    {
-                      shouldValidate: isSubmitted,
-                    },
-                  )
-                }
-                onOpen={handleRefreshNow}
-                shouldDisableDate={handleDisableDate}
-                shouldDisableTime={handleDisableTime}
-                skipDisabled
-                slotProps={{
-                  field: { clearable: true },
-                  textField: {
-                    error: !!pickupUnavailableReason || !!errors.pickupTime,
-                    fullWidth: true,
-                    helperText: pickupUnavailableReason
-                      ? tValidation(`pickupTime.${pickupUnavailableReason}`)
-                      : errors.pickupTime?.message,
-                    required: true,
-                  },
-                }}
-                timeSteps={{ minutes: PICKUP_MINUTES_STEP }}
-                timezone={STORE_TIMEZONE}
-                value={pickupTime ? dayjs(pickupTime).tz(STORE_TIMEZONE) : null}
-              />
-            </>
+            </StyledCardContent>
+          ) : (
+            <CartAccordion
+              coupon={appliedCoupon}
+              couponUnresolved={isCouponUnresolved}
+              defaultExpanded={false}
+              memberGrantId={memberGrant?.id}
+              pickupTime={pickupTime || undefined}
+              showExpectedPoints={!tablet}
+              variant="elevation"
+            />
           )}
-          <Divider flexItem />
-          <ListRadioGroup
-            error={!!errors.invoice?.type}
-            helperText={errors.invoice?.type?.message}
-            inputRef={register("invoice.type").ref}
-            label={tOrder("checkout.invoice.title")}
-            onChange={(_, value) => {
-              setValue("invoice.type", value as InvoiceType, {
-                shouldValidate: isSubmitted,
-              });
-              if (isSubmitted)
-                void triggerValidation([
-                  "customer.email",
-                  "customer.telephone",
-                ]);
-            }}
-            options={INVOICE_TYPES.map(({ icon: Icon, type }) => ({
-              icon: <Icon fontSize="small" />,
-              label: tOrder(`checkout.invoice.${type}`),
-              value: type,
-            }))}
-            value={invoiceType || ""}
-          />
-          {invoiceType === "personal" && (
+          <Divider />
+          <StyledCardContent>
             <TextField
-              error={!!errors.invoice?.carrierType}
+              error={!!errors.customer?.remark}
               fullWidth
-              helperText={errors.invoice?.carrierType?.message}
-              label={tOrder("checkout.invoice.carrierType.label")}
-              onChange={(e) => {
-                setValue("invoice.carrierType", e.target.value as CarrierType, {
-                  shouldValidate: isSubmitted,
-                });
-              }}
-              required
-              select
+              helperText={errors.customer?.remark?.message}
+              label={`${tOrder("checkout.customer.remark.label")} ${tCommon("optional")}`}
+              maxRows={4}
+              multiline
+              placeholder={tOrder("checkout.customer.remark.placeholder")}
               slotProps={{
-                inputLabel: { shrink: true },
-                select: {
-                  displayEmpty: true,
-                  renderValue: (selected) =>
-                    selected ? (
-                      tOrder(`checkout.invoice.${selected as CarrierType}`)
-                    ) : (
-                      <em>
-                        {tOrder("checkout.invoice.carrierType.placeholder")}
-                      </em>
-                    ),
+                htmlInput: {
+                  maxLength: 160,
                 },
               }}
-              value={carrierType}
-            >
-              <MenuItem disabled value="">
-                <em>{tOrder("checkout.invoice.carrierType.placeholder")}</em>
-              </MenuItem>
-              {CARRIER_TYPES.map((type) => (
-                <MenuItem key={type} value={type}>
-                  {tOrder(`checkout.invoice.${type}`)}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-          {invoiceType === "personal" &&
-            (carrierType === "mobile" || carrierType === "certificate") && (
-              <TextField
-                error={!!errors.invoice?.carrierNum}
-                fullWidth
-                helperText={errors.invoice?.carrierNum?.message}
-                label={tOrder("checkout.invoice.carrierNum")}
-                required
-                slotProps={{
-                  input: {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    inputComponent: TextMaskCustom as any,
-                    inputProps: {
-                      mask:
-                        carrierType === "mobile"
-                          ? "/*******"
-                          : "aa00000000000000",
-                      placeholder:
-                        carrierType === "mobile"
-                          ? "/AB12345"
-                          : "AB12345678901234",
-                      uppercase: true,
-                    },
-                  },
-                }}
-                {...register("invoice.carrierNum")}
-              />
-            )}
-          {invoiceType === "company" && (
-            <>
-              <TextField
-                error={
-                  !!errors.invoice?.customerIdentifier || isBusinessInfoNotFound
-                }
-                fullWidth
-                helperText={
-                  errors.invoice?.customerIdentifier?.message ||
-                  businessInfoErrorMessage
-                }
-                label={tOrder("checkout.invoice.customerIdentifier")}
-                required
-                slotProps={{
-                  input: {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    inputComponent: TextMaskCustom as any,
-                    inputProps: {
-                      inputMode: "numeric",
-                      mask: "00000000",
-                      placeholder: "12345675",
-                    },
-                  },
-                }}
-                {...register("invoice.customerIdentifier", {
-                  onChange: (event) => {
-                    const nextIdentifier = event.target.value;
-                    if (
-                      isSubmitted ||
-                      BUSINESS_NUMBER_PATTERN.test(nextIdentifier)
-                    )
-                      void triggerValidation("invoice.customerIdentifier");
-                    else clearErrors("invoice.customerIdentifier");
-                    if (
-                      !isValidBusinessNumber(nextIdentifier) ||
-                      nextIdentifier === businessInfoIdentifier
-                    )
-                      return;
-                    setBusinessInfoIdentifier(nextIdentifier);
-                    const nextBusinessInfo: BusinessInfoResponse | undefined =
-                      cache.get(`/api/gcis/${nextIdentifier}`)?.data;
-                    if (nextBusinessInfo)
-                      return fillBusinessInfo(nextBusinessInfo, {
-                        shouldValidate: isSubmitted,
-                      });
-                    // 查詢結果回來前不驗證，否則送出過後會先閃出必填錯誤
-                    fillBusinessInfo(
-                      { address: "", name: "" },
-                      { shouldValidate: false },
-                    );
-                    clearErrors([
-                      "invoice.customerAddr",
-                      "invoice.customerName",
-                    ]);
-                  },
-                })}
-              />
-              {shouldFetch && (
-                <>
-                  <TextField
-                    error={!!errors.invoice?.customerName}
-                    fullWidth
-                    helperText={errors.invoice?.customerName?.message}
-                    label={tOrder("checkout.invoice.customerName")}
-                    required
-                    slotProps={{
-                      htmlInput: { maxLength: CUSTOMER_NAME_MAX_LENGTH },
-                      input: {
-                        readOnly:
-                          !businessInfoError &&
-                          (businessInfo?.name.trim().length ?? 0) <=
-                            CUSTOMER_NAME_MAX_LENGTH,
-                      },
-                      // https://mui.com/material-ui/react-text-field/#shrink
-                      inputLabel: { shrink: !!customerName || undefined },
-                    }}
-                    {...register("invoice.customerName")}
-                  />
-                  <TextField
-                    error={!!errors.invoice?.customerAddr}
-                    fullWidth
-                    helperText={errors.invoice?.customerAddr?.message}
-                    label={tOrder("checkout.invoice.customerAddr")}
-                    required
-                    slotProps={{
-                      htmlInput: { maxLength: CUSTOMER_ADDR_MAX_LENGTH },
-                      input: {
-                        readOnly:
-                          !businessInfoError &&
-                          (businessInfo?.address.trim().length ?? 0) <=
-                            CUSTOMER_ADDR_MAX_LENGTH,
-                      },
-                      inputLabel: { shrink: !!customerAddr || undefined },
-                    }}
-                    {...register("invoice.customerAddr")}
-                  />
-                </>
-              )}
-            </>
-          )}
-          {invoiceType === "donate" && (
-            <DonateCodeAutocomplete
-              error={!!errors.invoice?.donateCode}
-              helperText={errors.invoice?.donateCode?.message}
-              label={tOrder("checkout.invoice.donateCode.label")}
-              placeholder={tOrder("checkout.invoice.donateCode.placeholder")}
-              required
-              value={donateCode}
-              {...register("invoice.donateCode")}
+              {...register("customer.remark")}
             />
-          )}
-          <Divider flexItem />
-          <ListRadioGroup
-            error={!!errors.payment}
-            helperText={errors.payment?.message}
-            inputRef={register("payment").ref}
-            label={tOrder("checkout.paymentMethod")}
-            onChange={(_, value) =>
-              setValue("payment", value as CreateOrderPayment, {
-                shouldValidate: isSubmitted,
-              })
-            }
-            options={paymentOptions.map(
-              ({ disabled, disabledReason, icon, id, label }) => ({
-                disabled,
-                disabledReason,
-                icon,
-                label,
-                value: id,
-              }),
+            {!joinedSharedCart && (
+              <PrepaidTickets hasCoupon={!!appliedCoupon} />
             )}
-            value={payment || ""}
-          />
-        </StyledCardContent>
-      </Card>
-      <StyledStack direction="row">
-        <Button
-          disabled={isSubmitting || isRedirecting}
-          onClick={() =>
-            router.push(`/order/${mode}/${organizationSlug}/cart${query}`)
-          }
-          startIcon={<ShoppingCart />}
-          variant="outlined"
-        >
-          {tOrder("checkout.back")}
-        </Button>
-        {/* 不能因 pickupUnavailableReason 而 disable：now 只在送出被擋時推進，擋住送出等於讓過期的區間再也回不來 */}
-        <Button
-          disabled={
-            (joinedSharedCart
-              ? !isSharedCartCheckoutHolder ||
-                !canCheckOutSharedCart(joinedSharedCart)
-              : isCartEmpty || hasInvalidItems) || isCouponUnresolved
-          }
-          endIcon={<TaskAlt />}
-          loading={isSubmitting || isRedirecting}
-          loadingPosition="end"
-          onClick={enableAlerts}
-          type="submit"
-          variant="contained"
-        >
-          {tOrder("checkout.placeOrder")}
-        </Button>
-      </StyledStack>
-    </FormBox>
+            {tablet && (
+              <TabletMember
+                cart={{ items: orderItems, mode: API_ORDER_MODE[mode] }}
+                isApprovedOnPhone={isApprovedOnPhone}
+                isCartChanged={isConfirmedCartChanged}
+                memberGrant={memberGrant}
+                onApprove={handlePhoneApprove}
+                onChange={handleMemberGrantChange}
+                onCouponRedeem={(code) =>
+                  setValue("coupon", code, { shouldDirty: true })
+                }
+              />
+            )}
+            <CouponAutocomplete
+              disabled={!orderItems.length}
+              error={isCouponUnresolved && !!couponError}
+              helperText={
+                isCouponUnresolved &&
+                couponError &&
+                getErrorMessage(couponError)
+              }
+              label={`${tOrder("checkout.coupon.label")} ${tCommon("optional")}`}
+              loading={isValidatingCoupon}
+              memberGrantId={isApprovedOnPhone ? undefined : memberGrant?.id}
+              placeholder={tOrder("checkout.coupon.placeholder")}
+              value={couponCode}
+              {...register("coupon", {
+                onChange: () => setIsCouponChosen(true),
+              })}
+            />
+            {myReferral && (
+              <ReferralCodeButton
+                onBind={handleReferralBind}
+                referral={myReferral}
+              />
+            )}
+          </StyledCardContent>
+        </Card>
+        <Card variant="outlined">
+          <StyledCardContent>
+            <StyledTypography color="textSecondary" variant="subtitle2">
+              {tOrder("checkout.title")}
+            </StyledTypography>
+            <ContactFields
+              eitherContactAccepted={isContactRequired && !isPickup}
+              emailRequired={isEmailRequired}
+              telephoneRequired={isTelephoneRequired}
+            />
+            {isPickup && (
+              <>
+                <Divider flexItem />
+                <DateTimePicker
+                  disablePast
+                  label={tOrder("checkout.pickupTime.label")}
+                  maxDateTime={pickupWindow.to}
+                  minDateTime={pickupWindow.from}
+                  minutesStep={PICKUP_MINUTES_STEP}
+                  onChange={(value) =>
+                    setValue(
+                      "pickupTime",
+                      value?.isValid()
+                        ? value.second(0).millisecond(0).toISOString()
+                        : "",
+                      {
+                        shouldValidate: isSubmitted,
+                      },
+                    )
+                  }
+                  onOpen={handleRefreshNow}
+                  shouldDisableDate={handleDisableDate}
+                  shouldDisableTime={handleDisableTime}
+                  skipDisabled
+                  slotProps={{
+                    field: { clearable: true },
+                    textField: {
+                      error: !!pickupUnavailableReason || !!errors.pickupTime,
+                      fullWidth: true,
+                      helperText: pickupUnavailableReason
+                        ? tValidation(`pickupTime.${pickupUnavailableReason}`)
+                        : errors.pickupTime?.message,
+                      required: true,
+                    },
+                  }}
+                  timeSteps={{ minutes: PICKUP_MINUTES_STEP }}
+                  timezone={STORE_TIMEZONE}
+                  value={
+                    pickupTime ? dayjs(pickupTime).tz(STORE_TIMEZONE) : null
+                  }
+                />
+              </>
+            )}
+            {!isFree && (
+              <>
+                <Divider flexItem />
+                <InvoiceFields />
+                <Divider flexItem />
+                <ListRadioGroup
+                  error={!!errors.payment}
+                  helperText={errors.payment?.message}
+                  inputRef={register("payment").ref}
+                  label={tOrder("checkout.paymentMethod")}
+                  onChange={(_, value) =>
+                    setValue("payment", value as CreateOrderPayment, {
+                      shouldValidate: isSubmitted,
+                    })
+                  }
+                  options={paymentOptions.map(({ icon, id, label }) => {
+                    const unavailableReason = paymentMethods.find(
+                      ({ paymentMethod }) => paymentMethod === id,
+                    )?.unavailableReason;
+
+                    return {
+                      disabled: !!unavailableReason,
+                      disabledReason: unavailableReason
+                        ? tOrder(
+                            `checkout.payment.unavailableReason.${unavailableReason}`,
+                          )
+                        : undefined,
+                      icon,
+                      label,
+                      value: id,
+                    };
+                  })}
+                  value={payment || ""}
+                />
+              </>
+            )}
+          </StyledCardContent>
+        </Card>
+        <StyledStack direction="row">
+          <Button
+            disabled={isSubmitting || isRedirecting}
+            onClick={() => router.push(`${orderPath}/cart${query}`)}
+            startIcon={<ShoppingCart />}
+            variant="outlined"
+          >
+            {tOrder("checkout.back")}
+          </Button>
+          {/* 不能因 pickupUnavailableReason 而 disable：now 只在送出被擋時推進，擋住送出等於讓過期的區間再也回不來 */}
+          <Button
+            disabled={
+              (joinedSharedCart
+                ? !isSharedCartCheckoutHolder ||
+                  !canCheckOutSharedCart(joinedSharedCart)
+                : isCartEmpty ||
+                  // 可能已成立的訂單用掉了預購券，重新試算會說券不夠，仍要能重送
+                  (!isOrderUnconfirmed && (hasInvalidItems || !isQuoted))) ||
+              isCouponUnresolved
+            }
+            endIcon={<TaskAlt />}
+            loading={isSubmitting || isRedirecting}
+            loadingPosition="end"
+            onClick={tablet ? undefined : enableAlerts}
+            type="submit"
+            variant="contained"
+          >
+            {tOrder("checkout.placeOrder")}
+          </Button>
+        </StyledStack>
+      </FormBox>
+    </FormProvider>
   );
 };
 

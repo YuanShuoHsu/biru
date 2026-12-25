@@ -31,6 +31,8 @@ import { styled } from "@mui/material/styles";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { getHref } from "@/utils/href";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
@@ -40,9 +42,12 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 }));
 
 const VERIFY_STATUS = {
+  CHANGE_CONFIRMED: "changeConfirmed",
+  CHANGE_FAILED: "changeFailed",
   DEFAULT: "default",
   FAILED: "failed",
   VERIFIED: "verified",
+  VERIFIED_SIGNED_OUT: "verifiedSignedOut",
   VERIFYING: "verifying",
 } as const;
 
@@ -50,6 +55,7 @@ type VerifyStatus = (typeof VERIFY_STATUS)[keyof typeof VERIFY_STATUS];
 
 interface AuthVerifyEmailProps {
   email: string;
+  isEmailChange: boolean;
   locale: Locale;
   redirectTo?: string;
   token: string;
@@ -57,6 +63,7 @@ interface AuthVerifyEmailProps {
 
 const AuthVerifyEmail = ({
   email,
+  isEmailChange,
   locale,
   redirectTo,
   token,
@@ -83,15 +90,41 @@ const AuthVerifyEmail = ({
       await authClient.verifyEmail(
         { query: { token } },
         {
-          onError: ({ error: { message } }) => {
+          onError: ({ error: { code, message } }) => {
+            const isUsedOrExpired =
+              code === "INVALID_TOKEN" || code === "TOKEN_EXPIRED";
+
             setVerifyState({
               errorMessage: message,
-              status: VERIFY_STATUS.FAILED,
+              status:
+                isEmailChange && isUsedOrExpired
+                  ? VERIFY_STATUS.CHANGE_FAILED
+                  : VERIFY_STATUS.FAILED,
             });
           },
-          onSuccess: async () => {
-            const { data } = await authClient.getSession();
-            setSession(data);
+          onSuccess: async (context) => {
+            // better-auth 的更換信箱第一步只回 status，其餘情況都帶 user（可能是 null）
+            if (context.data.user === undefined) {
+              setVerifyState({
+                errorMessage: "",
+                status: VERIFY_STATUS.CHANGE_CONFIRMED,
+              });
+
+              return;
+            }
+
+            const { data, error } = await authClient.getSession();
+            if (!error) setSession(data);
+
+            // 連結已經用過，或在沒登入的裝置完成更換信箱時，better-auth 不會建立 session
+            if (!error && !data) {
+              setVerifyState({
+                errorMessage: "",
+                status: VERIFY_STATUS.VERIFIED_SIGNED_OUT,
+              });
+
+              return;
+            }
 
             setVerifyState({
               errorMessage: "",
@@ -100,6 +133,7 @@ const AuthVerifyEmail = ({
 
             startCountdown("verify-email-redirect", 3, () => {
               router.replace(redirectTo || "/");
+              if (error) router.refresh();
             });
           },
         },
@@ -107,9 +141,18 @@ const AuthVerifyEmail = ({
     };
 
     verifyToken();
-  }, [locale, redirectTo, router, setSession, startCountdown, token]);
+  }, [
+    isEmailChange,
+    locale,
+    redirectTo,
+    router,
+    setSession,
+    startCountdown,
+    token,
+  ]);
 
-  const countdown = items["verify-email"];
+  const countdownKey = getEmailCountdownKey("verify-email", email);
+  const countdown = items[countdownKey];
   const isCountingDown = countdown > 0;
 
   const verifyEmailFormSchema = useVerifyEmailFormSchema();
@@ -146,6 +189,12 @@ const AuthVerifyEmail = ({
     </Button>
   );
 
+  const settingsButton = (
+    <Button fullWidth href="/auth/settings" size="large" variant="contained">
+      {tAuth("settings.label")}
+    </Button>
+  );
+
   const signInHref = getHref("/auth/sign-in", {
     [query.redirectTo]: redirectTo,
   });
@@ -165,13 +214,27 @@ const AuthVerifyEmail = ({
           if (code === "EMAIL_ALREADY_VERIFIED") router.replace(signInHref);
         },
         onSuccess: () => {
-          startCountdown("verify-email");
+          startCountdown(countdownKey);
         },
       },
     );
   });
 
   const configs: Record<VerifyStatus, StatusFormCardConfig> = {
+    [VERIFY_STATUS.CHANGE_CONFIRMED]: {
+      actions: settingsButton,
+      color: "primary",
+      icon: MarkEmailUnread,
+      subtitle: tAuth("verifyEmail.changeConfirmed.subtitle"),
+      title: tAuth("verifyEmail.changeConfirmed.title"),
+    },
+    [VERIFY_STATUS.CHANGE_FAILED]: {
+      actions: settingsButton,
+      color: "error",
+      icon: ReportGmailerrorred,
+      subtitle: tAuth("verifyEmail.changeFailed.subtitle"),
+      title: tAuth("verifyEmail.failed.title"),
+    },
     [VERIFY_STATUS.DEFAULT]: {
       actions: (
         <>
@@ -193,7 +256,7 @@ const AuthVerifyEmail = ({
       title: tAuth("verifyEmail.default.title"),
     },
     [VERIFY_STATUS.FAILED]: {
-      actions: resendButton,
+      actions: isEmailChange ? settingsButton : resendButton,
       color: "error",
       icon: ReportGmailerrorred,
       subtitle: verifyState.errorMessage,
@@ -212,6 +275,17 @@ const AuthVerifyEmail = ({
       color: "primary",
       icon: MarkEmailRead,
       subtitle: tAuth("verifyEmail.verified.subtitle"),
+      title: tAuth("verifyEmail.verified.title"),
+    },
+    [VERIFY_STATUS.VERIFIED_SIGNED_OUT]: {
+      actions: (
+        <Button fullWidth href={signInHref} size="large" variant="contained">
+          {tAuth("signIn.label")}
+        </Button>
+      ),
+      color: "primary",
+      icon: MarkEmailRead,
+      subtitle: tAuth("verifyEmail.verifiedSignedOut.subtitle"),
       title: tAuth("verifyEmail.verified.title"),
     },
     [VERIFY_STATUS.VERIFYING]: {

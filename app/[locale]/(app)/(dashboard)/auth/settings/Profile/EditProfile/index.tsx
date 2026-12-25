@@ -1,9 +1,10 @@
 "use client";
 
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import { type CountryCode, parsePhoneNumberWithError } from "libphonenumber-js";
 import { useLocale, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
+import { type BaseSyntheticEvent, useMemo, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useSWRConfig } from "swr";
 
@@ -33,12 +34,14 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import type { FieldRef } from "@mui/x-date-pickers/models";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import { formatFullName } from "@/utils/auth";
 import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
+import { getErrorMessage } from "@/utils/errors";
 
 const StyledStack = styled(Stack)({
   width: "100%",
@@ -50,8 +53,10 @@ const StyledGrid = styled(Grid)({
 
 const PROFILE_UPLOAD_AVATAR_KEY = "profile-upload-avatar";
 
+const INVALID_DATE = "Invalid Date";
+
 const toBirthDateValue = (value: Date | string | null | undefined): string =>
-  value ? dayjs(value).format("YYYY-MM-DD") : "";
+  value ? new Date(value).toISOString().slice(0, 10) : "";
 
 const EditProfile = () => {
   const session = useSession();
@@ -66,9 +71,10 @@ const EditProfile = () => {
 
   const {
     control,
-    formState: { errors },
+    formState: { errors, isSubmitted },
     handleSubmit,
     register,
+    setError,
     setValue,
   } = useForm<ProfileForm>({
     defaultValues: {
@@ -87,12 +93,20 @@ const EditProfile = () => {
     name: ["birthDate", "countryCode", "telephone", "emailSubscribed"],
   });
 
+  // DatePicker 收到新的物件時，會清空還沒組成有效日期的內容
+  const birthDatePickerValue = useMemo(
+    () => (birthDate ? dayjs(birthDate) : null),
+    [birthDate],
+  );
+  const birthDateFieldRef = useRef<FieldRef<Dayjs | null>>(null);
+
   const { mask, placeholder } = getPhoneFormatting(countryCode);
 
   const { enqueueSnackbar } = useSnackbar();
 
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
+  const tValidation = useTranslations("validation");
 
   const avatarSrc = useUploadAvatarSrc(
     PROFILE_UPLOAD_AVATAR_KEY,
@@ -100,24 +114,33 @@ const EditProfile = () => {
   );
   const isAvatarDirty = avatarSrc !== (session?.user.image || null);
 
-  const onSubmit = handleSubmit(
-    async ({
-      lastName,
+  const onSubmitHandler = async ({
+    lastName,
+    firstName,
+    bio,
+    birthDate: birthDateValue,
+    countryCode: countryCodeValue,
+    telephone: telephoneValue,
+    emailSubscribed: emailSubscribedValue,
+  }: ProfileForm) => {
+    // 只填了部分年月日時，DatePicker 的值是 null，和清空無法區分
+    const isBirthDateIncomplete =
+      !birthDateValue &&
+      birthDateFieldRef.current?.getSections().some(({ value }) => value);
+    if (isBirthDateIncomplete)
+      return setError("birthDate", {
+        message: tValidation("birthDate.invalid"),
+      });
+
+    const name = formatFullName(
+      session?.user.lang ?? locale,
       firstName,
-      bio,
-      birthDate: birthDateValue,
-      countryCode: countryCodeValue,
-      telephone: telephoneValue,
-      emailSubscribed: emailSubscribedValue,
-    }: ProfileForm) => {
-      const name = formatFullName(
-        session?.user.lang ?? locale,
-        firstName,
-        lastName,
-      );
+      lastName,
+    );
 
-      setDialog({ confirmLoading: true });
+    setDialog({ confirmLoading: true });
 
+    try {
       await authClient.updateUser({
         ...(isAvatarDirty && { image: avatarSrc }),
         lastName,
@@ -139,8 +162,8 @@ const EditProfile = () => {
             });
           },
           onSuccess: async () => {
-            const { data } = await authClient.getSession();
-            setSession(data);
+            const result = await authClient.getSession().catch(() => null);
+            if (result && !result.error) setSession(result.data);
 
             await mutate(isLeaderboardProfileKey);
 
@@ -152,10 +175,15 @@ const EditProfile = () => {
           },
         },
       });
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
 
-      setDialog({ confirmLoading: false });
-    },
-  );
+    setDialog({ confirmLoading: false });
+  };
+
+  const onSubmit = (event: BaseSyntheticEvent) =>
+    handleSubmit(onSubmitHandler)(event);
 
   return (
     <FormBox id="edit-profile-form" onSubmit={onSubmit}>
@@ -192,16 +220,24 @@ const EditProfile = () => {
         disableFuture
         label={`${tAuth("birthDate.label")} ${tCommon("optional")}`}
         slotProps={{
+          field: { clearable: true, fieldRef: birthDateFieldRef },
           textField: {
+            error: errors.birthDate ? true : undefined,
             fullWidth: true,
-            helperText: tAuth("birthDate.hint"),
+            helperText: errors.birthDate?.message || tAuth("birthDate.hint"),
           },
         }}
-        value={birthDate ? dayjs(birthDate) : null}
+        value={birthDatePickerValue}
         onChange={(date) =>
-          setValue("birthDate", date ? date.format("YYYY-MM-DD") : "", {
-            shouldDirty: true,
-          })
+          setValue(
+            "birthDate",
+            !date
+              ? ""
+              : date.isValid()
+                ? date.format("YYYY-MM-DD")
+                : INVALID_DATE,
+            { shouldDirty: true, shouldValidate: isSubmitted },
+          )
         }
       />
       <StyledGrid container spacing={2}>

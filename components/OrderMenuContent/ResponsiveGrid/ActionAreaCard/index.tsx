@@ -27,7 +27,9 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useMenuStore } from "@/providers/menu-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
+import { useTablet } from "@/providers/tablet-provider";
 import { useViewStore } from "@/providers/view-store-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
@@ -37,8 +39,10 @@ import type { ViewDirection } from "@/types/view";
 
 import {
   getActivePromo,
+  getMemberPrice,
   getOfferPurchaseLimit,
-  hasUnsatisfiableModifierGroup,
+  hasVariableComboPrice,
+  isMenuItemOrderable,
   isStockLeftShown,
 } from "@/utils/menus";
 import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
@@ -159,7 +163,8 @@ const ActionAreaCard = ({
   menuItem,
   priority,
 }: ActionAreaCardProps) => {
-  const { availableModes, description, imageUrl, name, offers } = menuItem;
+  const { availableModes, comboGroups, description, imageUrl, name, offers } =
+    menuItem;
   const offer = offers[0];
   const price = Number(offer.price);
   const priceCurrency = offer.priceCurrency;
@@ -168,8 +173,6 @@ const ActionAreaCard = ({
   const availability = offer.availability;
   const isDailyLimited = offer.dailyLimit != null;
   const maxPurchaseQuantity = offer.eligibleQuantity?.maxValue;
-
-  const promoInfo = getActivePromo(offer);
 
   const { mode } = useParams<RouteParams<"mode">>();
   const apiMode = API_ORDER_MODE[mode];
@@ -182,7 +185,12 @@ const ActionAreaCard = ({
     ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItem.id)
     : personalCartItemQuantity;
   const { setDialog } = useDialogStore((state) => state);
+  const { menu } = useMenuStore((state) => state);
   const { getPurchasedToday, isMember } = usePurchasedToday();
+  const promoInfo = getActivePromo(offer, isMember);
+  const tablet = useTablet();
+  // 平板不能登入會員
+  const memberPrice = isMember || tablet ? null : getMemberPrice(offer);
   const { view } = useViewStore((state) => state);
 
   const getAvailableHoursLabel = useAvailableHoursLabel();
@@ -196,13 +204,11 @@ const ActionAreaCard = ({
 
   const isModeUnavailable = !availableModes.includes(apiMode);
   const isOutsideHours = isOutsideAvailableHours(offer.availableHours);
-  const isItemOutOfStock =
-    isModeUnavailable ||
-    isOutsideHours ||
-    stock === 0 ||
-    availability === "SoldOut" ||
-    availability === "Discontinued" ||
-    hasUnsatisfiableModifierGroup(menuItem.modifierGroups, apiMode);
+  const isItemOutOfStock = !isMenuItemOrderable(
+    menuItem,
+    apiMode,
+    isOutsideAvailableHours,
+  );
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,
@@ -223,6 +229,18 @@ const ActionAreaCard = ({
               : tCommon("soldOut")
             : "";
 
+  const comboSurcharge =
+    menuItem.minComboSurchargesByMode.find(({ mode }) => mode === apiMode)
+      ?.surcharge ?? menuItem.minComboSurcharge;
+
+  const getPriceLabel = (value: number) => {
+    const label = `${priceCurrency} ${value + Number(comboSurcharge ?? 0)}`;
+
+    return hasVariableComboPrice(comboGroups, apiMode)
+      ? tOrder("menuItem.priceFrom", { price: label })
+      : label;
+  };
+
   const handleDialogClick = () => {
     if (isItemOutOfStock) return;
 
@@ -234,6 +252,7 @@ const ActionAreaCard = ({
           frequentItem={frequentItem}
           isLatest={isLatest}
           isTopSold={isTopSold}
+          menu={menu}
           menuItem={menuItem}
         />
       ),
@@ -288,12 +307,24 @@ const ActionAreaCard = ({
               isPromo={!!promoInfo}
               variant={promoInfo ? "caption" : "subtitle2"}
             >
-              {`${priceCurrency} ${price}`}
+              {getPriceLabel(price)}
             </OriginalPriceTypography>
             {promoInfo && (
               <WrapTypography color="error" variant="subtitle2">
-                {`${priceCurrency} ${promoInfo.price}`}
+                {getPriceLabel(promoInfo.price)}
               </WrapTypography>
+            )}
+            {promoInfo?.name && (
+              <Typography color="error" variant="caption">
+                {promoInfo.name}
+              </Typography>
+            )}
+            {memberPrice !== null && (
+              <Typography color="textSecondary" variant="caption">
+                {tOrder("menuItem.memberPrice", {
+                  price: getPriceLabel(memberPrice),
+                })}
+              </Typography>
             )}
             {isDailyLimited && (
               <Typography color="textSecondary" variant="caption">

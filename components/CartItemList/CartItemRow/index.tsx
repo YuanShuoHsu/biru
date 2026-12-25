@@ -4,14 +4,15 @@ import { useParams } from "next/navigation";
 
 import CartItemSoldOut from "./CartItemSoldOut";
 
-import CardDialogContent from "@/components/CardDialogContent";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
+import { useCartOrderItems } from "@/hooks/useCartOrderItems";
+import useCartQuote from "@/hooks/useCartQuote";
 import { useChoiceNames } from "@/hooks/useChoiceNames";
-import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useEditCartItem } from "@/hooks/useEditCartItem";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
@@ -28,7 +29,6 @@ import {
 import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
-import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 
 import { type CartItem } from "@/stores/cart-store";
@@ -36,16 +36,14 @@ import { type CartItem } from "@/stores/cart-store";
 import type { RouteParams } from "@/types/routeParams";
 
 import {
-  calcCartItemAmount,
   findItemById,
   getCartAvailableHours,
+  getItemKey,
   getItemPurchaseLimit,
   getItemStock,
-  getLatestItems,
   getLimitingAddOnsCap,
   getLimitingModifiersCap,
   getModifierTotalQuantity,
-  getTopSoldItems,
   hasInvalidChoices,
   mergeLimits,
 } from "@/utils/menus";
@@ -125,33 +123,45 @@ const StyledNumberSpinner = styled(NumberSpinner)({
 interface CartItemRowProps {
   compact?: boolean;
   item: CartItem;
+  memberGrantId?: string;
+  pickupTime?: string;
 }
 
-const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
+const CartItemRow = ({
+  compact = false,
+  item,
+  memberGrantId,
+  pickupTime,
+}: CartItemRowProps) => {
   const { addOns, menuItemId, quantity } = item;
 
-  const formatMoney = useFormatMoney();
+  const { formatAmount, getItemPrice, isQuoted } = useCartQuote(
+    memberGrantId,
+    pickupTime,
+  );
+  const { orderItems } = useCartOrderItems();
+  const prepaidQuantity = orderItems.find(
+    (orderItem) => getItemKey(orderItem) === getItemKey(item),
+  )?.prepaidQuantity;
 
   const { mode } = useParams<RouteParams<"mode">>();
   const apiMode = API_ORDER_MODE[mode];
 
   const { menu } = useMenuStore((state) => state);
-  const { setDialog } = useDialogStore((state) => state);
 
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const { getModifierPurchasedToday, getPurchasedToday } = usePurchasedToday();
   const getItemChoiceNames = useChoiceNames();
+  const editCartItem = useEditCartItem();
 
   const tCommon = useTranslations("common");
-  const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
 
   const menuItem = findItemById(menu, menuItemId);
   const itemName = menuItem?.name || "";
   const offer = menuItem?.offers[0];
   const imageUrl = menuItem?.imageUrl ?? null;
-  const priceCurrency = offer?.priceCurrency || "";
-  const amount = calcCartItemAmount(menu, item);
+  const price = getItemPrice(item);
   const choiceNames = getItemChoiceNames(item);
 
   const {
@@ -202,16 +212,22 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
     addOnCapLeft,
   );
 
-  const unavailableLabel =
-    menuItem &&
-    (!menuItem.availableModes.includes(apiMode) ||
-      hasInvalidChoices(menu, item, apiMode))
-      ? tOrder(`mode.${apiMode}.unavailable`)
-      : getCartAvailableHours(menu, [item]).some(({ availableHours }) =>
-            isOutsideAvailableHours(availableHours),
-          )
-        ? tOrder("menuItem.outsideAvailableHours")
-        : "";
+  const getUnavailableLabel = () => {
+    if (menuItem && !menuItem.availableModes.includes(apiMode))
+      return tOrder(`mode.${apiMode}.unavailable`);
+
+    if (hasInvalidChoices(menu, item, apiMode))
+      return price?.unavailable?.message ?? tCommon("unavailable");
+
+    if (
+      getCartAvailableHours(menu, [item]).some(({ availableHours }) =>
+        isOutsideAvailableHours(availableHours),
+      )
+    )
+      return tOrder("menuItem.outsideAvailableHours");
+
+    return (availableToAdd >= 0 && price?.unavailable?.message) || "";
+  };
 
   const formHelperText =
     perItemCapLeft === availableToAdd
@@ -247,23 +263,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
   };
 
   const handleEdit = () => {
-    if (!menuItem || availableToAdd < 0) return;
-
-    setDialog({
-      cancelText: tDialog("close"),
-      confirmText: tDialog("updateCart"),
-      content: (
-        <CardDialogContent
-          cartItem={item}
-          isLatest={getLatestItems(menu).some(({ id }) => id === menuItemId)}
-          isTopSold={getTopSoldItems(menu).some(({ id }) => id === menuItemId)}
-          menuItem={menuItem}
-        />
-      ),
-      formId: "add-to-cart-form",
-      open: true,
-      title: itemName,
-    });
+    if (availableToAdd >= 0) editCartItem(item);
   };
 
   return (
@@ -277,7 +277,7 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
         itemStockCapLeft={itemStockCapLeft}
         limitingAddOnsLabel={limitingAddOnsLabel}
         purchaseLimitReached={purchaseLimit === 0}
-        unavailableLabel={unavailableLabel}
+        unavailableLabel={getUnavailableLabel()}
       />
       <ContentStack>
         <InfoStack direction="row">
@@ -297,11 +297,28 @@ const CartItemRow = ({ compact = false, item }: CartItemRowProps) => {
               )}
             </ImageBox>
           </StyledListItemAvatar>
-          <StyledListItemText primary={itemName} secondary={choiceNames} />
+          <StyledListItemText
+            primary={itemName}
+            secondary={[
+              choiceNames,
+              prepaidQuantity &&
+                tOrder("prepaidUsed", { count: prepaidQuantity }),
+              Number(price?.staffMealDiscount) > 0 &&
+                tOrder("cart.staffMeal.applied", {
+                  amount: formatAmount(price?.staffMealDiscount),
+                }),
+            ]
+              .filter(Boolean)
+              .join("\n")}
+          />
         </InfoStack>
         <ControlsStack compact={compact} direction={compact ? "row" : "column"}>
-          <StyledTypography color="primary" component="span" variant="body2">
-            {formatMoney(amount, priceCurrency)}
+          <StyledTypography
+            color={isQuoted ? "primary" : "textDisabled"}
+            component="span"
+            variant="body2"
+          >
+            {formatAmount(price?.amount)}
           </StyledTypography>
           <StyledNumberSpinner
             {...(quantity <= 1 && {

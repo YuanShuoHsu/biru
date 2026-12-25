@@ -9,9 +9,19 @@ import type {
   RestrictedDiet,
   ServingTemperature,
   ServingTemperatureLevel,
+  SpiceLevel,
 } from "@/types/menus";
 
 export const LOW_STOCK_THRESHOLD = 5;
+
+// 固定辣度以辣椒數表示，和紙本菜單相同；不辣不畫
+export const CHILI_COUNT: Record<SpiceLevel, number> = {
+  NotSpicy: 0,
+  MildSpicy: 1,
+  LittleSpicy: 2,
+  MediumSpicy: 3,
+  ExtraSpicy: 4,
+};
 
 export const SERVING_TEMPERATURE_OF_LEVEL: Record<
   ServingTemperatureLevel,

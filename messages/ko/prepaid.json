@@ -1,0 +1,58 @@
+{
+  "complete": {
+    "subtitle": "선불권은 보통 결제 후 5분 안에 발행됩니다. 이후 결제할 때 사용할 수량을 고를 수 있습니다.",
+    "title": "결제 완료"
+  },
+  "description": "미리 여러 개를 구매해 두고 다음 주문 때 사용하세요. 모든 매장에서 쓸 수 있고 사용 기한이 없습니다.",
+  "empty": "이 매장은 현재 선불권을 판매하지 않습니다",
+  "label": "선불권",
+  "plan": {
+    "buy": "구매하기",
+    "quantity": "{paid}장",
+    "quantityWithGift": "{paid}장 구매 시 {gift}장 증정",
+    "redeems": "1장당 \"{name}\" 1개로 교환",
+    "unitPrice": "장당 {amount}"
+  },
+  "purchase": {
+    "credit": "신용카드로만 결제할 수 있으며, 결제 후 영수증이 발행됩니다.",
+    "label": "선불권 구매",
+    "notice": {
+      "escrow": "결제하신 금액은 ECPay(뤼제커지)를 통해 융펑상업은행(Bank SinoPac)이 1년 이상 보관합니다. 보관 기간이 지나도 사용하지 않은 선불권은 계속 사용하거나 환불받을 수 있습니다.",
+      "refund": "사용하지 않은 유료 선불권은 수수료 없이 구매 금액 전액을 환불받을 수 있습니다. 환불하면 사용하지 않은 증정권은 무효가 됩니다.",
+      "terms": "자세한 내용은 <terms>서비스 약관</terms>에서 확인하세요.",
+      "title": "구매 전 확인 사항",
+      "use": "선불권은 회원 계정에 보관되며 결제할 때 사용할 수량을 고릅니다. 선불권은 상품의 기본 가격에 적용되고, 추가 요금이 있는 옵션은 따로 결제합니다."
+    },
+    "submit": "결제하기"
+  },
+  "tickets": {
+    "details": "선불권 상세",
+    "empty": "선불권이 없습니다",
+    "escrowExpiresOn": "대금 보관 기한 {date}, 이후에도 사용 가능",
+    "issueOverdue": "발행이 지연되고 있습니다. 자동으로 다시 시도하며, 계속 받지 못하시면 구매한 매장에 문의해 주세요",
+    "issuing": "발행 중입니다. 보통 5분 안에 끝납니다",
+    "label": "내 선불권",
+    "orderNumber": "주문 번호 {orderNumber}",
+    "purchasedAt": "{date} 구매",
+    "purchasedFrom": "{organizationName}에서 구매",
+    "refund": "사용하지 않은 유료 선불권은 수수료 없이 구매 금액 전액을 환불받을 수 있습니다. 구매한 매장에 말씀하시거나 각 구매 상세에 있는 주문 번호를 적어 <email>contact@birucoffee.com</email>으로 보내 주세요.",
+    "status": {
+      "invalid": "무효",
+      "redeemed": "사용 완료",
+      "refunded": "환불 완료",
+      "refunding": "환불 중",
+      "reserved": "주문에 사용 중",
+      "unused": "사용 가능"
+    },
+    "ticketNo": "번호 {ticketNo}",
+    "type": {
+      "gift": "증정",
+      "paid": "유료",
+      "replacement": "재발행"
+    },
+    "usable": "{count}장 사용 가능",
+    "use": "주문하기"
+  },
+  "title": "{organizationName} 선불권",
+  "viewPlans": "상품 보기"
+}

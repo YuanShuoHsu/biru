@@ -2,13 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { useSnackbar } from "notistack";
 import { useEffect, useRef, useTransition } from "react";
 
 import SharedCartShare from "@/components/SharedCartShare";
 
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
-import { useSharedCartData } from "@/hooks/useSharedCart";
+import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
+import { endSharedCartByMe, useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 import { useSharedCartDialog } from "@/hooks/useSharedCartDialog";
 
@@ -17,8 +19,14 @@ import { Alert, Button, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
-import { useSharedCartContext } from "@/providers/shared-cart-provider";
+import {
+  useJoinedSharedCart,
+  useSharedCartContext,
+} from "@/providers/shared-cart-provider";
 
+import { useTablet } from "@/providers/tablet-provider";
+
+import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
@@ -28,13 +36,19 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 
 const SharedCartActions = () => {
   const { sharedCart } = useSharedCartContext();
+  const joinedSharedCart = useJoinedSharedCart();
 
   const { setDialog } = useDialogStore((state) => state);
 
-  const { runAction, sendAction } = useSharedCartAction();
+  const getOrderModeLabel = useOrderModeLabel();
+  const { sendAction } = useSharedCartAction();
   const openSharedCartDialog = useSharedCartDialog();
 
+  const { enqueueSnackbar } = useSnackbar();
+
   const [isCancelPending, startCancelTransition] = useTransition();
+
+  const tablet = useTablet();
 
   const linkHandled = useRef(false);
 
@@ -61,8 +75,11 @@ const SharedCartActions = () => {
       getHref(window.location.pathname, Object.fromEntries(params)),
     );
 
-    if (!loadedSharedCart) openSharedCartDialog("join", { code: linkedCode });
+    if (loadedSharedCart?.code !== linkedCode)
+      openSharedCartDialog("join", { code: linkedCode });
   }, [linkedCode, loadedSharedCart, openSharedCartDialog]);
+
+  if (tablet) return null;
 
   if (!sharedCart) {
     return (
@@ -92,13 +109,28 @@ const SharedCartActions = () => {
       color="inherit"
       loading={isCancelPending}
       onClick={() =>
-        startCancelTransition(() => runAction("DELETE", "request"))
+        startCancelTransition(() =>
+          endSharedCartByMe(sharedCart, "request", () =>
+            sendAction("DELETE", "request"),
+          ).catch((error: unknown) => {
+            enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          }),
+        )
       }
       size="small"
     >
       {tOrder("sharedCart.cancelRequest")}
     </Button>
   );
+
+  const handleLeave = () =>
+    setDialog({
+      contentText: tOrder("sharedCart.leave.confirm"),
+      onConfirm: () =>
+        endSharedCartByMe(sharedCart, "me", () => sendAction("DELETE", "me")),
+      open: true,
+      title: tOrder("sharedCart.leave.title"),
+    });
 
   return (
     <StyledStack>
@@ -111,7 +143,22 @@ const SharedCartActions = () => {
           )}
         </Alert>
       )}
-      {!isPending && (
+      {!isPending && !joinedSharedCart && (
+        <Alert
+          action={
+            <Button color="inherit" onClick={handleLeave} size="small">
+              {tOrder("sharedCart.leave.title")}
+            </Button>
+          }
+          severity="info"
+        >
+          {tOrder("sharedCart.otherMode", {
+            code: sharedCart.code ?? "",
+            mode: getOrderModeLabel(sharedCart.mode, null),
+          })}
+        </Alert>
+      )}
+      {joinedSharedCart && (
         <StyledStack direction="row">
           <Button
             onClick={() =>
@@ -141,14 +188,7 @@ const SharedCartActions = () => {
             {tOrder("sharedCart.profile.title")}
           </Button>
           <Button
-            onClick={() =>
-              setDialog({
-                contentText: tOrder("sharedCart.leave.confirm"),
-                onConfirm: () => sendAction("DELETE", "me"),
-                open: true,
-                title: tOrder("sharedCart.leave.title"),
-              })
-            }
+            onClick={handleLeave}
             startIcon={<Logout />}
             variant="outlined"
           >

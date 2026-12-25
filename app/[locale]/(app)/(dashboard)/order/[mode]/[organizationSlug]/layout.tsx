@@ -5,6 +5,7 @@ import MenuSocketInitializer from "./MenuSocketInitializer";
 
 import CartAnchorTemporaryDrawer from "@/components/CartAnchorTemporaryDrawer";
 import ErrorAlert from "@/components/ErrorAlert";
+import SharedCartNotice from "@/components/SharedCartNotice";
 
 import { MenuStoreProvider } from "@/providers/menu-store-provider";
 import { SharedCartProvider } from "@/providers/shared-cart-provider";
@@ -53,6 +54,7 @@ const OrderModeOrganizationSlugLayout = async ({
       <MenuStoreProvider initialMenu={initialMenu}>
         <SharedCartProvider organizationId={organization.id}>
           <MenuSocketInitializer organizationId={organization.id} />
+          <SharedCartNotice />
           <CartAnchorTemporaryDrawer />
           {children}
         </SharedCartProvider>

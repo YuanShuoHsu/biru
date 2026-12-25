@@ -19,11 +19,15 @@ import {
   AccountCircle,
   Apartment,
   Campaign,
+  CardGiftcard,
   ConfirmationNumber,
   DeleteForever,
   DirectionsCar,
+  Diversity3,
+  Edit,
   Email,
   EmojiEvents,
+  EventSeat,
   Gavel,
   GroupAdd,
   HourglassTop,
@@ -36,14 +40,17 @@ import {
   PersonAdd,
   Pets,
   Policy,
+  QrCode2,
   QrCodeScanner,
   ReceiptLong,
   Restaurant,
   Security,
   Settings,
   ShoppingCart,
+  SportsEsports,
   Stars,
   Storefront,
+  TabletAndroid,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
@@ -148,6 +155,28 @@ const routes: Route[] = [
       {
         children: [
           {
+            children: [
+              { icon: Edit, label: "reservations.edit.label", segment: "edit" },
+            ],
+            icon: ConfirmationNumber,
+            label: "reservations.reservation",
+            segment: "[reservationId]",
+          },
+        ],
+        icon: Storefront,
+        segment: "[organizationSlug]",
+      },
+    ],
+    icon: EventSeat,
+    label: "reservations.label",
+    segment: "reservations",
+    to: null,
+  },
+  {
+    children: [
+      {
+        children: [
+          {
             icon: ConfirmationNumber,
             label: "waitlist.ticket.label",
             segment: "[ticketId]",
@@ -169,9 +198,32 @@ const routes: Route[] = [
     segment: "waitlist-board",
   },
   {
+    children: [
+      {
+        children: [
+          {
+            icon: CardGiftcard,
+            label: "prepaid.purchase.label",
+            segment: "[prepaidPlanId]",
+          },
+        ],
+        icon: Storefront,
+        segment: "[organizationSlug]",
+      },
+    ],
+    icon: CardGiftcard,
+    label: "prepaid.label",
+    segment: "prepaid",
+  },
+  {
     icon: EmojiEvents,
     label: "leaderboards.label",
     segment: "leaderboards",
+  },
+  {
+    icon: SportsEsports,
+    label: "game.label",
+    segment: "game",
   },
   {
     children: [
@@ -196,6 +248,11 @@ const routes: Route[] = [
         segment: "forgot-password",
       },
       {
+        icon: QrCode2,
+        label: "auth.memberBarcode.label",
+        segment: "member-barcode",
+      },
+      {
         icon: ReceiptLong,
         label: "auth.orders.label",
         query: ["page", "pageSize"],
@@ -215,6 +272,16 @@ const routes: Route[] = [
         label: "auth.points.label",
         segment: "points",
         to: "/auth/points/transactions",
+      },
+      {
+        icon: CardGiftcard,
+        label: "prepaid.tickets.label",
+        segment: "prepaid-tickets",
+      },
+      {
+        icon: Diversity3,
+        label: "auth.referral.label",
+        segment: "referral",
       },
       {
         icon: LockReset,
@@ -237,6 +304,11 @@ const routes: Route[] = [
         label: "auth.signUp.label",
         query: ["redirectTo"],
         segment: "sign-up",
+      },
+      {
+        icon: TabletAndroid,
+        label: "auth.tabletApproval.label",
+        segment: "tablet-approval",
       },
       {
         icon: Security,

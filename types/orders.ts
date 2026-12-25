@@ -2,14 +2,19 @@ import type { components } from "@/types/api";
 
 export type CreateOrderDto = components["schemas"]["CreateOrderDto"];
 export type CreateOrderPayment = CreateOrderDto["payment"];
+export type PaymentAvailability =
+  components["schemas"]["PaymentAvailabilityResponseDto"];
 export type OrderResponse = components["schemas"]["OrderResponseDto"];
 export type CreateOrderResponse =
   components["schemas"]["CreateOrderResponseDto"];
 export type ExpectedPointsDto = components["schemas"]["ExpectedPointsDto"];
 export type ExpectedPointsResponse =
   components["schemas"]["ExpectedPointsResponseDto"];
+export type OrderQuoteDto = components["schemas"]["OrderQuoteDto"];
+export type OrderQuoteResponse = components["schemas"]["OrderQuoteResponseDto"];
 export type OrderReceiptResponse =
   components["schemas"]["OrderReceiptResponseDto"];
+export type ReturnedPayment = components["schemas"]["ReturnedPaymentDto"];
 export type OrderReviewResponse =
   components["schemas"]["OrderReviewResponseDto"];
 export type UpsertOrderReviewDto =

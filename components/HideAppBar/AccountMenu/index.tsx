@@ -15,6 +15,7 @@ import { useSWRConfig } from "swr";
 import BadgeAvatars from "@/components/BadgeAvatars";
 
 import { useAuthNavItems, useLogoutNavItem } from "@/hooks/useAuth";
+import { useReferralOffer } from "@/hooks/useReferralOffer";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { Link, usePathname } from "@/i18n/navigation";
@@ -127,6 +128,7 @@ const AccountMenu = () => {
   const open = Boolean(anchorEl);
 
   const session = useSession();
+  const referralOffer = useReferralOffer();
   const { setSession } = useAuthStore((state) => state);
   const { setDialog } = useDialogStore((state) => state);
   const displayName = getDisplayName(session?.user);
@@ -173,8 +175,8 @@ const AccountMenu = () => {
           });
         },
         onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
+          const { data, error } = await authClient.getSession();
+          if (!error) setSession(data);
 
           router.refresh();
           await mutate(() => true);
@@ -262,9 +264,12 @@ const AccountMenu = () => {
         )}
         {session &&
           renderMenuItems(pathname, [
+            navItem("/auth/member-barcode"),
             navItem("/auth/orders"),
             navItem("/auth/coupons"),
             navItem("/auth/points"),
+            ...(referralOffer ? [navItem("/auth/referral")] : []),
+            navItem("/game"),
           ])}
         {session && <Divider />}
         {session && (

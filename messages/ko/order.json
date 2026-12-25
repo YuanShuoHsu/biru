@@ -14,19 +14,33 @@
   },
   "cart": {
     "back": "메뉴로 돌아가기",
+    "comboSuggestion": {
+      "apply": "세트로 변경",
+      "saving": "‘{name}’(으)로 변경하면 {amount} 할인됩니다",
+      "upgrade": "‘{name}’ 세트로 변경 가능 (+{price})"
+    },
     "expectedPoints": "고양이 캔 {points}개 적립",
     "next": "결제하기",
     "quantityExceedsStock": "{label} {stock} 개 남음",
     "signInForPoints": "로그인 시 고양이 캔 {points}개 적립",
+    "staffDiscount": "직원 15% 할인: {amount} 할인됨",
+    "staffDiscountReplaced": "쿠폰 코드를 사용하면 직원 무료 한도와 15% 할인은 적용되지 않습니다",
+    "staffMeal": {
+      "agree": "동의하고 사용",
+      "agreed": "직원 식사 명단 전자 서명에 동의했습니다",
+      "applied": "직원 무료 한도: {amount} 할인됨",
+      "mealSignatureRequired": "오늘 무료 직원 식사 또는 음료를 이용할 수 있습니다. ‘동의하고 사용’을 누르면 본인 계정으로 로그인하여 주문하는 것을 직원 식사 명단의 전자 서명으로 하는 데 동의하게 됩니다. 언제든지 철회할 수 있습니다.",
+      "twoFactorRequired": "오늘 무료 직원 식사 또는 음료를 이용할 수 있습니다. 로그아웃한 뒤 비밀번호와 인증 앱 또는 백업 코드, 혹은 패스키로 로그인하면 자동으로 적용됩니다. Google 로그인과 이메일 인증 코드 로그인은 해당되지 않습니다.",
+      "withdraw": "전자 서명 동의 철회",
+      "withdrawn": "동의를 철회했습니다. 이후 직원 식사는 15% 할인가로 계산됩니다"
+    },
     "title": "장바구니",
-    "totalQuantity": "총 {quantity} 개",
     "view": "장바구니 보기"
   },
   "checkout": {
     "back": "장바구니로 돌아가기",
     "coupon": {
       "available": "사용 가능한 쿠폰",
-      "discount": "할인",
       "label": "쿠폰 코드",
       "minSubtotal": "{amount} 이상 사용 가능",
       "placeholder": "귀하의 쿠폰 코드를 입력해 주세요",
@@ -38,8 +52,10 @@
         "label": "국가 코드",
         "placeholder": "국가 코드를 선택해 주세요"
       },
+      "eitherContactAccepted": "전화번호와 이메일 중 하나만 입력하시면 됩니다",
       "email": {
         "label": "이메일",
+        "memberPoints": "회원은 가입한 이메일을 입력하면 결제 후 고양이 캔이 적립됩니다",
         "placeholder": "귀하의 이메일을 입력해 주세요"
       },
       "name": {
@@ -82,8 +98,13 @@
       "Credit": "신용카드",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "pickupUnavailable": "온라인 픽업은 이용할 수 없습니다",
       "TWQR": "모바일 결제",
+      "unavailableReason": {
+        "cardUnavailableOnTablet": "매장 태블릿에서는 이용할 수 없습니다",
+        "cashUnavailableForMode": "온라인 픽업은 이용할 수 없습니다",
+        "cashUnavailableForStore": "이 매장에서는 현재 이용할 수 없습니다",
+        "onlinePaymentUnavailableForStore": "이 매장에서는 현재 이용할 수 없습니다"
+      },
       "WeiXin": "위챗페이"
     },
     "paymentMethod": "결제 방법",
@@ -91,13 +112,61 @@
       "label": "픽업 시간"
     },
     "placeOrder": "주문하기",
+    "prepaidTickets": {
+      "description": "선불권은 상품의 기본 가격에 적용됩니다. 추가 요금이 있는 옵션은 따로 결제합니다.",
+      "label": "선불권 사용",
+      "max": "최대 {count}장",
+      "ownCupCoupon": "개인 컵 할인 {count}잔은 이 주문에서 할인할 금액이 없어 쿠폰으로 계정에 넣어 드립니다."
+    },
+    "repriced": "금액이 방금 바뀌었습니다. 새 금액을 확인한 뒤 다시 주문해 주세요",
+    "tabletMember": {
+      "approvalHint": "휴대폰으로 QR 코드를 스캔하고 로그인한 뒤 쿠폰을 선택하고 승인해 주세요. QR 코드는 5분 동안 유효합니다.",
+      "approvalQrCode": "휴대폰 승인 QR 코드",
+      "approveOnPhone": "휴대폰으로 승인",
+      "camera": "카메라 화면",
+      "cameraUnavailable": "카메라를 사용할 수 없습니다. 태블릿 브라우저에서 카메라 사용을 허용한 뒤 다시 시도해 주세요.",
+      "cartChanged": "메뉴가 변경되었습니다. 회원을 다시 확인해 주세요.",
+      "confirmed": "회원 {name}",
+      "description": "휴대폰의 회원 바코드를 스캔하거나 휴대폰으로 승인하면 쿠폰을 사용하고 고양이 캔을 적립할 수 있습니다. 회원 바코드는 홈페이지에 로그인한 뒤 계정 메뉴에 있습니다.",
+      "remove": "취소",
+      "scan": "회원 바코드 스캔",
+      "scanHint": "휴대폰의 회원 바코드를 태블릿 전면 카메라에 비춰 주세요."
+    },
     "title": "고객 정보",
     "tradeDesc": "식사 결제"
   },
   "complete": {
     "backToMenu": "계속 주문하기",
+    "cancel": {
+      "contentText": {
+        "free": "이 주문을 취소할까요? 사용한 쿠폰과 선불권은 돌려 드립니다. 취소는 되돌릴 수 없으며, 원하시면 다시 주문해 주세요.",
+        "refund": "이 주문을 취소할까요? {amount} 전액이 결제하신 카드로 환불됩니다. 환불이 반영되는 시점은 카드사의 처리에 따라 다릅니다. 취소는 되돌릴 수 없으며, 원하시면 다시 주문해 주세요."
+      },
+      "keep": "주문 유지",
+      "label": "주문 취소",
+      "success": "주문이 취소되었습니다",
+      "until": "조리 시작 전인 {time}까지 직접 취소할 수 있습니다"
+    },
+    "cashDue": {
+      "amount": "결제할 금액",
+      "subtitle": "주문이 접수되었습니다. 결제 후 조리를 시작합니다. 주문 후 1시간 이내에 결제하지 않으면 자동으로 취소됩니다.",
+      "title": "현금 결제기에서 결제해 주세요"
+    },
     "copied": "주문 번호가 복사되었습니다",
     "copyFailed": "클립보드에 복사하지 못했습니다",
+    "embeddedPayment": {
+      "close": "닫기",
+      "invalid": "결제 정보가 올바르게 입력되었는지 확인해 주세요",
+      "loadFailed": "결제 양식을 불러오지 못했습니다. 페이지를 새로고침한 후 결제해 주세요.",
+      "loading": "결제 양식을 불러오는 중",
+      "openApp": "이 기기의 결제 앱으로 결제",
+      "pay": "결제하기",
+      "reload": "새로고침",
+      "scan": "TWQR을 지원하는 은행 또는 결제 앱으로 10분 이내에 QR 코드를 스캔해 결제해 주세요. 완료되면 이 페이지가 자동으로 갱신됩니다.",
+      "submitted": "결제를 전송했으며 결과를 기다리고 있습니다. 확인되면 이 페이지가 자동으로 갱신되니 중복 결제하지 마세요. 오래 갱신되지 않으면 페이지를 새로고침해 주세요.",
+      "subtitle": "주문이 생성되었습니다. 아래 안내에 따라 결제를 완료해 주세요.",
+      "title": "결제 완료하기"
+    },
     "error": {
       "subtitle": "결제가 완료되지 않았습니다. 다시 시도하시거나 직원에게 문의해 주세요.",
       "title": "결제 실패"
@@ -129,6 +198,10 @@
       "update": "의견 수정",
       "updated": "의견을 수정했습니다"
     },
+    "scheduled": {
+      "subtitle": "주문이 접수되었습니다. 픽업 시간에 맞춰 조리합니다",
+      "title": "결제 완료"
+    },
     "success": {
       "subtitle": "주문이 접수되어 준비 중입니다",
       "title": "결제 완료"
@@ -137,17 +210,20 @@
       "discount": "할인",
       "earnedPoints": "이 주문으로 고양이 캔 {points}개가 적립되었어요",
       "expectedPoints": "결제가 완료되면 고양이 캔 {points}개가 적립돼요",
+      "refunded": "환불 완료",
       "title": "주문 내역",
       "total": "합계"
     },
     "transaction": {
       "amount": "결제 금액",
+      "firing": "조리 상태",
       "mode": "주문 방식",
       "orderNo": "주문 번호",
       "paid": "결제 완료",
       "paymentDate": "결제 시간",
       "paymentMethod": "결제 수단",
       "pickupTime": "픽업 시간",
+      "scheduledFireAt": "예약됨, {time}경 조리 시작",
       "status": "거래 상태",
       "title": "거래 정보",
       "tradeNo": "ECPay 거래 번호",
@@ -174,13 +250,59 @@
       "retry": "다시 결제하기",
       "subtitle": "주문은 생성되었지만 결제가 확인되지 않았습니다. 이미 결제하셨다면 잠시 후 이 페이지가 자동으로 갱신됩니다. 아직이라면 직원에게 문의해 주세요.",
       "title": "결제가 완료되지 않았습니다"
+    },
+    "returned": {
+      "title": "주문이 완료되지 않았습니다",
+      "subtitle": "이 주문은 취소되어 매장에서 준비하지 않습니다. 결제 금액의 처리 상황은 아래에서 확인하시고, 원하시면 다시 주문해 주세요."
+    },
+    "returnedPayment": {
+      "refunding": "{amount} 결제를 받았으며 환불하고 있습니다",
+      "refunded": "{amount} 결제가 환불되었습니다",
+      "hint": {
+        "refunding": "따로 신청하실 필요는 없습니다. 주문에 이메일을 남기셨다면 환불이 완료된 후 알려 드립니다.",
+        "refunded": "환불 금액이 반영되는 시점은 카드사 또는 결제 서비스의 처리에 따라 다릅니다."
+      },
+      "reason": {
+        "amountMismatch": "결제 금액이 주문 금액과 일치하지 않습니다.",
+        "cancelled": "결제가 완료되었을 때 주문이 이미 취소된 상태였습니다.",
+        "duplicate": "이미 결제가 완료된 주문이라 중복 결제되었습니다. 주문에는 영향이 없습니다."
+      }
+    },
+    "cancelled": {
+      "title": "주문이 취소되었습니다",
+      "subtitle": "이 주문은 취소되어 매장에서 준비하지 않습니다. 원하시면 다시 주문해 주세요."
+    },
+    "cancelling": {
+      "title": "주문을 취소하고 있습니다",
+      "subtitle": "매장에서 조리를 시작하지 않습니다. 환불이 완료되었는지 확인하고 있으며, 확인되면 이 페이지가 자동으로 업데이트됩니다. 따로 하실 일은 없습니다."
+    },
+    "refunded": {
+      "title": "주문이 환불되었습니다",
+      "subtitle": "이 주문의 모든 상품이 환불되어 주문이 종료되었습니다. 원하시면 다시 주문해 주세요."
+    },
+    "staffCashDue": {
+      "subtitle": "직원에게 픽업 번호를 알려 주세요. 결제 후 조리를 시작합니다. 주문 후 1시간 이내에 결제하지 않으면 자동으로 취소됩니다.",
+      "title": "현금을 준비하여 카운터에서 결제해 주세요"
+    },
+    "windowCashDue": {
+      "subtitle": "직원에게 픽업 번호를 알려 주세요. 결제 후 조리를 시작합니다. 주문 후 1시간 이내에 결제하지 않으면 자동으로 취소됩니다.",
+      "title": "현금을 준비하여 창구에서 결제해 주세요"
     }
   },
   "label": "주문",
   "menuItem": {
     "addOn": "추가 옵션",
     "availableHours": "제공 시간 {value}",
+    "caffeineLevels": {
+      "Green": "카페인 100 mg 이하(초록)",
+      "Yellow": "카페인 101–200 mg(노랑)",
+      "Red": "카페인 201 mg 이상(빨강)"
+    },
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names}은(는) 이 세트에 추가할 수 없어 선택이 해제되었습니다",
+      "label": "세트로 변경"
+    },
     "customizationChanged": "지난번 옵션이 변경되었습니다. 확인 후 장바구니에 담아 주세요.",
     "dailyLimit": "일일 한정",
     "diet": {
@@ -203,6 +325,62 @@
       "reached": "구매 한도에 도달했어요",
       "reachedToday": "오늘 구매 한도에 도달했어요"
     },
+    "labels": {
+      "allergens": {
+        "label": "알레르기 유발 성분",
+        "options": {
+          "Crustacean": "갑각류",
+          "Mango": "망고",
+          "Peanut": "땅콩",
+          "Milk": "우유·산양유",
+          "Egg": "달걀",
+          "TreeNut": "견과류",
+          "Sesame": "참깨",
+          "Gluten": "글루텐 함유 곡물(귀리 포함)",
+          "Soybean": "대두",
+          "Fish": "어류",
+          "Sulfite": "아황산염"
+        }
+      },
+      "comboUnselected": "아직 선택하지 않은 세트 상품은 표시 정보에 포함되지 않습니다. 선택하면 각 상품의 알레르기 유발 성분과 원산지가 표시됩니다",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "총 카페인 최대 {value} mg",
+        "caloriesMaxKcal": "총 열량 최대 {value} kcal",
+        "sugarMaxG": "총 당류 최대 {value} g(각설탕 약 {cubes, number, ::.#}개)"
+      },
+      "geneticallyModified": "유전자변형 포함",
+      "incomplete": "표시 정보가 완전하지 않습니다. 아직 표시를 입력하지 않은 식재료가 있으니 알레르기와 채식 여부는 직원에게 문의하세요.",
+      "origins": {
+        "beef": "쇠고기 원산지",
+        "coffee": "커피 원산지",
+        "pork": "돼지고기 원산지",
+        "tea": "찻잎 원산지"
+      },
+      "underivable": "이 상품의 표시 정보가 아직 없습니다. 식재료가 궁금하시면 직원에게 문의하세요.",
+      "underivableIngredients": "알레르기 유발 성분과 식재료 원산지 정보가 아직 없습니다. 식재료가 궁금하시면 직원에게 문의하세요.",
+      "vegetarianCategory": {
+        "FivePungent": "오신채 포함 채식",
+        "Lacto": "락토 채식",
+        "Ovo": "오보 채식",
+        "OvoLacto": "락토오보 채식",
+        "Vegan": "완전 채식(비건)"
+      }
+    },
+    "media": {
+      "modelLabel": "{label}, 3D 모델",
+      "mute": "음소거",
+      "pause": "동영상 일시정지",
+      "play": "동영상 재생",
+      "position": "{name} ({total}개 중 {position}번째)",
+      "unmute": "소리 켜기",
+      "videoLabel": "{label}, 동영상",
+      "viewModel": "3D 모델 보기"
+    },
+    "memberPrice": "회원가 {price}",
     "modifierExcludes": "{names}와(과) 함께 선택할 수 없습니다",
     "modifierNotOnItem": "이 상품에서는 선택할 수 없습니다",
     "modifierRequires": "{count, plural, =1 {먼저 {names}을(를) 선택하세요} other {먼저 {names} 중 하나를 선택하세요}}",
@@ -210,7 +388,13 @@
     "modifiersDeselectedByRules": "조건을 더 이상 충족하지 않아 {names} 선택을 해제했습니다",
     "outsideAvailableHours": "제공 시간 외",
     "preparationTime": "준비 시간 약 {value}분",
+    "priceFrom": "{price}부터",
     "promoUntil": "{date}까지",
+    "promotion": {
+      "price": "{name}: {price}",
+      "signIn": "로그인하면 적용",
+      "startsAt": "{date}부터"
+    },
     "recommended": "추천",
     "selectAtLeast": "최소 {count}개를 선택해 주세요",
     "selectUpTo": "최대 {count}개까지 선택 가능합니다",
@@ -233,6 +417,14 @@
       "label": "얼음 양／온도"
     },
     "soldOutToday": "오늘 품절",
+    "spiceAdjustable": "맵기 선택 가능",
+    "spiceLevels": {
+      "ExtraSpicy": "아주 맵게",
+      "LittleSpicy": "약간 맵게",
+      "MediumSpicy": "중간 맵게",
+      "MildSpicy": "순한 맛",
+      "NotSpicy": "안 맵게"
+    },
     "stockLeft": "남은 수량 {stock}",
     "stockLeftToday": "오늘 남은 수량 {stock}",
     "sweetness": {
@@ -277,15 +469,19 @@
       "unavailable": "온라인 픽업 미제공"
     },
     "storeSlug": {
-      "selectTable": "테이블 선택",
       "tableNumber": {
+        "allergenFilter": {
+          "hint": "선택한 알레르기 유발 성분이 들어 있는 상품과 표시 정보가 없거나 완전하지 않은 상품은 숨겼습니다. 추가하는 옵션이나 세트에서 고를 수 있는 상품에 다른 알레르기 유발 성분이 있을 수 있으니 상품 상세에서 확인하세요.",
+          "label": "알레르기 유발 성분 제외"
+        },
         "frequent": "자주 주문한 메뉴",
         "latest": "신상품",
-        "new": "신상품",
         "search": {
+          "clear": "검색어 지우기",
           "noResults": "일치하는 메뉴가 없습니다",
           "placeholder": "귀하의 메뉴명을 입력해 주세요"
         },
+        "sections": "메뉴 카테고리",
         "stepper": {
           "cart": {
             "label": "장바구니"
@@ -297,8 +493,11 @@
             "label": "완료"
           }
         },
-        "top": "TOP",
-        "topSold": "인기 상품"
+        "topSold": "인기 상품",
+        "view": {
+          "list": "목록 보기",
+          "module": "격자 보기"
+        }
       }
     }
   },
@@ -309,7 +508,9 @@
       "placeholder": "귀하의 지점을 선택해 주세요"
     }
   },
+  "ownCupNotice": "개인 컵을 카운터에 전달해 주세요. 컵을 받은 뒤 해당 음료를 만들어 드립니다",
   "pickupPaymentNotice": "온라인 픽업은 온라인 결제만 가능하며 현금은 받지 않습니다.",
+  "prepaidUsed": "선불권 {count}장 사용",
   "prepEstimate": {
     "label": "현재 준비 시간 약 {minutes}분"
   },
@@ -371,6 +572,11 @@
       "label": "닉네임",
       "memberHint": "입력하지 않으면 회원 이름을 사용합니다"
     },
+    "notice": {
+      "removed": "더 이상 이 함께 주문에 참여하고 있지 않으며, 내가 담은 메뉴는 삭제되었습니다. 지금부터 담는 메뉴는 내 장바구니에 담깁니다",
+      "requestEnded": "함께 주문 참여 요청이 수락되지 않았거나 시간이 초과되었습니다"
+    },
+    "otherMode": "아직 {mode} 함께 주문(번호 {code})에 참여 중입니다. 여기에서 담는 메뉴는 내 장바구니에 담깁니다",
     "outgoingRequest": "다른 함께 주문에 참여를 요청했습니다. 수락되면 지금 그룹에서 나가게 됩니다",
     "participants": {
       "empty": "아직 주문한 메뉴가 없습니다",
@@ -385,6 +591,7 @@
     },
     "requests": {
       "approve": "수락",
+      "pending": "{count}명이 이 함께 주문에 참여하고 싶어 합니다",
       "reject": "거절",
       "title": "참여 요청"
     },
@@ -397,5 +604,9 @@
       "qrRequired": "친구가 먼저 매장이나 테이블의 주문 QR 코드를 스캔한 뒤 이 번호를 입력해 참여하도록 해 주세요",
       "title": "공유"
     }
+  },
+  "staffBenefitUsed": {
+    "drink": "직원 무료 음료: {amount} 할인됨",
+    "meal": "무료 직원 식사: {amount} 할인됨"
   }
 }

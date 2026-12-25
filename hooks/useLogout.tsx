@@ -44,16 +44,18 @@ export const useLogout = () => {
           });
         },
         onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
+          const { data, error } = await authClient.getSession();
+          if (!error) setSession(data);
+          if (error || data) router.refresh();
 
-          await mutate(deviceSessionsKey);
+          await mutate((key) => !!data || key === deviceSessionsKey);
 
           enqueueSnackbar(tAuth("signOut.success", { email }), {
             variant: "success",
           });
 
           if (
+            !error &&
             !data &&
             [
               "/auth/coupons",

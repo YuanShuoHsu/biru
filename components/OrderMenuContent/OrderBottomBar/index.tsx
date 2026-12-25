@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
-import useCartTotals from "@/hooks/useCartTotals";
+import useCartQuote from "@/hooks/useCartQuote";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { usePathname } from "@/i18n/navigation";
@@ -69,7 +69,7 @@ const StyledChip = styled(Chip)(({ theme }) => ({
 const OrderBottomBar = () => {
   const { cartTotalQuantity, isCartEmpty } = useCartStore((state) => state);
 
-  const { cartCurrency, cartTotalAmount } = useCartTotals();
+  const { formatAmount, isQuoted, subtotal } = useCartQuote();
   const hasInvalidItems = useCartHasInvalidItems();
 
   const joinedSharedCart = useJoinedSharedCart();
@@ -105,13 +105,16 @@ const OrderBottomBar = () => {
             >
               <ShoppingCart />
             </Badge>
-            <StyledTypography variant="subtitle1">
+            <StyledTypography
+              color={joinedSharedCart || isQuoted ? undefined : "textDisabled"}
+              variant="subtitle1"
+            >
               {joinedSharedCart
                 ? formatMoney(
                     Number(joinedSharedCart.subtotal),
                     joinedSharedCart.priceCurrency,
                   )
-                : formatMoney(cartTotalAmount, cartCurrency)}
+                : formatAmount(subtotal)}
             </StyledTypography>
           </StyledStack>
           <Chip

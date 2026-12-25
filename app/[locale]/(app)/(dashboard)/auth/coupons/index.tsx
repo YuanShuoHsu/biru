@@ -8,9 +8,12 @@ import FormCard, {
   StyledCardContent,
   StyledCardHeader,
 } from "@/components/FormCard";
+import LineVerificationButton from "@/components/LineVerificationButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
+import { useCouponLimits } from "@/hooks/useCouponLimits";
+import { useCouponValue } from "@/hooks/useCouponValue";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
@@ -48,6 +51,9 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
   const [, startRefresh] = useTransition();
 
   const format = useFormatter();
+
+  const couponLimits = useCouponLimits();
+  const couponValue = useCouponValue();
 
   const formatMoney = useFormatMoney();
 
@@ -135,8 +141,20 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                                 "enumeration",
                               ),
                             }),
+                          ...couponLimits(coupon),
+                          "verificationRequired" in item &&
+                            item.verificationRequired &&
+                            tAuth("lineVerification.limit"),
                           "source" in item &&
                             tAuth(`coupons.source.${item.source}`),
+                          "source" in item &&
+                            item.source === "spend" &&
+                            !item.usedAt &&
+                            tAuth("coupons.spendRevocable"),
+                          "source" in item &&
+                            item.source === "memberTier" &&
+                            !item.usedAt &&
+                            tAuth("coupons.memberTierRevocable"),
                           Number(coupon.minSubtotal) > 0 &&
                             tAuth("coupons.minSubtotal", {
                               amount: formatMoney(
@@ -159,14 +177,20 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                       />
                       <StyledCardActions disableSpacing>
                         <StyledTypography color="primary" variant="h5">
-                          {coupon.discountType === "percentage"
-                            ? `-${format.number(Number(coupon.discountValue))}%`
-                            : `-${formatMoney(Number(coupon.discountValue), coupon.discountCurrency)}`}
+                          {couponValue(coupon)}
                         </StyledTypography>
                         {"coupon" in item ? (
+                          item.applicableOrganizationsClosed ||
+                          item.newCustomerRefusal ||
                           upcomingFrom ? (
                             <Button disabled size="small" variant="outlined">
-                              {tAuth("coupons.notYetValid")}
+                              {item.applicableOrganizationsClosed
+                                ? tAuth("coupons.storesClosed")
+                                : item.newCustomerRefusal
+                                  ? tAuth(
+                                      `coupons.newCustomerRefusal.${item.newCustomerRefusal}`,
+                                    )
+                                  : tAuth("coupons.notYetValid")}
                             </Button>
                           ) : (
                             <Button
@@ -181,6 +205,10 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                               {tAuth("coupons.use")}
                             </Button>
                           )
+                        ) : item.verificationRequired ? (
+                          <LineVerificationButton variant="contained">
+                            {tAuth("lineVerification.claim")}
+                          </LineVerificationButton>
                         ) : (
                           <Button
                             loading={claimingId === item.id}

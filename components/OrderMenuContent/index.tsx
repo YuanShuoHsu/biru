@@ -4,6 +4,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import FeaturedSlider from "./FeaturedSlider";
@@ -11,6 +12,7 @@ import MenuCard from "./MenuCard";
 import OrderBottomBar from "./OrderBottomBar";
 import ResponsiveGrid from "./ResponsiveGrid";
 
+import OrderAllergenFilter from "@/components/OrderAllergenFilter";
 import OrderSearch from "@/components/OrderSearch";
 import SharedCartActions from "@/components/SharedCartActions";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
@@ -20,8 +22,11 @@ import {
   APP_BAR_TOOLBAR_HEIGHT_SM_UP,
   APP_BAR_TOOLBAR_HEIGHT_XS_UP_LANDSCAPE,
 } from "@/constants/appBar";
+import { API_ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 import { FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
+
+import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 
 import {
   Badge,
@@ -36,11 +41,18 @@ import { styled } from "@mui/material/styles";
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 import { useOrderSearchStore } from "@/providers/order-search-store-provider";
+import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import type { OrderMenuItem } from "@/types/menus";
 import type { FrequentItem } from "@/types/orders";
+import type { RouteParams } from "@/types/routeParams";
 
-import { findItemById, getLatestItems, getTopSoldItems } from "@/utils/menus";
+import {
+  findItemById,
+  getLatestItems,
+  getTopSoldItems,
+  isMenuItemExcludedByAllergens,
+} from "@/utils/menus";
 
 const TABS_HEIGHT = 48;
 const CONTROLS_HEIGHT = 72;
@@ -137,11 +149,17 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     timer?: ReturnType<typeof setTimeout>;
   }>({ id: "" });
 
+  const { mode } = useParams<RouteParams<"mode">>();
+  const isOutsideAvailableHours = useOutsideAvailableHours();
+
   const { cartItemsList } = useCartStore((state) => state);
+  const orderedItems = useJoinedSharedCart()?.items ?? cartItemsList;
 
   const { menu } = useMenuStore((state) => state);
 
-  const { orderSearchText } = useOrderSearchStore((state) => state);
+  const { excludedAllergens, orderSearchText } = useOrderSearchStore(
+    (state) => state,
+  );
   const searchText = orderSearchText.trim().toLowerCase();
 
   const trigger = useScrollTrigger({
@@ -197,6 +215,19 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   ];
 
   const filteredSections = combinedSections
+    .map((section) => ({
+      ...section,
+      menuItems: section.menuItems.filter(
+        (item) =>
+          !isMenuItemExcludedByAllergens(
+            item,
+            excludedAllergens,
+            API_ORDER_MODE[mode],
+            isOutsideAvailableHours,
+          ),
+      ),
+    }))
+    .filter(({ menuItems }) => menuItems.length > 0)
     .map((section) =>
       section.name.toLowerCase().includes(searchText)
         ? section
@@ -215,7 +246,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   const getSectionQuantity = (menuItems: OrderMenuItem[]) => {
     const menuItemIds = new Set(menuItems.map(({ id }) => id));
 
-    return cartItemsList.reduce(
+    return orderedItems.reduce(
       (sum, { addOns, menuItemId, quantity }) =>
         sum +
         (menuItemIds.has(menuItemId) ||
@@ -305,10 +336,11 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />
+          <OrderAllergenFilter />
           <ViewToggleButtons />
         </ControlsBox>
         <StyledTabs
-          aria-label="menu category tabs"
+          aria-label={tOrder("mode.storeSlug.tableNumber.sections")}
           onChange={handleChange}
           scrollButtons="auto"
           value={displayIndex}
@@ -333,6 +365,11 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
           ))}
         </StyledTabs>
       </HeaderBox>
+      {!!excludedAllergens.length && (
+        <Typography color="textSecondary" variant="body2">
+          {tOrder("mode.storeSlug.tableNumber.allergenFilter.hint")}
+        </Typography>
+      )}
       {!filteredSections.length && (
         <Typography align="center" color="textSecondary">
           {tOrder("mode.storeSlug.tableNumber.search.noResults")}

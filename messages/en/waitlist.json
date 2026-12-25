@@ -34,7 +34,9 @@
       "placeholder": "Select your party size",
       "value": "{count, plural, one {# guest} other {# guests}}"
     },
-    "notice": "The store may call you to confirm. Leave an email to be notified when it's your turn.",
+    "notice": "The store may call you to confirm. Allow browser notifications or leave an email to be notified when it's your turn.",
+    "noticeOnTablet": "The store may call you to confirm. Leave an email to be notified when it's your turn, and watch the waitlist board and listen for your number.",
+    "noticeWithoutPush": "The store may call you to confirm. This browser can't receive notifications right now, so leave an email or keep your ticket page open.",
     "submit": "Get a number"
   },
   "ticket": {
@@ -66,7 +68,8 @@
     "message": {
       "waiting": "Please keep this page open. It updates as soon as your number is called.",
       "seated": "Scan the QR code on your table to order.",
-      "noShow": "Your number was skipped. If you're still nearby, please ask a member of staff.",
+      "noShow": "Your number was skipped. Please get a new number.",
+      "rejoin": "Your number was skipped. Come back to the store before the check-in time and scan the waitlist QR code again to rejoin, with no need for a new number. Each ticket can rejoin once.",
       "cancelled": "This ticket has been cancelled.",
       "expired": "This ticket has expired."
     },
@@ -91,6 +94,9 @@
     "again": "Get a new number",
     "done": "Done",
     "store": "Store info"
+  },
+  "rejoin": {
+    "success": "{ticketNumber} is back on the waitlist with {count, plural, one {# party} other {# parties}} ahead."
   },
   "tableSeat": {
     "success": "Waitlist number {ticketNumbers}: you're now marked as seated."

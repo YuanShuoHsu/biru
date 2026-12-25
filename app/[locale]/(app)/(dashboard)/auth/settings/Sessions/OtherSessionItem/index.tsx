@@ -5,14 +5,14 @@ import { useSnackbar } from "notistack";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
 
-import { useSession } from "@/hooks/useSession";
-
 import { authClient } from "@/lib/auth-client";
 
 import { Close } from "@mui/icons-material";
 import { Button, DialogContentText } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import { formatUserAgent } from "@/utils/auth";
 
 import { isSessionsKey, type UserSession } from "..";
 import SessionItem from "../SessionItem";
@@ -24,7 +24,6 @@ interface OtherSessionItemProps {
 const OtherSessionItem = ({ session }: OtherSessionItemProps) => {
   const [loading, setLoading] = useState(false);
 
-  const authSession = useSession();
   const { setDialog } = useDialogStore((state) => state);
 
   const { enqueueSnackbar } = useSnackbar();
@@ -32,31 +31,36 @@ const OtherSessionItem = ({ session }: OtherSessionItemProps) => {
   const { mutate } = useSWRConfig();
 
   const tAuth = useTranslations("auth");
+  const tCommon = useTranslations("common");
+
+  const device =
+    formatUserAgent(session.userAgent, tCommon("delimiter")) ||
+    tAuth("settings.sessions.unknownDevice");
 
   const handleRevokeConfirm = async () => {
-    await authClient.revokeSession({
-      token: session.token,
-      fetchOptions: {
-        onError: ({ error: { message } }) => {
-          setLoading(false);
+    try {
+      await authClient.revokeSession({
+        token: session.token,
+        fetchOptions: {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onRequest: () => setLoading(true),
+          onSuccess: async () => {
+            await mutate(isSessionsKey);
 
-          enqueueSnackbar(message, { variant: "error" });
+            enqueueSnackbar(
+              tAuth("settings.sessions.revoke.success", {
+                device,
+              }),
+              { variant: "success" },
+            );
+          },
         },
-        onRequest: () => setLoading(true),
-        onSuccess: async () => {
-          await mutate(isSessionsKey);
-
-          setLoading(false);
-
-          enqueueSnackbar(
-            tAuth("settings.sessions.revoke.success", {
-              email: authSession?.user.email || "",
-            }),
-            { variant: "success" },
-          );
-        },
-      },
-    });
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleRevokeDialog = () =>
@@ -65,7 +69,7 @@ const OtherSessionItem = ({ session }: OtherSessionItemProps) => {
         <DialogContentText>
           {tAuth.rich("settings.sessions.revoke.confirmContentText", {
             bold: (chunks) => <strong>{chunks}</strong>,
-            email: authSession?.user.email || "",
+            device,
           })}
         </DialogContentText>
       ),

@@ -14,19 +14,33 @@
   },
   "cart": {
     "back": "Back to menu",
+    "comboSuggestion": {
+      "apply": "Switch to set",
+      "saving": "Switch to “{name}” and save {amount}",
+      "upgrade": "Make “{name}” a set, {price} more"
+    },
     "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
+    "staffDiscount": "15% staff discount: {amount} off",
+    "staffDiscountReplaced": "The free staff allowance and the 15% staff discount do not apply when you use a promo code",
+    "staffMeal": {
+      "agree": "Agree and use it",
+      "agreed": "You agreed to sign the staff meal roster electronically",
+      "applied": "Free staff allowance: {amount} off",
+      "mealSignatureRequired": "You have a free staff meal or drink today. By choosing “Agree and use it”, you agree that placing an order while signed in to your own account is your electronic signature on the staff meal roster. You can withdraw this at any time.",
+      "twoFactorRequired": "You have a free staff meal or drink today. To use it, sign out, then sign in with your password plus your authenticator app or a backup code, or with a passkey. Signing in with Google or an email code does not count.",
+      "withdraw": "Withdraw electronic signing",
+      "withdrawn": "Withdrawn. Staff meals are now charged at the 15% staff discount"
+    },
     "title": "Shopping cart",
-    "totalQuantity": "{quantity} items",
     "view": "View cart"
   },
   "checkout": {
     "back": "Back to cart",
     "coupon": {
       "available": "Available coupons",
-      "discount": "Discount",
       "label": "Promo code",
       "minSubtotal": "Min. spend {amount}",
       "placeholder": "Please enter your promo code",
@@ -38,8 +52,10 @@
         "label": "Country code",
         "placeholder": "Please select your country code"
       },
+      "eitherContactAccepted": "Enter either a phone number or an email",
       "email": {
         "label": "Email",
+        "memberPoints": "Members: enter your account email to earn Cat Treats after payment",
         "placeholder": "Please enter your email"
       },
       "name": {
@@ -82,8 +98,13 @@
       "Credit": "Credit Card",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "pickupUnavailable": "Not available for online pickup",
       "TWQR": "Mobile Payment",
+      "unavailableReason": {
+        "cardUnavailableOnTablet": "Not available on the store tablet",
+        "cashUnavailableForMode": "Not available for online pickup",
+        "cashUnavailableForStore": "Not accepted at this store right now",
+        "onlinePaymentUnavailableForStore": "This store doesn't accept online payments right now"
+      },
       "WeiXin": "WeChat Pay"
     },
     "paymentMethod": "Payment method",
@@ -91,13 +112,61 @@
       "label": "Pickup time"
     },
     "placeOrder": "Place order",
+    "prepaidTickets": {
+      "description": "A voucher covers the item’s regular price. Options that cost extra are paid separately.",
+      "label": "Use prepaid vouchers",
+      "max": "Up to {count, plural, one {# voucher} other {# vouchers}}",
+      "ownCupCoupon": "This order has nothing left to discount for {count, plural, one {# own-cup drink} other {# own-cup drinks}}, so you will get the discount as coupons in your account."
+    },
+    "repriced": "The total just changed. Check the new total, then place your order again.",
+    "tabletMember": {
+      "approvalHint": "Scan the QR code with your phone, sign in, choose a coupon and approve. The QR code is valid for 5 minutes.",
+      "approvalQrCode": "QR code for approving on your phone",
+      "approveOnPhone": "Approve on your phone",
+      "camera": "Camera view",
+      "cameraUnavailable": "The camera isn't available. Allow camera access in this tablet's browser, then try again.",
+      "cartChanged": "The items have changed. Confirm your membership again.",
+      "confirmed": "Member {name}",
+      "description": "Scan the member barcode on your phone, or approve on your phone, to use coupons and earn Cat Treats. Find the barcode in the account menu after signing in on our website.",
+      "remove": "Remove",
+      "scan": "Scan member barcode",
+      "scanHint": "Hold the member barcode on your phone up to the tablet's front camera."
+    },
     "title": "Customer info",
     "tradeDesc": "Meal payment"
   },
   "complete": {
     "backToMenu": "Order again",
+    "cancel": {
+      "contentText": {
+        "free": "Cancel this order? The coupons and prepaid vouchers you used will be returned. This can't be undone, so you'll need to place a new order if you change your mind.",
+        "refund": "Cancel this order? The full {amount} will be refunded to the card you paid with. When it shows on your account depends on your card issuer. This can't be undone, so you'll need to place a new order if you change your mind."
+      },
+      "keep": "Keep order",
+      "label": "Cancel order",
+      "success": "Your order has been cancelled",
+      "until": "You can cancel until {time}, before the store starts making it"
+    },
+    "cashDue": {
+      "amount": "Amount due",
+      "subtitle": "Your order has been placed. We'll start preparing it once you've paid. Orders not paid within 1 hour are cancelled automatically.",
+      "title": "Please pay at the cash payment machine"
+    },
     "copied": "Order number copied",
     "copyFailed": "Couldn't copy to the clipboard",
+    "embeddedPayment": {
+      "close": "Close",
+      "invalid": "Please check that your payment details are correct",
+      "loadFailed": "The payment form could not be loaded. Refresh the page and pay again.",
+      "loading": "Loading the payment form",
+      "openApp": "Pay with an app on this device",
+      "pay": "Pay now",
+      "reload": "Refresh",
+      "scan": "Scan the QR code within 10 minutes with a banking or payment app that supports TWQR. This page updates once the payment is complete.",
+      "submitted": "Your payment was sent and we are waiting for the result. This page updates once it is confirmed, so please do not pay again. If nothing changes after a while, refresh the page.",
+      "subtitle": "Your order was created. Follow the steps below to complete your payment.",
+      "title": "Complete your payment"
+    },
     "error": {
       "subtitle": "The transaction was not completed. Please try again, or ask our staff for assistance.",
       "title": "Payment failed"
@@ -129,6 +198,10 @@
       "update": "Update feedback",
       "updated": "Feedback updated"
     },
+    "scheduled": {
+      "subtitle": "We have received your order and will prepare it in time for your pickup",
+      "title": "Payment successful"
+    },
     "success": {
       "subtitle": "We have received your order and are preparing it",
       "title": "Payment successful"
@@ -137,17 +210,20 @@
       "discount": "Discount",
       "earnedPoints": "You earned {points, plural, one {# Cat Treat} other {# Cat Treats}} with this order",
       "expectedPoints": "You will earn {points, plural, one {# Cat Treat} other {# Cat Treats}} once payment is complete",
+      "refunded": "Refunded",
       "title": "Order summary",
       "total": "Total"
     },
     "transaction": {
       "amount": "Amount paid",
+      "firing": "Preparation",
       "mode": "Order mode",
       "orderNo": "Order number",
       "paid": "Paid",
       "paymentDate": "Paid at",
       "paymentMethod": "Payment method",
       "pickupTime": "Pickup time",
+      "scheduledFireAt": "Scheduled, starts around {time}",
       "status": "Status",
       "title": "Transaction details",
       "tradeNo": "ECPay trade number",
@@ -174,13 +250,59 @@
       "retry": "Pay again",
       "subtitle": "Your order was created but payment has not been received. If you have already paid, this page will update shortly; if not, please ask our staff for assistance.",
       "title": "Payment not completed"
+    },
+    "returned": {
+      "title": "Order not placed",
+      "subtitle": "This order was cancelled, so the store will not prepare it. See below for your payment, and place a new order if you would still like one."
+    },
+    "returnedPayment": {
+      "refunding": "We received your payment of {amount} and are refunding it",
+      "refunded": "Your payment of {amount} has been refunded",
+      "hint": {
+        "refunding": "You do not need to request it. If you left an email on the order, we will let you know once it is done.",
+        "refunded": "When it shows on your account depends on your card issuer or payment provider."
+      },
+      "reason": {
+        "amountMismatch": "The amount paid did not match the order total.",
+        "cancelled": "The order had already been cancelled when the payment went through.",
+        "duplicate": "This order had already been paid, so this was a second payment. Your order is not affected."
+      }
+    },
+    "cancelled": {
+      "title": "Order cancelled",
+      "subtitle": "This order was cancelled, so the store will not prepare it. If you would still like to order, please place a new one."
+    },
+    "cancelling": {
+      "title": "Cancelling your order",
+      "subtitle": "The store won't start making it. We're still confirming your refund, and this page will update once it's confirmed. You don't need to do anything else."
+    },
+    "refunded": {
+      "title": "Order refunded",
+      "subtitle": "Everything on this order has been refunded and the order is closed. If you would still like to order, please place a new one."
+    },
+    "staffCashDue": {
+      "subtitle": "Tell the staff your pickup number. We'll start preparing your order once you've paid. Orders not paid within 1 hour are cancelled automatically.",
+      "title": "Please have your cash ready and pay at the counter"
+    },
+    "windowCashDue": {
+      "subtitle": "Tell the staff your pickup number. We'll start preparing your order once you've paid. Orders not paid within 1 hour are cancelled automatically.",
+      "title": "Please have your cash ready and pay at the window"
     }
   },
   "label": "Order",
   "menuItem": {
     "addOn": "Add-ons",
     "availableHours": "Available {value}",
+    "caffeineLevels": {
+      "Green": "Caffeine: 100 mg or less (green)",
+      "Yellow": "Caffeine: 101–200 mg (yellow)",
+      "Red": "Caffeine: 201 mg or more (red)"
+    },
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names} cannot be added to this set and has been removed.",
+      "label": "Make it a set"
+    },
     "customizationChanged": "Some of your last choices have changed. Please check them before adding to cart.",
     "dailyLimit": "Limited daily",
     "diet": {
@@ -203,6 +325,62 @@
       "reached": "Purchase limit reached",
       "reachedToday": "Today's purchase limit reached"
     },
+    "labels": {
+      "allergens": {
+        "label": "Allergens",
+        "options": {
+          "Crustacean": "Crustaceans",
+          "Mango": "Mango",
+          "Peanut": "Peanuts",
+          "Milk": "Milk (cow or goat)",
+          "Egg": "Eggs",
+          "TreeNut": "Tree nuts",
+          "Sesame": "Sesame",
+          "Gluten": "Cereals containing gluten (incl. oats)",
+          "Soybean": "Soybeans",
+          "Fish": "Fish",
+          "Sulfite": "Sulfites"
+        }
+      },
+      "comboUnselected": "Label information does not cover set items you have not chosen yet. Their allergens and origins appear once you choose them.",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "Total caffeine: up to {value} mg",
+        "caloriesMaxKcal": "Total calories: up to {value} kcal",
+        "sugarMaxG": "Total sugar: up to {value} g (about {cubes, number, ::.#} sugar cubes)"
+      },
+      "geneticallyModified": "Contains GMO",
+      "incomplete": "Label information is incomplete: some ingredients are not labeled yet. Please ask our staff about allergens and vegetarian options.",
+      "origins": {
+        "beef": "Beef origin",
+        "coffee": "Coffee origin",
+        "pork": "Pork origin",
+        "tea": "Tea origin"
+      },
+      "underivable": "Label information for this item isn't available yet. Please ask our staff about ingredients.",
+      "underivableIngredients": "Allergen and meat origin information isn't available yet. Please ask our staff about ingredients.",
+      "vegetarianCategory": {
+        "FivePungent": "Vegetarian with five pungent spices",
+        "Lacto": "Lacto-vegetarian",
+        "Ovo": "Ovo-vegetarian",
+        "OvoLacto": "Lacto-ovo vegetarian",
+        "Vegan": "Vegan"
+      }
+    },
+    "media": {
+      "modelLabel": "{label}, 3D model",
+      "mute": "Mute",
+      "pause": "Pause video",
+      "play": "Play video",
+      "position": "{name} ({position} of {total})",
+      "unmute": "Turn on sound",
+      "videoLabel": "{label}, video",
+      "viewModel": "View 3D model"
+    },
+    "memberPrice": "Member price {price}",
     "modifierExcludes": "Can't be chosen with {names}",
     "modifierNotOnItem": "Not available for this item",
     "modifierRequires": "{count, plural, one {Choose {names} first} other {Choose one of {names} first}}",
@@ -210,7 +388,13 @@
     "modifiersDeselectedByRules": "The conditions for {names} no longer hold, so they were removed",
     "outsideAvailableHours": "Outside serving hours",
     "preparationTime": "Ready in about {value} min",
+    "priceFrom": "from {price}",
     "promoUntil": "Offer ends {date}",
+    "promotion": {
+      "price": "{name}: {price}",
+      "signIn": "sign in to get this price",
+      "startsAt": "from {date}"
+    },
     "recommended": "Recommended",
     "selectAtLeast": "Select at least {count}",
     "selectUpTo": "Select up to {count}",
@@ -233,6 +417,14 @@
       "label": "Ice / Temperature"
     },
     "soldOutToday": "Sold out for today",
+    "spiceAdjustable": "Choose your spice level",
+    "spiceLevels": {
+      "ExtraSpicy": "Extra spicy",
+      "LittleSpicy": "Slightly spicy",
+      "MediumSpicy": "Medium spicy",
+      "MildSpicy": "Mild",
+      "NotSpicy": "Not spicy"
+    },
     "stockLeft": "Only {stock} left",
     "stockLeftToday": "{stock} left today",
     "sweetness": {
@@ -277,15 +469,19 @@
       "unavailable": "Unavailable for online pickup"
     },
     "storeSlug": {
-      "selectTable": "Select a table",
       "tableNumber": {
+        "allergenFilter": {
+          "hint": "Items with the selected allergens, and items with missing or incomplete label information, are hidden. Options you add, and the choices in a set meal, may contain other allergens, so please check the item details.",
+          "label": "Exclude allergens"
+        },
         "frequent": "Your usuals",
         "latest": "New arrivals",
-        "new": "New",
         "search": {
+          "clear": "Clear search",
           "noResults": "No matching items found",
           "placeholder": "Please enter your menu name"
         },
+        "sections": "Menu categories",
         "stepper": {
           "cart": {
             "label": "Cart"
@@ -297,8 +493,11 @@
             "label": "Complete"
           }
         },
-        "top": "TOP",
-        "topSold": "Best sellers"
+        "topSold": "Best sellers",
+        "view": {
+          "list": "List view",
+          "module": "Grid view"
+        }
       }
     }
   },
@@ -309,7 +508,9 @@
       "placeholder": "Please select your store"
     }
   },
+  "ownCupNotice": "Please hand your cup to the counter. We'll make that drink once we have it.",
   "pickupPaymentNotice": "Online pickup orders must be paid online; cash is not accepted.",
+  "prepaidUsed": "{count, plural, one {# prepaid voucher used} other {# prepaid vouchers used}}",
   "prepEstimate": {
     "label": "Currently ready in about {minutes} min"
   },
@@ -371,6 +572,11 @@
       "label": "Nickname",
       "memberHint": "Leave blank to use your member name"
     },
+    "notice": {
+      "removed": "You're no longer in this group order and your items were deleted. Items you add now go to your own cart",
+      "requestEnded": "Your request to join the group order was declined or timed out"
+    },
+    "otherMode": "You're still in a {mode} group order (code {code}). Items you add here go to your own cart",
     "outgoingRequest": "You asked to join another group order. You'll leave this one once they let you in",
     "participants": {
       "empty": "Nothing ordered yet",
@@ -385,6 +591,7 @@
     },
     "requests": {
       "approve": "Allow",
+      "pending": "{count, plural, one {# person wants} other {# people want}} to join this group order",
       "reject": "Decline",
       "title": "Join requests"
     },
@@ -397,5 +604,9 @@
       "qrRequired": "Have friends first scan the ordering QR code at the store or on the table, then enter this code to join",
       "title": "Share"
     }
+  },
+  "staffBenefitUsed": {
+    "drink": "Free staff drink: {amount} off",
+    "meal": "Free staff meal: {amount} off"
   }
 }

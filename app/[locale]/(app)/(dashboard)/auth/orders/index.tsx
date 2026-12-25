@@ -8,9 +8,11 @@ import FormCard, {
   StyledCardContent,
   StyledCardHeader,
 } from "@/components/FormCard";
+import OrderCancellation from "@/components/OrderCancellation";
 import PaginationActions, {
   StyledTablePagination,
 } from "@/components/PaginationActions";
+import ReturnedPayments from "@/components/ReturnedPayments";
 
 import { MODE_COLORS, ORDER_MODE } from "@/constants/orderMode";
 import { STATUS_COLORS } from "@/constants/orders";
@@ -27,6 +29,8 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
 import {
+  Alert,
+  AlertTitle,
   Button,
   Chip,
   DialogContentText,
@@ -116,6 +120,7 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
+  const tPrepaid = useTranslations("prepaid");
 
   const orders = data.data;
   const rowsPerPageOptions = getPageSizeOptions(pageSize);
@@ -200,6 +205,7 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
           const currency = order.items[0]?.priceCurrency;
           const discount = Number(order.discount || 0);
           const isExpanded = expanded === order.id;
+          const refundedAmount = Number(order.refundedAmount);
 
           return (
             <CustomizedAccordions
@@ -240,7 +246,11 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                 </Typography>
                 <StyledChip
                   color={MODE_COLORS[order.mode]}
-                  label={getOrderModeLabel(order.mode, order.tableNumber)}
+                  label={
+                    order.prepaidPlanId
+                      ? tPrepaid("label")
+                      : getOrderModeLabel(order.mode, order.tableNumber)
+                  }
                   size="small"
                   variant="outlined"
                 />
@@ -254,10 +264,30 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                 )}
                 {order.items.map((item) => (
                   <ItemRowStack direction="row" key={item.id}>
-                    <Typography variant="body2">
-                      {getOrderItemName(item)} {tCommon("multiply")}{" "}
-                      {item.orderQuantity}
-                    </Typography>
+                    <Stack>
+                      <Typography variant="body2">
+                        {getOrderItemName(item)} {tCommon("multiply")}{" "}
+                        {item.orderQuantity}
+                      </Typography>
+                      {item.prepaidUnitPrice && (
+                        <Typography color="textSecondary" variant="caption">
+                          {tOrder("prepaidUsed", {
+                            count: item.orderQuantity,
+                          })}
+                        </Typography>
+                      )}
+                      {item.staffBenefit && item.staffBenefitUnitPrice && (
+                        <Typography color="textSecondary" variant="caption">
+                          {tOrder(`staffBenefitUsed.${item.staffBenefit}`, {
+                            amount: formatMoney(
+                              Number(item.staffBenefitUnitPrice) *
+                                item.orderQuantity,
+                              currency,
+                            ),
+                          })}
+                        </Typography>
+                      )}
+                    </Stack>
                     <AmountTypography variant="body2">
                       {formatMoney(
                         Number(item.unitPrice) * item.orderQuantity,
@@ -279,15 +309,45 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                     </AmountTypography>
                   </ItemRowStack>
                 )}
+                {refundedAmount > 0 && (
+                  <ItemRowStack direction="row">
+                    <Typography variant="body2">
+                      {tOrder("complete.summary.refunded")}
+                    </Typography>
+                    <AmountTypography color="primary" variant="body2">
+                      -{formatMoney(refundedAmount, currency)}
+                    </AmountTypography>
+                  </ItemRowStack>
+                )}
+                {order.cancellationPending && (
+                  <Alert severity="info">
+                    <AlertTitle>
+                      {tOrder("complete.cancelling.title")}
+                    </AlertTitle>
+                    {tOrder("complete.cancelling.subtitle")}
+                  </Alert>
+                )}
+                {!!order.returnedPayments.length && (
+                  <ReturnedPayments
+                    currency={currency}
+                    payments={order.returnedPayments}
+                  />
+                )}
                 {order.invoice?.invoiceNumber && (
                   <Typography color="textSecondary" variant="caption">
                     {tOrder("complete.invoice.invoiceNumber")}{" "}
                     {order.invoice.invoiceNumber}
                   </Typography>
                 )}
+                <OrderCancellation
+                  onSettled={() => router.refresh()}
+                  order={order}
+                  organizationSlug={order.seller.slug}
+                />
                 <SummaryRowStack direction="row">
                   <Typography color="textSecondary" variant="body2">
-                    {tOrder(`checkout.payment.${order.paymentMethod}`)}
+                    {Number(order.total) > 0 &&
+                      tOrder(`checkout.payment.${order.paymentMethod}`)}
                   </Typography>
                   <ActionsStack direction="row">
                     <Button
@@ -304,13 +364,23 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                     >
                       {tAuth("orders.detail")}
                     </Button>
-                    <Button
-                      onClick={handleReorder(order)}
-                      size="small"
-                      variant="contained"
-                    >
-                      {getReorderLabel(order.mode)}
-                    </Button>
+                    {order.prepaidPlanId ? (
+                      <Button
+                        href="/auth/prepaid-tickets"
+                        size="small"
+                        variant="contained"
+                      >
+                        {tPrepaid("tickets.label")}
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={handleReorder(order)}
+                        size="small"
+                        variant="contained"
+                      >
+                        {getReorderLabel(order.mode)}
+                      </Button>
+                    )}
                   </ActionsStack>
                 </SummaryRowStack>
               </DetailsStack>

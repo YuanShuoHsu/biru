@@ -11,21 +11,29 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import type { CartAddOn, CartItem } from "@/stores/cart-store";
 
-import { servingTemperatureLevelValues } from "@/types/api";
+import { allergenValues, servingTemperatureLevelValues } from "@/types/api";
 
 import type {
+  MenuLabels,
   OrderMenu,
   OrderMenuAddOnItem,
+  OrderMenuComboChoice,
+  OrderMenuComboGroup,
   OrderMenuItem,
   OrderMenuModifier,
   OrderMenuModifierGroup,
   OrderMenuOffer,
+  OrderMenuPromotion,
   ServingTemperature,
   ServingTemperatureLevel,
   Sweetness,
   SweetnessLevel,
+  VegetarianCategory,
 } from "@/types/menus";
 import type { ApiOrderMode } from "@/types/orderMode";
+
+import { canUseWebgl } from "@/utils/media/canUseWebgl";
+import { isOpenAt } from "@/utils/openingHours";
 
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
@@ -44,6 +52,8 @@ export const isStockLeftShown = (offer?: StockedEntry): boolean => {
 };
 
 interface PromoInfo {
+  availableHours: string | null;
+  name: string | null;
   price: number;
   validThrough: Date | null;
 }
@@ -58,7 +68,7 @@ const storeDateOf = (value: string): string | null => {
   return date.isValid() ? date.tz(STORE_TIMEZONE).format("YYYY-MM-DD") : null;
 };
 
-export const getActivePromo = (offer?: OrderMenuOffer): PromoInfo | null => {
+const getSpecifiedPromo = (offer?: OrderMenuOffer): PromoInfo | null => {
   const priceSpecification = offer?.priceSpecification;
   if (!priceSpecification) return null;
 
@@ -72,10 +82,80 @@ export const getActivePromo = (offer?: OrderMenuOffer): PromoInfo | null => {
   if (lastDay && today > lastDay) return null;
 
   return {
+    availableHours: null,
+    name: null,
     price: Number(priceSpecification.price),
     validThrough: lastDay ? new Date(lastDay) : null,
   };
 };
+
+const isPromotionRunning = ({
+  availableHours,
+  validFrom,
+  validThrough,
+}: OrderMenuPromotion): boolean => {
+  const now = dayjs();
+
+  return (
+    (!validFrom || !now.isBefore(validFrom)) &&
+    (!validThrough || !now.isAfter(validThrough)) &&
+    (!availableHours || isOpenAt(availableHours, now.tz(STORE_TIMEZONE)))
+  );
+};
+
+// 和後端一樣只取最低價的一個，比既有的促銷價低才套用；時段看現在，不看取餐時間
+export const getActivePromo = (
+  offer: OrderMenuOffer | undefined,
+  isMember: boolean,
+): PromoInfo | null =>
+  (offer?.promotions ?? [])
+    .filter(
+      (promotion) =>
+        (isMember || !promotion.isMemberOnly) && isPromotionRunning(promotion),
+    )
+    .reduce<PromoInfo | null>(
+      (best, { availableHours, name, price, validThrough }) =>
+        Number(price) < (best?.price ?? Number(offer?.price))
+          ? {
+              availableHours,
+              name,
+              price: Number(price),
+              validThrough: validThrough ? new Date(validThrough) : null,
+            }
+          : best,
+      getSpecifiedPromo(offer),
+    );
+
+// 現在套不到、但登入或換個時間會更便宜的促銷
+export const getOtherPromotions = (
+  offer: OrderMenuOffer | undefined,
+  isMember: boolean,
+): OrderMenuPromotion[] => {
+  const price = getItemPrice(offer, isMember);
+
+  return (offer?.promotions ?? []).filter(
+    ({ price: promotionPrice, validThrough }) =>
+      Number(promotionPrice) < price &&
+      (!validThrough || !dayjs().isAfter(validThrough)),
+  );
+};
+
+export const getMemberPrice = (offer?: OrderMenuOffer): number | null => {
+  const price = getItemPrice(offer, true);
+
+  return price < getItemPrice(offer, false) ? price : null;
+};
+
+export const hasPromotions = (menu: OrderMenu | null): boolean =>
+  !!menu?.sections.some(({ menuItems }) =>
+    menuItems.some((item) =>
+      [item, ...item.addOns.flatMap(({ menuItems }) => menuItems)].some(
+        ({ offers }) =>
+          // 後端還沒更新時沒有這個欄位
+          offers.some(({ promotions }) => promotions?.length > 0),
+      ),
+    ),
+  );
 
 export const getServingTemperatureLevels = (
   servingTemperatures: ServingTemperature[],
@@ -106,6 +186,17 @@ const findModifier = (
   modifierGroups
     .flatMap(({ modifiers }) => modifiers)
     .find(({ id }) => id === modifierId);
+
+// 品項連結了有辣度的選項群組、且沒把這些辣度選項全部排除時，客人可以選辣度
+export const hasSpiceOptions = ({
+  excludedModifierIds,
+  modifierGroups,
+}: ModifierRuleItem): boolean =>
+  modifierGroups.some(({ modifiers }) =>
+    modifiers.some(
+      ({ id, spiceLevel }) => !!spiceLevel && !excludedModifierIds.includes(id),
+    ),
+  );
 
 export const isModifierOnItem = (
   modifier: OrderMenuModifier,
@@ -249,6 +340,10 @@ export const scopeMenuToMode = (
           ...addOn,
           menuItems: addOn.menuItems.map(scopeModifierGroups),
         })),
+        comboGroups: item.comboGroups.map((group) => ({
+          ...group,
+          menuItems: group.menuItems.map(scopeModifierGroups),
+        })),
       })),
     })),
   };
@@ -268,9 +363,56 @@ export const hasUnsatisfiableModifierGroup = (
       ).length < minSelectionCount,
   );
 
+export const hasUnsatisfiableComboGroup = (
+  comboGroups: OrderMenuComboGroup[],
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): boolean =>
+  comboGroups.some(
+    ({ menuItems, minSelectionCount }) =>
+      menuItems.filter(
+        ({ availableModes, modifierGroups, offers }) =>
+          availableModes.includes(mode) &&
+          getOfferStock(offers[0]) !== 0 &&
+          !isOutsideAvailableHours(offers[0]?.availableHours) &&
+          !hasUnsatisfiableModifierGroup(modifierGroups, mode),
+      ).length < minSelectionCount,
+  );
+
+export const hasVariableComboPrice = (
+  comboGroups: OrderMenuComboGroup[],
+  mode: ApiOrderMode,
+): boolean =>
+  comboGroups.some(({ menuItems, minSelectionCount }) => {
+    const surcharges = menuItems
+      .filter(
+        ({ availableModes, offers }) =>
+          availableModes.includes(mode) && getOfferStock(offers[0]) !== 0,
+      )
+      .map(({ surcharge }) => Number(surcharge));
+    const included = minSelectionCount > 0 ? Math.min(...surcharges) : 0;
+
+    return surcharges.some((surcharge) => surcharge > included);
+  });
+
+export const isMenuItemOrderable = (
+  { availableModes, comboGroups, modifierGroups, offers }: OrderMenuItem,
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): boolean =>
+  availableModes.includes(mode) &&
+  !isOutsideAvailableHours(offers[0]?.availableHours) &&
+  getOfferStock(offers[0]) !== 0 &&
+  !hasUnsatisfiableModifierGroup(modifierGroups, mode) &&
+  !hasUnsatisfiableComboGroup(comboGroups, mode, isOutsideAvailableHours);
+
 export const ADD_ON_OPTION_ID = "addOns";
 
-export const getAddOnItems = (item: OrderMenuItem): OrderMenuAddOnItem[] => {
+const getAddOnItems = (item: OrderMenuItem): OrderMenuAddOnItem[] => {
   const seen = new Set<string>();
 
   return item.addOns
@@ -282,93 +424,345 @@ export const getAddOnItems = (item: OrderMenuItem): OrderMenuAddOnItem[] => {
     });
 };
 
-const getItemPrice = (offer?: OrderMenuOffer): number => {
-  const promo = getActivePromo(offer);
+export const getOptionKey = ({
+  comboGroupId,
+  menuItemId,
+}: Pick<CartAddOn, "comboGroupId" | "menuItemId">): string =>
+  comboGroupId ? `${comboGroupId}:${menuItemId}` : menuItemId;
+
+type OptionItem = OrderMenuAddOnItem | OrderMenuComboChoice;
+
+export interface MenuItemOption {
+  comboGroupId?: string;
+  item: OptionItem;
+  key: string;
+}
+
+export const getMenuItemOptions = (item: OrderMenuItem): MenuItemOption[] => [
+  ...item.comboGroups.flatMap(({ id: comboGroupId, menuItems }) =>
+    menuItems.map((choice) => ({
+      comboGroupId,
+      item: choice,
+      key: getOptionKey({ comboGroupId, menuItemId: choice.id }),
+    })),
+  ),
+  ...getAddOnItems(item).map((addOnItem) => ({
+    item: addOnItem,
+    key: getOptionKey({ menuItemId: addOnItem.id }),
+  })),
+];
+
+export const getSelectedOptions = (
+  options: MenuItemOption[],
+  selectedAddOnIds: string[] = [],
+  comboChoices: Record<string, string[]>,
+): MenuItemOption[] =>
+  options.filter(({ comboGroupId, item }) =>
+    (comboGroupId ? comboChoices[comboGroupId] : selectedAddOnIds)?.includes(
+      item.id,
+    ),
+  );
+
+export interface GalleryMedia {
+  key: string;
+  name: string;
+  position: number;
+  src: string;
+  total: number;
+  type: OrderMenuItem["media"][number]["type"];
+  url: string | null;
+}
+
+const toGalleryMedia = (
+  key: string,
+  name: string,
+  { imageUrl, media }: Pick<OrderMenuModifier, "imageUrl" | "media">,
+): GalleryMedia[] =>
+  imageUrl
+    ? [
+        { imageUrl, type: "image" as const, url: null },
+        ...media.filter(({ type }) => type !== "model" || canUseWebgl()),
+      ].map(({ imageUrl, type, url }, index, { length }) => ({
+        key: `${key}/${index}`,
+        name,
+        position: index + 1,
+        src: imageUrl,
+        total: length,
+        type,
+        url,
+      }))
+    : [];
+
+export const getGalleryMedia = (
+  menuItem: OrderMenuItem,
+  choices: Record<string, string[]>,
+  selectedOptions: MenuItemOption[],
+  addOnChoices: Record<string, Record<string, string[]>>,
+): GalleryMedia[] =>
+  [
+    { item: menuItem, key: "", selections: choices },
+    ...selectedOptions.map(({ item, key }) => ({
+      item,
+      key,
+      selections: addOnChoices[key] || {},
+    })),
+  ].flatMap(({ item, key, selections }) => [
+    ...toGalleryMedia(key, item.name, item),
+    ...item.modifierGroups.flatMap(({ id: groupId, modifiers }) =>
+      modifiers
+        .filter(({ id }) => selections[groupId]?.includes(id))
+        .flatMap((modifier) =>
+          toGalleryMedia(
+            `${key}/${groupId}/${modifier.id}`,
+            modifier.displayName,
+            modifier,
+          ),
+        ),
+    ),
+  ]);
+
+const findOptionItem = (
+  item: OrderMenuItem,
+  addOn: CartAddOn,
+): OptionItem | undefined =>
+  getMenuItemOptions(item).find(({ key }) => key === getOptionKey(addOn))?.item;
+
+const getItemPrice = (
+  offer: OrderMenuOffer | undefined,
+  isMember: boolean,
+): number => {
+  const promo = getActivePromo(offer, isMember);
 
   return promo !== null ? promo.price : Number(offer?.price || 0);
 };
 
-export const getAddOnPrice = (addOnItem: OrderMenuAddOnItem): number =>
-  getItemPrice(addOnItem.offers[0]);
+export const getOptionPrice = (
+  option: OptionItem,
+  isMember: boolean,
+): number =>
+  "surcharge" in option
+    ? Number(option.surcharge)
+    : Math.min(
+        getItemPrice(option.offers[0], isMember),
+        Number(option.addOnPrice ?? Infinity),
+      );
 
 export const getGroupsExtraCost = (
   groups: OrderMenuModifierGroup[],
   selections: Record<string, string[]>,
-): number =>
-  groups.reduce((sum, { id, modifiers }) => {
-    const selected = selections[id] || [];
-
-    return (
-      sum +
-      modifiers.reduce(
-        (groupSum, { id, priceAdjustment }) =>
-          selected.includes(id)
-            ? groupSum + Number(priceAdjustment || 0)
-            : groupSum,
-        0,
-      )
-    );
-  }, 0);
-
-const calcCartItemExtraCost = (
-  menu: OrderMenu | null,
-  menuItemId: string,
-  modifiers: Record<string, string[]>,
-  addOns: CartAddOn[],
+  basePrice: number,
 ): number => {
-  const item = findItemById(menu, menuItemId);
-  if (!item) return 0;
-
-  const modifierExtraCost = getGroupsExtraCost(item.modifierGroups, modifiers);
-
-  const addOnMap = new Map(addOns.map((a) => [a.menuItemId, a]));
-  const selectedAddOnItems = getAddOnItems(item).filter(({ id }) =>
-    addOnMap.has(id),
+  const selectedModifiers = groups.flatMap(({ id, modifiers }) =>
+    modifiers.filter((modifier) => selections[id]?.includes(modifier.id)),
   );
+  const adjustment = selectedModifiers.reduce(
+    (sum, { priceAdjustment }) => sum + Number(priceAdjustment || 0),
+    0,
+  );
+  const ownCupDiscount =
+    selectedModifiers.find(({ ownCupDiscount }) => ownCupDiscount)
+      ?.ownCupDiscount ?? 0;
 
-  const addOnExtraCost = selectedAddOnItems.reduce((sum, addOnItem) => {
-    const addOnModifiers = addOnMap.get(addOnItem.id)?.modifiers || {};
-
-    return (
-      sum +
-      getAddOnPrice(addOnItem) +
-      getGroupsExtraCost(addOnItem.modifierGroups, addOnModifiers)
-    );
-  }, 0);
-
-  return modifierExtraCost + addOnExtraCost;
+  return adjustment - Math.min(ownCupDiscount, basePrice + adjustment);
 };
 
-export const calcCartItemAmount = (
-  menu: OrderMenu | null,
-  item: CartItem,
+export const getOptionCost = (
+  option: OptionItem,
+  selections: Record<string, string[]>,
+  isMember: boolean,
 ): number => {
-  const { menuItemId, modifiers, addOns, quantity } = item;
-  const menuItem = findItemById(menu, menuItemId);
-  if (!menuItem) return 0;
+  const price = getOptionPrice(option, isMember);
 
-  const offer = menuItem.offers[0];
-  const price = getItemPrice(offer);
-  const extraCost = calcCartItemExtraCost(menu, menuItemId, modifiers, addOns);
+  return (
+    price +
+    getGroupsExtraCost(
+      option.modifierGroups,
+      selections,
+      "surcharge" in option ? Number(option.offers[0]?.price || 0) : price,
+    )
+  );
+};
 
-  return (price + extraCost) * quantity;
+export interface ComboUpgrade {
+  combo: OrderMenuItem;
+  extraCost: number;
+  hasVariablePrice: boolean;
+  mainGroupId: string;
+}
+
+export const getComboUpgrades = (
+  menu: OrderMenu | null,
+  menuItem: OrderMenuItem,
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+  isMember: boolean,
+): ComboUpgrade[] =>
+  (menu?.sections ?? [])
+    .flatMap(({ menuItems }) => menuItems)
+    .flatMap((combo) => {
+      // 套餐的第一個群組是主餐；飲料等配餐不列升級，否則每杯飲料都會列出所有套餐
+      const [mainGroup, ...sideGroups] = combo.comboGroups;
+      const main = mainGroup?.menuItems.find(({ id }) => id === menuItem.id);
+
+      if (!main || !isMenuItemOrderable(combo, mode, isOutsideAvailableHours))
+        return [];
+
+      const sideCost = sideGroups
+        .flatMap(({ menuItems, minSelectionCount }) =>
+          menuItems
+            .filter(
+              ({ availableModes, offers }) =>
+                availableModes.includes(mode) && getOfferStock(offers[0]) !== 0,
+            )
+            .map(({ surcharge }) => Number(surcharge))
+            .sort((a, b) => a - b)
+            .slice(0, minSelectionCount),
+        )
+        .reduce((sum, surcharge) => sum + surcharge, 0);
+
+      return [
+        {
+          combo,
+          extraCost:
+            getItemPrice(combo.offers[0], isMember) +
+            Number(main.surcharge) +
+            sideCost -
+            getItemPrice(menuItem.offers[0], isMember),
+          hasVariablePrice: hasVariableComboPrice(sideGroups, mode),
+          mainGroupId: mainGroup.id,
+        },
+      ];
+    });
+
+export interface ComboMatch {
+  combo: OrderMenuItem;
+  items: CartItem[];
+}
+
+export const findComboMatch = (
+  menu: OrderMenu | null,
+  cartItemsList: CartItem[],
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+  getQuantityLeft: (combo: OrderMenuItem) => number,
+  isMember: boolean,
+): ComboMatch | null => {
+  const singles = cartItemsList.flatMap((item) => {
+    const menuItem = findItemById(menu, item.menuItemId);
+
+    return menuItem && item.addOns.length === 0
+      ? [{ item, price: getItemPrice(menuItem.offers[0], isMember) }]
+      : [];
+  });
+
+  const matches = (menu?.sections ?? [])
+    .flatMap(({ menuItems }) => menuItems)
+    .filter(
+      (combo) =>
+        combo.comboGroups.length > 0 &&
+        isMenuItemOrderable(combo, mode, isOutsideAvailableHours),
+    )
+    .flatMap((combo) => {
+      const picks: { comboGroupId: string; item: CartItem; value: number }[] =
+        [];
+
+      for (const {
+        id: comboGroupId,
+        menuItems,
+        minSelectionCount,
+      } of combo.comboGroups) {
+        const candidates = singles
+          .flatMap(({ item, price }) => {
+            const choice = menuItems.find(({ id }) => id === item.menuItemId);
+
+            return choice && !picks.some((pick) => pick.item === item)
+              ? [
+                  {
+                    comboGroupId,
+                    item,
+                    value: price - Number(choice.surcharge),
+                  },
+                ]
+              : [];
+          })
+          .sort((a, b) => b.value - a.value)
+          .filter(
+            ({ item }, index, sorted) =>
+              sorted.findIndex(
+                (other) => other.item.menuItemId === item.menuItemId,
+              ) === index,
+          )
+          .slice(0, minSelectionCount);
+
+        if (candidates.length < minSelectionCount) return [];
+
+        picks.push(...candidates);
+      }
+
+      const comboItem: CartItem = {
+        addOns: picks.map(({ comboGroupId, item }) => ({
+          comboGroupId,
+          menuItemId: item.menuItemId,
+          modifiers: item.modifiers,
+          servingTemperatureLevel: item.servingTemperatureLevel,
+          sweetnessLevel: item.sweetnessLevel,
+        })),
+        menuItemId: combo.id,
+        modifiers: {},
+        quantity: Math.min(
+          getQuantityLeft(combo),
+          ...picks.map(({ item }) => item.quantity),
+        ),
+        servingTemperatureLevel: null,
+        sweetnessLevel: null,
+      };
+      const saving =
+        picks.reduce((sum, { value }) => sum + value, 0) -
+        getItemPrice(combo.offers[0], isMember);
+
+      return picks.length > 0 &&
+        comboItem.quantity > 0 &&
+        saving > 0 &&
+        !hasInvalidChoices(menu, comboItem, mode)
+        ? [{ combo, comboItem, picks, saving }]
+        : [];
+    })
+    .sort((a, b) => b.saving - a.saving);
+
+  if (matches.length === 0) return null;
+
+  const [{ combo, comboItem, picks }] = matches;
+
+  return {
+    combo,
+    items: [
+      comboItem,
+      ...cartItemsList.flatMap((item) => {
+        const quantity = picks.some((pick) => pick.item === item)
+          ? item.quantity - comboItem.quantity
+          : item.quantity;
+
+        return quantity > 0 ? [{ ...item, quantity }] : [];
+      }),
+    ],
+  };
 };
 
 const getCartMenuItems = (
   menu: OrderMenu | null,
   cartItemsList: CartItem[],
-): (OrderMenuItem | OrderMenuAddOnItem)[] =>
+): (OrderMenuItem | OptionItem)[] =>
   cartItemsList.flatMap(({ addOns, menuItemId }) => {
     const item = findItemById(menu, menuItemId);
     if (!item) return [];
 
-    const addOnItems = getAddOnItems(item);
-
     return [
       item,
-      ...addOns.flatMap(({ menuItemId }) =>
-        addOnItems.filter(({ id }) => id === menuItemId),
-      ),
+      ...addOns.flatMap((addOn) => findOptionItem(item, addOn) ?? []),
     ];
   });
 
@@ -408,23 +802,24 @@ export const getItemKey = ({
       [...selected].sort().map((modifierId) => `${groupId}:${modifierId}`),
     ),
     ...[...addOns]
-      .sort((a, b) => a.menuItemId.localeCompare(b.menuItemId))
+      .map((addOn) => ({ ...addOn, optionKey: getOptionKey(addOn) }))
+      .sort((a, b) => a.optionKey.localeCompare(b.optionKey))
       .flatMap(
         ({
-          menuItemId: addOnId,
           modifiers,
+          optionKey,
           servingTemperatureLevel: addOnServingTemperatureLevel,
           sweetnessLevel: addOnSweetnessLevel,
         }) => [
-          `${ADD_ON_OPTION_ID}:${addOnId}`,
+          `${ADD_ON_OPTION_ID}:${optionKey}`,
           ...(addOnServingTemperatureLevel
             ? [
-                `${ADD_ON_OPTION_ID}:${addOnId}:servingTemperatureLevel:${addOnServingTemperatureLevel}`,
+                `${ADD_ON_OPTION_ID}:${optionKey}:servingTemperatureLevel:${addOnServingTemperatureLevel}`,
               ]
             : []),
           ...(addOnSweetnessLevel
             ? [
-                `${ADD_ON_OPTION_ID}:${addOnId}:sweetnessLevel:${addOnSweetnessLevel}`,
+                `${ADD_ON_OPTION_ID}:${optionKey}:sweetnessLevel:${addOnSweetnessLevel}`,
               ]
             : []),
           ...Object.entries(modifiers).flatMap(([groupId, selected]) =>
@@ -432,7 +827,7 @@ export const getItemKey = ({
               .sort()
               .map(
                 (modifierId) =>
-                  `${ADD_ON_OPTION_ID}:${addOnId}:${groupId}:${modifierId}`,
+                  `${ADD_ON_OPTION_ID}:${optionKey}:${groupId}:${modifierId}`,
               ),
           ),
         ],
@@ -534,7 +929,7 @@ const isInvalidSweetnessLevel = (
 ): boolean => sweetness === "Adjustable" && !sweetnessLevel;
 
 const getDisplaySweetnessLevel = (
-  { fixedSweetnessLevel, sweetness }: OrderMenuItem | OrderMenuAddOnItem,
+  { fixedSweetnessLevel, sweetness }: OrderMenuItem | OptionItem,
   sweetnessLevel: SweetnessLevel | null,
 ): SweetnessLevel | null =>
   sweetness === "Adjustable"
@@ -597,28 +992,38 @@ export const hasInvalidChoices = (
       item.servingTemperatureLevel,
     ) ||
     isInvalidSweetnessLevel(menuItem.sweetness, item.sweetnessLevel) ||
-    hasInvalidSelections(menuItem, item.modifiers, item.servingTemperatureLevel)
+    hasInvalidSelections(
+      menuItem,
+      item.modifiers,
+      item.servingTemperatureLevel,
+    ) ||
+    menuItem.comboGroups.some(
+      ({ id, maxSelectionCount, minSelectionCount }) => {
+        const count = item.addOns.filter(
+          ({ comboGroupId }) => comboGroupId === id,
+        ).length;
+
+        return count < minSelectionCount || count > maxSelectionCount;
+      },
+    )
   )
     return true;
 
-  const addOnItems = getAddOnItems(menuItem);
+  return item.addOns.some((addOn) => {
+    const { modifiers, servingTemperatureLevel, sweetnessLevel } = addOn;
+    const optionItem = findOptionItem(menuItem, addOn);
+    if (!optionItem) return true;
 
-  return item.addOns.some(
-    ({ menuItemId, modifiers, servingTemperatureLevel, sweetnessLevel }) => {
-      const addOnItem = addOnItems.find(({ id }) => id === menuItemId);
-      if (!addOnItem) return true;
-
-      return (
-        !addOnItem.availableModes.includes(mode) ||
-        isInvalidServingTemperatureLevel(
-          addOnItem.servingTemperatures,
-          servingTemperatureLevel,
-        ) ||
-        isInvalidSweetnessLevel(addOnItem.sweetness, sweetnessLevel) ||
-        hasInvalidSelections(addOnItem, modifiers, servingTemperatureLevel)
-      );
-    },
-  );
+    return (
+      !optionItem.availableModes.includes(mode) ||
+      isInvalidServingTemperatureLevel(
+        optionItem.servingTemperatures,
+        servingTemperatureLevel,
+      ) ||
+      isInvalidSweetnessLevel(optionItem.sweetness, sweetnessLevel) ||
+      hasInvalidSelections(optionItem, modifiers, servingTemperatureLevel)
+    );
+  });
 };
 
 type AddOnLimitResult = { cap: number; names: string[] };
@@ -649,14 +1054,16 @@ export const mergeLimits = (...results: AddOnLimitResult[]): AddOnLimitResult =>
   );
 
 export const getAddOnsCap = (
-  selectedAddOnItems: OrderMenuAddOnItem[],
+  selectedAddOnItems: OptionItem[],
   getUsedQuantity: (addOnId: string) => number,
   getPurchasedToday: (addOnId: string) => number,
 ): AddOnLimitResult =>
   toLimitResult(
     selectedAddOnItems.map(({ id, name, offers }) => ({
-      available:
-        getOfferCap(offers[0], getPurchasedToday(id)) - getUsedQuantity(id),
+      available: Math.floor(
+        (getOfferCap(offers[0], getPurchasedToday(id)) - getUsedQuantity(id)) /
+          selectedAddOnItems.filter((selected) => selected.id === id).length,
+      ),
       name,
     })),
   );
@@ -683,8 +1090,9 @@ export const getModifierTotalQuantity = (
   );
 
 export const getItemModifiers = (item: OrderMenuItem): OrderMenuModifier[] =>
-  [item, ...getAddOnItems(item)].flatMap(({ modifierGroups }) =>
-    modifierGroups.flatMap(({ modifiers }) => modifiers),
+  [item, ...getMenuItemOptions(item).map((option) => option.item)].flatMap(
+    ({ modifierGroups }) =>
+      modifierGroups.flatMap(({ modifiers }) => modifiers),
   );
 
 export const getModifiersCap = (
@@ -739,11 +1147,11 @@ export const getLimitingAddOnsCap = (
   const item = findItemById(menu, menuItemId);
   if (!item) return { cap: Infinity, names: [] };
 
-  const selectedAddOnItems = getAddOnItems(item).filter(({ id }) =>
-    addOns.some((addOn) => addOn.menuItemId === id),
+  return getAddOnsCap(
+    addOns.flatMap((addOn) => findOptionItem(item, addOn) ?? []),
+    getUsedQuantity,
+    getPurchasedToday,
   );
-
-  return getAddOnsCap(selectedAddOnItems, getUsedQuantity, getPurchasedToday);
 };
 
 interface ChoiceNameOptions {
@@ -814,32 +1222,28 @@ export const getChoiceNames = (
     }),
   ];
 
-  const addOnItems = getAddOnItems(item);
-  const addOnNames = addOns
-    .map(
-      ({
-        menuItemId: addOnId,
-        modifiers,
-        servingTemperatureLevel: addOnServingTemperatureLevel,
-        sweetnessLevel: addOnSweetnessLevel,
-      }) => {
-        const addOnItem = addOnItems.find(({ id }) => id === addOnId);
-        if (!addOnItem) return "";
+  const getOptionPart = (label: string, selected: CartAddOn[]): string[] => {
+    const names = selected
+      .map((addOn) => {
+        const optionItem = findOptionItem(item, addOn);
+        if (!optionItem) return "";
 
         const modifierParts = getSelectionParts(
-          addOnItem.modifierGroups,
-          modifiers,
-          addOnServingTemperatureLevel,
-          getDisplaySweetnessLevel(addOnItem, addOnSweetnessLevel),
+          optionItem.modifierGroups,
+          addOn.modifiers,
+          addOn.servingTemperatureLevel,
+          getDisplaySweetnessLevel(optionItem, addOn.sweetnessLevel),
         ).join(delimiter);
 
         return modifierParts
-          ? `${addOnItem.name}${parenthesisOpen}${modifierParts}${parenthesisClose}`
-          : addOnItem.name;
-      },
-    )
-    .filter(Boolean)
-    .join(delimiter);
+          ? `${optionItem.name}${parenthesisOpen}${modifierParts}${parenthesisClose}`
+          : optionItem.name;
+      })
+      .filter(Boolean)
+      .join(delimiter);
+
+    return names ? [`${label}${colon}${names}`] : [];
+  };
 
   return [
     ...getSelectionParts(
@@ -848,6 +1252,120 @@ export const getChoiceNames = (
       servingTemperatureLevel,
       getDisplaySweetnessLevel(item, sweetnessLevel),
     ),
-    ...(addOnNames ? [`${addOnLabel ?? ""}${colon}${addOnNames}`] : []),
+    ...item.comboGroups.flatMap(({ displayName, id }) =>
+      getOptionPart(
+        displayName,
+        addOns.filter(({ comboGroupId }) => comboGroupId === id),
+      ),
+    ),
+    ...getOptionPart(
+      addOnLabel ?? "",
+      addOns.filter(({ comboGroupId }) => !comboGroupId),
+    ),
   ].join(delimiter);
+};
+
+const combineVegetarianCategories = (
+  categories: (VegetarianCategory | null)[],
+): VegetarianCategory | null => {
+  if (categories.includes(null)) return null;
+  // 植物五辛素可含奶蛋，有五辛的部分就決定了類別
+  if (categories.includes("FivePungent")) return "FivePungent";
+
+  const hasEgg = categories.some(
+    (value) => value === "Ovo" || value === "OvoLacto",
+  );
+  const hasMilk = categories.some(
+    (value) => value === "Lacto" || value === "OvoLacto",
+  );
+
+  return hasEgg && hasMilk
+    ? "OvoLacto"
+    : hasEgg
+      ? "Ovo"
+      : hasMilk
+        ? "Lacto"
+        : "Vegan";
+};
+
+export const mergeMenuLabels = (
+  item: MenuLabels,
+  modifiers: MenuLabels[],
+): MenuLabels => {
+  if (!item.derivable) return item;
+
+  const parts = [item, ...modifiers.filter(({ derivable }) => derivable)];
+  const originsOf = (animal: keyof MenuLabels["animalOrigins"]) => {
+    const codes = [
+      ...new Set(
+        parts.flatMap(({ animalOrigins }) => animalOrigins[animal] ?? []),
+      ),
+    ].sort();
+
+    return codes.length ? { [animal]: codes } : {};
+  };
+
+  return {
+    animalOrigins: { ...originsOf("pork"), ...originsOf("beef") },
+    geneticallyModified: parts.some(
+      ({ geneticallyModified }) => geneticallyModified,
+    ),
+    allergens: allergenValues.filter((allergen) =>
+      parts.some(({ allergens }) => allergens.includes(allergen)),
+    ),
+    vegetarianCategory: combineVegetarianCategories(
+      parts.map(({ vegetarianCategory }) => vegetarianCategory),
+    ),
+    derivable: true,
+    complete: parts.every(({ complete }) => complete),
+  };
+};
+
+export const getSelectedLabels = (
+  item: ModifierRuleItem & { labels: MenuLabels },
+  selections: Record<string, string[]>,
+): MenuLabels => {
+  const selectedIds = getSelectedModifierIds(item, selections);
+
+  return mergeMenuLabels(
+    item.labels,
+    item.modifierGroups.flatMap(({ modifiers }) =>
+      modifiers
+        .filter(({ id }) => selectedIds.includes(id))
+        .map(({ labels }) => labels),
+    ),
+  );
+};
+
+const isExcludedByAllergens = (
+  { allergens, complete }: MenuLabels,
+  excludedAllergens: readonly string[],
+) =>
+  excludedAllergens.length > 0 &&
+  (!complete ||
+    allergens.some((allergen) => excludedAllergens.includes(allergen)));
+
+export const isMenuItemExcludedByAllergens = (
+  { comboGroups, labels }: OrderMenuItem,
+  excludedAllergens: readonly string[],
+  mode: ApiOrderMode,
+  isOutsideAvailableHours: (
+    availableHours: string | null | undefined,
+  ) => boolean,
+): boolean => {
+  if (excludedAllergens.length === 0) return false;
+
+  return (
+    isExcludedByAllergens(labels, excludedAllergens) ||
+    hasUnsatisfiableComboGroup(
+      comboGroups.map((group) => ({
+        ...group,
+        menuItems: group.menuItems.filter(
+          ({ labels }) => !isExcludedByAllergens(labels, excludedAllergens),
+        ),
+      })),
+      mode,
+      isOutsideAvailableHours,
+    )
+  );
 };

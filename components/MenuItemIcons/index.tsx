@@ -1,13 +1,19 @@
 import { useTranslations } from "next-intl";
 
+import CaffeineIcon from "@/components/CaffeineIcon";
+import ChiliIcon from "@/components/ChiliIcon";
+
 import {
+  CHILI_COUNT,
   RESTRICTED_DIET_ICONS,
   SERVING_TEMPERATURE_ICONS,
 } from "@/constants/menus";
 
+import { hasSpiceOptions } from "@/utils/menus";
+
 import { AutoAwesome, ThumbUp } from "@mui/icons-material";
 import { Box } from "@mui/material";
-import { amber } from "@mui/material/colors";
+import { amber, deepOrange } from "@mui/material/colors";
 import { styled } from "@mui/material/styles";
 
 import type { OrderMenuItem } from "@/types/menus";
@@ -26,6 +32,18 @@ const StyledAutoAwesome = styled(AutoAwesome)(({ theme }) => ({
   }),
 }));
 
+const ChiliBox = styled(Box)({
+  display: "flex",
+});
+
+const StyledChiliIcon = styled(ChiliIcon)(({ theme }) => ({
+  color: deepOrange[700],
+
+  ...theme.applyStyles("dark", {
+    color: deepOrange[300],
+  }),
+}));
+
 interface MenuItemIconsProps {
   isLatest: boolean;
   isTopSold: boolean;
@@ -35,17 +53,28 @@ interface MenuItemIconsProps {
 const MenuItemIcons = ({
   isLatest,
   isTopSold,
-  menuItem: { servingTemperatures, suitableForDiet },
+  menuItem,
 }: MenuItemIconsProps) => {
   const tOrder = useTranslations("order");
 
+  const {
+    caffeineLevel,
+    fixedSpiceLevel,
+    servingTemperatures,
+    suitableForDiet,
+  } = menuItem;
   const diets = suitableForDiet || [];
+  const chilies = fixedSpiceLevel ? CHILI_COUNT[fixedSpiceLevel] : 0;
+  const spiceAdjustable = !fixedSpiceLevel && hasSpiceOptions(menuItem);
 
   if (
     !isTopSold &&
     !isLatest &&
     servingTemperatures.length === 0 &&
-    !diets.some((value) => RESTRICTED_DIET_ICONS[value])
+    !caffeineLevel &&
+    !diets.some((value) => RESTRICTED_DIET_ICONS[value]) &&
+    chilies === 0 &&
+    !spiceAdjustable
   )
     return null;
 
@@ -75,6 +104,24 @@ const MenuItemIcons = ({
           />
         );
       })}
+      {caffeineLevel && <CaffeineIcon level={caffeineLevel} />}
+      {fixedSpiceLevel && chilies > 0 && (
+        <ChiliBox
+          aria-label={tOrder(`menuItem.spiceLevels.${fixedSpiceLevel}`)}
+          role="img"
+          title={tOrder(`menuItem.spiceLevels.${fixedSpiceLevel}`)}
+        >
+          {Array.from({ length: chilies }, (_, index) => (
+            <StyledChiliIcon aria-hidden fontSize="small" key={index} />
+          ))}
+        </ChiliBox>
+      )}
+      {spiceAdjustable && (
+        <StyledChiliIcon
+          fontSize="small"
+          titleAccess={tOrder("menuItem.spiceAdjustable")}
+        />
+      )}
       {diets.map((value) => {
         const Icon = RESTRICTED_DIET_ICONS[value];
         if (!Icon) return null;

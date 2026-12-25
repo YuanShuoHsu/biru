@@ -7,8 +7,10 @@ import { useState, useTransition } from "react";
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
+  StyledListItem,
 } from "@/components/FormCard";
 
+import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { useRouter } from "@/i18n/navigation";
@@ -22,7 +24,6 @@ import {
   Chip,
   DialogContentText,
   List,
-  ListItem,
   ListItemAvatar,
   ListItemText,
   Typography,
@@ -31,7 +32,7 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
-import type { MyPoints, PointsCoupon } from "@/types/points";
+import type { MyPoints, PointsCoupon, RedeemPointsDto } from "@/types/points";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
@@ -67,6 +68,8 @@ const Store = ({ points }: StoreProps) => {
 
   const format = useFormatter();
 
+  const couponLimits = useCouponLimits();
+
   const formatMoney = useFormatMoney();
 
   const router = useRouter();
@@ -81,7 +84,10 @@ const Store = ({ points }: StoreProps) => {
       setRedeemingId(coupon.id);
 
       await fetcher("/api/users/me/points/redeem", {
-        body: JSON.stringify({ couponId: coupon.id }),
+        body: JSON.stringify({
+          couponId: coupon.id,
+          pointsCost: coupon.pointsCost,
+        } satisfies RedeemPointsDto),
         headers: { "Content-Type": "application/json" },
         method: "POST",
       });
@@ -106,6 +112,7 @@ const Store = ({ points }: StoreProps) => {
           {tAuth.rich("points.redeem.confirmContentText", {
             bold: (chunks) => <strong>{chunks}</strong>,
             code: coupon.code,
+            count: coupon.pointsCost,
             points: format.number(coupon.pointsCost),
           })}
         </DialogContentText>
@@ -126,11 +133,12 @@ const Store = ({ points }: StoreProps) => {
       />
       <StyledCardContent>
         <List disablePadding>
-          <ListItem
-            disableGutters
+          <StyledListItem
+            disablePadding
             secondaryAction={
               <StyledTypography color="primary" variant="h5">
                 {tAuth("points.points", {
+                  count: points.balance,
                   points: format.number(points.balance),
                 })}
               </StyledTypography>
@@ -145,7 +153,7 @@ const Store = ({ points }: StoreProps) => {
               primary={tAuth("points.balance")}
               slotProps={{ primary: { variant: "subtitle2" } }}
             />
-          </ListItem>
+          </StyledListItem>
         </List>
         {points.expiringSoon.map((expiring) => (
           <Typography
@@ -154,6 +162,7 @@ const Store = ({ points }: StoreProps) => {
             variant="body2"
           >
             {tAuth("points.expiringSoon", {
+              count: expiring.points,
               date: format.dateTime(new Date(expiring.expiresAt), "date"),
               points: format.number(expiring.points),
             })}
@@ -195,6 +204,7 @@ const Store = ({ points }: StoreProps) => {
                       "enumeration",
                     ),
                   }),
+                ...couponLimits(coupon),
                 Number(coupon.minSubtotal) > 0 &&
                   tAuth("coupons.minSubtotal", {
                     amount: formatMoney(
@@ -217,6 +227,7 @@ const Store = ({ points }: StoreProps) => {
             <StyledCardActions disableSpacing>
               <StyledTypography color="primary" variant="h5">
                 {tAuth("points.points", {
+                  count: coupon.pointsCost,
                   points: format.number(coupon.pointsCost),
                 })}
               </StyledTypography>

@@ -20,6 +20,8 @@ import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage } from "@/utils/errors";
+
 const StyledTypography = styled(Typography)({
   fontWeight: "bold",
 });
@@ -58,27 +60,29 @@ const Password = () => {
   const handleSendResetLink = async () => {
     if (!session?.user.email) return;
 
-    await authClient.requestPasswordReset(
-      {
-        email: session.user.email,
-        redirectTo: "/auth/settings",
-      },
-      {
-        onError: ({ error: { message } }) => {
-          setLoading(false);
-
-          enqueueSnackbar(message, { variant: "error" });
+    try {
+      await authClient.requestPasswordReset(
+        {
+          email: session.user.email,
+          redirectTo: "/auth/settings",
         },
-        onRequest: () => setLoading(true),
-        onSuccess: () => {
-          setLoading(false);
-
-          enqueueSnackbar(tAuth("settings.password.sendResetLinkSuccess"), {
-            variant: "success",
-          });
+        {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onRequest: () => setLoading(true),
+          onSuccess: () => {
+            enqueueSnackbar(tAuth("settings.password.sendResetLinkSuccess"), {
+              variant: "success",
+            });
+          },
         },
-      },
-    );
+      );
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -6,6 +6,7 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import {
@@ -30,6 +31,8 @@ import { styled } from "@mui/material/styles";
 
 import { useCountdownStore } from "@/providers/countdown-store-provider";
 
+import { getEmailCountdownKey } from "@/stores/countdown-store";
+
 import { getHref } from "@/utils/href";
 
 const StyledTypography = styled(Typography)({
@@ -47,8 +50,10 @@ interface AuthForgotPasswordProps {
 }
 
 const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
+  const [email, setEmail] = useState("");
+
   const { items, startCountdown } = useCountdownStore((state) => state);
-  const countdown = items["forgot-password"];
+  const countdown = items[getEmailCountdownKey("forgot-password", email)];
   const isCountingDown = countdown > 0;
 
   const forgotPasswordFormSchema = useForgotPasswordFormSchema();
@@ -79,7 +84,11 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
           });
         },
         onSuccess: () => {
-          startCountdown("forgot-password");
+          enqueueSnackbar(tAuth("forgotPassword.success"), {
+            variant: "success",
+          });
+          setEmail(data.email);
+          startCountdown(getEmailCountdownKey("forgot-password", data.email));
         },
       },
     );
@@ -104,7 +113,9 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
           placeholder={tAuth("email.placeholder")}
           required
           type="email"
-          {...register("email")}
+          {...register("email", {
+            onChange: ({ target: { value } }) => setEmail(value),
+          })}
         />
       </StyledCardContent>
       <StyledCardActions disableSpacing>

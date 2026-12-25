@@ -2,12 +2,17 @@ import { expect, test } from "@playwright/test";
 
 import appBarEn from "../messages/en/appBar.json";
 import appBar from "../messages/zh-TW/appBar.json";
+import auth from "../messages/zh-TW/auth.json";
 import common from "../messages/zh-TW/common.json";
 import home from "../messages/zh-TW/home.json";
 import order from "../messages/zh-TW/order.json";
 
+import type { OrderMenu } from "../types/menus";
+
 import {
+  API_URL,
   MENU_PATH,
+  OWNER_STATE,
   STORE,
   addLatteWithOatMilk,
   clickUntilVisible,
@@ -63,6 +68,226 @@ test("shows the checkout form without placing the order", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("recalculates the cart when the quantity changes", async ({ page }) => {
+  await addLatteWithOatMilk(page);
+  await page.goto(`${MENU_PATH}/cart`);
+
+  const cart = page.getByRole("region", {
+    name: new RegExp(`^${common.subtotal}.*270$`),
+  });
+  const increase = page.getByRole("button", { name: common.increase });
+  await expect(cart).toBeHidden();
+  await increase.click();
+
+  await expect(cart).toBeVisible();
+});
+
+test("doesn't take the order while the cart can't be priced", async ({
+  page,
+}) => {
+  await addLatteWithOatMilk(page);
+  await page.route("**/orders/quote", (route) => route.abort());
+  await page.goto(`${MENU_PATH}/checkout`);
+
+  await expect(
+    page.getByRole("button", {
+      name: new RegExp(`^${common.subtotal}.*–$`),
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: order.checkout.placeOrder }),
+  ).toBeDisabled();
+});
+
+test("applies only the coupon code the customer picks or types", async ({
+  page,
+}) => {
+  await addLatteWithOatMilk(page);
+  await page.route("**/coupons/available?*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          code: "SAVE10",
+          discountCurrency: "TWD",
+          discountType: "fixed",
+          discountValue: "10",
+          expiresAt: null,
+          id: "save10",
+          isActive: true,
+          scope: "order",
+          userCouponId: null,
+        },
+      ],
+    }),
+  );
+  await page.route("**/coupons/validate", (route) =>
+    route.fulfill({
+      json: { code: "SAVE", discount: "5", subtotal: "135", total: "130" },
+      status: 201,
+    }),
+  );
+  await page.goto(`${MENU_PATH}/checkout`);
+
+  const { label } = order.checkout.coupon;
+  const coupon = page.getByRole("combobox", { name: new RegExp(`^${label}`) });
+  await clickUntilVisible(coupon, page.getByRole("option", { name: "SAVE10" }));
+  await page.getByRole("heading", { name: order.checkout.title }).click();
+  await expect(page.getByRole("option")).toBeHidden();
+  await expect(coupon).toHaveValue("");
+
+  await coupon.fill("SAVE");
+  const [validated] = await Promise.all([
+    page.waitForResponse("**/coupons/validate"),
+    coupon.press("Enter"),
+  ]);
+  expect(validated.request().postDataJSON()).toMatchObject({ code: "SAVE" });
+  await expect(coupon).toHaveValue("SAVE");
+  await expect(
+    page.getByRole("button", { name: order.checkout.placeOrder }),
+  ).toBeEnabled();
+  await coupon.press("Enter");
+  await coupon.press("Enter");
+  await expect(
+    page.getByRole("textbox", { name: order.checkout.customer.name.label }),
+  ).toHaveAttribute("aria-invalid", "false");
+});
+
+test("sends the member to LINE to verify a new customer offer", async ({
+  page,
+}) => {
+  await addLatteWithOatMilk(page);
+  await page.route("**/coupons/available?*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          code: "WELCOME",
+          discountCurrency: "TWD",
+          discountType: "fixed",
+          discountValue: "20",
+          expiresAt: null,
+          id: "welcome",
+          isActive: true,
+          newCustomerOnly: true,
+          scope: "order",
+          userCouponId: null,
+          verificationRequired: true,
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/auth/link-social", (route) =>
+    route.fulfill({ json: { redirect: false } }),
+  );
+  await page.goto(`${MENU_PATH}/checkout`);
+
+  const { lineVerification } = auth;
+  const { label } = order.checkout.coupon;
+  await clickUntilVisible(
+    page.getByRole("combobox", { name: new RegExp(`^${label}`) }),
+    page.getByRole("option", { name: lineVerification.required }),
+  );
+  await page.getByRole("heading", { name: order.checkout.title }).click();
+  await page.getByRole("button", { name: lineVerification.use }).click();
+
+  const dialog = page.getByRole("dialog", { name: lineVerification.title });
+  await expect(dialog).toContainText(lineVerification.description);
+  const [linked] = await Promise.all([
+    page.waitForRequest("**/api/auth/link-social"),
+    dialog.getByRole("button", { name: lineVerification.confirm }).click(),
+  ]);
+  const { callbackURL, provider } = linked.postDataJSON();
+  expect(provider).toBe("line");
+  expect(callbackURL).toContain(`${MENU_PATH}/checkout`);
+
+  await page.goto(callbackURL);
+  await expect(page.getByText(lineVerification.success)).toBeVisible();
+});
+
+test("offers to remove an item the store just took off the menu", async ({
+  page,
+}) => {
+  const message = "Latte is no longer available";
+  await addLatteWithOatMilk(page);
+  await page.route("**/orders/quote", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            amount: null,
+            unavailable: { code: "menuItemUnavailable", message },
+            unitPrice: null,
+          },
+        ],
+        subtotal: "0.00",
+      },
+      status: 201,
+    }),
+  );
+  await page.goto(`${MENU_PATH}/cart`);
+
+  await expect(
+    page.getByRole("button", { name: order.cart.next }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: message }).click();
+  await expect(page.getByText(common.empty).visible().first()).toBeVisible();
+});
+
+test("refreshes the cart amount when the store updates its menu", async ({
+  baseURL,
+  page,
+  playwright,
+}) => {
+  const owner = await playwright.request.newContext({
+    extraHTTPHeaders: { origin: String(baseURL) },
+    storageState: OWNER_STATE,
+  });
+  const organization = await owner.get(
+    `${API_URL}/api/organizations/${STORE.slug}`,
+  );
+  const { id } = (await organization.json()) as { id: string };
+  const menu = await owner.get(
+    `${API_URL}/api/organizations/${id}/order-menu?lang=en`,
+  );
+  const { sections } = (await menu.json()) as OrderMenu;
+  const latte = sections
+    .flatMap(({ menuItems }) => menuItems)
+    .find(({ name }) => name === "Latte");
+
+  await addLatteWithOatMilk(page);
+  await page.goto(`${MENU_PATH}/cart`);
+  await expect(
+    page.getByRole("region", {
+      name: new RegExp(`^${common.subtotal}.*135$`),
+    }),
+  ).toBeVisible();
+
+  await page.route("**/orders/quote", (route) =>
+    route.fulfill({
+      json: {
+        items: [{ amount: "150.00", unavailable: null, unitPrice: "150.00" }],
+        subtotal: "150.00",
+        total: "150.00",
+      },
+      status: 201,
+    }),
+  );
+  // 加入門市房間前的推播收不到，所以重送到金額更新為止
+  await expect(async () => {
+    const updated = await owner.patch(
+      `${API_URL}/api/offers/${latte?.offers[0].id}/availability`,
+      { data: { availability: "InStock" } },
+    );
+    expect(updated.ok()).toBe(true);
+    await expect(
+      page.getByRole("region", {
+        name: new RegExp(`^${common.subtotal}.*150$`),
+      }),
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+
+  await owner.dispose();
+});
+
 test("shows the not found page for an unknown store", async ({ page }) => {
   await page.goto("/zh-TW/order/pickup/no-such-store");
 
@@ -84,4 +309,44 @@ test("stays on the same page when switching the language", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: appBarEn.languageSwitcher }),
   ).toBeVisible();
+});
+
+// 種子資料的品項沒有食譜，推算不出標示
+test("tells customers an item's labels aren't available yet", async ({
+  page,
+}) => {
+  await page.goto(MENU_PATH);
+
+  const itemDialog = page.getByRole("dialog", { name: "Latte" });
+  await clickUntilVisible(
+    page.getByRole("button", { name: /^Latte/ }).last(),
+    itemDialog,
+  );
+  await expect(
+    itemDialog.getByText(order.menuItem.labels.underivable),
+  ).toBeVisible();
+});
+
+test("hides items without labels when excluding an allergen", async ({
+  page,
+}) => {
+  await page.goto(MENU_PATH);
+
+  await clickUntilVisible(
+    page.getByRole("button", {
+      name: order.mode.storeSlug.tableNumber.allergenFilter.label,
+    }),
+    page.getByRole("menu"),
+  );
+  await page
+    .getByRole("menuitem", {
+      name: order.menuItem.labels.allergens.options.Egg,
+    })
+    .click();
+  await page.keyboard.press("Escape");
+
+  await expect(
+    page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.hint),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Latte/ })).toHaveCount(0);
 });

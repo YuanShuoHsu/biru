@@ -49,6 +49,7 @@ const OptionLabelStack = styled(Stack)(({ theme }) => ({
 }));
 
 interface ListRadioGroupOption {
+  children?: React.ReactNode;
   disabled?: boolean;
   disabledReason?: string;
   icon?: React.ReactNode;
@@ -103,6 +104,7 @@ const ListRadioGroup = ({
           {options.map(
             (
               {
+                children,
                 disabled,
                 disabledReason,
                 icon,
@@ -149,6 +151,7 @@ const ListRadioGroup = ({
                   }
                   value={optionValue}
                 />
+                {children}
               </Fragment>
             ),
           )}

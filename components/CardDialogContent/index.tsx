@@ -1,16 +1,20 @@
 import { useFormatter, useTranslations } from "next-intl";
-import Image from "next/image";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import type { Swiper as SwiperClass } from "swiper";
 
 import { type AddToCartFormInput, useAddToCartFormSchema } from "./definitions";
 
+import ComboUpgradeList from "@/components/ComboUpgradeList";
 import FormBox from "@/components/FormBox";
 import ListCheckboxGroup from "@/components/ListCheckboxGroup";
 import ListRadioGroup from "@/components/ListRadioGroup";
+import MediaGallery from "@/components/MediaGallery";
+import { updateGallery } from "@/components/MediaGallery/updateGallery";
 import MenuItemIcons from "@/components/MenuItemIcons";
+import MenuItemLabels from "@/components/MenuItemLabels";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
@@ -19,23 +23,19 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useOpeningHoursText } from "@/hooks/useOpeningHoursText";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useServingTemperatureLabel } from "@/hooks/useServingTemperatureLabel";
-import { joinedSharedCartOf, useSharedCartData } from "@/hooks/useSharedCart";
+import { useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-  AccessTime,
-  EventAvailable,
-  RestaurantMenu,
-} from "@mui/icons-material";
+import { AccessTime, EventAvailable } from "@mui/icons-material";
 import {
   Alert,
   Avatar,
-  Box,
   Chip,
   Collapse,
   Divider,
@@ -47,13 +47,15 @@ import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useTablet } from "@/providers/tablet-provider";
 
 import type { CartItem } from "@/stores/cart-store";
 
 import { sweetnessLevelValues } from "@/types/api";
 import type {
   ItemAvailability,
-  OrderMenuAddOnItem,
+  OrderMenu,
+  OrderMenuComboGroup,
   OrderMenuItem,
   OrderMenuModifier,
   OrderMenuModifierGroup,
@@ -70,46 +72,44 @@ import { getErrorMessage } from "@/utils/errors";
 import {
   ADD_ON_OPTION_ID,
   allowsServingTemperatureLevel,
+  type ComboUpgrade,
   getActivePromo,
-  getAddOnItems,
-  getAddOnPrice,
   getAddOnsCap,
+  getComboUpgrades,
+  getGalleryMedia,
   getGroupsExtraCost,
   getItemKey,
   getItemModifiers,
+  getLatestItems,
+  getMenuItemOptions,
   getModifiersCap,
   getModifierServings,
   getModifierTotalQuantity,
   getOfferPurchaseLimit,
   getOfferStock,
+  getOptionCost,
+  getOptionKey,
+  getOptionPrice,
+  getOtherPromotions,
   getConflictingModifiers,
   getMissingRequiredModifiers,
   getRequiredSelectionCount,
+  getSelectedLabels,
   getSelectedModifierIds,
+  getSelectedOptions,
   getServingTemperatureLevels,
+  getTopSoldItems,
   hasUnsatisfiableModifierGroup,
   isModifierOnItem,
   isStockLeftShown,
+  type MenuItemOption,
   mergeLimits,
   pruneModifierSelections,
 } from "@/utils/menus";
-import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
-
-const ImageBox = styled(Box)(({ theme }) => ({
-  position: "relative",
-  width: "100%",
-  backgroundColor: theme.palette.action.hover,
-  borderRadius: theme.shape.borderRadius,
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  aspectRatio: "16/9",
-  overflow: "hidden",
-}));
-
-const StyledRestaurantMenu = styled(RestaurantMenu)(({ theme }) => ({
-  fontSize: theme.spacing(6),
-}));
+import {
+  getSharedCartInMode,
+  getSharedCartItemTotalQuantity,
+} from "@/utils/sharedCarts";
 
 const WrapTypography = styled(Typography)({
   overflowWrap: "anywhere",
@@ -179,7 +179,10 @@ interface CardDialogContentProps {
   frequentItem?: FrequentItem;
   isLatest: boolean;
   isTopSold: boolean;
+  // 對話框掛在 MenuStoreProvider 外面，菜單要由開啟的元件傳入
+  menu: OrderMenu | null;
   menuItem: OrderMenuItem;
+  upgradedItem?: CartItem;
 }
 
 const CardDialogContent = ({
@@ -187,16 +190,19 @@ const CardDialogContent = ({
   frequentItem,
   isLatest,
   isTopSold,
+  menu,
   menuItem,
+  upgradedItem,
 }: CardDialogContentProps) => {
   const {
     id,
     name,
     description,
-    imageUrl,
     offers,
     suitableForDiet,
     nutrition,
+    drinkFacts,
+    comboGroups,
     modifierGroups,
     servingTemperatures,
     recommendedServingTemperatureLevel,
@@ -213,8 +219,6 @@ const CardDialogContent = ({
   const stockUnit = offer?.inventoryLevel?.unitText;
   const leadTimeMinutes = offer?.deliveryLeadTimeMinutes;
 
-  const promoInfo = getActivePromo(offer);
-  const price = promoInfo?.price || basePrice;
   const showStockLeft = isStockLeftShown(offer);
   const isDailyLimited = offer?.dailyLimit != null;
   const maxPurchaseQuantity = offer?.eligibleQuantity?.maxValue;
@@ -228,6 +232,14 @@ const CardDialogContent = ({
 
   const { getModifierPurchasedToday, getPurchasedToday, isMember } =
     usePurchasedToday();
+  const promoInfo = getActivePromo(offer, isMember);
+  const price = promoInfo?.price ?? basePrice;
+
+  const tablet = useTablet();
+  // 平板不能登入會員
+  const otherPromotions = getOtherPromotions(offer, isMember).filter(
+    ({ isMemberOnly }) => isMember || !isMemberOnly || !tablet,
+  );
   const { data: sharedCart } = useSharedCartData({ revalidateOnMount: false });
 
   const format = useFormatter();
@@ -238,6 +250,7 @@ const CardDialogContent = ({
   const apiMode = API_ORDER_MODE[mode];
 
   const getAvailableHoursLabel = useAvailableHoursLabel();
+  const getOpeningHoursText = useOpeningHoursText();
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const getServingTemperatureLabel = useServingTemperatureLabel();
   const itemAvailableHoursLabel = getAvailableHoursLabel(offer?.availableHours);
@@ -245,6 +258,8 @@ const CardDialogContent = ({
   const tCommon = useTranslations("common");
   const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
+
+  const [swiper, setSwiper] = useState<SwiperClass | null>(null);
 
   const addToCartFormSchema = useAddToCartFormSchema(menuItem, apiMode);
 
@@ -271,23 +286,23 @@ const CardDialogContent = ({
 
   const soldOutLabel = getSoldOutLabel(offer);
 
-  const addOnItems = useMemo(() => getAddOnItems(menuItem), [menuItem]);
+  const options = useMemo(() => getMenuItemOptions(menuItem), [menuItem]);
+  const addOnOptions = options.filter(({ comboGroupId }) => !comboGroupId);
   const itemModifiers = useMemo(() => getItemModifiers(menuItem), [menuItem]);
 
-  const initialItem = cartItem ?? frequentItem;
-  const initialAddOns = cartItem
-    ? cartItem.addOns
-    : (frequentItem?.addOns ?? []).filter(({ menuItemId }) => {
-        const addOnItem = addOnItems.find(({ id }) => id === menuItemId);
-        return (
-          addOnItem &&
-          !getUnavailableLabel(
-            addOnItem.offers[0]?.availability,
-            addOnItem.availableModes,
-            addOnItem.offers[0]?.availableHours,
-          )
-        );
-      });
+  const initialItem = upgradedItem ?? cartItem ?? frequentItem;
+  const initialAddOns = (initialItem?.addOns ?? []).filter((addOn) => {
+    const option = options.find(({ key }) => key === getOptionKey(addOn));
+    return (
+      option &&
+      (initialItem === cartItem ||
+        !getUnavailableLabel(
+          option.item.offers[0]?.availability,
+          option.item.availableModes,
+          option.item.offers[0]?.availableHours,
+        ))
+    );
+  });
   const customizationChanged =
     !!frequentItem &&
     (frequentItem.customizationChanged ||
@@ -301,38 +316,46 @@ const CardDialogContent = ({
     formState: { errors, isSubmitted },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
-      quantity: cartItem?.quantity || 1,
+      quantity: (upgradedItem ?? cartItem)?.quantity || 1,
       servingTemperatureLevel: initialItem?.servingTemperatureLevel || null,
       sweetnessLevel: initialItem?.sweetnessLevel || null,
       choices: initialItem
         ? {
             ...initialItem.modifiers,
-            [ADD_ON_OPTION_ID]: initialAddOns.map(
-              ({ menuItemId }) => menuItemId,
-            ),
+            [ADD_ON_OPTION_ID]: initialAddOns
+              .filter(({ comboGroupId }) => !comboGroupId)
+              .map(({ menuItemId }) => menuItemId),
           }
         : {},
+      comboChoices: Object.fromEntries(
+        comboGroups.map(({ id }) => [
+          id,
+          initialAddOns
+            .filter(({ comboGroupId }) => comboGroupId === id)
+            .map(({ menuItemId }) => menuItemId),
+        ]),
+      ),
       addOnServingTemperatureLevels: initialItem
         ? Object.fromEntries(
-            initialAddOns.map(({ menuItemId, servingTemperatureLevel }) => [
-              menuItemId,
-              servingTemperatureLevel,
+            initialAddOns.map((addOn) => [
+              getOptionKey(addOn),
+              addOn.servingTemperatureLevel,
             ]),
           )
         : {},
       addOnSweetnessLevels: initialItem
         ? Object.fromEntries(
-            initialAddOns.map(({ menuItemId, sweetnessLevel }) => [
-              menuItemId,
-              sweetnessLevel,
+            initialAddOns.map((addOn) => [
+              getOptionKey(addOn),
+              addOn.sweetnessLevel,
             ]),
           )
         : {},
       addOnChoices: initialItem
         ? Object.fromEntries(
-            initialAddOns.map(({ menuItemId, modifiers }) => [
-              menuItemId,
-              modifiers,
+            initialAddOns.map((addOn) => [
+              getOptionKey(addOn),
+              addOn.modifiers,
             ]),
           )
         : {},
@@ -344,6 +367,7 @@ const CardDialogContent = ({
     servingTemperatureLevel = null,
     sweetnessLevel = null,
     choices = {},
+    comboChoices = {},
     addOnServingTemperatureLevels = {},
     addOnSweetnessLevels = {},
     addOnChoices = {},
@@ -354,6 +378,7 @@ const CardDialogContent = ({
       "servingTemperatureLevel",
       "sweetnessLevel",
       "choices",
+      "comboChoices",
       "addOnServingTemperatureLevels",
       "addOnSweetnessLevels",
       "addOnChoices",
@@ -362,34 +387,33 @@ const CardDialogContent = ({
   });
 
   const selectedAddOnIds = choices[ADD_ON_OPTION_ID] || [];
-  const selectedAddOnItems = addOnItems.filter(({ id }) =>
-    selectedAddOnIds.includes(id),
+  const selectedOptions = getSelectedOptions(
+    options,
+    selectedAddOnIds,
+    comboChoices,
   );
 
-  const modifierExtraCost = getGroupsExtraCost(modifierGroups, choices);
+  const modifierExtraCost = getGroupsExtraCost(modifierGroups, choices, price);
 
-  const addOnExtraCost = selectedAddOnItems.reduce(
-    (sum, addOnItem) =>
-      sum +
-      getAddOnPrice(addOnItem) +
-      getGroupsExtraCost(
-        addOnItem.modifierGroups,
-        addOnChoices[addOnItem.id] || {},
-      ),
+  const optionsCost = selectedOptions.reduce(
+    (sum, { item, key }) =>
+      sum + getOptionCost(item, addOnChoices[key] || {}, isMember),
     0,
   );
 
-  const extraCost = modifierExtraCost + addOnExtraCost;
+  const extraCost = modifierExtraCost + optionsCost;
 
   const draftSelections = {
-    addOns: selectedAddOnItems.map(({ id }) => ({
-      modifiers: addOnChoices[id] || {},
+    addOns: selectedOptions.map(({ key }) => ({
+      modifiers: addOnChoices[key] || {},
     })),
     modifiers: choices,
   };
 
   const editingItem = cartItem || null;
-  const joinedSharedCart = editingItem ? null : joinedSharedCartOf(sharedCart);
+  const joinedSharedCart = editingItem
+    ? null
+    : getSharedCartInMode(sharedCart, mode);
   const getUsedQuantity = (menuItemId: string) =>
     joinedSharedCart
       ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItemId)
@@ -410,7 +434,11 @@ const CardDialogContent = ({
   const itemLimitCapLeft = (purchaseLimit ?? Infinity) - cartItemTotalQuantity;
 
   const { names: limitingAddOnNames, cap: addOnCapLeft } = mergeLimits(
-    getAddOnsCap(selectedAddOnItems, getUsedQuantity, getPurchasedToday),
+    getAddOnsCap(
+      selectedOptions.map(({ item }) => item),
+      getUsedQuantity,
+      getPurchasedToday,
+    ),
     getModifiersCap(
       itemModifiers,
       draftSelections,
@@ -434,8 +462,15 @@ const CardDialogContent = ({
 
   const { sendAction } = useSharedCartAction();
 
-  const amount = (price + extraCost) * quantity;
+  const amount = Math.max(0, price + extraCost) * quantity;
   const displayPrice = formatMoney(amount, priceCurrency);
+  const originalAmount =
+    Math.max(
+      0,
+      basePrice +
+        getGroupsExtraCost(modifierGroups, choices, basePrice) +
+        optionsCost,
+    ) * quantity;
   const isAtLimit = quantity >= availableToAdd;
 
   const limitingLabel = [
@@ -468,14 +503,21 @@ const CardDialogContent = ({
   const setChoices = (groupId: string, next: string[]) =>
     setValue(`choices.${groupId}`, next, { shouldValidate: isSubmitted });
 
+  const setComboChoices = (groupId: string, next: string[]) =>
+    updateGallery(swiper, () =>
+      setValue(`comboChoices.${groupId}`, next, {
+        shouldValidate: isSubmitted,
+      }),
+    );
+
   const setAddOnChoices =
-    (addOnId: string) => (groupId: string, next: string[]) =>
-      setValue(`addOnChoices.${addOnId}.${groupId}`, next, {
+    (optionKey: string) => (groupId: string, next: string[]) =>
+      setValue(`addOnChoices.${optionKey}.${groupId}`, next, {
         shouldValidate: isSubmitted,
       });
 
   const updateModifierSelections = (
-    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
+    ruleItem: OrderMenuItem | MenuItemOption["item"],
     current: Record<string, string[]>,
     changed: Record<string, string[]>,
     level: ServingTemperatureLevel | null,
@@ -488,10 +530,15 @@ const CardDialogContent = ({
       level,
     );
 
-    ruleItem.modifierGroups.forEach(({ id }) => {
-      if (id in changed || selections[id].length !== (current[id] || []).length)
-        onGroupChange(id, selections[id]);
-    });
+    updateGallery(swiper, () =>
+      ruleItem.modifierGroups.forEach(({ id }) => {
+        if (
+          id in changed ||
+          selections[id].length !== (current[id] || []).length
+        )
+          onGroupChange(id, selections[id]);
+      }),
+    );
 
     if (removed.length > 0)
       enqueueSnackbar(
@@ -515,13 +562,14 @@ const CardDialogContent = ({
     );
 
   const handleAddOnChoicesChange =
-    (addOnItem: OrderMenuAddOnItem) => (groupId: string, next: string[]) =>
+    ({ item, key }: MenuItemOption) =>
+    (groupId: string, next: string[]) =>
       updateModifierSelections(
-        addOnItem,
-        addOnChoices[addOnItem.id] || {},
+        item,
+        addOnChoices[key] || {},
         { [groupId]: next },
-        addOnServingTemperatureLevels[addOnItem.id] || null,
-        setAddOnChoices(addOnItem.id),
+        addOnServingTemperatureLevels[key] || null,
+        setAddOnChoices(key),
         "modifiersDeselectedByRules",
       );
 
@@ -541,100 +589,144 @@ const CardDialogContent = ({
   };
 
   const handleAddOnServingTemperatureLevelChange =
-    (addOnItem: OrderMenuAddOnItem) => (next: ServingTemperatureLevel) => {
-      setValue(`addOnServingTemperatureLevels.${addOnItem.id}`, next, {
+    ({ item, key }: MenuItemOption) =>
+    (next: ServingTemperatureLevel) => {
+      setValue(`addOnServingTemperatureLevels.${key}`, next, {
         shouldValidate: isSubmitted,
       });
       updateModifierSelections(
-        addOnItem,
-        addOnChoices[addOnItem.id] || {},
+        item,
+        addOnChoices[key] || {},
         {},
         next,
-        setAddOnChoices(addOnItem.id),
+        setAddOnChoices(key),
         "modifiersDeselected",
       );
-      if (isSubmitted) trigger(`addOnChoices.${addOnItem.id}`);
+      if (isSubmitted) trigger(`addOnChoices.${key}`);
     };
 
   const handleSweetnessLevelChange = (next: SweetnessLevel) =>
     setValue("sweetnessLevel", next, { shouldValidate: isSubmitted });
 
   const handleAddOnSweetnessLevelChange =
-    (addOnId: string) => (next: SweetnessLevel) =>
-      setValue(`addOnSweetnessLevels.${addOnId}`, next, {
+    (optionKey: string) => (next: SweetnessLevel) =>
+      setValue(`addOnSweetnessLevels.${optionKey}`, next, {
         shouldValidate: isSubmitted,
       });
 
-  const onSubmit = handleSubmit(
-    async ({
-      servingTemperatureLevel,
-      sweetnessLevel,
-      choices,
-      addOnChoices,
-    }) => {
-      if (quantity <= 0) return;
+  const newItem: CartItem = {
+    addOns: selectedOptions.map(({ comboGroupId, item, key }) => ({
+      ...(comboGroupId && { comboGroupId }),
+      menuItemId: item.id,
+      modifiers: addOnChoices[key] || {},
+      servingTemperatureLevel: addOnServingTemperatureLevels[key] || null,
+      // 只有可調才存客人所選；固定甜度下單時由後端帶入
+      sweetnessLevel:
+        item.sweetness === "Adjustable"
+          ? addOnSweetnessLevels[key] || null
+          : null,
+    })),
+    menuItemId: id,
+    modifiers: Object.fromEntries(
+      Object.entries(choices).filter(([key]) => key !== ADD_ON_OPTION_ID),
+    ),
+    quantity,
+    servingTemperatureLevel,
+    sweetnessLevel: sweetness === "Adjustable" ? sweetnessLevel : null,
+  };
 
-      const modifiers = Object.fromEntries(
-        Object.entries(choices).filter(([key]) => key !== ADD_ON_OPTION_ID),
-      );
-      const addOns = selectedAddOnItems.map((addOnItem) => ({
-        menuItemId: addOnItem.id,
-        modifiers: addOnChoices[addOnItem.id] || {},
-        servingTemperatureLevel:
-          addOnServingTemperatureLevels[addOnItem.id] || null,
-        // 只有可調才存客人所選；固定甜度下單時由後端帶入
-        sweetnessLevel:
-          addOnItem.sweetness === "Adjustable"
-            ? addOnSweetnessLevels[addOnItem.id] || null
-            : null,
-      }));
-
-      const newItem = {
-        addOns,
-        menuItemId: id,
-        modifiers,
-        quantity,
-        servingTemperatureLevel,
-        sweetnessLevel: sweetness === "Adjustable" ? sweetnessLevel : null,
-      };
-
-      if (joinedSharedCart) {
-        setDialog({ confirmLoading: true });
-
-        try {
-          await sendAction("POST", "items", { items: [newItem] });
-          closeDialog();
-          enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
-            variant: "success",
-          });
-        } catch (error) {
-          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
-        } finally {
-          setDialog({ confirmLoading: false });
-        }
-
-        return;
-      }
-
-      if (cartItem) {
-        updateCartItem(cartItem, newItem);
-      } else {
-        addCartItem(newItem);
-      }
-
-      closeDialog();
-    },
+  const comboUpgrades = getComboUpgrades(
+    menu,
+    menuItem,
+    apiMode,
+    isOutsideAvailableHours,
+    isMember,
   );
+
+  const handleComboUpgrade = ({ combo, mainGroupId }: ComboUpgrade) => {
+    const { addOns, quantity, ...main } = newItem;
+    const comboOptionKeys = new Set(
+      getMenuItemOptions(combo).map(({ key }) => key),
+    );
+    const removedAddOns = selectedOptions.filter(
+      ({ key }) => !comboOptionKeys.has(key),
+    );
+
+    setDialog({
+      content: (
+        <CardDialogContent
+          key={combo.id}
+          cartItem={cartItem}
+          isLatest={getLatestItems(menu).some(({ id }) => id === combo.id)}
+          isTopSold={getTopSoldItems(menu).some(({ id }) => id === combo.id)}
+          menu={menu}
+          menuItem={combo}
+          upgradedItem={{
+            addOns: [{ ...main, comboGroupId: mainGroupId }, ...addOns],
+            menuItemId: combo.id,
+            modifiers: {},
+            quantity,
+            servingTemperatureLevel: null,
+            sweetnessLevel: null,
+          }}
+        />
+      ),
+      title: combo.name,
+    });
+
+    if (removedAddOns.length > 0)
+      enqueueSnackbar(
+        tOrder("menuItem.comboUpgrade.addOnsRemoved", {
+          names: removedAddOns
+            .map(({ item }) => item.name)
+            .join(tCommon("delimiter")),
+        }),
+        { variant: "info" },
+      );
+  };
+
+  const onSubmit = handleSubmit(async () => {
+    if (quantity <= 0) return;
+
+    if (joinedSharedCart) {
+      setDialog({ confirmLoading: true });
+
+      try {
+        await sendAction("POST", "items", { items: [newItem] });
+        closeDialog();
+        enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
+          variant: "success",
+        });
+      } catch (error) {
+        enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      } finally {
+        setDialog({ confirmLoading: false });
+      }
+
+      return;
+    }
+
+    if (cartItem) {
+      updateCartItem(cartItem, newItem);
+    } else {
+      addCartItem(newItem);
+    }
+
+    closeDialog();
+  });
 
   const formatPriceAdjustment = (adjustment: number) =>
     adjustment === 0
       ? ""
       : `${adjustment > 0 ? "+" : "-"}${formatMoney(Math.abs(adjustment), priceCurrency)}`;
 
-  const getModifierGroupHint = ({
+  const getGroupHint = ({
     minSelectionCount,
     maxSelectionCount,
-  }: OrderMenuModifierGroup) => {
+  }: Pick<
+    OrderMenuModifierGroup,
+    "maxSelectionCount" | "minSelectionCount"
+  >) => {
     const hints = [
       ...(minSelectionCount > 1
         ? [tOrder("menuItem.selectAtLeast", { count: minSelectionCount })]
@@ -727,7 +819,7 @@ const CardDialogContent = ({
 
   const getModifierRuleLabel = (
     modifier: OrderMenuModifier,
-    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
+    ruleItem: OrderMenuItem | MenuItemOption["item"],
     selectedIds: string[],
     servingTemperatureLevel: ServingTemperatureLevel | null,
   ) => {
@@ -823,7 +915,7 @@ const CardDialogContent = ({
 
   const renderModifierGroup = (
     group: OrderMenuModifierGroup,
-    ruleItem: OrderMenuItem | OrderMenuAddOnItem,
+    ruleItem: OrderMenuItem | MenuItemOption["item"],
     selections: Record<string, string[]>,
     servingTemperatureLevel: ServingTemperatureLevel | null,
     onGroupChange: (groupId: string, next: string[]) => void,
@@ -837,7 +929,7 @@ const CardDialogContent = ({
       modifiers,
     } = group;
     const selected = selections[groupId] || [];
-    const helperText = error?.message || getModifierGroupHint(group);
+    const helperText = error?.message || getGroupHint(group);
 
     const atMax =
       maxSelectionCount != null && selected.length >= maxSelectionCount;
@@ -858,7 +950,9 @@ const CardDialogContent = ({
         displayName,
         id,
         imageUrl,
+        ownCupDiscount,
         priceAdjustment,
+        spiceLevel,
       } = modifier;
       const unavailableLabel =
         getUnavailableLabel(
@@ -891,8 +985,13 @@ const CardDialogContent = ({
         ) : undefined,
         label: displayName,
         secondary: [
-          formatPriceAdjustment(Number(priceAdjustment || 0)),
+          formatPriceAdjustment(
+            Number(priceAdjustment || 0) - (ownCupDiscount ?? 0),
+          ),
           ...getModifierLimitNotes(modifier),
+          spiceLevel && spiceLevel === ruleItem.recommendedSpiceLevel
+            ? tOrder("menuItem.recommended")
+            : "",
         ]
           .filter(Boolean)
           .join(tCommon("delimiter")),
@@ -925,22 +1024,171 @@ const CardDialogContent = ({
     );
   };
 
+  const toListOption = (
+    option: MenuItemOption,
+    selected: string[],
+    { atMax = false, isSingleChoice = false } = {},
+  ) => {
+    const { item, key } = option;
+    const {
+      availableModes,
+      id,
+      imageUrl,
+      modifierGroups,
+      name,
+      offers,
+      servingTemperatures,
+      recommendedServingTemperatureLevel,
+      sweetness,
+      fixedSweetnessLevel,
+      recommendedSweetnessLevel,
+    } = item;
+    const hasBuiltInChoices =
+      servingTemperatures.length > 0 || sweetness !== "NotApplicable";
+    const checked = selected.includes(id);
+    const { cap } = getAddOnsCap(
+      [
+        item,
+        ...selectedOptions.flatMap((other) =>
+          other.key !== key && other.item.id === id ? [other.item] : [],
+        ),
+      ],
+      getUsedQuantity,
+      getPurchasedToday,
+    );
+    const outOfStockInCart = !checked && cap <= 0;
+    const unavailableLabel =
+      getUnavailableLabel(
+        offers[0]?.availability,
+        availableModes,
+        offers[0]?.availableHours,
+      ) ||
+      (hasUnsatisfiableModifierGroup(modifierGroups, apiMode)
+        ? tCommon("soldOut")
+        : "") ||
+      (outOfStockInCart ? tCommon("reachStockLimit", { label: "" }) : "");
+    const disabled = isSingleChoice
+      ? !!unavailableLabel
+      : !checked && (!!unavailableLabel || atMax);
+
+    return {
+      children: (hasBuiltInChoices || modifierGroups.length > 0) && (
+        <Collapse in={checked} timeout="auto" unmountOnExit>
+          <AddOnOptionsStack>
+            {servingTemperatures.length > 0 &&
+              renderServingTemperatureLevelGroup(
+                servingTemperatures,
+                recommendedServingTemperatureLevel || null,
+                addOnServingTemperatureLevels[key] || null,
+                handleAddOnServingTemperatureLevelChange(option),
+                errors.addOnServingTemperatureLevels?.[key],
+              )}
+            {sweetness !== "NotApplicable" && (
+              <>
+                {servingTemperatures.length > 0 && (
+                  <Divider flexItem variant="inset" />
+                )}
+                {renderSweetnessGroup(
+                  sweetness,
+                  fixedSweetnessLevel || null,
+                  recommendedSweetnessLevel || null,
+                  addOnSweetnessLevels[key] || null,
+                  handleAddOnSweetnessLevelChange(key),
+                  errors.addOnSweetnessLevels?.[key],
+                )}
+              </>
+            )}
+            {modifierGroups.map((group, index) => (
+              <Fragment key={group.id}>
+                {(index > 0 || hasBuiltInChoices) && (
+                  <Divider flexItem variant="inset" />
+                )}
+                {renderModifierGroup(
+                  group,
+                  item,
+                  addOnChoices[key] || {},
+                  addOnServingTemperatureLevels[key] || null,
+                  handleAddOnChoicesChange(option),
+                  errors.addOnChoices?.[key]?.[group.id],
+                )}
+              </Fragment>
+            ))}
+          </AddOnOptionsStack>
+        </Collapse>
+      ),
+      disabled,
+      disabledReason: unavailableLabel,
+      icon: imageUrl ? (
+        <AddOnAvatar
+          alt={name}
+          disabled={disabled}
+          src={imageUrl}
+          variant="rounded"
+        />
+      ) : undefined,
+      label: name,
+      secondary: [
+        formatPriceAdjustment(getOptionPrice(item, isMember)),
+        getAvailableHoursLabel(offers[0]?.availableHours),
+      ]
+        .filter(Boolean)
+        .join(tCommon("delimiter")),
+      value: id,
+    };
+  };
+
+  const renderComboGroup = (group: OrderMenuComboGroup) => {
+    const {
+      displayName,
+      id: groupId,
+      maxSelectionCount,
+      minSelectionCount,
+    } = group;
+    const selected = comboChoices[groupId] || [];
+    const error = errors.comboChoices?.[groupId];
+    const isSingleChoice = minSelectionCount === 1 && maxSelectionCount === 1;
+    const groupProps = {
+      error: !!error,
+      helperText: error?.message || getGroupHint(group),
+      label: displayName,
+      options: options
+        .filter(({ comboGroupId }) => comboGroupId === groupId)
+        .map((option) =>
+          toListOption(option, selected, {
+            atMax: selected.length >= maxSelectionCount,
+            isSingleChoice,
+          }),
+        ),
+      required: minSelectionCount >= 1,
+    };
+
+    return isSingleChoice ? (
+      <ListRadioGroup
+        {...groupProps}
+        onChange={(event, next) => setComboChoices(groupId, [next])}
+        value={selected[0] || ""}
+      />
+    ) : (
+      <ListCheckboxGroup
+        {...groupProps}
+        onChange={(event, next) => setComboChoices(groupId, next)}
+        value={selected}
+      />
+    );
+  };
+
   return (
     <FormBox id="add-to-cart-form" onSubmit={onSubmit}>
-      <ImageBox>
-        {imageUrl ? (
-          <Image
-            alt={name}
-            draggable={false}
-            fill
-            sizes="(min-width: 600px) 600px, 100vw"
-            src={imageUrl}
-            style={{ objectFit: "cover" }}
-          />
-        ) : (
-          <StyledRestaurantMenu color="disabled" />
+      <MediaGallery
+        media={getGalleryMedia(
+          menuItem,
+          choices,
+          selectedOptions,
+          addOnChoices,
         )}
-      </ImageBox>
+        onSwiper={setSwiper}
+        swiper={swiper}
+      />
       <MenuItemIcons
         isLatest={isLatest}
         isTopSold={isTopSold}
@@ -962,7 +1210,28 @@ const CardDialogContent = ({
           ))}
         </DietStack>
       )}
-      {nutrition?.calories && (
+      <MenuItemLabels
+        item={menuItem}
+        labels={getSelectedLabels(menuItem, choices)}
+        title={comboGroups.length > 0 ? name : undefined}
+      />
+      {comboGroups.some(
+        ({ id, minSelectionCount }) =>
+          (comboChoices[id]?.length ?? 0) < minSelectionCount,
+      ) && (
+        <Typography color="warning" variant="body2">
+          {tOrder("menuItem.labels.comboUnselected")}
+        </Typography>
+      )}
+      {selectedOptions.map(({ item, key }) => (
+        <MenuItemLabels
+          item={item}
+          key={key}
+          labels={getSelectedLabels(item, addOnChoices[key] || {})}
+          title={item.name}
+        />
+      ))}
+      {nutrition?.calories && !drinkFacts.length && (
         <Typography color="textSecondary" variant="caption">
           {tOrder("menuItem.calories", { value: nutrition.calories })}
         </Typography>
@@ -985,6 +1254,12 @@ const CardDialogContent = ({
       )}
       {customizationChanged && (
         <Alert severity="info">{tOrder("menuItem.customizationChanged")}</Alert>
+      )}
+      {comboUpgrades.length > 0 && (
+        <ComboUpgradeList
+          onSelect={handleComboUpgrade}
+          upgrades={comboUpgrades}
+        />
       )}
       <Divider flexItem />
       {servingTemperatures.length > 0 &&
@@ -1025,127 +1300,37 @@ const CardDialogContent = ({
           )}
         </Fragment>
       ))}
-      {(hasBuiltInChoices || modifierGroups.length > 0) &&
-        addOnItems.length > 0 && <Divider flexItem variant="inset" />}
-      {addOnItems.length > 0 && (
+      {comboGroups.map((group, index) => (
+        <Fragment key={group.id}>
+          {(index > 0 || hasBuiltInChoices || modifierGroups.length > 0) && (
+            <Divider flexItem variant="inset" />
+          )}
+          {renderComboGroup(group)}
+        </Fragment>
+      ))}
+      {(hasBuiltInChoices ||
+        modifierGroups.length > 0 ||
+        comboGroups.length > 0) &&
+        addOnOptions.length > 0 && <Divider flexItem variant="inset" />}
+      {addOnOptions.length > 0 && (
         <ListCheckboxGroup
           error={!!errors.choices?.[ADD_ON_OPTION_ID]}
           helperText={errors.choices?.[ADD_ON_OPTION_ID]?.message}
           label={tOrder("menuItem.addOn")}
           onChange={(event, next) =>
-            setValue(`choices.${ADD_ON_OPTION_ID}`, next)
+            updateGallery(swiper, () =>
+              setValue(`choices.${ADD_ON_OPTION_ID}`, next),
+            )
           }
-          options={addOnItems.map((addOnItem) => {
-            const {
-              availableModes,
-              id,
-              imageUrl,
-              modifierGroups,
-              name,
-              offers,
-              servingTemperatures,
-              recommendedServingTemperatureLevel:
-                addOnRecommendedServingTemperatureLevel,
-              sweetness: addOnSweetness,
-              fixedSweetnessLevel: addOnFixedSweetnessLevel,
-              recommendedSweetnessLevel: addOnRecommendedSweetnessLevel,
-            } = addOnItem;
-            const addOnHasBuiltInChoices =
-              servingTemperatures.length > 0 ||
-              addOnSweetness !== "NotApplicable";
-            const checked = selectedAddOnIds.includes(id);
-            const { cap: addOnCap } = getAddOnsCap(
-              [addOnItem],
-              getUsedQuantity,
-              getPurchasedToday,
-            );
-            const outOfStockInCart = !checked && addOnCap <= 0;
-            const unavailableLabel =
-              getUnavailableLabel(
-                offers[0]?.availability,
-                availableModes,
-                offers[0]?.availableHours,
-              ) ||
-              (hasUnsatisfiableModifierGroup(modifierGroups, apiMode)
-                ? tCommon("soldOut")
-                : "") ||
-              (outOfStockInCart
-                ? tCommon("reachStockLimit", { label: "" })
-                : "");
-            const disabled = !checked && !!unavailableLabel;
-
-            return {
-              children: (addOnHasBuiltInChoices ||
-                modifierGroups.length > 0) && (
-                <Collapse in={checked} timeout="auto" unmountOnExit>
-                  <AddOnOptionsStack>
-                    {servingTemperatures.length > 0 &&
-                      renderServingTemperatureLevelGroup(
-                        servingTemperatures,
-                        addOnRecommendedServingTemperatureLevel || null,
-                        addOnServingTemperatureLevels[id] || null,
-                        handleAddOnServingTemperatureLevelChange(addOnItem),
-                        errors.addOnServingTemperatureLevels?.[id],
-                      )}
-                    {addOnSweetness !== "NotApplicable" && (
-                      <>
-                        {servingTemperatures.length > 0 && (
-                          <Divider flexItem variant="inset" />
-                        )}
-                        {renderSweetnessGroup(
-                          addOnSweetness,
-                          addOnFixedSweetnessLevel || null,
-                          addOnRecommendedSweetnessLevel || null,
-                          addOnSweetnessLevels[id] || null,
-                          handleAddOnSweetnessLevelChange(id),
-                          errors.addOnSweetnessLevels?.[id],
-                        )}
-                      </>
-                    )}
-                    {modifierGroups.map((group, index) => (
-                      <Fragment key={group.id}>
-                        {(index > 0 || addOnHasBuiltInChoices) && (
-                          <Divider flexItem variant="inset" />
-                        )}
-                        {renderModifierGroup(
-                          group,
-                          addOnItem,
-                          addOnChoices[id] || {},
-                          addOnServingTemperatureLevels[id] || null,
-                          handleAddOnChoicesChange(addOnItem),
-                          errors.addOnChoices?.[id]?.[group.id],
-                        )}
-                      </Fragment>
-                    ))}
-                  </AddOnOptionsStack>
-                </Collapse>
-              ),
-              disabled,
-              disabledReason: unavailableLabel,
-              icon: imageUrl ? (
-                <AddOnAvatar
-                  alt={name}
-                  disabled={disabled}
-                  src={imageUrl}
-                  variant="rounded"
-                />
-              ) : undefined,
-              label: name,
-              secondary: [
-                formatPriceAdjustment(getAddOnPrice(addOnItem)),
-                getAvailableHoursLabel(offers[0]?.availableHours),
-              ]
-                .filter(Boolean)
-                .join(tCommon("delimiter")),
-              value: id,
-            };
-          })}
+          options={addOnOptions.map((option) =>
+            toListOption(option, selectedAddOnIds),
+          )}
           value={selectedAddOnIds}
         />
       )}
       {(hasBuiltInChoices ||
         modifierGroups.length > 0 ||
-        addOnItems.length > 0) && <Divider flexItem />}
+        options.length > 0) && <Divider flexItem />}
       <FooterStack direction="row">
         <PriceStack direction="column">
           {promoInfo && (
@@ -1154,7 +1339,7 @@ const CardDialogContent = ({
               isPromo
               variant="caption"
             >
-              {formatMoney(basePrice, priceCurrency)}
+              {formatMoney(originalAmount, priceCurrency)}
             </OriginalPriceTypography>
           )}
           <PriceTypography
@@ -1164,6 +1349,17 @@ const CardDialogContent = ({
           >
             {displayPrice}
           </PriceTypography>
+          {promoInfo?.name && (
+            <Typography color="error" variant="caption">
+              {[
+                promoInfo.name,
+                promoInfo.availableHours &&
+                  getOpeningHoursText(promoInfo.availableHours),
+              ]
+                .filter(Boolean)
+                .join(tCommon("middleDot"))}
+            </Typography>
+          )}
           {promoInfo?.validThrough && (
             <Typography color="error" variant="caption">
               {tOrder("menuItem.promoUntil", {
@@ -1173,6 +1369,36 @@ const CardDialogContent = ({
               })}
             </Typography>
           )}
+          {otherPromotions.map((promotion) => (
+            <Typography
+              color="textSecondary"
+              key={promotion.id}
+              variant="caption"
+            >
+              {[
+                tOrder("menuItem.promotion.price", {
+                  name: promotion.name,
+                  price: formatMoney(Number(promotion.price), priceCurrency),
+                }),
+                promotion.availableHours &&
+                  getOpeningHoursText(promotion.availableHours),
+                promotion.validFrom &&
+                  new Date(promotion.validFrom) > new Date() &&
+                  tOrder("menuItem.promotion.startsAt", {
+                    date: format.dateTime(
+                      new Date(promotion.validFrom),
+                      "monthDay",
+                      { timeZone: STORE_TIMEZONE },
+                    ),
+                  }),
+                promotion.isMemberOnly &&
+                  !isMember &&
+                  tOrder("menuItem.promotion.signIn"),
+              ]
+                .filter(Boolean)
+                .join(tCommon("middleDot"))}
+            </Typography>
+          ))}
           {isDailyLimited && (
             <Typography color="textSecondary" variant="caption">
               {tOrder("menuItem.dailyLimit")}

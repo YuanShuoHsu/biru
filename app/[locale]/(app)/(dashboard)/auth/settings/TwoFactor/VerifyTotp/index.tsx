@@ -26,6 +26,8 @@ import { styled, useTheme } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
+import { getErrorMessage, toFetchError } from "@/utils/errors";
+
 const QR_CODE_SIZE = 192;
 
 const SetupStack = styled(Stack)(({ theme }) => ({
@@ -67,13 +69,14 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
   const onSubmit = handleSubmit(async ({ code }: VerifyTotpForm) => {
     setDialog({ confirmLoading: true });
 
-    // https://www.better-auth.com/docs/plugins/2fa#enabling-2fa
-    const { error } = await authClient.twoFactor.verifyTotp({ code });
-
-    if (error) {
+    try {
+      // https://www.better-auth.com/docs/plugins/2fa#enabling-2fa
+      const { error } = await authClient.twoFactor.verifyTotp({ code });
+      if (error) throw toFetchError(error);
+    } catch (error) {
       setDialog({ confirmLoading: false });
 
-      enqueueSnackbar(error.message, { variant: "error" });
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
 
       return;
     }

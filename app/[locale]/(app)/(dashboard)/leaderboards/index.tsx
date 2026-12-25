@@ -1,28 +1,38 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { useOptimistic, useTransition } from "react";
 
+import ErrorAlert from "@/components/ErrorAlert";
 import { StyledCardContent, StyledCardHeader } from "@/components/FormCard";
+import LeaderboardList, {
+  NameListItemText,
+  RankAvatar,
+  RankListItem,
+  RankTypography,
+} from "@/components/LeaderboardList";
 import PaginationActions, {
   StyledTablePagination,
 } from "@/components/PaginationActions";
 
 import { getPageSizeOptions } from "@/constants/pagination";
 
-import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useFormatLeaderboardValue } from "@/hooks/useFormatLeaderboardValue";
+import { useRoutes } from "@/hooks/useRoutes";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 
-import { EmojiEvents, Person } from "@mui/icons-material";
+import { Celebration, Edit, Login, Person } from "@mui/icons-material";
 import {
-  Avatar,
+  Alert,
+  Button,
   Card,
   List,
-  ListItem,
   ListItemAvatar,
-  ListItemText,
   MenuItem,
   Stack,
+  Tab,
+  Tabs,
   TextField,
   Typography,
 } from "@mui/material";
@@ -32,12 +42,12 @@ import { leaderboardBoardValues, leaderboardScopeValues } from "@/types/api";
 import type {
   Leaderboard,
   LeaderboardBoard,
+  LeaderboardMilestone,
   LeaderboardScope,
+  MyCustomerSerial,
   MyLeaderboardRank,
 } from "@/types/leaderboards";
 import type { OrganizationResponse } from "@/types/organizations";
-
-const LEADERBOARD_CURRENCY = "TWD";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
@@ -55,19 +65,31 @@ const StyledTextField = styled(TextField)(({ theme }) => ({
   },
 }));
 
-const StyledTypography = styled(Typography)({
-  fontWeight: "bold",
-});
+const ResultsStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(2),
+  transition: theme.transitions.create("opacity"),
 
-const StyledAvatar = styled(Avatar)(({ theme }) => ({
-  backgroundColor: theme.vars.palette.primary.main,
+  "&[aria-busy='true']": {
+    opacity: theme.vars.palette.action.disabledOpacity,
+    pointerEvents: "none",
+  },
 }));
+
+const StyledAlert = styled(Alert)({
+  "& .MuiAlert-action": {
+    flexShrink: 0,
+  },
+});
 
 interface LeaderboardsProps {
   board: LeaderboardBoard;
+  isSignedIn: boolean;
   leaderboard: Leaderboard;
+  milestones?: LeaderboardMilestone[];
+  milestonesFailed: boolean;
+  mine?: { ranks: MyLeaderboardRank[]; serials: MyCustomerSerial[] };
+  mineFailed: boolean;
   months: string[];
-  myRanks?: MyLeaderboardRank[];
   organizationSlug: string;
   organizations: OrganizationResponse[];
   page: number;
@@ -78,9 +100,13 @@ interface LeaderboardsProps {
 
 const Leaderboards = ({
   board,
+  isSignedIn,
   leaderboard,
+  milestones,
+  milestonesFailed,
+  mine,
+  mineFailed,
   months,
-  myRanks,
   organizationSlug,
   organizations,
   page,
@@ -90,44 +116,40 @@ const Leaderboards = ({
 }: LeaderboardsProps) => {
   const format = useFormatter();
 
-  const formatMoney = useFormatMoney();
+  const formatValue = useFormatLeaderboardValue();
 
   const pathname = usePathname();
 
   const router = useRouter();
 
+  const navItem = useRoutes();
+
+  const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tLeaderboards = useTranslations("leaderboards");
 
-  const filters = {
+  const [isPending, startTransition] = useTransition();
+
+  // https://react.dev/reference/react/useOptimistic
+  const [filters, setFilters] = useOptimistic({
     board,
     organizationSlug,
     page: String(page),
     pageSize: String(pageSize),
     period,
     scope,
+  });
+
+  const replaceQuery = (changes: Partial<typeof filters>) => {
+    const nextFilters = { ...filters, page: "1", ...changes };
+
+    startTransition(() => {
+      setFilters(nextFilters);
+      router.replace(`${pathname}?${new URLSearchParams(nextFilters)}`);
+    });
   };
 
-  const replaceQuery = (changes: Record<string, string>) =>
-    router.replace(
-      `${pathname}?${new URLSearchParams({ ...filters, page: "1", ...changes })}`,
-    );
-
-  const formatValue = (entryBoard: LeaderboardBoard, value: number) =>
-    entryBoard === "spending"
-      ? formatMoney(value, LEADERBOARD_CURRENCY)
-      : tLeaderboards("days", { count: value });
-
   const selects = [
-    {
-      label: tLeaderboards("filter.board"),
-      name: "board",
-      options: leaderboardBoardValues.map((value) => ({
-        label: tLeaderboards(`board.${value}`),
-        value,
-      })),
-      value: board,
-    },
     {
       label: tLeaderboards("filter.scope"),
       name: "scope",
@@ -135,9 +157,9 @@ const Leaderboards = ({
         label: tLeaderboards(`scope.${value}`),
         value,
       })),
-      value: scope,
+      value: filters.scope,
     },
-    ...(scope === "store"
+    ...(filters.scope === "store"
       ? [
           {
             label: tLeaderboards("filter.organizationSlug"),
@@ -146,7 +168,7 @@ const Leaderboards = ({
               label: name,
               value: slug,
             })),
-            value: organizationSlug,
+            value: filters.organizationSlug,
           },
         ]
       : []),
@@ -163,12 +185,29 @@ const Leaderboards = ({
         })),
         { label: tLeaderboards("period.all"), value: "all" },
       ],
-      value: period,
+      value: filters.period,
     },
   ];
 
   return (
     <StyledStack>
+      <Tabs
+        aria-label={tLeaderboards("filter.board")}
+        onChange={(_event, value: LeaderboardBoard) =>
+          replaceQuery({ board: value })
+        }
+        scrollButtons="auto"
+        value={filters.board}
+        variant="scrollable"
+      >
+        {leaderboardBoardValues.map((value) => (
+          <Tab
+            key={value}
+            label={tLeaderboards(`board.${value}`)}
+            value={value}
+          />
+        ))}
+      </Tabs>
       <FilterStack direction="row">
         {selects.map(({ label, name, options, value }) => (
           <StyledTextField
@@ -189,111 +228,196 @@ const Leaderboards = ({
           </StyledTextField>
         ))}
       </FilterStack>
-      {myRanks && (
+      <ResultsStack aria-busy={isPending}>
+        {!isSignedIn && (
+          <StyledAlert
+            action={
+              <Button
+                color="inherit"
+                href={navItem("/auth/sign-in").to ?? "/auth/sign-in"}
+                size="small"
+                startIcon={<Login />}
+              >
+                {navItem("/auth/sign-in").label}
+              </Button>
+            }
+            role="status"
+            severity="info"
+          >
+            {tLeaderboards("mine.signIn")}
+          </StyledAlert>
+        )}
+        {mineFailed && <ErrorAlert />}
+        {mine && (
+          <Card variant="outlined">
+            <StyledCardHeader
+              action={
+                <Button
+                  href={navItem("/auth/settings").to ?? "/auth/settings"}
+                  size="small"
+                  startIcon={<Edit />}
+                >
+                  {tAuth("settings.leaderboard.edit")}
+                </Button>
+              }
+              title={
+                <RankTypography color="primary" variant="h6">
+                  {tLeaderboards("mine.label")}
+                </RankTypography>
+              }
+            />
+            <StyledCardContent>
+              <List disablePadding>
+                {mine.ranks.map((myRank) => (
+                  <RankListItem
+                    disableGutters
+                    key={myRank.board}
+                    secondaryAction={
+                      <RankTypography color="primary" variant="subtitle1">
+                        {myRank.rank === null
+                          ? tLeaderboards("mine.unranked")
+                          : tLeaderboards("rank", { rank: myRank.rank })}
+                      </RankTypography>
+                    }
+                  >
+                    <ListItemAvatar>
+                      <RankAvatar>
+                        <Person fontSize="small" />
+                      </RankAvatar>
+                    </ListItemAvatar>
+                    <NameListItemText
+                      primary={tLeaderboards(`board.${myRank.board}`)}
+                      secondary={[
+                        formatValue(myRank.board, myRank.value),
+                        tLeaderboards("mine.total", { total: myRank.total }),
+                      ].join(tCommon("middleDot"))}
+                    />
+                  </RankListItem>
+                ))}
+              </List>
+            </StyledCardContent>
+          </Card>
+        )}
+        {mine && (
+          <Card variant="outlined">
+            <StyledCardHeader
+              title={
+                <RankTypography color="primary" variant="h6">
+                  {tLeaderboards("mySerials.label")}
+                </RankTypography>
+              }
+            />
+            <StyledCardContent>
+              {mine.serials.length === 0 ? (
+                <Typography color="textSecondary" variant="body2">
+                  {tLeaderboards("mySerials.empty")}
+                </Typography>
+              ) : (
+                <List disablePadding>
+                  {mine.serials.map(({ issuedAt, organization, serial }) => (
+                    <RankListItem
+                      disableGutters
+                      key={organization?.slug ?? "brand"}
+                      secondaryAction={
+                        <RankTypography color="primary" variant="subtitle1">
+                          {tLeaderboards("serial", { serial })}
+                        </RankTypography>
+                      }
+                    >
+                      <NameListItemText
+                        primary={
+                          organization?.name ?? tLeaderboards("scope.brand")
+                        }
+                        secondary={format.dateTime(new Date(issuedAt), "date")}
+                      />
+                    </RankListItem>
+                  ))}
+                </List>
+              )}
+            </StyledCardContent>
+          </Card>
+        )}
         <Card variant="outlined">
           <StyledCardHeader
             title={
-              <StyledTypography color="primary" variant="h6">
-                {tLeaderboards("mine.label")}
-              </StyledTypography>
+              <RankTypography color="primary" variant="h6">
+                {tLeaderboards(`board.${board}`)}
+              </RankTypography>
             }
           />
           <StyledCardContent>
-            <List disablePadding>
-              {myRanks.map((myRank) => (
-                <ListItem
-                  disableGutters
-                  key={myRank.board}
-                  secondaryAction={
-                    <StyledTypography color="primary" variant="subtitle1">
-                      {myRank.rank === null
-                        ? tLeaderboards("mine.unranked")
-                        : tLeaderboards("rank", { rank: myRank.rank })}
-                    </StyledTypography>
-                  }
-                >
-                  <ListItemAvatar>
-                    <StyledAvatar>
-                      <Person fontSize="small" />
-                    </StyledAvatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={tLeaderboards(`board.${myRank.board}`)}
-                    secondary={[
-                      formatValue(myRank.board, myRank.value),
-                      tLeaderboards("mine.total", { total: myRank.total }),
-                    ].join(tCommon("middleDot"))}
-                  />
-                </ListItem>
-              ))}
-            </List>
+            {board === "game" && scope === "store" && (
+              <Typography color="textSecondary" variant="body2">
+                {tLeaderboards("gameStoreHint")}
+              </Typography>
+            )}
+            <LeaderboardList leaderboard={leaderboard} />
+            {leaderboard.total > 0 && (
+              <StyledTablePagination
+                ActionsComponent={PaginationActions}
+                component="div"
+                count={leaderboard.total}
+                labelDisplayedRows={({ count, from, to }) =>
+                  tCommon("pagination.labelDisplayedRows", { count, from, to })
+                }
+                labelRowsPerPage={tCommon("pagination.labelRowsPerPage")}
+                onPageChange={(_event, newPage) =>
+                  replaceQuery({ page: String(newPage + 1) })
+                }
+                onRowsPerPageChange={(event) =>
+                  replaceQuery({ pageSize: event.target.value })
+                }
+                page={Number(filters.page) - 1}
+                rowsPerPage={Number(filters.pageSize)}
+                rowsPerPageOptions={getPageSizeOptions(pageSize)}
+              />
+            )}
           </StyledCardContent>
         </Card>
-      )}
-      <Card variant="outlined">
-        <StyledCardHeader
-          title={
-            <StyledTypography color="primary" variant="h6">
-              {tLeaderboards(`board.${board}`)}
-            </StyledTypography>
-          }
-        />
-        <StyledCardContent>
-          {leaderboard.total === 0 ? (
-            <Typography color="textSecondary" variant="body2">
-              {tLeaderboards("empty")}
-            </Typography>
-          ) : (
-            <List disablePadding>
-              {leaderboard.data.map((entry, index) => (
-                <ListItem
-                  disableGutters
-                  key={index}
-                  secondaryAction={
-                    <StyledTypography color="primary" variant="subtitle1">
-                      {formatValue(board, entry.value)}
-                    </StyledTypography>
-                  }
-                >
-                  <ListItemAvatar>
-                    <StyledAvatar>
-                      {entry.rank <= 3 ? (
-                        <EmojiEvents fontSize="small" />
-                      ) : (
-                        entry.rank
-                      )}
-                    </StyledAvatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={entry.name ?? tLeaderboards("anonymous")}
-                    secondary={tLeaderboards("rank", { rank: entry.rank })}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          )}
-          {leaderboard.total > 0 && (
-            <StyledTablePagination
-              ActionsComponent={PaginationActions}
-              component="div"
-              count={leaderboard.total}
-              labelDisplayedRows={({ count, from, to }) =>
-                tCommon("pagination.labelDisplayedRows", { count, from, to })
+        {milestonesFailed && <ErrorAlert />}
+        {milestones && (
+          <Card variant="outlined">
+            <StyledCardHeader
+              title={
+                <RankTypography color="primary" variant="h6">
+                  {tLeaderboards("milestones.label")}
+                </RankTypography>
               }
-              labelRowsPerPage={tCommon("pagination.labelRowsPerPage")}
-              onPageChange={(_event, newPage) =>
-                replaceQuery({ page: String(newPage + 1) })
-              }
-              onRowsPerPageChange={(event) =>
-                replaceQuery({ pageSize: event.target.value })
-              }
-              page={page - 1}
-              rowsPerPage={pageSize}
-              rowsPerPageOptions={getPageSizeOptions(pageSize)}
             />
-          )}
-        </StyledCardContent>
-      </Card>
+            <StyledCardContent>
+              {milestones.length === 0 ? (
+                <Typography color="textSecondary" variant="body2">
+                  {tLeaderboards("milestones.empty")}
+                </Typography>
+              ) : (
+                <List disablePadding>
+                  {milestones.map(({ imageUrl, name, reachedAt, serial }) => (
+                    <RankListItem
+                      disableGutters
+                      key={serial}
+                      secondaryAction={
+                        <RankTypography color="primary" variant="subtitle1">
+                          {tLeaderboards("serial", { serial })}
+                        </RankTypography>
+                      }
+                    >
+                      <ListItemAvatar>
+                        <RankAvatar alt="" src={imageUrl ?? undefined}>
+                          <Celebration fontSize="small" />
+                        </RankAvatar>
+                      </ListItemAvatar>
+                      <NameListItemText
+                        primary={name ?? tLeaderboards("anonymous")}
+                        secondary={format.dateTime(new Date(reachedAt), "date")}
+                      />
+                    </RankListItem>
+                  ))}
+                </List>
+              )}
+            </StyledCardContent>
+          </Card>
+        )}
+      </ResultsStack>
     </StyledStack>
   );
 };

@@ -8,6 +8,7 @@ import type { Organization } from "@/types/organizations";
 import { getItemKey } from "@/utils/menus";
 
 export interface CartAddOn {
+  comboGroupId?: string | null;
   menuItemId: string;
   modifiers: Record<string, string[]>;
   servingTemperatureLevel: ServingTemperatureLevel | null;
@@ -38,6 +39,7 @@ interface CartState {
   checkoutKey: string | null;
   checkoutKeys: Record<string, string>;
   lastOrderId: string | null;
+  prepaidQuantities: Record<string, number>;
 }
 
 interface CartActions {
@@ -59,6 +61,8 @@ interface CartActions {
     slug: Organization["slug"] | null,
   ) => void;
   setLastOrderId: (orderId: string | null) => void;
+  setPlacedOrder: (orderId: string, orderKey: string | null) => void;
+  setPrepaidQuantity: (item: CartItem, quantity: number) => void;
   updateCartItem: (oldItem: CartItem, newItem: CartItem) => void;
 }
 
@@ -87,6 +91,7 @@ const defaultInitState: CartState = {
   checkoutKey: null,
   checkoutKeys: {},
   lastOrderId: null,
+  prepaidQuantities: {},
 };
 
 export const createCartStore = (initState: CartState = defaultInitState) => {
@@ -135,7 +140,10 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
               setActiveCart({ [itemKey]: item, ...cartItemsMap });
             }
           },
-          clearCart: () => setActiveCart({}),
+          clearCart: () => {
+            set({ prepaidQuantities: {} });
+            setActiveCart({});
+          },
           deleteCartItem: (item) => {
             const newMap = { ...get().cartItemsMap };
             delete newMap[getItemKey(item)];
@@ -150,9 +158,8 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
 
                 const usage =
                   (id === menuItemId ? 1 : 0) +
-                  (addOns.some((addOn) => addOn.menuItemId === menuItemId)
-                    ? 1
-                    : 0);
+                  addOns.filter((addOn) => addOn.menuItemId === menuItemId)
+                    .length;
 
                 return sum + usage * quantity;
               },
@@ -189,13 +196,29 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
           setCartKey: (mode, slug) => {
             const key = slug && mode && getCartKey(mode, slug);
 
-            set(({ carts, checkoutKeys }) => ({
+            set(({ cartKey, carts, checkoutKeys, prepaidQuantities }) => ({
               cartKey: key,
+              prepaidQuantities: cartKey === key ? prepaidQuantities : {},
               checkoutKey: (key && checkoutKeys[key]) || null,
               ...deriveCartState((key && carts[key]) || {}),
             }));
           },
           setLastOrderId: (orderId) => set({ lastOrderId: orderId }),
+          // 完成頁會清空 lastOrderId 對應的購物車，送單後改過的購物車要留著
+          setPlacedOrder: (orderId, orderKey) =>
+            set(({ checkoutKeys }) =>
+              Object.values(checkoutKeys).some((key) => key === orderKey)
+                ? { lastOrderId: orderId }
+                : {},
+            ),
+          setPrepaidQuantity: (item, quantity) =>
+            set(({ prepaidQuantities }) => ({
+              ...nextCheckoutKey(),
+              prepaidQuantities: {
+                ...prepaidQuantities,
+                [getItemKey(item)]: quantity,
+              },
+            })),
           updateCartItem: (oldItem, newItem) => {
             const { cartItemsMap } = get();
             const oldKey = getItemKey(oldItem);

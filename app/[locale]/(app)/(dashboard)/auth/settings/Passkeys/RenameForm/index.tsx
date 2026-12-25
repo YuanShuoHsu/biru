@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSnackbar } from "notistack";
 import { useForm } from "react-hook-form";
 
 import {
@@ -15,6 +16,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TextField } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
+
+import { getErrorMessage } from "@/utils/errors";
 
 export const renamePasskeyFormId = "rename-passkey-form";
 
@@ -37,12 +40,18 @@ const RenameForm = ({ defaultName, onNameSubmit }: RenameFormProps) => {
     resolver: zodResolver(renamePasskeyFormSchema),
   });
 
+  const { enqueueSnackbar } = useSnackbar();
+
   const tAuth = useTranslations("auth");
 
   const onSubmit = handleSubmit(async ({ name }: RenamePasskeyForm) => {
     setDialog({ confirmLoading: true });
 
-    await onNameSubmit(name);
+    try {
+      await onNameSubmit(name);
+    } catch (error) {
+      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+    }
 
     setDialog({ confirmLoading: false });
   });

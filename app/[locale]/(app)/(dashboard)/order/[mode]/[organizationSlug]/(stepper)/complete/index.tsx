@@ -6,12 +6,16 @@ import { useSnackbar } from "notistack";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
+import EmbeddedPayment from "./EmbeddedPayment";
 import Review from "./Review";
+import TabletOrderNumber from "./TabletOrderNumber";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
+import OrderCancellation from "@/components/OrderCancellation";
+import ReturnedPayments from "@/components/ReturnedPayments";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { INVOICE_STATUS_COLORS } from "@/constants/orders";
@@ -20,12 +24,14 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOrderItemName } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
+import { useOrderPath } from "@/hooks/useOrderPath";
 import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { useRouter } from "@/i18n/navigation";
 
 import { useCartStore } from "@/providers/cart-store-provider";
+import { useTablet, useTabletPaying } from "@/providers/tablet-provider";
 
 import {
   CheckCircleOutlined,
@@ -38,6 +44,7 @@ import {
   Storefront,
 } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -63,7 +70,8 @@ import {
 } from "@/utils/alerts";
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
-import { fetcher } from "@/utils/fetcher";
+import { type FetchError, fetcher } from "@/utils/fetcher";
+import { isTabletOrder } from "@/utils/tablet";
 
 const statusIconStyle: CSSObject = {
   alignSelf: "center",
@@ -119,6 +127,7 @@ const PointsBox = styled(Box)({
 });
 
 const STATUS_ICON = {
+  cancelling: StyledHourglassEmpty,
   error: StyledErrorOutline,
   notFound: StyledErrorOutline,
   pending: StyledHourglassEmpty,
@@ -133,7 +142,7 @@ const SUCCESS_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderProcessing",
 ];
 
-const PUSH_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
+const UNREADY_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderPaymentDue",
   "OrderProcessing",
 ];
@@ -161,6 +170,8 @@ const InfoRow = ({
     </InfoValueStack>
   </InfoRowStack>
 );
+
+const subscribeNothing = () => () => {};
 
 interface OrderModeOrganizationSlugCompleteProps {
   order: OrderReceiptResponse | null;
@@ -192,7 +203,10 @@ const OrderModeOrganizationSlugComplete = ({
     organizationSlug: string;
   }>();
 
+  const orderPath = useOrderPath();
   const router = useRouter();
+
+  const tablet = useTablet();
 
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
@@ -200,7 +214,21 @@ const OrderModeOrganizationSlugComplete = ({
   const menuSearchParams = new URLSearchParams(searchParams);
   menuSearchParams.delete("orderId");
   menuSearchParams.delete("accessToken");
+  menuSearchParams.delete("pay");
   const menuQuery = menuSearchParams.size ? `?${menuSearchParams}` : "";
+
+  const [paymentAttemptId, setPaymentAttemptId] = useState(
+    searchParams.has("pay") ? "checkout" : null,
+  );
+
+  // 重新整理不再自動取得新的付款代碼，每張訂單能建立的付款次數有限
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("pay")) return;
+
+    url.searchParams.delete("pay");
+    window.history.replaceState(null, "", url);
+  }, []);
 
   const { isConnected } = useSocketConnection(menuSocket);
 
@@ -223,14 +251,17 @@ const OrderModeOrganizationSlugComplete = ({
       mutate();
     };
 
-    emitMenuWithAck("joinOrder", { accessToken, orderId })
-      .then(handleOrderUpdated)
-      .catch(() => mutate());
+    const stopJoining = joinMenuRoom(
+      "joinOrder",
+      { accessToken, orderId },
+      { onError: handleOrderUpdated, onJoined: handleOrderUpdated },
+    );
 
     menuSocket.on("orderStatusUpdated", handleOrderUpdated);
     menuSocket.on("orderUpdated", handleOrderUpdated);
 
     return () => {
+      stopJoining();
       menuSocket.off("orderStatusUpdated", handleOrderUpdated);
       menuSocket.off("orderUpdated", handleOrderUpdated);
       menuSocket.emit("leaveOrder", { accessToken, orderId });
@@ -242,6 +273,7 @@ const OrderModeOrganizationSlugComplete = ({
       if (!event.persisted) return;
 
       setIsPaying(false);
+      setPaymentAttemptId(null);
       mutate();
     };
 
@@ -251,7 +283,7 @@ const OrderModeOrganizationSlugComplete = ({
   }, [mutate]);
 
   useOrderReadyAlert(
-    order
+    order && !tablet
       ? {
           orderId: order.id,
           orderNumber: order.orderNumber,
@@ -264,23 +296,36 @@ const OrderModeOrganizationSlugComplete = ({
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
+  const tPrepaid = useTranslations("prepaid");
+  const tTablet = useTranslations("tablet");
 
+  const isCashDue =
+    order?.paymentMethod === "Cash" && order.orderStatus === "OrderPaymentDue";
+  const isCancelling = !!order?.cancellationPending;
   const isSuccess =
     !!order &&
-    ((order.paymentMethod === "Cash" &&
-      order.orderStatus === "OrderPaymentDue") ||
-      SUCCESS_ORDER_STATUSES.includes(order.orderStatus));
+    !isCancelling &&
+    SUCCESS_ORDER_STATUSES.includes(order.orderStatus);
+  const isPlaced = isCashDue || isSuccess;
   const isPaid = !!order && order.orderStatus !== "OrderPaymentDue";
   const orderNo = order ? order.confirmationNumber || order.orderNumber : "";
   const currency = order?.items[0]?.priceCurrency;
   const discount = Number(order?.discount || 0);
+  const refundedAmount = Number(order?.refundedAmount || 0);
   const totalAmount = Number(order?.total || 0);
 
   const invoice = order?.invoice;
-  const showPickupInfo = mode === ORDER_MODE.Pickup;
+  const isPrepaidPurchase = !!order?.prepaidPlanId;
+  const showPickupInfo = mode === ORDER_MODE.Pickup && !isPrepaidPurchase;
 
   const handleRetryPayment = async () => {
     if (!order) return;
+
+    if (order.paymentIntegration === "embedded") {
+      setPaymentAttemptId(crypto.randomUUID());
+
+      return;
+    }
 
     setIsPaying(true);
 
@@ -301,24 +346,61 @@ const OrderModeOrganizationSlugComplete = ({
         }),
       );
     } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      const isAlreadyPaid =
+        (error as FetchError).info?.code === "orderAlreadyPaid";
+
+      enqueueSnackbar(getErrorMessage(error), {
+        variant: isAlreadyPaid ? "info" : "error",
+      });
+      if (isAlreadyPaid) await mutate();
       setIsPaying(false);
     }
   };
 
   const status: keyof typeof STATUS_ICON = !order
     ? "notFound"
-    : isSuccess
-      ? "success"
-      : order.orderStatus === "OrderPaymentDue"
-        ? "pending"
-        : "error";
+    : isCancelling
+      ? "cancelling"
+      : isSuccess
+        ? "success"
+        : order.orderStatus === "OrderPaymentDue"
+          ? "pending"
+          : "error";
   const StatusIcon = STATUS_ICON[status];
+  const isEmbeddedPaymentOpen =
+    status === "pending" &&
+    order?.paymentIntegration === "embedded" &&
+    !!paymentAttemptId;
+  useTabletPaying(isEmbeddedPaymentOpen);
+
+  // 預約的單還沒到開始製作的時間
+  const isScheduled =
+    order?.orderStatus === "OrderProcessing" &&
+    !!order.fireAt &&
+    !order.firedAt;
+
+  const statusText = isEmbeddedPaymentOpen
+    ? "embeddedPayment"
+    : isCashDue
+      ? order.cashCollector === "staff"
+        ? order.mode === "driveThru"
+          ? "windowCashDue"
+          : "staffCashDue"
+        : "cashDue"
+      : order?.orderStatus === "OrderReturned"
+        ? "refunded"
+        : status === "error" && order?.returnedPayments.length
+          ? "returned"
+          : order?.orderStatus === "OrderCancelled"
+            ? "cancelled"
+            : status === "success" && isScheduled
+              ? "scheduled"
+              : status;
 
   useEffect(() => {
     if (!cartKey || !order || order.id !== lastOrderId) return;
 
-    if (status === "success") clearCart();
+    if (isPlaced) clearCart();
     else if (status === "error") renewCheckoutKey();
     else return;
 
@@ -326,6 +408,7 @@ const OrderModeOrganizationSlugComplete = ({
   }, [
     cartKey,
     clearCart,
+    isPlaced,
     lastOrderId,
     order,
     renewCheckoutKey,
@@ -339,7 +422,12 @@ const OrderModeOrganizationSlugComplete = ({
     getServerNotificationPermission,
   );
   const pushOrderId =
-    order && PUSH_ORDER_STATUSES.includes(order.orderStatus) ? order.id : null;
+    !tablet &&
+    order &&
+    !isPrepaidPurchase &&
+    UNREADY_ORDER_STATUSES.includes(order.orderStatus)
+      ? order.id
+      : null;
 
   useEffect(() => {
     if (!pushOrderId || notificationPermission !== "granted") return;
@@ -349,6 +437,12 @@ const OrderModeOrganizationSlugComplete = ({
       orderId: pushOrderId,
     });
   }, [accessToken, notificationPermission, pushOrderId]);
+
+  const isCurrentTabletOrder = useSyncExternalStore(
+    subscribeNothing,
+    () => isTabletOrder(orderId),
+    () => false,
+  );
 
   const handleCopy = async () => {
     try {
@@ -372,24 +466,39 @@ const OrderModeOrganizationSlugComplete = ({
     }
   };
 
-  return (
-    <>
-      <Card variant="outlined">
-        <StyledCardContent>
-          <StatusIcon
-            color={
-              status === "pending" || status === "notFound" ? "warning" : status
-            }
-          />
-          <Stack>
-            <BoldTypography align="center" gutterBottom variant="h5">
-              {tOrder(`complete.${status}.title`)}
-            </BoldTypography>
-            <Typography align="center" color="textSecondary" variant="body2">
-              {tOrder(`complete.${status}.subtitle`)}
-            </Typography>
-          </Stack>
-          {status === "pending" && order?.paymentMethod !== "Cash" && (
+  const statusCard = (
+    <Card variant="outlined">
+      <StyledCardContent>
+        <StatusIcon
+          color={
+            status === "error" || status === "success" ? status : "warning"
+          }
+        />
+        <Stack>
+          <BoldTypography align="center" gutterBottom variant="h5">
+            {isPrepaidPurchase && isSuccess
+              ? tPrepaid("complete.title")
+              : tOrder(`complete.${statusText}.title`)}
+          </BoldTypography>
+          <Typography align="center" color="textSecondary" variant="body2">
+            {isPrepaidPurchase && isSuccess
+              ? tPrepaid("complete.subtitle")
+              : tOrder(`complete.${statusText}.subtitle`)}
+          </Typography>
+        </Stack>
+        {status === "pending" &&
+          order &&
+          order.paymentMethod !== "Cash" &&
+          (isEmbeddedPaymentOpen ? (
+            <EmbeddedPayment
+              accessToken={accessToken}
+              attemptId={paymentAttemptId}
+              key={paymentAttemptId}
+              onClose={() => setPaymentAttemptId(null)}
+              onOrderChange={() => mutate()}
+              orderId={order.id}
+            />
+          ) : (
             <Button
               loading={isPaying}
               onClick={handleRetryPayment}
@@ -397,49 +506,110 @@ const OrderModeOrganizationSlugComplete = ({
             >
               {tOrder("complete.pending.retry")}
             </Button>
-          )}
-        </StyledCardContent>
-      </Card>
-      {order && isSuccess && (
+          ))}
+        {isPrepaidPurchase && isSuccess && (
+          <Button href="/auth/prepaid-tickets" variant="contained">
+            {tPrepaid("tickets.label")}
+          </Button>
+        )}
+        {!!order?.returnedPayments.length && (
+          <ReturnedPayments
+            currency={currency}
+            payments={order.returnedPayments}
+          />
+        )}
+      </StyledCardContent>
+    </Card>
+  );
+
+  if (tablet) {
+    if (!isCurrentTabletOrder)
+      return (
+        <Button fullWidth onClick={tablet.restart} variant="contained">
+          {tTablet("complete.home")}
+        </Button>
+      );
+
+    return (
+      <>
+        {order && isPlaced ? <TabletOrderNumber order={order} /> : statusCard}
+        {(isPlaced || status !== "pending") && (
+          <Button
+            fullWidth
+            onClick={tablet.restart}
+            size="large"
+            variant="contained"
+          >
+            {tTablet(isPlaced ? "complete.done" : "complete.home")}
+          </Button>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {statusCard}
+      {order && isPlaced && (
         <>
-          <Card variant="outlined">
-            <StyledCardContent>
-              <Stack>
-                <Typography
-                  align="center"
-                  color="textSecondary"
-                  variant="caption"
-                >
-                  {tOrder("complete.pickupNumber")}
-                </Typography>
-                <BoldTypography align="center" color="primary" variant="h2">
-                  {order.orderNumber}
-                </BoldTypography>
-              </Stack>
-              <Button
-                onClick={() =>
-                  router.push(
-                    `/order-board/${organizationSlug}?${new URLSearchParams({
-                      orderId: order.id,
-                    })}`,
-                  )
-                }
-                startIcon={<Storefront />}
-                variant="outlined"
-              >
-                {tOrder("board.link")}
-              </Button>
-              {pushOrderId && notificationPermission === "default" && (
+          {!isPrepaidPurchase && (
+            <Card variant="outlined">
+              <StyledCardContent>
+                <Stack>
+                  <Typography
+                    align="center"
+                    color="textSecondary"
+                    variant="caption"
+                  >
+                    {tOrder("complete.pickupNumber")}
+                  </Typography>
+                  <BoldTypography align="center" color="primary" variant="h2">
+                    {order.orderNumber}
+                  </BoldTypography>
+                </Stack>
+                {isCashDue && (
+                  <Stack>
+                    <Typography
+                      align="center"
+                      color="textSecondary"
+                      variant="caption"
+                    >
+                      {tOrder("complete.cashDue.amount")}
+                    </Typography>
+                    <BoldTypography align="center" variant="h4">
+                      {formatMoney(totalAmount, currency)}
+                    </BoldTypography>
+                  </Stack>
+                )}
+                {order.customerProvidedCup &&
+                  UNREADY_ORDER_STATUSES.includes(order.orderStatus) && (
+                    <Alert severity="info">{tOrder("ownCupNotice")}</Alert>
+                  )}
                 <Button
-                  onClick={enableAlerts}
-                  startIcon={<NotificationsActive />}
+                  onClick={() =>
+                    router.push(
+                      `/order-board/${organizationSlug}?${new URLSearchParams({
+                        orderId: order.id,
+                      })}`,
+                    )
+                  }
+                  startIcon={<Storefront />}
                   variant="outlined"
                 >
-                  {tOrder("ready.enable")}
+                  {tOrder("board.link")}
                 </Button>
-              )}
-            </StyledCardContent>
-          </Card>
+                {pushOrderId && notificationPermission === "default" && (
+                  <Button
+                    onClick={enableAlerts}
+                    startIcon={<NotificationsActive />}
+                    variant="outlined"
+                  >
+                    {tOrder("ready.enable")}
+                  </Button>
+                )}
+              </StyledCardContent>
+            </Card>
+          )}
           {showPickupInfo && (
             <Card variant="outlined">
               <StyledCardContent>
@@ -466,10 +636,28 @@ const OrderModeOrganizationSlugComplete = ({
               </BoldTypography>
               {order.items.map((item) => (
                 <SummaryRowStack direction="row" key={item.id}>
-                  <Typography variant="body2">
-                    {getOrderItemName(item)} {tCommon("multiply")}{" "}
-                    {item.orderQuantity}
-                  </Typography>
+                  <Stack>
+                    <Typography variant="body2">
+                      {getOrderItemName(item)} {tCommon("multiply")}{" "}
+                      {item.orderQuantity}
+                    </Typography>
+                    {item.prepaidUnitPrice && (
+                      <Typography color="textSecondary" variant="caption">
+                        {tOrder("prepaidUsed", { count: item.orderQuantity })}
+                      </Typography>
+                    )}
+                    {item.staffBenefit && item.staffBenefitUnitPrice && (
+                      <Typography color="textSecondary" variant="caption">
+                        {tOrder(`staffBenefitUsed.${item.staffBenefit}`, {
+                          amount: formatMoney(
+                            Number(item.staffBenefitUnitPrice) *
+                              item.orderQuantity,
+                            currency,
+                          ),
+                        })}
+                      </Typography>
+                    )}
+                  </Stack>
                   <AmountTypography variant="body2">
                     {formatMoney(
                       Number(item.unitPrice) * item.orderQuantity,
@@ -500,6 +688,16 @@ const OrderModeOrganizationSlugComplete = ({
                   {formatMoney(totalAmount, currency)}
                 </BoldTypography>
               </TotalStack>
+              {refundedAmount > 0 && (
+                <SummaryRowStack direction="row">
+                  <Typography variant="body2">
+                    {tOrder("complete.summary.refunded")}
+                  </Typography>
+                  <AmountTypography color="primary" variant="body2">
+                    -{formatMoney(refundedAmount, currency)}
+                  </AmountTypography>
+                </SummaryRowStack>
+              )}
               {!!order.expectedPoints && (
                 <PointsBox>
                   <Chip
@@ -518,7 +716,7 @@ const OrderModeOrganizationSlugComplete = ({
               )}
             </StyledCardContent>
           </Card>
-          {order.orderStatus === "OrderDelivered" && (
+          {order.orderStatus === "OrderDelivered" && !isPrepaidPurchase && (
             <Review
               accessToken={accessToken}
               googleReviewUrl={organization.googleReviewUrl}
@@ -560,10 +758,12 @@ const OrderModeOrganizationSlugComplete = ({
                 label={tOrder("complete.transaction.orderNo")}
                 value={orderNo}
               />
-              <InfoRow
-                label={tOrder("complete.transaction.mode")}
-                value={getOrderModeLabel(order.mode, order.tableNumber)}
-              />
+              {!isPrepaidPurchase && (
+                <InfoRow
+                  label={tOrder("complete.transaction.mode")}
+                  value={getOrderModeLabel(order.mode, order.tableNumber)}
+                />
+              )}
               {order.pickupTime && (
                 <InfoRow
                   label={tOrder("complete.transaction.pickupTime")}
@@ -574,16 +774,28 @@ const OrderModeOrganizationSlugComplete = ({
                   )}
                 />
               )}
+              {isScheduled && order.fireAt && (
+                <InfoRow
+                  label={tOrder("complete.transaction.firing")}
+                  value={tOrder("complete.transaction.scheduledFireAt", {
+                    time: format.dateTime(new Date(order.fireAt), "time", {
+                      timeZone: STORE_TIMEZONE,
+                    }),
+                  })}
+                />
+              )}
               {order.tradeNo && (
                 <InfoRow
                   label={tOrder("complete.transaction.tradeNo")}
                   value={order.tradeNo}
                 />
               )}
-              <InfoRow
-                label={tOrder("complete.transaction.paymentMethod")}
-                value={`${tOrder(`checkout.payment.${order.paymentMethod}`)}${order.paymentMethodId ? ` •••• ${order.paymentMethodId}` : ""}`}
-              />
+              {totalAmount > 0 && (
+                <InfoRow
+                  label={tOrder("complete.transaction.paymentMethod")}
+                  value={`${tOrder(`checkout.payment.${order.paymentMethod}`)}${order.paymentMethodId ? ` •••• ${order.paymentMethodId}` : ""}`}
+                />
+              )}
               {order.paymentDate && (
                 <InfoRow
                   label={tOrder("complete.transaction.paymentDate")}
@@ -593,8 +805,20 @@ const OrderModeOrganizationSlugComplete = ({
                 />
               )}
               <InfoRow
-                label={tOrder("complete.transaction.amount")}
+                label={tOrder(
+                  isCashDue
+                    ? "complete.cashDue.amount"
+                    : "complete.transaction.amount",
+                )}
                 value={formatMoney(totalAmount, currency)}
+              />
+              <OrderCancellation
+                accessToken={accessToken}
+                onSettled={(receipt) =>
+                  receipt ? mutate(receipt, { revalidate: false }) : mutate()
+                }
+                order={order}
+                organizationSlug={organizationSlug}
               />
             </StyledCardContent>
           </Card>
@@ -685,9 +909,7 @@ const OrderModeOrganizationSlugComplete = ({
       )}
       <Button
         fullWidth
-        onClick={() =>
-          router.push(`/order/${mode}/${organizationSlug}${menuQuery}`)
-        }
+        onClick={() => router.push(`${orderPath}${menuQuery}`)}
         startIcon={<MenuBook />}
         variant="contained"
       >

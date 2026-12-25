@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
+  StyledListItem,
 } from "@/components/FormCard";
 import PaginationActions, {
   StyledTablePagination,
@@ -15,6 +16,7 @@ import { getPageSizeOptions } from "@/constants/pagination";
 import { usePathname, useRouter } from "@/i18n/navigation";
 
 import {
+  EmojiEvents,
   LocalOffer,
   ShoppingBag,
   Stars,
@@ -26,7 +28,6 @@ import {
   CardHeader,
   Link,
   List,
-  ListItem,
   ListItemAvatar,
   ListItemText,
   Typography,
@@ -122,11 +123,12 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
       />
       <StyledCardContent>
         <List disablePadding>
-          <ListItem
-            disableGutters
+          <StyledListItem
+            disablePadding
             secondaryAction={
               <StyledTypography color="primary" variant="h5">
                 {tAuth("points.points", {
+                  count: points.balance,
                   points: format.number(points.balance),
                 })}
               </StyledTypography>
@@ -141,7 +143,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
               primary={tAuth("points.balance")}
               slotProps={{ primary: { variant: "subtitle2" } }}
             />
-          </ListItem>
+          </StyledListItem>
         </List>
         {points.expiringSoon.map((expiring) => (
           <StyledExpiringLink
@@ -152,6 +154,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
             variant="body2"
           >
             {tAuth("points.expiringSoon", {
+              count: expiring.points,
               date: format.dateTime(new Date(expiring.expiresAt), "date"),
               points: format.number(expiring.points),
             })}
@@ -171,6 +174,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
                   variant="body2"
                 >
                   {tAuth("points.points", {
+                    count: transaction.points,
                     points: format.number(transaction.points, {
                       signDisplay: "exceptZero",
                     }),
@@ -182,6 +186,8 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
                   {transaction.type === "earn" ||
                   transaction.type === "revoke" ? (
                     <ShoppingBag fontSize="small" />
+                  ) : transaction.isReward ? (
+                    <EmojiEvents fontSize="small" />
                   ) : transaction.type === "adjust" ? (
                     <Storefront fontSize="small" />
                   ) : (
@@ -214,7 +220,15 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
               ]
                 .filter(Boolean)
                 .join(tCommon("middleDot"))}
-              title={tAuth(`points.type.${transaction.type}`)}
+              title={tAuth(
+                `points.type.${
+                  !transaction.isReward
+                    ? transaction.type
+                    : transaction.points > 0
+                      ? "reward"
+                      : "rewardWithdrawn"
+                }`,
+              )}
             />
           </Card>
         ))}

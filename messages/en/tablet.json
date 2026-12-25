@@ -1,0 +1,66 @@
+{
+  "claim": {
+    "confirm": "Is <bold>{ticketNumber}</bold> (phone ending in {phoneSuffix}) your number, and are you being seated now?",
+    "description": "Select your number to be seated, then choose your table to order.",
+    "label": "Waitlist seating",
+    "memberNumber": "{ticketNumber} · phone ending in {phoneSuffix} · {memberName}",
+    "number": "{ticketNumber} · phone ending in {phoneSuffix}",
+    "skip": "I'm not on the waitlist",
+    "title": "Has your waitlist number been called?",
+    "unavailable": "{ticketNumber} can't be seated right now. Please ask our staff."
+  },
+  "complete": {
+    "board": "Watch the pickup board and collect your order when your number is called.",
+    "cash": {
+      "subtitle": "Enter your order number at the machine and pay in cash. We start preparing your order once it's paid.",
+      "title": "Please pay at the cash payment machine"
+    },
+    "done": "Done",
+    "home": "Back to start",
+    "paid": {
+      "subtitle": "We're preparing your order.",
+      "title": "Order placed"
+    },
+    "staffCash": {
+      "subtitle": "Tell the staff your pickup number. We'll start preparing your order once you've paid.",
+      "title": "Please have your cash ready and pay at the counter"
+    }
+  },
+  "home": {
+    "back": "Back",
+    "tableNumber": "Choose the number on your table card",
+    "title": "Welcome! Start your order"
+  },
+  "idle": {
+    "continue": "Continue",
+    "description": "{seconds, plural, one {This screen will clear and start over in # second.} other {This screen will clear and start over in # seconds.}}",
+    "title": "Are you still there?"
+  },
+  "pairing": {
+    "expiry": "The pairing code refreshes automatically when it expires.",
+    "qrCode": "QR code for pairing this tablet",
+    "reconnecting": "The connection is unstable. Retrying.",
+    "steps": {
+      "approve": "Check the store, choose a purpose, enter a name, and approve the tablet.",
+      "done": "Once approved, this tablet finishes pairing in a few seconds.",
+      "open": "Ask the store owner to scan the QR code with their phone, or to select “Add tablet” on the store’s “Tablets” tab in the admin site and enter the pairing code."
+    },
+    "title": "Pair this tablet"
+  },
+  "rejoin": {
+    "confirm": "Rejoin the waitlist with <bold>{ticketNumber}</bold> (phone ending in {phoneSuffix})?",
+    "description": "Select your number to rejoin the waitlist. You can rejoin within 30 minutes of being skipped, once per ticket.",
+    "empty": "There are no numbers that can rejoin. If yours was skipped more than 30 minutes ago or has already rejoined, please get a new number.",
+    "label": "My number was skipped",
+    "number": "{ticketNumber} · phone ending in {phoneSuffix}",
+    "unavailable": "{ticketNumber} can no longer rejoin. Please get a new number."
+  },
+  "restart": "Start over",
+  "ticket": {
+    "board": "Please remember your number and watch the waitlist board or listen for our staff.",
+    "done": "Done",
+    "rejoinedTitle": "You're back on the waitlist",
+    "title": "You're on the waitlist"
+  },
+  "title": "Tablet mode"
+}

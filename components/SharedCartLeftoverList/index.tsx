@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { Fragment, useTransition } from "react";
 
@@ -30,11 +29,8 @@ import {
 
 import type { CartItem } from "@/stores/cart-store";
 
-import type { RouteParams } from "@/types/routeParams";
-
 import { getErrorMessage } from "@/utils/errors";
 import { findItemById, getItemKey } from "@/utils/menus";
-import { isPersonalCartTarget } from "@/utils/sharedCarts";
 
 const StyledListItem = styled(ListItem)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -54,8 +50,6 @@ const SharedCartLeftoverList = () => {
   const { menu } = useMenuStore((state) => state);
   const joinedSharedCart = useJoinedSharedCart();
   const { carryOverFailed } = useSharedCartContext();
-
-  const { mode } = useParams<RouteParams<"mode">>();
 
   const getItemChoiceNames = useChoiceNames();
   const { sendAction } = useSharedCartAction();
@@ -82,8 +76,8 @@ const SharedCartLeftoverList = () => {
 
   return (
     <NoSsr>
-      {isPersonalCartTarget(joinedSharedCart, mode) &&
-        (joinedSharedCart?.me.carriedOverAt !== null || carryOverFailed) &&
+      {joinedSharedCart &&
+        (joinedSharedCart.me.carriedOverAt !== null || carryOverFailed) &&
         cartItemsList.length > 0 && (
           <List
             disablePadding

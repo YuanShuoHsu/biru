@@ -1,0 +1,201 @@
+import { type Page, expect, test } from "@playwright/test";
+
+import order from "../messages/zh-TW/order.json";
+import validation from "../messages/zh-TW/validation.json";
+
+import {
+  API_URL,
+  COUNTER_PATH,
+  STORE,
+  clickUntilVisible,
+  fillCustomer,
+  infoRow,
+  pickCarrier,
+  placeOrder,
+  startCounterCheckout,
+} from "./fixtures";
+
+const { complete, checkout } = order;
+const { invoice, payment } = checkout;
+
+const isOrderRequest = (url: string, method: string) =>
+  method === "POST" &&
+  url === `${API_URL}/api/organizations/${STORE.slug}/orders`;
+
+const payCash = async (page: Page) => {
+  await page.getByRole("radio", { name: payment.Cash }).check();
+  await placeOrder(page, COUNTER_PATH);
+};
+
+const answerBarcodeCheck = (page: Page, isExist: boolean) =>
+  page.route("**/api/ecpay/check-barcode", (route) =>
+    route.fulfill({ json: { isExist }, status: 201 }),
+  );
+
+test("tells the customer what is missing or malformed before ordering", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (isOrderRequest(request.url(), request.method()))
+      requests.push(request.url());
+  });
+  await startCounterCheckout(page);
+  const placeOrderButton = page.getByRole("button", {
+    name: checkout.placeOrder,
+  });
+  await clickUntilVisible(
+    placeOrderButton,
+    page.getByText(validation.name.required, { exact: true }),
+  );
+  await page
+    .getByRole("textbox", { name: checkout.customer.telephone.label })
+    .fill("123");
+  await page
+    .getByRole("textbox", {
+      name: new RegExp(`^${checkout.customer.email.label}`),
+    })
+    .fill("not-an-email");
+
+  await placeOrderButton.click();
+
+  for (const message of [
+    validation.name.required,
+    validation.telephone.invalid,
+    validation.email.invalid,
+    validation.invoiceType.notSelected,
+    validation.payment.notSelected,
+  ])
+    await expect(page.getByText(message, { exact: true })).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
+test("says that an invoice needs only a phone number or an email", async ({
+  page,
+}) => {
+  await startCounterCheckout(page);
+  const hint = page.getByText(checkout.customer.eitherContactAccepted, {
+    exact: true,
+  });
+  const personalInvoice = page.getByRole("radio", { name: invoice.personal });
+  await expect(personalInvoice).toBeEnabled();
+  await expect(hint).toBeHidden();
+
+  await expect(async () => {
+    await personalInvoice.check();
+    await expect(hint).toBeVisible({ timeout: 1000 });
+  }).toPass();
+});
+
+test("keeps a mobile barcode that exists on the order's invoice", async ({
+  page,
+}) => {
+  await answerBarcodeCheck(page, true);
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.mobile);
+  await page
+    .getByRole("textbox", { name: invoice.carrierNum })
+    .fill("/ABC1234");
+  await payCash(page);
+
+  await expect(infoRow(page, invoice.carrierType.label)).toContainText(
+    invoice.mobile,
+  );
+  await expect(infoRow(page, invoice.carrierNum)).toContainText("/ABC1234");
+});
+
+test("does not order with a mobile barcode that does not exist", async ({
+  page,
+}) => {
+  await answerBarcodeCheck(page, false);
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.mobile);
+  await page
+    .getByRole("textbox", { name: invoice.carrierNum })
+    .fill("/ABC1234");
+  await page.getByRole("radio", { name: payment.Cash }).check();
+  await page.getByRole("button", { name: checkout.placeOrder }).click();
+
+  await expect(
+    page.getByText(validation.carrierNum.mobile.notFound),
+  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${COUNTER_PATH}/checkout$`));
+});
+
+test("keeps the citizen digital certificate on the order's invoice", async ({
+  page,
+}) => {
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.certificate);
+  await page
+    .getByRole("textbox", { name: invoice.carrierNum })
+    .fill("AB12345678901234");
+  await payCash(page);
+
+  await expect(infoRow(page, invoice.carrierNum)).toContainText(
+    "AB12345678901234",
+  );
+});
+
+test("orders with a company invoice", async ({ page }) => {
+  const company = {
+    address: "桃園市大園區中正東路一段1號",
+    name: "範例咖啡有限公司",
+    representativeName: "王小明",
+  };
+  await page.route("**/api/gcis/12345675", (route) =>
+    route.fulfill({ json: company }),
+  );
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await page.getByRole("radio", { name: invoice.company }).check();
+  await page
+    .getByRole("textbox", { name: invoice.customerIdentifier })
+    .fill("12345675");
+  await expect(
+    page.getByRole("textbox", { name: invoice.customerName }),
+  ).toHaveValue(company.name);
+  await payCash(page);
+
+  await expect(infoRow(page, invoice.title)).toContainText(invoice.company);
+  await expect(infoRow(page, invoice.customerIdentifier)).toContainText(
+    "12345675",
+  );
+  await expect(infoRow(page, invoice.customerName)).toContainText(company.name);
+});
+
+test("orders with a donated invoice", async ({ page }) => {
+  await page.route("**/api/donate-codes", (route) =>
+    route.fulfill({
+      json: [{ donateCode: "919", donateNm: "社團法人範例協會" }],
+    }),
+  );
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await page.getByRole("radio", { name: invoice.donate }).check();
+  await page.getByRole("combobox", { name: invoice.donateCode.label }).click();
+  await page.getByRole("option", { name: /社團法人範例協會/ }).click();
+  await payCash(page);
+
+  await expect(infoRow(page, invoice.title)).toContainText(invoice.donate);
+  await expect(infoRow(page, invoice.donateCode.label)).toContainText("919");
+});
+
+test("copies the order number", async ({ browserName, context, page }) => {
+  // https://playwright.dev/docs/api/class-browsercontext#browser-context-grant-permissions
+  if (browserName === "chromium")
+    await context.grantPermissions(["clipboard-write"]);
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.none);
+  await payCash(page);
+
+  await page
+    .getByRole("button", { name: complete.transaction.orderNo })
+    .click();
+
+  await expect(page.getByText(complete.copied)).toBeVisible();
+});

@@ -98,31 +98,37 @@ const Passkeys = () => {
   const handleAdd = async () => {
     setAdding(true);
 
-    // name 會成為驗證器裡顯示的帳號名稱，所以建立時不帶，建立後再寫入裝置名稱
-    const { data, error } = await authClient.passkey.addPasskey();
+    try {
+      // name 會成為驗證器裡顯示的帳號名稱，所以建立時不帶，建立後再寫入裝置名稱
+      const { data, error } = await authClient.passkey.addPasskey();
 
-    if (error) {
+      if (error) {
+        enqueueSnackbar(addErrorMessage(error), { variant: "error" });
+
+        return;
+      }
+
+      const deviceName = formatUserAgent(
+        navigator.userAgent,
+        tCommon("delimiter"),
+      );
+      if (deviceName)
+        await authClient.passkey
+          .updatePasskey({ id: data.id, name: deviceName })
+          .catch(() => null);
+
+      await mutate();
+
+      enqueueSnackbar(tAuth("settings.passkeys.addSuccess"), {
+        variant: "success",
+      });
+    } catch {
+      enqueueSnackbar(tAuth("settings.passkeys.addErrors.failed"), {
+        variant: "error",
+      });
+    } finally {
       setAdding(false);
-
-      enqueueSnackbar(addErrorMessage(error), { variant: "error" });
-
-      return;
     }
-
-    const deviceName = formatUserAgent(
-      navigator.userAgent,
-      tCommon("delimiter"),
-    );
-    if (deviceName)
-      await authClient.passkey.updatePasskey({ id: data.id, name: deviceName });
-
-    await mutate();
-
-    setAdding(false);
-
-    enqueueSnackbar(tAuth("settings.passkeys.addSuccess"), {
-      variant: "success",
-    });
   };
 
   return (

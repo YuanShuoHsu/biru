@@ -36,6 +36,7 @@
     "required": "確認密碼為必填。"
   },
   "contact": {
+    "required": "電子信箱與電話請至少填寫一項。",
     "requiredForInvoice": "開立發票需要聯絡方式，電子信箱與電話請至少填寫一項。"
   },
   "countryCode": {
@@ -62,8 +63,7 @@
     "required": "捐贈碼為必填。"
   },
   "email": {
-    "invalid": "電子郵件無效。",
-    "required": "電子郵件為必填。"
+    "invalid": "電子郵件無效。"
   },
   "firstName": {
     "required": "名字為必填。"
@@ -122,6 +122,19 @@
     "minutesStep": "請以 {minutes} 分鐘為間隔選擇取餐時間。",
     "notSelected": "請選擇您的取餐時間。",
     "storeUnavailable": "本店近期沒有可預約的取餐時間，請稍後再試或聯繫店家。"
+  },
+  "referralCode": {
+    "invalid": "推薦碼不正確",
+    "required": "請輸入推薦碼"
+  },
+  "reservationDate": {
+    "required": "請選擇日期。"
+  },
+  "reservationNote": {
+    "maxLength": "備註不能超過 {max} 個字元。"
+  },
+  "reservationSlot": {
+    "required": "請選擇時段。"
   },
   "telephone": {
     "invalid": "電話格式無效。",

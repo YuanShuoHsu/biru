@@ -6,6 +6,10 @@
 
 import { unstable_rethrow } from "next/navigation";
 
+import { networkErrorMessages } from "@/constants/errors";
+
+import type { Locale } from "@/i18n/routing";
+
 interface ErrorInfo {
   message: string;
   code?: string;
@@ -28,6 +32,23 @@ const resolveUrl = (input: RequestInfo) => {
   return `${BASE_URL}${url}`;
 };
 
+// 伺服器端與主動取消的請求要維持原本的錯誤
+const fetchOrNetworkError = async (
+  input: string,
+  init?: RequestInit,
+): Promise<Response> => {
+  try {
+    return await fetch(input, init);
+  } catch (error) {
+    if (typeof window === "undefined" || init?.signal?.aborted) throw error;
+
+    throw new Error(
+      networkErrorMessages[document.documentElement.lang as Locale],
+      { cause: error },
+    );
+  }
+};
+
 export const fetcher = async <T = unknown>(
   input: RequestInfo,
   init?: RequestInit,
@@ -39,7 +60,7 @@ export const fetcher = async <T = unknown>(
     headers.set("Accept-Language", document.documentElement.lang);
 
   const isBrowser = typeof window !== "undefined";
-  const res = await fetch(url, {
+  const res = await fetchOrNetworkError(url, {
     ...(isBrowser && { credentials: "include" }),
     ...init,
     headers,

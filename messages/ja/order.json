@@ -14,19 +14,33 @@
   },
   "cart": {
     "back": "メニューに戻る",
+    "comboSuggestion": {
+      "apply": "セットに変更",
+      "saving": "「{name}」に変更すると {amount} お得です",
+      "upgrade": "「{name}」はセットに変更できます（＋{price}）"
+    },
     "expectedPoints": "ねこ缶 {points} 個獲得",
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
     "signInForPoints": "ログインでねこ缶 {points} 個獲得",
+    "staffDiscount": "スタッフ割引 15% オフ（{amount} 引き）",
+    "staffDiscountReplaced": "クーポンコードを使う場合、従業員無料枠とスタッフ割引（15% オフ）は適用されません",
+    "staffMeal": {
+      "agree": "同意して使う",
+      "agreed": "まかない利用者名簿の電子署名に同意しました",
+      "applied": "従業員無料枠（{amount} 引き）",
+      "mealSignatureRequired": "本日の無料まかないまたはドリンクを利用できます。「同意して使う」を押すと、ご本人のアカウントでログインして注文することを、まかない利用者名簿への電子署名とすることに同意したものとみなされます。いつでも撤回できます。",
+      "twoFactorRequired": "本日の無料まかないまたはドリンクを利用できます。一度ログアウトし、パスワードと認証アプリまたはバックアップコード、もしくはパスキーでログインすると自動で適用されます。Google やメールの認証コードでのログインは対象外です。",
+      "withdraw": "電子署名の同意を撤回",
+      "withdrawn": "同意を撤回しました。今後のまかないは 15% オフで計算されます"
+    },
     "title": "カート",
-    "totalQuantity": "合計 {quantity} 点",
     "view": "カートを見る"
   },
   "checkout": {
     "back": "カートに戻る",
     "coupon": {
       "available": "利用可能なクーポン",
-      "discount": "割引",
       "label": "クーポンコード",
       "minSubtotal": "{amount} 以上で利用可能",
       "placeholder": "あなたのクーポンコードを入力してください",
@@ -38,8 +52,10 @@
         "label": "国番号",
         "placeholder": "国番号を選択してください"
       },
+      "eitherContactAccepted": "電話番号とメールアドレスは、どちらか一方の入力で構いません",
       "email": {
         "label": "メールアドレス",
+        "memberPoints": "会員の方は登録メールアドレスを入力すると、お支払い後にねこ缶が貯まります",
         "placeholder": "あなたのメールアドレスを入力してください"
       },
       "name": {
@@ -82,8 +98,13 @@
       "Credit": "クレジットカード",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口Pay",
-      "pickupUnavailable": "オンライン受取ではご利用いただけません",
       "TWQR": "モバイル決済",
+      "unavailableReason": {
+        "cardUnavailableOnTablet": "店内タブレットではご利用いただけません",
+        "cashUnavailableForMode": "オンライン受取ではご利用いただけません",
+        "cashUnavailableForStore": "この店舗では現在ご利用いただけません",
+        "onlinePaymentUnavailableForStore": "この店舗では現在ご利用いただけません"
+      },
       "WeiXin": "WeChat Pay"
     },
     "paymentMethod": "お支払い方法",
@@ -91,13 +112,61 @@
       "label": "受け取り時間"
     },
     "placeOrder": "注文する",
+    "prepaidTickets": {
+      "description": "券で支払えるのは商品の基本価格です。有料のカスタマイズやトッピングは別途お支払いください。",
+      "label": "前売り券を使う",
+      "max": "最大{count}枚",
+      "ownCupCoupon": "マイカップ割引のうち{count}杯分はこの注文で値引きできないため、クーポンとしてアカウントに追加します。"
+    },
+    "repriced": "金額が変わりました。新しい金額を確認してから、もう一度注文してください",
+    "tabletMember": {
+      "approvalHint": "スマートフォンで QR コードを読み取り、ログインしてクーポンを選び、承認してください。QR コードの有効時間は 5 分です。",
+      "approvalQrCode": "スマートフォンで承認するための QR コード",
+      "approveOnPhone": "スマートフォンで承認",
+      "camera": "カメラ映像",
+      "cameraUnavailable": "カメラを使用できません。タブレットのブラウザーでカメラの使用を許可してから、もう一度お試しください。",
+      "cartChanged": "商品が変更されました。もう一度会員を確認してください。",
+      "confirmed": "会員 {name}",
+      "description": "スマートフォンの会員バーコードをスキャンするか、スマートフォンで承認すると、クーポンを使ってねこ缶を貯められます。会員バーコードは、公式サイトにログインした後のアカウントメニューにあります。",
+      "remove": "取り消す",
+      "scan": "会員バーコードをスキャン",
+      "scanHint": "スマートフォンの会員バーコードをタブレットの前面カメラに向けてください。"
+    },
     "title": "お客様情報",
     "tradeDesc": "お食事代"
   },
   "complete": {
     "backToMenu": "続けて注文する",
+    "cancel": {
+      "contentText": {
+        "free": "この注文をキャンセルしますか？ご利用のクーポンと前売り券はお戻しします。キャンセルは取り消せません。ご希望の場合は改めてご注文ください。",
+        "refund": "この注文をキャンセルしますか？{amount} をお支払いのカードに全額返金します。返金が反映される時期はカード会社の処理によって異なります。キャンセルは取り消せません。ご希望の場合は改めてご注文ください。"
+      },
+      "keep": "キャンセルしない",
+      "label": "注文をキャンセル",
+      "success": "ご注文をキャンセルしました",
+      "until": "調理開始前の {time} までキャンセルできます"
+    },
+    "cashDue": {
+      "amount": "お支払い予定金額",
+      "subtitle": "ご注文を受け付けました。お支払い後に調理を開始します。ご注文から1時間以内にお支払いがない場合は、自動的にキャンセルされます。",
+      "title": "現金精算機でお支払いください"
+    },
     "copied": "注文番号をコピーしました",
     "copyFailed": "クリップボードにコピーできませんでした",
+    "embeddedPayment": {
+      "close": "閉じる",
+      "invalid": "お支払い情報が正しく入力されているかご確認ください",
+      "loadFailed": "お支払いフォームを読み込めませんでした。ページを再読み込みしてからお支払いください。",
+      "loading": "お支払いフォームを読み込み中",
+      "openApp": "この端末の決済アプリで支払う",
+      "pay": "支払いを確定する",
+      "reload": "再読み込み",
+      "scan": "TWQR 対応の銀行・決済アプリで 10 分以内に QR コードを読み取ってお支払いください。完了するとこのページが自動で更新されます。",
+      "submitted": "お支払いを送信し、結果を待っています。確認できるとこのページが自動で更新されますので、重ねてお支払いにならないでください。しばらく更新されない場合は、ページを再読み込みしてください。",
+      "subtitle": "ご注文を受け付けました。以下の案内に沿ってお支払いを完了してください。",
+      "title": "お支払いの完了"
+    },
     "error": {
       "subtitle": "決済が完了しませんでした。もう一度お試しいただくか、スタッフにお声がけください。",
       "title": "決済に失敗しました"
@@ -129,6 +198,10 @@
       "update": "更新する",
       "updated": "ご意見を更新しました"
     },
+    "scheduled": {
+      "subtitle": "ご注文を承りました。受け取り時間に合わせて調理します",
+      "title": "決済が完了しました"
+    },
     "success": {
       "subtitle": "ご注文を承りました。お料理を準備しています",
       "title": "決済が完了しました"
@@ -137,17 +210,20 @@
       "discount": "割引",
       "earnedPoints": "この注文でねこ缶を {points} 個獲得しました",
       "expectedPoints": "お支払い完了後にねこ缶を {points} 個獲得できます",
+      "refunded": "返金済み",
       "title": "注文明細",
       "total": "合計"
     },
     "transaction": {
       "amount": "お支払い金額",
+      "firing": "調理状況",
       "mode": "注文方法",
       "orderNo": "注文番号",
       "paid": "支払い済み",
       "paymentDate": "お支払い日時",
       "paymentMethod": "お支払い方法",
       "pickupTime": "受け取り時間",
+      "scheduledFireAt": "予約済み・{time}ごろ調理開始",
       "status": "取引ステータス",
       "title": "取引情報",
       "tradeNo": "ECPay取引番号",
@@ -174,13 +250,59 @@
       "retry": "もう一度支払う",
       "subtitle": "ご注文は作成されましたが、お支払いが確認できていません。すでにお支払い済みの場合はこのページが間もなく更新されます。まだの場合はスタッフにお声がけください。",
       "title": "お支払いが未完了です"
+    },
+    "returned": {
+      "title": "ご注文は成立していません",
+      "subtitle": "このご注文はキャンセルされたため、店舗ではお作りしません。お支払いの状況は下記をご覧ください。ご希望の場合は改めてご注文ください。"
+    },
+    "returnedPayment": {
+      "refunding": "{amount} のお支払いを受け取り、返金しています",
+      "refunded": "{amount} のお支払いを返金しました",
+      "hint": {
+        "refunding": "お手続きは不要です。ご注文にメールアドレスがある場合は、返金完了後にお知らせします。",
+        "refunded": "返金が反映される時期は、カード会社または決済サービスの処理によって異なります。"
+      },
+      "reason": {
+        "amountMismatch": "お支払い金額がご注文金額と一致しませんでした。",
+        "cancelled": "お支払い完了時にご注文がすでにキャンセルされていました。",
+        "duplicate": "このご注文はすでにお支払い済みで、二重のお支払いでした。ご注文に影響はありません。"
+      }
+    },
+    "cancelled": {
+      "title": "ご注文はキャンセルされました",
+      "subtitle": "このご注文はキャンセルされたため、店舗ではお作りしません。ご希望の場合は、改めてご注文ください。"
+    },
+    "cancelling": {
+      "title": "ご注文をキャンセルしています",
+      "subtitle": "店舗での調理は始まりません。返金が完了したか確認中です。確認でき次第このページが更新されますので、お手続きは不要です。"
+    },
+    "refunded": {
+      "title": "ご注文は返金済みです",
+      "subtitle": "このご注文の商品はすべて返金済みとなり、ご注文は終了しました。ご希望の場合は、改めてご注文ください。"
+    },
+    "staffCashDue": {
+      "subtitle": "スタッフに受け取り番号をお伝えください。お支払い後に調理を開始します。ご注文から1時間以内にお支払いがない場合は、自動的にキャンセルされます。",
+      "title": "現金をご用意のうえ、カウンターでお支払いください"
+    },
+    "windowCashDue": {
+      "subtitle": "スタッフに受け取り番号をお伝えください。お支払い後に調理を開始します。ご注文から1時間以内にお支払いがない場合は、自動的にキャンセルされます。",
+      "title": "現金をご用意のうえ、窓口でお支払いください"
     }
   },
   "label": "注文",
   "menuItem": {
     "addOn": "追加",
     "availableHours": "提供時間 {value}",
+    "caffeineLevels": {
+      "Green": "カフェイン 100 mg以下(緑)",
+      "Yellow": "カフェイン 101–200 mg(黄)",
+      "Red": "カフェイン 201 mg以上(赤)"
+    },
     "calories": "{value} kcal",
+    "comboUpgrade": {
+      "addOnsRemoved": "{names}はこのセットに追加できないため、選択を解除しました",
+      "label": "セットに変更"
+    },
     "customizationChanged": "前回のカスタマイズ内容が変更されています。ご確認のうえカートに追加してください。",
     "dailyLimit": "1日数量限定",
     "diet": {
@@ -203,6 +325,62 @@
       "reached": "購入上限に達しました",
       "reachedToday": "本日の購入上限に達しました"
     },
+    "labels": {
+      "allergens": {
+        "label": "アレルゲン",
+        "options": {
+          "Crustacean": "甲殻類",
+          "Mango": "マンゴー",
+          "Peanut": "落花生",
+          "Milk": "乳（牛乳・山羊乳）",
+          "Egg": "卵",
+          "TreeNut": "ナッツ類",
+          "Sesame": "ごま",
+          "Gluten": "グルテンを含む穀物（オーツ麦を含む）",
+          "Soybean": "大豆",
+          "Fish": "魚類",
+          "Sulfite": "亜硫酸塩"
+        }
+      },
+      "comboUnselected": "まだ選んでいないセット内容の表示情報は含まれていません。選ぶと各商品のアレルゲンと原産地が表示されます",
+      "cupSizes": {
+        "12oz": "12 oz",
+        "16oz": "16 oz"
+      },
+      "drinkFacts": {
+        "caffeineMaxMg": "総カフェイン量 最大{value} mg",
+        "caloriesMaxKcal": "総カロリー 最大{value} kcal",
+        "sugarMaxG": "総糖類量 最大{value} g(角砂糖 約{cubes, number, ::.#}個分)"
+      },
+      "geneticallyModified": "遺伝子組換えを含む",
+      "incomplete": "表示情報は未完成です。まだ表示を登録していない食材があります。アレルゲンや菜食についてはスタッフにお尋ねください。",
+      "origins": {
+        "beef": "牛肉の原産地",
+        "coffee": "コーヒーの原産地",
+        "pork": "豚肉の原産地",
+        "tea": "茶葉の原産地"
+      },
+      "underivable": "この商品の表示情報はまだありません。食材についてはスタッフにお尋ねください。",
+      "underivableIngredients": "アレルゲンと食材の原産地の情報はまだありません。食材についてはスタッフにお尋ねください。",
+      "vegetarianCategory": {
+        "FivePungent": "五葷を含む菜食",
+        "Lacto": "乳菜食",
+        "Ovo": "卵菜食",
+        "OvoLacto": "乳卵菜食",
+        "Vegan": "完全菜食（ヴィーガン）"
+      }
+    },
+    "media": {
+      "modelLabel": "{label}、3D モデル",
+      "mute": "ミュート",
+      "pause": "動画を一時停止",
+      "play": "動画を再生",
+      "position": "{name}（{total} 件中 {position} 件目）",
+      "unmute": "音声をオンにする",
+      "videoLabel": "{label}、動画",
+      "viewModel": "3D モデルを表示"
+    },
+    "memberPrice": "会員価格 {price}",
     "modifierExcludes": "{names}と一緒には選べません",
     "modifierNotOnItem": "この商品では選べません",
     "modifierRequires": "{count, plural, =1 {先に{names}を選んでください} other {先に{names}のいずれかを選んでください}}",
@@ -210,7 +388,13 @@
     "modifiersDeselectedByRules": "条件を満たさなくなったため、{names}の選択を解除しました",
     "outsideAvailableHours": "提供時間外",
     "preparationTime": "提供まで約{value}分",
+    "priceFrom": "{price}から",
     "promoUntil": "{date}まで",
+    "promotion": {
+      "price": "{name}：{price}",
+      "signIn": "ログインすると適用",
+      "startsAt": "{date}から"
+    },
     "recommended": "おすすめ",
     "selectAtLeast": "{count}個以上お選びください",
     "selectUpTo": "最大{count}個まで選択できます",
@@ -233,6 +417,14 @@
       "label": "氷の量／温度"
     },
     "soldOutToday": "本日完売",
+    "spiceAdjustable": "辛さを選べます",
+    "spiceLevels": {
+      "ExtraSpicy": "大辛",
+      "LittleSpicy": "小辛",
+      "MediumSpicy": "中辛",
+      "MildSpicy": "ほんのり辛口",
+      "NotSpicy": "辛さなし"
+    },
     "stockLeft": "残り {stock}",
     "stockLeftToday": "本日残り {stock}",
     "sweetness": {
@@ -277,15 +469,19 @@
       "unavailable": "オンライン受取は対象外"
     },
     "storeSlug": {
-      "selectTable": "テーブルを選択",
       "tableNumber": {
+        "allergenFilter": {
+          "hint": "選んだアレルゲンを含む商品と、表示情報がない、または未完成の商品を非表示にしています。追加するオプションやセットで選べる商品に別のアレルゲンが含まれることがあるため、商品の詳細で確認してください。",
+          "label": "アレルゲンを除外"
+        },
         "frequent": "いつもの注文",
         "latest": "新着商品",
-        "new": "新着",
         "search": {
+          "clear": "検索をクリア",
           "noResults": "該当する商品が見つかりません",
           "placeholder": "あなたのメニュー名を入力してください"
         },
+        "sections": "メニューのカテゴリ",
         "stepper": {
           "cart": {
             "label": "カート"
@@ -297,8 +493,11 @@
             "label": "完了"
           }
         },
-        "top": "TOP",
-        "topSold": "人気商品"
+        "topSold": "人気商品",
+        "view": {
+          "list": "リスト表示",
+          "module": "グリッド表示"
+        }
       }
     }
   },
@@ -309,7 +508,9 @@
       "placeholder": "あなたの店舗を選択してください"
     }
   },
+  "ownCupNotice": "マイカップをカウンターにお渡しください。カップを受け取ってからそのドリンクをお作りします",
   "pickupPaymentNotice": "オンライン受取はオンライン決済のみで、現金はご利用いただけません。",
+  "prepaidUsed": "前売り券を{count}枚使用",
   "prepEstimate": {
     "label": "現在、提供まで約{minutes}分"
   },
@@ -371,6 +572,11 @@
       "label": "ニックネーム",
       "memberHint": "未入力の場合は会員名を使います"
     },
+    "notice": {
+      "removed": "このみんなで注文から外れ、あなたの注文は削除されました。これから追加する商品はご自身のカートに入ります",
+      "requestEnded": "みんなで注文への参加リクエストは許可されなかったか、時間切れになりました"
+    },
+    "otherMode": "「{mode}」の「みんなで注文」（番号 {code}）に参加中です。ここで追加した商品は自分のカートに入ります",
     "outgoingRequest": "別のみんなで注文に参加をリクエストしました。許可されると、今のグループから抜けます",
     "participants": {
       "empty": "まだ注文がありません",
@@ -385,6 +591,7 @@
     },
     "requests": {
       "approve": "許可",
+      "pending": "{count}人がこのみんなで注文に参加を希望しています",
       "reject": "拒否",
       "title": "参加リクエスト"
     },
@@ -397,5 +604,9 @@
       "qrRequired": "友だちに店内またはテーブルの注文用 QR コードを読み取ってもらってから、この番号を入力して参加してもらってください",
       "title": "共有"
     }
+  },
+  "staffBenefitUsed": {
+    "drink": "従業員無料ドリンク（{amount} 引き）",
+    "meal": "無料まかない（{amount} 引き）"
   }
 }

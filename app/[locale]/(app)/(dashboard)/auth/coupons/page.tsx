@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -28,7 +28,7 @@ export const generateMetadata = async ({
 };
 
 const AuthCouponsPage = async () => {
-  const reqHeaders = await headers();
+  const [locale, reqHeaders] = await Promise.all([getLocale(), headers()]);
   const requestHeaders = {
     cookie: reqHeaders.get("cookie") || "",
     ...(await clientIpHeaders()),
@@ -38,12 +38,17 @@ const AuthCouponsPage = async () => {
     { data: coupons, error },
   ] = await Promise.all([
     settle(
-      fetcher<MyClaimableCoupon[]>("/api/users/me/coupons/claimable", {
-        headers: requestHeaders,
-      }),
+      fetcher<MyClaimableCoupon[]>(
+        `/api/users/me/coupons/claimable?lang=${locale}`,
+        {
+          headers: requestHeaders,
+        },
+      ),
     ),
     settle(
-      fetcher<MyCoupon[]>("/api/users/me/coupons", { headers: requestHeaders }),
+      fetcher<MyCoupon[]>(`/api/users/me/coupons?lang=${locale}`, {
+        headers: requestHeaders,
+      }),
     ),
   ]);
   if (claimableError || error) return <ErrorAlert />;

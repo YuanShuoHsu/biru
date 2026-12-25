@@ -1,13 +1,26 @@
-// https://developers.ecpay.com.tw/?p=49114
+// https://developers.ecpay.com.tw/?p=2856
+// https://developers.ecpay.com.tw/8989/
 
-import { type Page, expect, test } from "@playwright/test";
+import {
+  type BrowserContext,
+  type Locator,
+  type Page,
+  expect,
+  test,
+} from "@playwright/test";
 
 import dialog from "../../messages/zh-TW/dialog.json";
 import order from "../../messages/zh-TW/order.json";
 
 const STORE_SLUG = process.env.E2E_STAGE_STORE;
-const ECPAY_STAGE_URL = "https://payment-stage.ecpay.com.tw/";
-const TEST_CARD = { cvv: "222", number: "4311952222222222" };
+const ECPAY_STAGE_HOST = /-stage\.ecpay\.com\.tw$/;
+const TEST_CARD = {
+  cvv: "222",
+  // 綠界只收英文字母，有數字會被擋下
+  holder: "TEST CARD",
+  number: "4311952222222222",
+  otp: "1234",
+};
 const CUSTOMER = { name: "E2E 自動測試", telephone: "0912345678" };
 const INVOICE_NUMBER = /^[A-Z]{2}\d{8}$/;
 
@@ -35,6 +48,40 @@ const pickupTimeDigits = () => {
   const parts = taipeiParts(Date.now() + 2 * 60 * 60 * 1000);
 
   return `${parts.year}${parts.month}${parts.day}${parts.hour}30`;
+};
+
+// https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation
+// 不用 extraHTTPHeaders：它會把密鑰一起送到綠界與 API
+const passDeploymentProtection = async (
+  context: BrowserContext,
+  baseURL: string,
+) => {
+  const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (!secret) throw new Error("VERCEL_AUTOMATION_BYPASS_SECRET is required");
+
+  const { headers } = await fetch(baseURL, {
+    headers: {
+      "x-vercel-protection-bypass": secret,
+      "x-vercel-set-bypass-cookie": "true",
+    },
+    redirect: "manual",
+  });
+  const { hostname } = new URL(headers.get("location") ?? "", baseURL);
+  if (hostname !== new URL(baseURL).hostname)
+    throw new Error(`Deployment protection redirected to ${hostname}`);
+
+  await context.addCookies(
+    headers.getSetCookie().map((cookie) => {
+      const [pair] = cookie.split(";");
+      const separator = pair.indexOf("=");
+
+      return {
+        name: pair.slice(0, separator),
+        url: baseURL,
+        value: pair.slice(separator + 1),
+      };
+    }),
+  );
 };
 
 // 最便宜、沒有標示剩餘數量的品項先試；有必選客製的品項加不進購物車，就換下一個
@@ -103,41 +150,61 @@ const fillCheckout = async (page: Page) => {
     .getByRole("combobox", { name: checkout.invoice.carrierType.label })
     .click();
   await page.getByRole("option", { name: checkout.invoice.none }).click();
+  await expect(page.getByRole("listbox", { includeHidden: true })).toBeHidden();
   await page.getByRole("radio", { name: checkout.payment.Credit }).check();
 };
 
-// 綠界測試環境的信用卡付款頁；欄位 id 以第一次實際執行的 trace 為準
-const payWithTestCard = async (page: Page) => {
+const digitsAndLetters = (text: string) => text.replace(/[\s/]/g, "");
+
+// 綠界 SDK 把付款欄位直接寫進 #ECPayPayment。遮罩和檢查掛在按鍵事件上，要逐字輸入；
+// 表單剛出現時輸入的字偶爾會掉，所以填完要核對，不對就重填
+const typeInto = (field: Locator, text: string) =>
+  expect(async () => {
+    await field.clear();
+    await field.pressSequentially(text, { delay: 100 });
+    expect(digitsAndLetters(await field.inputValue())).toBe(
+      digitsAndLetters(text),
+    );
+  }).toPass({ timeout: 30_000 });
+
+const fillTestCard = async (page: Page) => {
   const expiry = taipeiParts(Date.now() + 62 * 24 * 60 * 60 * 1000);
+  const form = page.locator("#ECPayPayment");
 
-  for (const [index, part] of (
-    TEST_CARD.number.match(/\d{4}/g) ?? []
-  ).entries())
-    await page.locator(`#CCpart${index + 1}`).fill(part);
-
-  for (const [selector, value] of [
-    ["#creditMM", expiry.month],
-    ["#creditYY", expiry.year.slice(-2)],
-  ] as const) {
-    const field = page.locator(selector);
-    if ((await field.evaluate((element) => element.tagName)) === "SELECT")
-      await field.selectOption(value);
-    else await field.fill(value);
-  }
-
-  await page.locator("#CreditBackThree").fill(TEST_CARD.cvv);
-
-  const cellPhone = page.locator("#CellPhoneCheck");
-  if (await cellPhone.isVisible()) await cellPhone.fill(CUSTOMER.telephone);
-
-  await page.locator("#CreditPaySubmit").click();
+  await typeInto(form.locator("#CardNo"), TEST_CARD.number);
+  await typeInto(
+    form.locator("#CardValid"),
+    `${expiry.month}${expiry.year.slice(-2)}`,
+  );
+  await typeInto(form.locator("#CardCV_V2"), TEST_CARD.cvv);
+  await typeInto(form.locator("#CardholderName"), TEST_CARD.holder);
 };
 
+const passThreeDVerification = async (page: Page) => {
+  await page.locator("#GetOTPPwd").click();
+  await page.locator("#OTP").fill(TEST_CARD.otp);
+  await page.locator("#OTPSend").click();
+};
+
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus)
+    await testInfo.attach("page.html", {
+      body: await page.content(),
+      contentType: "text/html",
+    });
+});
+
 test("pays a guest pickup order with ECPay's test card and issues the invoice", async ({
+  baseURL,
+  context,
   page,
 }) => {
   if (!STORE_SLUG) throw new Error("E2E_STAGE_STORE is required");
+  if (!baseURL) throw new Error("baseURL is required");
   const menuPath = `/zh-TW/order/pickup/${STORE_SLUG}`;
+
+  await test.step("passes the deployment protection", () =>
+    passDeploymentProtection(context, baseURL));
 
   await test.step("adds an item and fills the checkout", async () => {
     await addCheapestItem(page, menuPath);
@@ -145,20 +212,32 @@ test("pays a guest pickup order with ECPay's test card and issues the invoice", 
     await fillCheckout(page);
   });
 
-  await test.step("goes to ECPay's test cashier", async () => {
-    await page.getByRole("button", { name: order.checkout.placeOrder }).click();
-    await page.waitForURL(
-      (url) =>
-        url.hostname === "payment.ecpay.com.tw" ||
-        url.href.startsWith(ECPAY_STAGE_URL),
-      { timeout: 60_000 },
-    );
+  await test.step("opens ECPay's embedded test form", async () => {
+    const [tokenResponse] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url().endsWith("/api/ecpay/embedded/token"),
+        { timeout: 60_000 },
+      ),
+      page.getByRole("button", { name: order.checkout.placeOrder }).click(),
+    ]);
     // stage 後端若被切成綠界正式環境，測試卡號不能送出
-    expect(page.url()).toMatch(new RegExp(`^${ECPAY_STAGE_URL}`));
+    expect(await tokenResponse.json()).toMatchObject({ serverType: "Stage" });
   });
 
   await test.step("pays with the test card", async () => {
-    await payWithTestCard(page);
+    const pay = page.getByRole("button", {
+      name: order.complete.embeddedPayment.pay,
+    });
+    await expect(pay).toBeVisible({ timeout: 60_000 });
+    await fillTestCard(page);
+    await pay.click();
+
+    await page.waitForURL((url) => ECPAY_STAGE_HOST.test(url.hostname), {
+      timeout: 60_000,
+    });
+    await passThreeDVerification(page);
     await page.waitForURL((url) => url.pathname === `${menuPath}/complete`, {
       timeout: 3 * 60_000,
     });

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import useSWR from "swr";
 
-import { emitMenuWithAck, menuSocket } from "@/app/socket";
+import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { MODE_COLORS } from "@/constants/orderMode";
 import { STATUS_COLORS } from "@/constants/orders";
@@ -14,6 +14,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
+import { useWakeLock } from "@/hooks/useWakeLock";
 
 import {
   Card,
@@ -27,12 +28,15 @@ import {
   ListItemText,
   Stack,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { styled, type Theme } from "@mui/material/styles";
 
 import { orderBoardStatusValues } from "@/types/api";
 import type { OrderBoardItem } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
+
+import { coalesce } from "@/utils/coalesce";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -125,6 +129,8 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
   const orderId = searchParams.get("orderId");
 
   const { isConnected } = useSocketConnection(menuSocket);
+  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down("sm"));
+  useWakeLock(!orderId && !isPhone);
 
   const { data: items = initialItems, mutate } = useSWR<OrderBoardItem[]>(
     `/api/organizations/${organization.slug}/orders/board`,
@@ -140,20 +146,23 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
   useEffect(() => {
     if (!isConnected) return;
 
-    emitMenuWithAck<OrderBoardItem[]>("joinPublicOrdersBoard", {
-      organizationId: organization.id,
-    })
-      .then((joined) => mutate(joined, false))
-      .catch(() => mutate());
+    const stopJoining = joinMenuRoom<OrderBoardItem[]>(
+      "joinPublicOrdersBoard",
+      { organizationId: organization.id },
+      {
+        onError: () => mutate(),
+        onJoined: (joined) => mutate(joined, false),
+      },
+    );
 
-    const handleUpdate = () => {
-      mutate();
-    };
+    const coalescedUpdate = coalesce(() => void mutate());
 
-    menuSocket.on("orderBoardUpdated", handleUpdate);
+    menuSocket.on("orderBoardUpdated", coalescedUpdate.run);
 
     return () => {
-      menuSocket.off("orderBoardUpdated", handleUpdate);
+      stopJoining();
+      menuSocket.off("orderBoardUpdated", coalescedUpdate.run);
+      coalescedUpdate.cancel();
       menuSocket.emit("leavePublicOrdersBoard", {
         organizationId: organization.id,
       });
@@ -215,7 +224,14 @@ const OrderBoard = ({ items: initialItems, organization }: OrderBoardProps) => {
                           </StyledStack>
                         }
                         secondary={
-                          item.orderId === orderId ? tOrder("board.mine") : null
+                          [
+                            item.orderId === orderId && tOrder("board.mine"),
+                            item.customerProvidedCup &&
+                              item.orderStatus !== "OrderPickupAvailable" &&
+                              tOrder("ownCupNotice"),
+                          ]
+                            .filter(Boolean)
+                            .join(tCommon("delimiter")) || null
                         }
                         slotProps={{ primary: { component: "div" } }}
                       />

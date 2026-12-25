@@ -6,11 +6,16 @@ import OrderModeOrganizationSlugCheckout from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
+import { API_ORDER_MODE } from "@/constants/orderMode";
+
 import type { Locale } from "@/i18n/routing";
+
+import type { OrderMode } from "@/types/orderMode";
 
 import { settle } from "@/utils/fetcher";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
+import { getPaymentMethods } from "@/utils/paymentMethods";
 
 interface OrderModeOrganizationSlugCheckoutPageProps {
   params: Promise<{ locale: Locale; mode: string; organizationSlug: string }>;
@@ -57,7 +62,17 @@ const OrderModeOrganizationSlugCheckoutPage = async ({
   if (accessError) return <ErrorAlert />;
   if (!canOrder) return notFound();
 
-  return <OrderModeOrganizationSlugCheckout organization={organization} />;
+  const { data: paymentMethods, error: paymentMethodsError } = await settle(
+    getPaymentMethods(organization.slug, API_ORDER_MODE[mode as OrderMode]),
+  );
+  if (paymentMethodsError) return <ErrorAlert />;
+
+  return (
+    <OrderModeOrganizationSlugCheckout
+      organization={organization}
+      paymentMethods={paymentMethods}
+    />
+  );
 };
 
 export default OrderModeOrganizationSlugCheckoutPage;

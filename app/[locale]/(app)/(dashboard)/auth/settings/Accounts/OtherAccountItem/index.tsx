@@ -11,6 +11,8 @@ import AccountItem from "../AccountItem";
 
 import { deviceSessionsKey } from "@/hooks/useDeviceSessions";
 
+import { useRouter } from "@/i18n/navigation";
+
 import { authClient } from "@/lib/auth-client";
 
 import { MoreHoriz } from "@mui/icons-material";
@@ -39,6 +41,8 @@ const OtherAccountItem = ({ token, user }: OtherAccountItemProps) => {
   const { setSession } = useAuthStore((state) => state);
   const { setDialog } = useDialogStore((state) => state);
 
+  const router = useRouter();
+
   const { enqueueSnackbar } = useSnackbar();
 
   const { mutate } = useSWRConfig();
@@ -51,30 +55,34 @@ const OtherAccountItem = ({ token, user }: OtherAccountItemProps) => {
   const handleClose = () => setAnchorEl(null);
 
   const handleSetActiveConfirm = async () => {
-    await authClient.multiSession.setActive({
-      sessionToken: token,
-      fetchOptions: {
-        onError: ({ error: { message } }) => {
-          setIsLoading(false);
+    try {
+      await authClient.multiSession.setActive({
+        sessionToken: token,
+        fetchOptions: {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onRequest: () => setIsLoading(true),
+          onSuccess: async () => {
+            const result = await authClient.getSession().catch(() => null);
+            const refreshed = !!result && !result.error;
+            if (refreshed) setSession(result.data);
 
-          enqueueSnackbar(message, { variant: "error" });
+            router.refresh();
+            await mutate(() => true);
+
+            enqueueSnackbar(
+              tAuth("settings.accounts.setActive.success", {
+                email: user.email,
+              }),
+              { variant: "success" },
+            );
+          },
         },
-        onRequest: () => setIsLoading(true),
-        onSuccess: async () => {
-          const { data } = await authClient.getSession();
-          setSession(data);
-
-          await mutate(deviceSessionsKey);
-
-          setIsLoading(false);
-
-          enqueueSnackbar(
-            tAuth("settings.accounts.setActive.success", { email: user.email }),
-            { variant: "success" },
-          );
-        },
-      },
-    });
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSetActiveDialog = () => {
@@ -96,27 +104,27 @@ const OtherAccountItem = ({ token, user }: OtherAccountItemProps) => {
   };
 
   const handleRevokeConfirm = async () => {
-    await authClient.multiSession.revoke({
-      sessionToken: token,
-      fetchOptions: {
-        onError: ({ error: { message } }) => {
-          setIsLoading(false);
+    try {
+      await authClient.multiSession.revoke({
+        sessionToken: token,
+        fetchOptions: {
+          onError: ({ error: { message } }) => {
+            enqueueSnackbar(message, { variant: "error" });
+          },
+          onRequest: () => setIsLoading(true),
+          onSuccess: async () => {
+            await mutate(deviceSessionsKey);
 
-          enqueueSnackbar(message, { variant: "error" });
+            enqueueSnackbar(
+              tAuth("settings.accounts.revoke.success", { email: user.email }),
+              { variant: "success" },
+            );
+          },
         },
-        onRequest: () => setIsLoading(true),
-        onSuccess: async () => {
-          await mutate(deviceSessionsKey);
-
-          setIsLoading(false);
-
-          enqueueSnackbar(
-            tAuth("settings.accounts.revoke.success", { email: user.email }),
-            { variant: "success" },
-          );
-        },
-      },
-    });
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleRevokeDialog = () => {

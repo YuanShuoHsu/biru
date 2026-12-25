@@ -10,6 +10,8 @@ import * as z from "zod";
 
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/constants/password";
 
+import { REFERRAL_CODE_MAX_LENGTH } from "@/utils/referrals";
+
 // const today = dayjs();
 // const minDate = dayjs("1900-01-01");
 
@@ -92,6 +94,12 @@ export const useSignUpFormSchema = () => {
       //   .min(1, { error: dict.validation.phone.required })
       //   .trim(),
       emailSubscribed: z.boolean(),
+      referralCode: z
+        .string()
+        .trim()
+        .max(REFERRAL_CODE_MAX_LENGTH, {
+          error: tValidation("referralCode.invalid"),
+        }),
     })
     .refine(({ password, confirmPassword }) => password === confirmPassword, {
       path: ["confirmPassword"],

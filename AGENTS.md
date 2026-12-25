@@ -26,7 +26,7 @@ pnpm codegen      # 從 NestJS OpenAPI spec 重新產生 types/api.ts（需要 b
 pnpm test:e2e     # Playwright 端對端測試（見下方）
 ```
 
-`pnpm test:e2e` 以手機尺寸（`Mobile Chrome`、`Mobile Safari`）對 :3000 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），後端與資料庫的準備同 biru-admin AGENTS.md「Commands」的 `pnpm test:e2e`（biru-api 的 `NEXT_URL` 設 `http://localhost:3000`）。測試只依賴 `scripts/seed-e2e.ts` 建立的資料，介面文字從 `messages/zh-TW` 讀，不寫死；`e2e/global.setup.ts`（`setup` project，其他 project 都依賴它）先以會員登入存下 session，並以店主開一桌內用、取得櫃檯與該桌的點餐 QR code 網址，寫在 `playwright/.auth/`；失敗時用 `pnpm exec playwright show-report` 看報告與 trace。`.github/workflows/e2e.yml` 在每個 PR 上做完上述步驟。新增或改動點餐流程的頁面時，在 `e2e/` 補上對應的測試。`e2e/stage/` 不在上述範圍：它用 `playwright.stage.config.ts` 對已部署的 stage（`E2E_STAGE_URL`、`E2E_STAGE_STORE`）以綠界測試卡真的付款並確認發票，只由 `.github/workflows/e2e-stage.yml` 手動觸發，不掛在 PR 上。
+`pnpm test:e2e` 以手機尺寸（`Mobile Chrome`、`Mobile Safari`）對 :3000 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），後端與資料庫的準備同 biru-admin AGENTS.md「Commands」的 `pnpm test:e2e`（biru-api 的 `NEXT_URL` 設 `http://localhost:3000`）。影片與 3D 模型的測試要有真的檔案，用 `e2e/storage.mts` 當儲存空間（Playwright 啟動，:3003；biru-api 的 `S3_ENDPOINT`、`S3_PUBLIC_URL` 照 `.github/workflows/e2e.yml` 設），沒這樣設就略過。測試只依賴 `scripts/seed-e2e.ts` 建立的資料，介面文字從 `messages/zh-TW` 讀，不寫死；`e2e/global.setup.ts`（`setup` project，其他 project 都依賴它）先以會員登入存下 session，並以店主開一桌內用、取得櫃檯與該桌的點餐 QR code 網址，寫在 `playwright/.auth/`；失敗時用 `pnpm exec playwright show-report` 看報告與 trace。`.github/workflows/e2e.yml` 在每個可審的 PR 上做完上述步驟（草稿不跑，`e2e` 會是紅的，標成可審才跑）；biru-api 的 PR 也會呼叫它，只跑 `Mobile Chrome`。新增或改動點餐流程的頁面時，在 `e2e/` 補上對應的測試。`e2e/stage/` 不在上述範圍：它用 `playwright.stage.config.ts` 對已部署的 stage（`E2E_STAGE_URL`、`E2E_STAGE_STORE`）以綠界測試卡真的付款並確認發票（以 `VERCEL_AUTOMATION_BYPASS_SECRET` 通過 Vercel 的部署保護），由 `.github/workflows/e2e-stage.yml` 每天排程或手動觸發，不掛在 PR 上。
 
 開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 或 `master` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions（`.github/workflows/ci.yml`）跑 `format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret。build 預先產生頁面時會呼叫 API（頁面裡 `"use cache"` 函式丟出的錯誤，即使被 `settle` 接住，prerender 仍會失敗），所以 CI 在 3001 起一個對所有請求都回 `[]` 的空 API；build 時新增要呼叫的端點若不接受空陣列，要一起調整這個 step。
 
@@ -54,7 +54,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - `SENTRY_ORG`、`SENTRY_PROJECT`、`SENTRY_AUTH_TOKEN` – 只在 build 時給 `next.config.ts` 的 `withSentryConfig` 上傳 source map；`SENTRY_AUTH_TOKEN` 是秘密，絕不加 `NEXT_PUBLIC_`。沒設 token 時 build 照常，只是不上傳
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` – Web Push 的 VAPID 公鑰，與 biru-api 同名變數相同；未設定代表瀏覽器永遠不會訂閱推播（`utils/alerts.ts`）
 
-瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過這兩者的瀏覽器請求必須做同樣的事。`lib/service-worker.js` 例外：`next.config.ts` 給它的 CSP 只允許同源（沒有 `connect-src`），所以它不能呼叫 API，需要 API 的動作交給頁面做。session 與 site cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它們設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite 點餐 QR URL、候位 QR `/api/organizations/:organizationSlug/waitlist/qr`（印出來的 QR code，其相對導向必須落在本 app）與 `/api/images/*`（API 回傳的相對圖片 URL）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成本 app 的 `redirectTo` query 時（註冊、驗證、重設密碼與刪除帳號信）才傳相對路徑。
+瀏覽器的呼叫直接打 `NEXT_PUBLIC_NEST_URL`：`utils/fetcher.ts` 會替相對路徑 `/api/...` 加上前綴並送出 `credentials: "include"`，它也是 better-auth client 的 `baseURL`；繞過這兩者的瀏覽器請求必須做同樣的事。`lib/service-worker.js` 例外：`next.config.ts` 給它的 CSP 只允許同源（沒有 `connect-src`），所以它不能呼叫 API，需要 API 的動作交給頁面做。session 與 site cookie 能送到 API host 與本 app 的伺服器端請求，只是因為 biru-api 把它們設在共用的上層網域（biru-api AGENTS.md「Global Setup」）。`next.config.ts` 只 rewrite 點餐 QR URL 與候位 QR `/api/organizations/:organizationSlug/waitlist/qr`（印出來的 QR code，其相對導向必須落在本 app）。相對的 better-auth `callbackURL`／`redirectTo` 是相對於 API 解析，不是本 app；只有在 biru-api 的信件會把它轉成本 app 的 `redirectTo` query 時（註冊、驗證、重設密碼與刪除帳號信）才傳相對路徑。
 
 ## 架構（Architecture）
 
@@ -71,7 +71,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 ### 路由結構（Routing Structure）
 
-所有頁面都在 `app/[locale]/` 底下。兩層巢狀 route group 包住所有面向使用者的頁面：
+所有頁面都在 `app/[locale]/` 底下。除了店內平板的 `(tablet)`（自己的外殼，沒有 AppBar、側選單與對外連結），兩層巢狀 route group 包住所有面向使用者的頁面：
 
 - `(app)` — 加上 AppBar、TemporaryDrawer 與全域對話框
 - `(dashboard)` — 加上 **parallel routes**（`@breadcrumb`、`@subheader`、`@toolbar`），在 dashboard layout 中以具名 slot 渲染
@@ -81,6 +81,8 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 ```
 app/[locale]/(app)/(dashboard)/order/[mode]/[organizationSlug]/(stepper)/
 ```
+
+店內平板的 `(tablet)/tablet/` 底下轉出同一批頁面（`order/…` 與 `waitlist/…`），元件用 `useTablet()` 判斷是否在平板上，站內連結用 `useOrderPath()`。平板是共用裝置，客人填的內容由 `restartTablet()` 整頁清掉；新增會留下客人資料的功能時要確認它清得掉。
 
 路由參數型別定義在 `types/routeParams.ts`（`locale`、`mode`、`organizationSlug`）。`(stepper)` 目錄是共用 layout 的 route group，不影響 URL。
 
@@ -121,22 +123,25 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 - `lib/auth-client.ts` 設定 better-auth client 與自訂的使用者欄位
 - auth 狀態在伺服器端透過 `AuthStoreProvider` 的 `initialSession` 初始化
-- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,orders,points,settings}`）的登入檢查
+- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,member-barcode,orders,points,prepaid-tickets,referral,settings}`，帶 `ref` 的推薦連結除外）的登入檢查
 
 ### 主要工具位置（Key Utility Locations）
 
-| 用途                     | 位置                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| URL／路徑產生            | `utils/href.ts`、`hooks/useHref.ts`                                            |
-| 菜單資料 helper          | `utils/menus.ts`（品項查找、庫存計算）                                         |
-| 金額格式化               | `hooks/useFormatMoney.ts`（唯一的格式化工具，不要另加 util 或直接呼叫 `Intl`） |
-| 點餐模式 + 桌號          | `hooks/useOrderModeLabel.ts`（單一合併標籤）                                   |
-| 點餐 QR session          | `utils/orderQrSession.ts`（只在伺服器端，每個 request 快取）                   |
-| Auth 工具                | `utils/auth.ts`                                                                |
-| 錯誤擷取                 | `utils/errors.ts`                                                              |
-| 國家資料                 | `utils/countries.ts`、`constants/countries.ts`                                 |
-| 只在 client 端的 UI 切換 | `utils/useSsr.ts`（只給主題切換用，絕不用它在 hydration 時把內容清空）         |
-| 後端 API 型別            | `types/api.ts`（由 openapi-typescript 自動產生，不要編輯）                     |
+| 用途                     | 位置                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| URL／路徑產生            | `utils/href.ts`、`hooks/useHref.ts`                                                                      |
+| 菜單資料 helper          | `utils/menus.ts`（品項查找、庫存計算）                                                                   |
+| 金額格式化               | `hooks/useFormatMoney.ts`（唯一的格式化工具，不要另加 util 或直接呼叫 `Intl`）                           |
+| 購物車金額               | `hooks/useCartQuote.ts`（由後端計價，不要在前台加總）                                                    |
+| 購物車送出的品項         | `hooks/useCartOrderItems.ts`（帶上要用的預購券張數；計價、驗券與下單都用它）                             |
+| 聯絡資料與發票欄位       | `utils/customerInvoice.ts`、`components/ContactFields`、`components/InvoiceFields`（結帳與買預購券共用） |
+| 點餐模式 + 桌號          | `hooks/useOrderModeLabel.ts`（單一合併標籤）                                                             |
+| 點餐 QR session          | `utils/orderQrSession.ts`（只在伺服器端，每個 request 快取）                                             |
+| Auth 工具                | `utils/auth.ts`                                                                                          |
+| 錯誤擷取                 | `utils/errors.ts`                                                                                        |
+| 國家資料                 | `utils/countries.ts`、`constants/countries.ts`                                                           |
+| 只在 client 端的 UI 切換 | `utils/useSsr.ts`（只給主題切換用，絕不用它在 hydration 時把內容清空）                                   |
+| 後端 API 型別            | `types/api.ts`（由 openapi-typescript 自動產生，不要編輯）                                               |
 
 ### 元件慣例（Component Conventions）
 
@@ -161,7 +166,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 2. **其他所有鏡像檔案** — 若 biru-admin 有同路徑的檔案，判斷內容不同是因為它只是 biru 的舊版（可以直接 `cp`），還是有刻意的後台差異（只移植 hunk）。
 
-3. **同路徑、不同檔案** — `utils/menus.ts`、`utils/orders.ts`、`utils/banners.ts`、`utils/openingHours.ts`、`utils/storePhotos.ts`、`types/banners.ts`、`types/storePhotos.ts` 是後台各自的實作；只手動合併相關的改動，絕不 `cp`。
+3. **同路徑、不同檔案** — `utils/menus.ts`、`utils/orders.ts`、`utils/banners.ts`、`utils/openingHours.ts`、`utils/storePhotos.ts`、`utils/locale.ts`、`types/banners.ts`、`types/locale.ts`、`types/storePhotos.ts` 是後台各自的實作；只手動合併相關的改動，絕不 `cp`。
 
 4. **改名或刪除的檔案** — 在 biru-admin 做同樣的操作（改目錄名、刪檔案）。
 

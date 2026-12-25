@@ -5,6 +5,10 @@ import AuthSignUp from ".";
 
 import type { Locale } from "@/i18n/routing";
 
+import type { ReferralOffer } from "@/types/referrals";
+
+import { clientIpHeaders } from "@/utils/clientIp";
+import { fetcher, settle } from "@/utils/fetcher";
 import { toLocalPath } from "@/utils/href";
 
 interface AuthSignUpPageProps {
@@ -32,7 +36,19 @@ const AuthSignUpPage = async ({
 
   const safeRedirectTo = toLocalPath(redirectTo);
 
-  return <AuthSignUp locale={locale} redirectTo={safeRedirectTo} />;
+  const { data: referralOffer } = await settle(
+    fetcher<ReferralOffer>(`/api/referrals?lang=${locale}`, {
+      headers: await clientIpHeaders(),
+    }),
+  );
+
+  return (
+    <AuthSignUp
+      locale={locale}
+      redirectTo={safeRedirectTo}
+      referralCoupon={referralOffer?.coupon ?? null}
+    />
+  );
 };
 
 export default AuthSignUpPage;

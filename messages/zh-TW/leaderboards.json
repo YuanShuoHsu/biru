@@ -2,7 +2,8 @@
   "label": "排行榜",
   "board": {
     "spending": "消費金額榜",
-    "visits": "來店天數榜"
+    "visits": "來店天數榜",
+    "game": "小遊戲分數榜"
   },
   "scope": {
     "brand": "全品牌",
@@ -19,11 +20,23 @@
   },
   "rank": "第 {rank} 名",
   "days": "{count, plural, other {# 天}}",
+  "points": "{count, plural, other {# 分}}",
   "anonymous": "匿名會員",
   "empty": "這段期間還沒有人上榜",
+  "gameStoreHint": "門市的小遊戲分數榜只列出在該門市消費過的會員",
   "mine": {
     "label": "我的名次",
+    "signIn": "登入後可以看到自己的名次",
     "unranked": "未上榜",
     "total": "共 {total} 人上榜"
+  },
+  "serial": "第 {serial, number} 位顧客",
+  "milestones": {
+    "label": "里程碑",
+    "empty": "還沒有人達到里程碑"
+  },
+  "mySerials": {
+    "label": "我的顧客序號",
+    "empty": "第一次到店消費後，就會有您的顧客序號"
   }
 }
