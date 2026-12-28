@@ -117,7 +117,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
       <StyledCardHeader
         title={
           <StyledTypography color="primary" variant="h6">
-            {tAuth("points.label")}
+            {tAuth("points.transactions.label")}
           </StyledTypography>
         }
       />

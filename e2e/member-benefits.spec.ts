@@ -32,7 +32,6 @@ interface MyPoints {
 
 interface MyMemberTier {
   name: string;
-  nextTierName: string;
   pointsToNextTier: number;
   qualifyingPoints: number;
 }
@@ -87,26 +86,27 @@ test("shows the points earned, the way to the next tier and what the member usua
     await page.goto("/zh-TW/auth/points/transactions");
     const visible = (text: string) =>
       page.getByText(text, { exact: true }).visible();
-    await expect(
-      visible(points.points.replace("{points}", String(balance))),
-    ).toBeVisible();
+    const row = (label: string) =>
+      page.getByRole("listitem").filter({ hasText: label }).visible();
+    await expect(row(points.balance)).toContainText(
+      points.points.replace("{points}", String(balance)),
+    );
     await expect(visible(points.type.earn)).toHaveCount(2);
+
+    await page.getByRole("tab", { name: points.tier.label }).click();
+    await page.waitForURL("**/zh-TW/auth/points/tier");
     await expect(visible(tier.name)).toBeVisible();
+    await expect(row(points.tier.qualifyingPoints)).toContainText(
+      points.points.replace("{points}", String(tier.qualifyingPoints)),
+    );
     await expect(
-      visible(
-        points.tier.qualifyingPoints.replace(
+      page.getByRole("progressbar", {
+        name: points.tier.toNextTier.replace(
           "{points}",
-          String(tier.qualifyingPoints),
+          String(tier.pointsToNextTier),
         ),
-      ),
-    ).toBeVisible();
-    await expect(
-      visible(
-        points.tier.toNextTier
-          .replace("{points}", String(tier.pointsToNextTier))
-          .replace("{tier}", tier.nextTierName),
-      ),
-    ).toBeVisible();
+      }),
+    ).toHaveAttribute("aria-valuenow", String(tier.qualifyingPoints));
   });
 
   await test.step("usual items with the last choices", async () => {

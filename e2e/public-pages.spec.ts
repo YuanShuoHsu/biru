@@ -261,7 +261,7 @@ test("ranks a member by spending after the order is picked up", async ({
     page.getByRole("combobox", { name: leaderboards.filter.period }),
   ).toBeHidden();
 
-  await page.goto("/zh-TW/auth/points/transactions");
+  await page.goto("/zh-TW/auth/points/tier");
   await expect(
     page
       .locator(".MuiCard-root")
