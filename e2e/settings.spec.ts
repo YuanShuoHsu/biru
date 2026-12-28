@@ -7,6 +7,7 @@ import dialogMessages from "../messages/zh-TW/dialog.json";
 import {
   ORIGIN,
   SETTINGS_PATH,
+  accountMessage,
   expectRejected,
   expectSignedIn,
   newAccount,
@@ -268,14 +269,14 @@ test("switches between two accounts on one device and signs one out", async ({
   await expect(card.getByText(second.email)).toBeVisible();
   await act(accounts.setActive.label);
   await expect(
-    page.getByText(accounts.setActive.success.replace("{email}", second.email)),
+    page.getByText(accountMessage(accounts.setActive.success, second.email)),
   ).toBeVisible();
   expect((await sessionUser(page))?.email).toBe(second.email);
 
   await expect(card.getByText(first.email)).toBeVisible();
   await act(accounts.revoke.label);
   await expect(
-    page.getByText(accounts.revoke.success.replace("{email}", first.email)),
+    page.getByText(accountMessage(accounts.revoke.success, first.email)),
   ).toBeVisible();
   await expect(card.getByText(first.email)).toHaveCount(0);
   expect((await sessionUser(page))?.email).toBe(second.email);
@@ -368,10 +369,13 @@ test("returns to the page that asked for a sign-in, then signs out", async ({
   await item.click();
   await confirmDialog(page, auth.signOut.label);
   await expect(
-    page.getByText(auth.signOut.success.replace("{email}", account.email)),
+    page.getByText(accountMessage(auth.signOut.success, account.email)),
   ).toBeVisible();
   // 登出後會自動跳到登入頁，等它跳完再換頁，不然兩次換頁會互相打斷
   await page.waitForURL(/\/zh-TW\/auth\/sign-in$/);
+  await expect(
+    page.getByRole("textbox", { name: auth.password.label, exact: true }),
+  ).toHaveValue("");
   expect(await sessionUser(page)).toBeUndefined();
   await page.goto("/zh-TW/auth/orders");
   await expect(page).toHaveURL(/\/auth\/sign-in\?/);
