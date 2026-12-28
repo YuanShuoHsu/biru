@@ -56,12 +56,12 @@ const OAuthSnackbar = () => {
         if (!session) return;
 
         enqueueSnackbar(
-          <>
+          <span>
             {tAuth.rich("google.success", {
               bold: (chunks) => <strong>{chunks}</strong>,
               email: session.user.email,
             })}
-          </>,
+          </span>,
           { variant: "success" },
         );
       });
