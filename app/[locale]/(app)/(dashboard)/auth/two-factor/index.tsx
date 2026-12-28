@@ -171,10 +171,12 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     if (!sessionError) setSession(session);
 
     enqueueSnackbar(
-      tAuth.rich("signIn.success", {
-        bold: (chunks) => <strong>{chunks}</strong>,
-        email: session?.user.email ?? "",
-      }),
+      <>
+        {tAuth.rich("signIn.success", {
+          bold: (chunks) => <strong>{chunks}</strong>,
+          email: session?.user.email ?? "",
+        })}
+      </>,
       { variant: "success" },
     );
 
