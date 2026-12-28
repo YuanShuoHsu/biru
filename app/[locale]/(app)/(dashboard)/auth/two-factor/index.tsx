@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -87,11 +87,16 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
+    reset,
     setValue,
   } = useForm<TwoFactorForm>({
     defaultValues: { code: "", trustDevice: false },
     resolver: zodResolver(twoFactorFormSchema),
   });
+
+  // https://nextjs.org/docs/app/guides/preserving-ui-state#forms-inputs-and-state
+  // 換頁後頁面只是藏起來，下次登入時不能還留著上次的驗證碼
+  useLayoutEffect(() => () => reset(), [reset]);
 
   const trustDevice = useWatch({ control, name: "trustDevice" });
 
@@ -166,7 +171,10 @@ const AuthTwoFactor = ({ methods, redirectTo }: AuthTwoFactorProps) => {
     if (!sessionError) setSession(session);
 
     enqueueSnackbar(
-      tAuth("signIn.success", { email: session?.user.email ?? "" }),
+      tAuth.rich("signIn.success", {
+        bold: (chunks) => <strong>{chunks}</strong>,
+        email: session?.user.email ?? "",
+      }),
       { variant: "success" },
     );
 

@@ -31,6 +31,9 @@ export const newAccount = (): Account => ({
   password: `Aa1-${randomUUID()}`,
 });
 
+export const accountMessage = (message: string, email: string) =>
+  message.replace("<bold>{email}</bold>", email);
+
 // https://datatracker.ietf.org/doc/html/rfc6238
 export const totpOf = (secret: Buffer | string) => {
   const counter = Buffer.alloc(8);
@@ -192,7 +195,7 @@ export const signIn = async (page: Page, account: Account) => {
 
 export const expectSignedIn = async (page: Page, { email }: Account) => {
   await expect(
-    page.getByText(auth.signIn.success.replace("{email}", email)),
+    page.getByText(accountMessage(auth.signIn.success, email)),
   ).toBeVisible();
   // 登入成功的提示比跳轉早出現，跳完再換頁，不然兩次換頁會互相打斷
   // https://playwright.dev/docs/navigations

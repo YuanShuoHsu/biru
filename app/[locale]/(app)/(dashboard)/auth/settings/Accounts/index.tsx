@@ -78,7 +78,10 @@ const Accounts = () => {
             await mutate((key) => hasNextAccount || key === deviceSessionsKey);
 
             enqueueSnackbar(
-              tAuth("signOut.success", { email: session.user.email }),
+              tAuth.rich("signOut.success", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                email: session.user.email,
+              }),
               { variant: "success" },
             );
 
