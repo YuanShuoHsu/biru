@@ -52,6 +52,7 @@ import {
   Stars,
   Storefront,
   TabletAndroid,
+  WorkspacePremium,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
@@ -262,6 +263,11 @@ const routes: Route[] = [
       {
         children: [
           { icon: Storefront, label: "auth.store.label", segment: "store" },
+          {
+            icon: WorkspacePremium,
+            label: "auth.points.tier.label",
+            segment: "tier",
+          },
           {
             icon: History,
             label: "auth.points.transactions.label",

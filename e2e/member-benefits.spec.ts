@@ -92,6 +92,9 @@ test("shows the points earned, the way to the next tier and what the member usua
       points.points.replace("{points}", String(balance)),
     );
     await expect(visible(points.type.earn)).toHaveCount(2);
+
+    await page.getByRole("tab", { name: points.tier.label }).click();
+    await page.waitForURL("**/zh-TW/auth/points/tier");
     await expect(visible(tier.name)).toBeVisible();
     await expect(row(points.tier.qualifyingPoints)).toContainText(
       points.points.replace("{points}", String(tier.qualifyingPoints)),
