@@ -1,4 +1,4 @@
-import { SOCIAL_URLS } from "@/constants/company";
+import { LINE_ADD_FRIEND_URL, SOCIAL_URLS } from "@/constants/company";
 
 import { Facebook, Instagram, YouTube } from "@mui/icons-material";
 import { IconButton, Stack, SvgIcon, type SvgIconProps } from "@mui/material";
@@ -26,7 +26,7 @@ const SOCIAL_LINKS = [
     label: "Facebook",
   },
   {
-    href: "https://line.me/",
+    href: LINE_ADD_FRIEND_URL,
     icon: Line,
     label: "LINE",
   },
