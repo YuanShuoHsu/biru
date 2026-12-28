@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import Leaderboards from ".";
+import { type LeaderboardTab, leaderboardTabValues } from "./constants";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
@@ -15,13 +16,11 @@ import { PLATFORM_TIMEZONE } from "@/constants/timezone";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
-import { leaderboardBoardValues, leaderboardScopeValues } from "@/types/api";
+import { leaderboardScopeValues } from "@/types/api";
 import type {
   Leaderboard,
-  LeaderboardBoard,
   LeaderboardMilestone,
   LeaderboardScope,
-  MyCustomerSerial,
   MyLeaderboardRank,
 } from "@/types/leaderboards";
 
@@ -79,7 +78,7 @@ const LeaderboardsPage = async ({
     await settle(getOrganizations());
   if (organizationsError) return <ErrorAlert />;
 
-  const board: LeaderboardBoard = pick(leaderboardBoardValues, query.board);
+  const board: LeaderboardTab = pick(leaderboardTabValues, query.board);
   const scope: LeaderboardScope = pick(leaderboardScopeValues, query.scope);
   const organizationSlug =
     organizations.find(({ slug }) => slug === query.organizationSlug)?.slug ??
@@ -90,10 +89,10 @@ const LeaderboardsPage = async ({
   const { page, pageSize } = resolvePagination(query.page, query.pageSize);
 
   const scopeQuery = {
-    period,
     scope,
     ...(scope === "store" && { organizationSlug }),
   };
+  const periodQuery = { ...scopeQuery, period };
 
   const [session, cookieStore, ipHeaders] = await Promise.all([
     getSession(),
@@ -107,51 +106,44 @@ const LeaderboardsPage = async ({
     { data: leaderboard, error },
     { data: milestones, error: milestonesError },
     { data: myRanks, error: myRanksError },
-    { data: mySerials, error: mySerialsError },
   ] = await Promise.all([
-    settle(
-      fetcher<Leaderboard>(
-        `/api/leaderboards?${new URLSearchParams({
-          ...scopeQuery,
-          board,
-          limit: String(pageSize),
-          offset: String((page - 1) * pageSize),
-        })}`,
-        { headers: ipHeaders },
-      ),
-    ),
-    settle(
-      fetcher<LeaderboardMilestone[]>(
-        `/api/leaderboards/milestones?${new URLSearchParams({
-          scope,
-          ...(scope === "store" && { organizationSlug }),
-        })}`,
-        { headers: ipHeaders },
-      ),
-    ),
-    session
+    board === "milestones"
+      ? { data: undefined, error: undefined }
+      : settle(
+          fetcher<Leaderboard>(
+            `/api/leaderboards?${new URLSearchParams({
+              ...periodQuery,
+              board,
+              limit: String(pageSize),
+              offset: String((page - 1) * pageSize),
+            })}`,
+            { headers: ipHeaders },
+          ),
+        ),
+    board === "milestones"
+      ? settle(
+          fetcher<LeaderboardMilestone[]>(
+            `/api/leaderboards/milestones?${new URLSearchParams(scopeQuery)}`,
+            { headers: ipHeaders },
+          ),
+        )
+      : { data: undefined, error: undefined },
+    session && board !== "milestones"
       ? settle(
           fetcher<MyLeaderboardRank[]>(
-            `/api/users/me/leaderboards?${new URLSearchParams(scopeQuery)}`,
+            `/api/users/me/leaderboards?${new URLSearchParams(periodQuery)}`,
             { headers: memberHeaders },
           ),
         )
       : { data: undefined, error: undefined },
-    session
-      ? settle(
-          fetcher<MyCustomerSerial[]>("/api/users/me/customer-serials", {
-            headers: memberHeaders,
-          }),
-        )
-      : { data: undefined, error: undefined },
   ]);
-  if (error) return <ErrorAlert />;
+  if (error || milestonesError) return <ErrorAlert />;
 
-  const lastPage = Math.max(1, Math.ceil(leaderboard.total / pageSize));
+  const lastPage = Math.max(1, Math.ceil((leaderboard?.total ?? 0) / pageSize));
   if (page > lastPage) {
     redirect({
       href: `/leaderboards?${new URLSearchParams({
-        ...scopeQuery,
+        ...periodQuery,
         board,
         page: String(lastPage),
         pageSize: String(pageSize),
@@ -166,10 +158,9 @@ const LeaderboardsPage = async ({
       isSignedIn={!!session}
       leaderboard={leaderboard}
       milestones={milestones}
-      milestonesFailed={!!milestonesError}
       months={months}
-      mine={myRanks && mySerials && { ranks: myRanks, serials: mySerials }}
-      mineFailed={!!myRanksError || !!mySerialsError}
+      myRank={myRanks?.find((myRank) => myRank.board === board)}
+      myRankFailed={!!myRanksError}
       organizations={organizations}
       organizationSlug={organizationSlug}
       page={page}

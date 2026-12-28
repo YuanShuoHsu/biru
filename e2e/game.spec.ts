@@ -40,7 +40,6 @@ test("puts a signed-in member's mini game score on the leaderboard", async ({
     page
       .locator(".MuiCard-root")
       .filter({ hasText: leaderboards.mine.label })
-      .getByRole("listitem")
-      .filter({ hasText: leaderboards.board.game }),
+      .getByRole("listitem"),
   ).toContainText(/第 \d+ 名/);
 });

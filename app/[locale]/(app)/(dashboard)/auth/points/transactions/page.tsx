@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import Points from ".";
 import { getPointsKey } from "./constants";
+import CustomerSerials from "./CustomerSerials";
 import MemberTier from "./MemberTier";
 
 import ErrorAlert from "@/components/ErrorAlert";
@@ -15,6 +16,7 @@ import { resolvePagination } from "@/constants/pagination";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
+import type { MyCustomerSerial } from "@/types/leaderboards";
 import type { MyMemberTier, MyPoints } from "@/types/points";
 
 import { clientIpHeaders } from "@/utils/clientIp";
@@ -59,7 +61,11 @@ const AuthPointsPage = async ({
     cookie: reqHeaders.get("cookie") || "",
     ...(await clientIpHeaders()),
   };
-  const [{ data: points, error }, { data: memberTier }] = await Promise.all([
+  const [
+    { data: points, error },
+    { data: memberTier },
+    { data: serials, error: serialsError },
+  ] = await Promise.all([
     settle(
       fetcher<MyPoints>(getPointsKey(page, pageSize), {
         headers: requestHeaders,
@@ -67,6 +73,11 @@ const AuthPointsPage = async ({
     ),
     settle(
       fetcher<MyMemberTier>(`/api/users/me/member-tier?lang=${locale}`, {
+        headers: requestHeaders,
+      }),
+    ),
+    settle(
+      fetcher<MyCustomerSerial[]>("/api/users/me/customer-serials", {
         headers: requestHeaders,
       }),
     ),
@@ -87,6 +98,7 @@ const AuthPointsPage = async ({
   return (
     <>
       {memberTier && <MemberTier memberTier={memberTier} />}
+      {serialsError ? <ErrorAlert /> : <CustomerSerials serials={serials} />}
       <Points page={page} pageSize={pageSize} points={points} />
     </>
   );

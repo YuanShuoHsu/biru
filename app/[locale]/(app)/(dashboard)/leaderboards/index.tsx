@@ -1,7 +1,9 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useOptimistic, useTransition } from "react";
+import { useId, useOptimistic, useTransition } from "react";
+
+import { type LeaderboardTab, leaderboardTabValues } from "./constants";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import { StyledCardContent, StyledCardHeader } from "@/components/FormCard";
@@ -38,13 +40,11 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import { leaderboardBoardValues, leaderboardScopeValues } from "@/types/api";
+import { leaderboardScopeValues } from "@/types/api";
 import type {
   Leaderboard,
-  LeaderboardBoard,
   LeaderboardMilestone,
   LeaderboardScope,
-  MyCustomerSerial,
   MyLeaderboardRank,
 } from "@/types/leaderboards";
 import type { OrganizationResponse } from "@/types/organizations";
@@ -82,14 +82,13 @@ const StyledAlert = styled(Alert)({
 });
 
 interface LeaderboardsProps {
-  board: LeaderboardBoard;
+  board: LeaderboardTab;
   isSignedIn: boolean;
-  leaderboard: Leaderboard;
+  leaderboard?: Leaderboard;
   milestones?: LeaderboardMilestone[];
-  milestonesFailed: boolean;
-  mine?: { ranks: MyLeaderboardRank[]; serials: MyCustomerSerial[] };
-  mineFailed: boolean;
   months: string[];
+  myRank?: MyLeaderboardRank;
+  myRankFailed: boolean;
   organizationSlug: string;
   organizations: OrganizationResponse[];
   page: number;
@@ -103,10 +102,9 @@ const Leaderboards = ({
   isSignedIn,
   leaderboard,
   milestones,
-  milestonesFailed,
-  mine,
-  mineFailed,
   months,
+  myRank,
+  myRankFailed,
   organizationSlug,
   organizations,
   page,
@@ -123,6 +121,8 @@ const Leaderboards = ({
   const router = useRouter();
 
   const navItem = useRoutes();
+
+  const panelId = useId();
 
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
@@ -172,38 +172,49 @@ const Leaderboards = ({
           },
         ]
       : []),
-    {
-      label: tLeaderboards("filter.period"),
-      name: "period",
-      options: [
-        ...months.map((month) => ({
-          label: format.dateTime(new Date(`${month}-01T00:00:00+08:00`), {
-            month: "long",
-            year: "numeric",
-          }),
-          value: month,
-        })),
-        { label: tLeaderboards("period.all"), value: "all" },
-      ],
-      value: filters.period,
-    },
+    ...(filters.board === "milestones"
+      ? []
+      : [
+          {
+            label: tLeaderboards("filter.period"),
+            name: "period",
+            options: [
+              ...months.map((month) => ({
+                label: format.dateTime(new Date(`${month}-01T00:00:00+08:00`), {
+                  month: "long",
+                  year: "numeric",
+                }),
+                value: month,
+              })),
+              { label: tLeaderboards("period.all"), value: "all" },
+            ],
+            value: filters.period,
+          },
+        ]),
   ];
 
   return (
     <StyledStack>
+      {/* https://mui.com/material-ui/react-tabs/#accessibility */}
       <Tabs
         aria-label={tLeaderboards("filter.board")}
-        onChange={(_event, value: LeaderboardBoard) =>
+        onChange={(_event, value: LeaderboardTab) =>
           replaceQuery({ board: value })
         }
         scrollButtons="auto"
         value={filters.board}
         variant="scrollable"
       >
-        {leaderboardBoardValues.map((value) => (
+        {leaderboardTabValues.map((value) => (
           <Tab
+            aria-controls={panelId}
+            id={`${panelId}-${value}`}
             key={value}
-            label={tLeaderboards(`board.${value}`)}
+            label={
+              value === "milestones"
+                ? tLeaderboards("milestones.label")
+                : tLeaderboards(`board.${value}`)
+            }
             value={value}
           />
         ))}
@@ -228,8 +239,14 @@ const Leaderboards = ({
           </StyledTextField>
         ))}
       </FilterStack>
-      <ResultsStack aria-busy={isPending}>
-        {!isSignedIn && (
+      <ResultsStack
+        aria-busy={isPending}
+        aria-labelledby={`${panelId}-${filters.board}`}
+        id={panelId}
+        role="tabpanel"
+        tabIndex={0}
+      >
+        {leaderboard && !isSignedIn && (
           <StyledAlert
             action={
               <Button
@@ -247,8 +264,8 @@ const Leaderboards = ({
             {tLeaderboards("mine.signIn")}
           </StyledAlert>
         )}
-        {mineFailed && <ErrorAlert />}
-        {mine && (
+        {myRankFailed && <ErrorAlert />}
+        {myRank && (
           <Card variant="outlined">
             <StyledCardHeader
               action={
@@ -268,113 +285,75 @@ const Leaderboards = ({
             />
             <StyledCardContent>
               <List disablePadding>
-                {mine.ranks.map((myRank) => (
-                  <RankListItem
-                    disableGutters
-                    key={myRank.board}
-                    secondaryAction={
-                      <RankTypography color="primary" variant="subtitle1">
-                        {myRank.rank === null
-                          ? tLeaderboards("mine.unranked")
-                          : tLeaderboards("rank", { rank: myRank.rank })}
-                      </RankTypography>
-                    }
-                  >
-                    <ListItemAvatar>
-                      <RankAvatar>
-                        <Person fontSize="small" />
-                      </RankAvatar>
-                    </ListItemAvatar>
-                    <NameListItemText
-                      primary={tLeaderboards(`board.${myRank.board}`)}
-                      secondary={[
-                        formatValue(myRank.board, myRank.value),
-                        tLeaderboards("mine.total", { total: myRank.total }),
-                      ].join(tCommon("middleDot"))}
-                    />
-                  </RankListItem>
-                ))}
+                <RankListItem
+                  disableGutters
+                  secondaryAction={
+                    <RankTypography color="primary" variant="subtitle1">
+                      {myRank.rank === null
+                        ? tLeaderboards("mine.unranked")
+                        : tLeaderboards("rank", { rank: myRank.rank })}
+                    </RankTypography>
+                  }
+                >
+                  <ListItemAvatar>
+                    <RankAvatar>
+                      <Person fontSize="small" />
+                    </RankAvatar>
+                  </ListItemAvatar>
+                  <NameListItemText
+                    primary={formatValue(myRank.board, myRank.value)}
+                    secondary={tLeaderboards("mine.total", {
+                      total: myRank.total,
+                    })}
+                  />
+                </RankListItem>
               </List>
             </StyledCardContent>
           </Card>
         )}
-        {mine && (
+        {leaderboard && (
           <Card variant="outlined">
             <StyledCardHeader
               title={
                 <RankTypography color="primary" variant="h6">
-                  {tLeaderboards("mySerials.label")}
+                  {tLeaderboards(`board.${leaderboard.board}`)}
                 </RankTypography>
               }
             />
             <StyledCardContent>
-              {mine.serials.length === 0 ? (
+              {leaderboard.board === "game" && scope === "store" && (
                 <Typography color="textSecondary" variant="body2">
-                  {tLeaderboards("mySerials.empty")}
+                  {tLeaderboards("gameStoreHint")}
                 </Typography>
-              ) : (
-                <List disablePadding>
-                  {mine.serials.map(({ issuedAt, organization, serial }) => (
-                    <RankListItem
-                      disableGutters
-                      key={organization?.slug ?? "brand"}
-                      secondaryAction={
-                        <RankTypography color="primary" variant="subtitle1">
-                          {tLeaderboards("serial", { serial })}
-                        </RankTypography>
-                      }
-                    >
-                      <NameListItemText
-                        primary={
-                          organization?.name ?? tLeaderboards("scope.brand")
-                        }
-                        secondary={format.dateTime(new Date(issuedAt), "date")}
-                      />
-                    </RankListItem>
-                  ))}
-                </List>
+              )}
+              <LeaderboardList leaderboard={leaderboard} />
+              {leaderboard.total > 0 && (
+                <StyledTablePagination
+                  ActionsComponent={PaginationActions}
+                  component="div"
+                  count={leaderboard.total}
+                  labelDisplayedRows={({ count, from, to }) =>
+                    tCommon("pagination.labelDisplayedRows", {
+                      count,
+                      from,
+                      to,
+                    })
+                  }
+                  labelRowsPerPage={tCommon("pagination.labelRowsPerPage")}
+                  onPageChange={(_event, newPage) =>
+                    replaceQuery({ page: String(newPage + 1) })
+                  }
+                  onRowsPerPageChange={(event) =>
+                    replaceQuery({ pageSize: event.target.value })
+                  }
+                  page={Number(filters.page) - 1}
+                  rowsPerPage={Number(filters.pageSize)}
+                  rowsPerPageOptions={getPageSizeOptions(pageSize)}
+                />
               )}
             </StyledCardContent>
           </Card>
         )}
-        <Card variant="outlined">
-          <StyledCardHeader
-            title={
-              <RankTypography color="primary" variant="h6">
-                {tLeaderboards(`board.${board}`)}
-              </RankTypography>
-            }
-          />
-          <StyledCardContent>
-            {board === "game" && scope === "store" && (
-              <Typography color="textSecondary" variant="body2">
-                {tLeaderboards("gameStoreHint")}
-              </Typography>
-            )}
-            <LeaderboardList leaderboard={leaderboard} />
-            {leaderboard.total > 0 && (
-              <StyledTablePagination
-                ActionsComponent={PaginationActions}
-                component="div"
-                count={leaderboard.total}
-                labelDisplayedRows={({ count, from, to }) =>
-                  tCommon("pagination.labelDisplayedRows", { count, from, to })
-                }
-                labelRowsPerPage={tCommon("pagination.labelRowsPerPage")}
-                onPageChange={(_event, newPage) =>
-                  replaceQuery({ page: String(newPage + 1) })
-                }
-                onRowsPerPageChange={(event) =>
-                  replaceQuery({ pageSize: event.target.value })
-                }
-                page={Number(filters.page) - 1}
-                rowsPerPage={Number(filters.pageSize)}
-                rowsPerPageOptions={getPageSizeOptions(pageSize)}
-              />
-            )}
-          </StyledCardContent>
-        </Card>
-        {milestonesFailed && <ErrorAlert />}
         {milestones && (
           <Card variant="outlined">
             <StyledCardHeader
