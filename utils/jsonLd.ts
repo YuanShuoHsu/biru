@@ -5,6 +5,7 @@ import { SITE_NAME } from "./metadata";
 import { DAYS, type Day, isAllDay, parseOpeningHours } from "./openingHours";
 import { getSiteMeta } from "./siteMeta";
 
+import { SOCIAL_URLS } from "@/constants/company";
 import { ORDER_MODE } from "@/constants/orderMode";
 
 import type { Locale } from "@/i18n/routing";
@@ -49,6 +50,7 @@ interface Organization {
   "@type": "Organization";
   logo: string;
   name: string;
+  sameAs: string[];
   url: string;
 }
 
@@ -143,6 +145,7 @@ export const buildOrganization = (locale: Locale): Organization => {
     "@type": "Organization",
     logo: `${siteUrl}/icon-512x512.png`,
     name: SITE_NAME,
+    sameAs: Object.values(SOCIAL_URLS),
     url: `${siteUrl}/${locale}`,
   };
 };
