@@ -30,6 +30,7 @@ import {
   EventSeat,
   Gavel,
   GroupAdd,
+  History,
   HourglassTop,
   HelpOutlined,
   Info,
@@ -262,7 +263,7 @@ const routes: Route[] = [
         children: [
           { icon: Storefront, label: "auth.store.label", segment: "store" },
           {
-            icon: Stars,
+            icon: History,
             label: "auth.points.transactions.label",
             query: ["page", "pageSize"],
             segment: "transactions",
