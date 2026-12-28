@@ -13,6 +13,7 @@ import FormCard, {
   StyledCardHeader,
   StyledListItem,
 } from "@/components/FormCard";
+import { RankListItem } from "@/components/LeaderboardList";
 
 import {
   AddShoppingCart,
@@ -106,7 +107,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
       />
       <StyledCardContent>
         <List disablePadding>
-          <ListItem disableGutters>
+          <StyledListItem disableGutters>
             <ListItemAvatar>
               <StyledAvatar>
                 <WorkspacePremium fontSize="small" />
@@ -122,8 +123,8 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
               }
               slotProps={{ primary: { color: "primary", variant: "h6" } }}
             />
-          </ListItem>
-          <StyledListItem
+          </StyledListItem>
+          <RankListItem
             disableGutters
             secondaryAction={
               <StyledTypography color="primary" variant="subtitle1">
@@ -140,7 +141,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
               primary={tAuth("points.tier.qualifyingPoints")}
               slotProps={{ primary: { variant: "subtitle2" } }}
             />
-          </StyledListItem>
+          </RankListItem>
         </List>
         {(!nextTier || pointsToRetain === 0) && (
           <ChipStack direction="row">
@@ -211,7 +212,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
           </Stepper>
         </div>
         <List disablePadding>
-          <ListItem disableGutters>
+          <StyledListItem disableGutters>
             <ListItemAvatar>
               <StyledAvatar>
                 <CardGiftcard fontSize="small" />
@@ -222,7 +223,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
               secondary={tAuth("points.tier.gift.description")}
               slotProps={{ primary: { variant: "subtitle2" } }}
             />
-          </ListItem>
+          </StyledListItem>
         </List>
         <ChipStack direction="row">
           <Chip
