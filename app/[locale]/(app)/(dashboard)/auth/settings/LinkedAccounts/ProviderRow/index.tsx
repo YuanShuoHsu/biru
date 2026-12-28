@@ -29,7 +29,8 @@ import { useDialogStore } from "@/providers/dialog-store-provider";
 import type { Provider } from "..";
 
 const StyledAvatar = styled(Avatar)(({ theme }) => ({
-  backgroundColor: theme.palette.action.selected,
+  backgroundColor: theme.vars.palette.action.selected,
+  color: theme.vars.palette.text.secondary,
 }));
 
 const ProviderRow = ({ id, Icon, label }: Provider) => {
