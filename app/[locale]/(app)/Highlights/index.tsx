@@ -44,7 +44,7 @@ const HIGHLIGHTS: {
   { icon: QrCodeScanner, key: "qrOrder" },
   { href: "/waitlist-board", icon: HourglassTop, key: "waitlist" },
   { href: "/order-board", icon: ReceiptLong, key: "orderBoard" },
-  { href: "/auth/points", icon: Stars, key: "points" },
+  { href: "/auth/points/transactions", icon: Stars, key: "points" },
   { href: "/auth/coupons", icon: ConfirmationNumber, key: "coupons" },
 ];
 
