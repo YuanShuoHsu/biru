@@ -233,19 +233,35 @@ test("ranks a member by spending after the order is picked up", async ({
   const mine = page
     .locator(".MuiCard-root")
     .filter({ hasText: leaderboards.mine.label });
-  const spending = mine
-    .getByRole("listitem")
-    .filter({ hasText: leaderboards.board.spending });
+  const myRank = mine.getByRole("listitem");
   await expect(async () => {
     await page.goto(
       `/zh-TW/leaderboards?${new URLSearchParams({ organizationSlug: STORE.slug, scope: "store" })}`,
     );
-    await expect(spending).toContainText("135", { timeout: 2_000 });
+    await expect(myRank).toContainText("135", { timeout: 2_000 });
   }).toPass({ intervals: [5_000] });
-  await expect(spending).toContainText(/第 \d+ 名/);
+  await expect(myRank).toContainText(/第 \d+ 名/);
+  // 沒有同意公開的會員只會顯示匿名
   await expect(
-    mine.getByRole("listitem").filter({ hasText: leaderboards.board.visits }),
-  ).toContainText("1 天");
+    page.getByText(leaderboards.anonymous).visible().first(),
+  ).toBeVisible();
+
+  await clickUntilVisible(
+    page.getByRole("tab", { name: leaderboards.board.visits }),
+    myRank.filter({ hasText: "1 天" }),
+  );
+
+  await page.getByRole("tab", { name: leaderboards.milestones.label }).click();
+  const milestones = page.getByRole("tabpanel", {
+    name: leaderboards.milestones.label,
+  });
+  await expect(milestones.getByText("第 1 位顧客")).toBeVisible();
+  await expect(mine).toBeHidden();
+  await expect(
+    page.getByRole("combobox", { name: leaderboards.filter.period }),
+  ).toBeHidden();
+
+  await page.goto("/zh-TW/auth/points/transactions");
   await expect(
     page
       .locator(".MuiCard-root")
@@ -253,14 +269,4 @@ test("ranks a member by spending after the order is picked up", async ({
       .getByRole("listitem")
       .filter({ hasText: STORE.name }),
   ).toContainText(/第 [\d,]+ 位顧客/);
-  await expect(
-    page
-      .locator(".MuiCard-root")
-      .filter({ hasText: leaderboards.milestones.label })
-      .getByText("第 1 位顧客"),
-  ).toBeVisible();
-  // 沒有同意公開的會員只會顯示匿名
-  await expect(
-    page.getByText(leaderboards.anonymous).visible().first(),
-  ).toBeVisible();
 });
