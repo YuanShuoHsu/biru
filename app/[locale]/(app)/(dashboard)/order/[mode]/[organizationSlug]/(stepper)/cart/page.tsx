@@ -12,6 +12,7 @@ import type { Locale } from "@/i18n/routing";
 import { settle } from "@/utils/fetcher";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
+import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 interface OrderModeOrganizationSlugCartPageProps {
   params: Promise<{ locale: Locale; mode: string; organizationSlug: string }>;
@@ -51,7 +52,7 @@ const OrderModeOrganizationSlugCartPage = async ({
     query,
   );
   if (organization.closedAt) notFound();
-  if (organization.comingSoon)
+  if (organization.comingSoon && !(await canPlaceTrialOrder(organization.slug)))
     return <StoreOpeningNotice organization={organization} />;
 
   const { data: canOrder, error: accessError } = await settle(

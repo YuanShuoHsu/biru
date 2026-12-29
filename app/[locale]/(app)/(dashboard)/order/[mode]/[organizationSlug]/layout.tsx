@@ -6,6 +6,7 @@ import MenuSocketInitializer from "./MenuSocketInitializer";
 import CartAnchorTemporaryDrawer from "@/components/CartAnchorTemporaryDrawer";
 import ErrorAlert from "@/components/ErrorAlert";
 import SharedCartNotice from "@/components/SharedCartNotice";
+import TrialOrderAlert from "@/components/TrialOrderAlert";
 
 import { MenuStoreProvider } from "@/providers/menu-store-provider";
 import { SharedCartProvider } from "@/providers/shared-cart-provider";
@@ -15,6 +16,7 @@ import type { OrderMenu } from "@/types/menus";
 import { clientIpHeaders } from "@/utils/clientIp";
 import { fetcher, settle } from "@/utils/fetcher";
 import { getOrganization } from "@/utils/organizations";
+import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 interface OrderModeOrganizationSlugLayoutProps {
   children: React.ReactNode;
@@ -45,6 +47,9 @@ const OrderModeOrganizationSlugLayout = async ({
   );
   if (menuError) return <ErrorAlert />;
 
+  const isTrial =
+    organization.comingSoon && (await canPlaceTrialOrder(organization.slug));
+
   const fallback = {
     [`/api/organizations/${organizationSlug}`]: organization,
   };
@@ -56,6 +61,7 @@ const OrderModeOrganizationSlugLayout = async ({
           <MenuSocketInitializer organizationId={organization.id} />
           <SharedCartNotice />
           <CartAnchorTemporaryDrawer />
+          {isTrial && <TrialOrderAlert />}
           {children}
         </SharedCartProvider>
       </MenuStoreProvider>

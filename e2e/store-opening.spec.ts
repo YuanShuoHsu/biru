@@ -6,11 +6,12 @@ import storeOpening from "../messages/zh-TW/storeOpening.json";
 import unsubscribe from "../messages/zh-TW/unsubscribe.json";
 
 import { ORIGIN, postAuth, readMail } from "./accounts";
-import { API_URL, clickUntilVisible } from "./fixtures";
+import { API_URL, PLATFORM_ADMIN_STATE, clickUntilVisible } from "./fixtures";
 import { newAdmin } from "./menuItems";
 import { createStore } from "./stores";
 
-test("announces a store that is not open yet and keeps it from taking orders", async ({
+test("announces a store that is not open yet and only lets staff try ordering", async ({
+  browser,
   page,
   playwright,
 }) => {
@@ -45,6 +46,21 @@ test("announces a store that is not open yet and keeps it from taking orders", a
     ).toBeVisible();
     await expect(signUp).toHaveAttribute("href", "/zh-TW/auth/sign-up");
   }
+
+  const staffContext = await browser.newContext({
+    storageState: PLATFORM_ADMIN_STATE,
+  });
+  const staffPage = await staffContext.newPage();
+  for (const path of [menuPath, `${menuPath}/cart`, `${menuPath}/checkout`]) {
+    await staffPage.goto(path);
+    await expect(
+      staffPage.getByText(storeOpening.trial.title, { exact: true }).visible(),
+    ).toBeVisible();
+    await expect(
+      staffPage.getByText(storeOpening.description, { exact: true }),
+    ).toHaveCount(0);
+  }
+  await staffContext.close();
 
   const openingDate = `${new Date().getUTCFullYear() + 1}-03-01`;
   const label = storeOpening.opensOn.replace("{date}", "3月1日");

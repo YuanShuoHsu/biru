@@ -37,6 +37,7 @@ import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
 import { getPrepaidPlans } from "@/utils/prepaidPlans";
 import { getSession } from "@/utils/session";
+import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 interface OrderModeOrganizationSlugPageProps {
   params: Promise<{
@@ -120,7 +121,7 @@ const OrderModeOrganizationSlugPage = async ({
     query,
   );
   if (organization.closedAt) return notFound();
-  if (organization.comingSoon)
+  if (organization.comingSoon && !(await canPlaceTrialOrder(organization.slug)))
     return <StoreOpeningNotice organization={organization} />;
 
   const [
