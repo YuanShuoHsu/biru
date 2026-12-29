@@ -2,6 +2,10 @@
   "board": {
     "count": "{count, plural, one {# order} other {# orders}}",
     "empty": "No orders right now",
+    "fullscreen": {
+      "enter": "Full screen",
+      "exit": "Exit full screen"
+    },
     "label": "Pickup numbers",
     "link": "View pickup numbers",
     "mine": "Your number",

@@ -2,6 +2,10 @@
   "board": {
     "count": "共 {count} 筆",
     "empty": "目前沒有訂單",
+    "fullscreen": {
+      "enter": "全螢幕顯示",
+      "exit": "離開全螢幕"
+    },
     "label": "取餐號碼",
     "link": "查看取餐號碼",
     "mine": "您的號碼",
