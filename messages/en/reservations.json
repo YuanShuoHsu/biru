@@ -84,6 +84,7 @@
       "confirm": "This table is reserved for <bold>{name}</bold> at {time}, {count, plural, one {# guest} other {# guests}}. Is this you?",
       "decline": "This isn't my reservation",
       "guest": "a member",
+      "reopen": "This table is reserved for {time}. If the reservation is yours, please confirm your seats here. If not, ask the staff for another table.",
       "submit": "Take our seats",
       "success": "You're seated. Go ahead and order",
       "title": "This table is reserved"
