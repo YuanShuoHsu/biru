@@ -78,7 +78,7 @@ test.beforeAll(async ({ playwright }) => {
 test.afterAll(async () => {
   for (const path of created)
     await admin.request.delete(`${API_URL}/api${path}`);
-  await admin.dispose();
+  await admin?.dispose();
 });
 
 test.beforeEach(async ({ page }) => {
