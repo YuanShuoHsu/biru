@@ -9,6 +9,7 @@ import useSWR from "swr";
 import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import EmbeddedPayment from "./EmbeddedPayment";
+import PhonePayment from "./PhonePayment";
 import Review from "./Review";
 import TabletOrderNumber from "./TabletOrderNumber";
 
@@ -371,7 +372,9 @@ const OrderModeOrganizationSlugComplete = ({
     status === "pending" &&
     order?.paymentIntegration === "embedded" &&
     !!paymentAttemptId;
-  useTabletPaying(isEmbeddedPaymentOpen);
+  const isPhonePayment =
+    !!tablet && status === "pending" && order?.paymentIntegration === "aio";
+  useTabletPaying(isEmbeddedPaymentOpen || isPhonePayment);
 
   // 預約的單還沒到開始製作的時間
   const isScheduled =
@@ -379,7 +382,11 @@ const OrderModeOrganizationSlugComplete = ({
     !!order.fireAt &&
     !order.firedAt;
 
-  const statusText = isEmbeddedPaymentOpen
+  const isPaymentRequested =
+    isPhonePayment ||
+    (status === "pending" && !isCashDue && !!paymentAttemptId);
+
+  const statusText = isPaymentRequested
     ? "embeddedPayment"
     : isCashDue
       ? order.cashCollector === "staff"
@@ -498,13 +505,19 @@ const OrderModeOrganizationSlugComplete = ({
               onOrderChange={() => mutate()}
               orderId={order.id}
             />
+          ) : isPhonePayment ? (
+            <PhonePayment accessToken={accessToken} orderId={order.id} />
           ) : (
             <Button
               loading={isPaying}
               onClick={handleRetryPayment}
               variant="contained"
             >
-              {tOrder("complete.pending.retry")}
+              {tOrder(
+                isPaymentRequested
+                  ? "complete.embeddedPayment.pay"
+                  : "complete.pending.retry",
+              )}
             </Button>
           ))}
         {isPrepaidPurchase && isSuccess && (

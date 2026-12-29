@@ -639,6 +639,13 @@ const OrderModeOrganizationSlugCheckout = ({
         return;
       }
 
+      // 整頁跳到綠界後平板的閒置計時就停了，改由客人用自己的手機付款
+      if (tablet) {
+        router.replace(completePath);
+
+        return;
+      }
+
       const baseUrl = process.env.NEXT_PUBLIC_NEXT_URL;
       const completeUrl = `${baseUrl}/${locale}${completePath}`;
 
