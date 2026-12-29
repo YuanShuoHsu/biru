@@ -46,7 +46,7 @@ const CONTENT_SECURITY_POLICY = {
     "https://*.googleusercontent.com",
     ...ECPAY_ORIGINS,
   ],
-  "font-src": ["'self'", ...ECPAY_ORIGINS],
+  "font-src": ["'self'", ...ECPAY_ORIGINS, "https://applepay.cdn-apple.com"],
   "media-src": ["'self'", "blob:", ...STORAGE_ORIGINS],
   "connect-src": [
     "'self'",
