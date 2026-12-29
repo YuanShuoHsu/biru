@@ -530,6 +530,20 @@
       "title": "Order {orderNumber} is ready"
     }
   },
+  "serviceCall": {
+    "title": "Call staff",
+    "table": "Staff will come to table {tableNumber}",
+    "rescan": "Scan the QR code on your table again to call staff.",
+    "emergency": "In an emergency, go straight to staff or call 119.",
+    "type": {
+      "assistance": "I need help",
+      "cleaning": "Please clean my table"
+    },
+    "status": {
+      "pending": "Staff have been notified",
+      "accepted": "Staff are on their way"
+    }
+  },
   "sharedCart": {
     "avatar": {
       "hint": "If you don't pick one, a random animal is chosen",

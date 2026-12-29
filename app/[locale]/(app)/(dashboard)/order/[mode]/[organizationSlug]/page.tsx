@@ -14,7 +14,9 @@ import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
 import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import ReservationTableNotice from "@/components/ReservationTableNotice";
+import ServiceCallCard from "@/components/ServiceCallCard";
 import StoreInfoAccordion from "@/components/StoreInfoAccordion";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -118,6 +120,8 @@ const OrderModeOrganizationSlugPage = async ({
     query,
   );
   if (organization.closedAt) return notFound();
+  if (organization.comingSoon)
+    return <StoreOpeningNotice organization={organization} />;
 
   const [
     { data: canOrder, error: accessError },
@@ -176,6 +180,7 @@ const OrderModeOrganizationSlugPage = async ({
           <OrderTableNumberChip tableNumber={tableNumber} />
           <OrderPartySizeTextField />
         </StyledStack>
+        <ServiceCallCard organizationSlug={organization.slug} />
       </>
     );
   }
@@ -196,6 +201,7 @@ const OrderModeOrganizationSlugPage = async ({
         <OrderPartySizeTextField partySize={partySize} />
         {prepEstimateChip}
       </StyledStack>
+      <ServiceCallCard organizationSlug={organization.slug} />
       {prepaidPlansCard}
       <OrderMenuContent frequentItems={frequentItems} />
     </>

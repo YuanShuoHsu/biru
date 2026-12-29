@@ -13,8 +13,6 @@ import Stores from "./Stores";
 import Banner from "@/components/Banner";
 import Footer from "@/components/Footer";
 
-import { ORDER_MODE } from "@/constants/orderMode";
-
 import { Divider } from "@mui/material";
 
 import type { Banner as BannerType } from "@/types/banners";
@@ -25,6 +23,7 @@ import type { SignatureItem } from "@/utils/signatureItems";
 interface HomeProps {
   banners: BannerType[];
   isStoresFailed: boolean;
+  menuHref: string;
   organizations: OrganizationResponse[];
   signatureItems: SignatureItem[];
 }
@@ -32,6 +31,7 @@ interface HomeProps {
 const Home = ({
   banners,
   isStoresFailed,
+  menuHref,
   organizations,
   signatureItems,
 }: HomeProps) => (
@@ -42,10 +42,7 @@ const Home = ({
     <Divider />
     {signatureItems.length > 0 && (
       <>
-        <SignatureItems
-          items={signatureItems}
-          menuHref={`/order/${ORDER_MODE.Pickup}/${organizations[0].slug}`}
-        />
+        <SignatureItems items={signatureItems} menuHref={menuHref} />
         <Divider />
       </>
     )}

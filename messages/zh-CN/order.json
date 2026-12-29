@@ -530,6 +530,20 @@
       "title": "{orderNumber} 号餐点好了"
     }
   },
+  "serviceCall": {
+    "title": "呼叫店员",
+    "table": "会请店员到桌号 {tableNumber}",
+    "rescan": "请重新扫描桌上的二维码，再呼叫店员。",
+    "emergency": "紧急时请直接找店员，或拨打 119。",
+    "type": {
+      "assistance": "需要协助",
+      "cleaning": "需要清洁"
+    },
+    "status": {
+      "pending": "已通知店员",
+      "accepted": "店员马上过来"
+    }
+  },
   "sharedCart": {
     "avatar": {
       "hint": "未选择时随机挑选动物头像",

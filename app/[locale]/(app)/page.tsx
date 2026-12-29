@@ -5,6 +5,8 @@ import Home from ".";
 
 import JsonLd from "@/components/JsonLd";
 
+import { ORDER_MODE } from "@/constants/orderMode";
+
 import type { Locale } from "@/i18n/routing";
 
 import { getBanners } from "@/utils/banners";
@@ -41,9 +43,9 @@ const HomePage = async ({ params }: HomePageProps) => {
       settle(getOpenOrganizations()),
     ]);
 
-  const [firstOrganization] = organizations;
-  const { data: signatureItems = [] } = firstOrganization
-    ? await settle(getSignatureItems(firstOrganization.id, locale))
+  const menuOrganization = organizations.find(({ comingSoon }) => !comingSoon);
+  const { data: signatureItems = [] } = menuOrganization
+    ? await settle(getSignatureItems(menuOrganization.id, locale))
     : {};
 
   return (
@@ -52,6 +54,7 @@ const HomePage = async ({ params }: HomePageProps) => {
       <Home
         banners={banners}
         isStoresFailed={!!error}
+        menuHref={`/order/${ORDER_MODE.Pickup}/${menuOrganization?.slug}`}
         organizations={organizations}
         signatureItems={signatureItems}
       />

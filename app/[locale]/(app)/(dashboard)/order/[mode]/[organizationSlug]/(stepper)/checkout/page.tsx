@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import OrderModeOrganizationSlugCheckout from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
 
@@ -55,6 +56,8 @@ const OrderModeOrganizationSlugCheckoutPage = async ({
     query,
   );
   if (organization.closedAt) return notFound();
+  if (organization.comingSoon)
+    return <StoreOpeningNotice organization={organization} />;
 
   const { data: canOrder, error: accessError } = await settle(
     hasOrderAccess(organization.slug, mode, query.tableNumber),
