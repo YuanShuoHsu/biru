@@ -115,6 +115,7 @@
     },
     "paymentMethod": "결제 방법",
     "pickupTime": {
+      "earliest": "현재 가장 빠른 픽업 시간으로 설정했습니다. 변경할 수 있습니다",
       "label": "픽업 시간"
     },
     "placeOrder": "주문하기",
@@ -357,6 +358,7 @@
       "drinkFacts": {
         "caffeineMaxMg": "총 카페인 최대 {value} mg",
         "caloriesMaxKcal": "총 열량 최대 {value} kcal",
+        "label": "당류, 열량, 카페인",
         "sugarMaxG": "총 당류 최대 {value} g(각설탕 약 {cubes, number, ::.#}개)"
       },
       "geneticallyModified": "유전자변형 포함",
@@ -629,5 +631,6 @@
   "staffBenefitUsed": {
     "drink": "직원 무료 음료: {amount} 할인됨",
     "meal": "무료 직원 식사: {amount} 할인됨"
-  }
+  },
+  "storeInfo": "매장 정보"
 }

@@ -59,22 +59,22 @@ const stepMinutesFrom = (start: number, length: number): number[] =>
 
 const DAY_MINUTES = stepMinutesFrom(0, MINUTES_PER_DAY);
 
-const hasPickupMinute = (
+const findPickupMinute = (
   { cutoffMinutes, from, openingHours, specialHours, to }: PickupWindow,
   availableHours: string[],
   date: Dayjs,
   minutes: number[],
-): boolean => {
-  if (date.isBefore(from, "day") || date.isAfter(to, "day")) return false;
+): number | undefined => {
+  if (date.isBefore(from, "day") || date.isAfter(to, "day")) return undefined;
 
   const store = getOpeningDay(openingHours, date, specialHours);
   const items = availableHours.map((hours) => getOpeningDay(hours, date));
-  if (!store.isOpen || items.some(({ isOpen }) => !isOpen)) return false;
+  if (!store.isOpen || items.some(({ isOpen }) => !isOpen)) return undefined;
 
   const earliest = date.isSame(from, "day") ? minuteOfDay(from) : 0;
   const latest = date.isSame(to, "day") ? minuteOfDay(to) : MINUTES_PER_DAY;
 
-  return minutes.some(
+  return minutes.find(
     (minute) =>
       minute >= earliest &&
       minute <= latest &&
@@ -83,6 +83,10 @@ const hasPickupMinute = (
       store.minutesUntilClose(minute, cutoffMinutes) >= cutoffMinutes,
   );
 };
+
+const hasPickupMinute = (
+  ...args: Parameters<typeof findPickupMinute>
+): boolean => findPickupMinute(...args) !== undefined;
 
 export const isPickupTime = (
   pickupWindow: PickupWindow,
@@ -109,14 +113,43 @@ export const hasPickupTimeOnDate = (
   date: Dayjs,
 ): boolean => hasPickupMinute(pickupWindow, availableHours, date, DAY_MINUTES);
 
+const getPickupDates = ({ from, to }: PickupWindow): Dayjs[] =>
+  Array.from({ length: Math.max(to.diff(from, "day") + 1, 0) }, (_, index) =>
+    from.add(index, "day"),
+  );
+
 export const hasPickupTimeInWindow = (
   pickupWindow: PickupWindow,
   availableHours: string[],
 ): boolean => {
-  const { from, to } = pickupWindow;
-  const days = Math.max(to.diff(from, "day") + 1, 0);
+  return getPickupDates(pickupWindow).some((date) =>
+    hasPickupTimeOnDate(pickupWindow, availableHours, date),
+  );
+};
 
-  return Array.from({ length: days }, (_, index) =>
-    from.add(index, "day"),
-  ).some((date) => hasPickupTimeOnDate(pickupWindow, availableHours, date));
+// 留幾分鐘填資料，送出時才不會剛好過期
+const CHECKOUT_BUFFER_MINUTES = 5;
+
+export const getEarliestPickupTime = (
+  pickupWindow: PickupWindow,
+  availableHours: string[],
+): Dayjs | null => {
+  const from = pickupWindow.from.add(CHECKOUT_BUFFER_MINUTES, "minute");
+
+  for (const date of getPickupDates({ ...pickupWindow, from })) {
+    const minute = findPickupMinute(
+      { ...pickupWindow, from },
+      availableHours,
+      date,
+      DAY_MINUTES,
+    );
+    if (minute !== undefined)
+      return date
+        .hour(Math.floor(minute / 60))
+        .minute(minute % 60)
+        .second(0)
+        .millisecond(0);
+  }
+
+  return null;
 };

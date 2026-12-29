@@ -226,6 +226,12 @@ test("shows the drink labels of each cup size", async ({ page }) => {
   ).toBeVisible();
 
   const itemDialog = await openMenuItem(page, name);
+  await expect(
+    itemDialog.getByText(labels.cupSizes["12oz"], { exact: true }),
+  ).toBeHidden();
+  await itemDialog
+    .getByRole("button", { name: labels.drinkFacts.label })
+    .click();
   for (const text of [
     labels.cupSizes["12oz"],
     labels.cupSizes["16oz"],
@@ -301,6 +307,8 @@ test("asks for the required choices and drops the ones that no longer apply", as
     menuItem.selectAtLeast.replace("{count}", "1"),
   ])
     await expect(itemDialog.getByText(message)).toBeVisible();
+  // 捲到第一個漏選的題目
+  await expect(itemDialog.getByRole("radio").first()).toBeFocused();
 
   const boba = itemDialog.getByRole("checkbox", { name: /^Boba/ });
   const pudding = itemDialog.getByRole("checkbox", { name: /^Pudding/ });
@@ -333,6 +341,52 @@ test("asks for the required choices and drops the ones that no longer apply", as
     "Pudding",
   ])
     await expect(cart).toContainText(choice);
+});
+
+test("picks the recommended choices so the item can be added right away", async ({
+  page,
+}) => {
+  const { servingTemperatureLevels, sweetnessLevels } = menuItem;
+  const { name } = await createMenuItem(admin, {
+    fields: {
+      recommendedServingTemperatureLevel: "LessIce",
+      recommendedSweetnessLevel: "NoSugar",
+      servingTemperatures: ["Hot", "Iced"],
+      sweetness: "Adjustable",
+    },
+    offer: { price: "100" },
+  });
+  await openCounterMenu(page);
+
+  const itemDialog = await openMenuItem(page, name);
+  for (const choice of [
+    servingTemperatureLevels.LessIce,
+    sweetnessLevels.NoSugar,
+  ])
+    await expect(
+      itemDialog.getByRole("radio", { name: new RegExp(`^${choice}`) }),
+    ).toBeChecked();
+  await addToCart(page, name);
+});
+
+test("lists sold out items after the ones that can be ordered", async ({
+  page,
+}) => {
+  const soldOut = await createMenuItem(admin, { offer: { price: "100" } });
+  const { name } = await createMenuItem(admin, {
+    catalogSectionId: soldOut.catalogSectionId,
+    offer: { price: "100" },
+  });
+  await admin.send("patch", `/offers/${soldOut.offerId}/availability`, {
+    availability: "SoldOut",
+  });
+  await openCounterMenu(page);
+
+  const cards = page
+    .locator(".MuiCard-root")
+    .filter({ hasText: new RegExp(`${soldOut.name}|${name}`) });
+  await expect(cards.last()).toContainText(soldOut.name);
+  await expect(menuCard(page, name)).toBeVisible();
 });
 
 test("edits and removes an item in the cart", async ({ page }) => {

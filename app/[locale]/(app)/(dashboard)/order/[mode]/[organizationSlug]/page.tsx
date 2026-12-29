@@ -7,7 +7,6 @@ import { StyledStack } from "./styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import JsonLd from "@/components/JsonLd";
-import LocationDetails from "@/components/LocationDetails";
 import OrderMenuContent from "@/components/OrderMenuContent";
 import OrderPartySizeTextField from "@/components/OrderPartySizeTextField";
 import OrderPickupPaymentSnackbar from "@/components/OrderPickupPaymentSnackbar";
@@ -16,6 +15,7 @@ import OrderTableNumberChip from "@/components/OrderTableNumberChip";
 import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import ReservationTableNotice from "@/components/ReservationTableNotice";
 import ServiceCallCard from "@/components/ServiceCallCard";
+import StoreInfoAccordion from "@/components/StoreInfoAccordion";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
@@ -157,7 +157,7 @@ const OrderModeOrganizationSlugPage = async ({
         {mode === ORDER_MODE.Pickup && (
           <>
             <JsonLd data={buildCafeOrCoffeeShop(organization, locale)} />
-            <LocationDetails organization={organization} showMap={false} />
+            <StoreInfoAccordion organization={organization} />
             <OrderPickupPaymentSnackbar organizationSlug={organization.slug} />
           </>
         )}

@@ -115,6 +115,7 @@
     },
     "paymentMethod": "付款方式",
     "pickupTime": {
+      "earliest": "已填入目前最早可取餐的时间，可以自行更改",
       "label": "取餐时间"
     },
     "placeOrder": "下单",
@@ -357,6 +358,7 @@
       "drinkFacts": {
         "caffeineMaxMg": "总咖啡因最高值 {value} 毫克",
         "caloriesMaxKcal": "总热量最高值 {value} 千卡",
+        "label": "糖量、热量和咖啡因",
         "sugarMaxG": "总糖量最高值 {value} 克（约 {cubes, number, ::.#} 颗方糖）"
       },
       "geneticallyModified": "含转基因",
@@ -629,5 +631,6 @@
   "staffBenefitUsed": {
     "drink": "员工免费饮料，已抵 {amount}",
     "meal": "免费员工餐，已抵 {amount}"
-  }
+  },
+  "storeInfo": "门店信息"
 }

@@ -115,6 +115,7 @@
     },
     "paymentMethod": "Payment method",
     "pickupTime": {
+      "earliest": "Set to the earliest pickup time available. You can change it.",
       "label": "Pickup time"
     },
     "placeOrder": "Place order",
@@ -357,6 +358,7 @@
       "drinkFacts": {
         "caffeineMaxMg": "Total caffeine: up to {value} mg",
         "caloriesMaxKcal": "Total calories: up to {value} kcal",
+        "label": "Sugar, calories and caffeine",
         "sugarMaxG": "Total sugar: up to {value} g (about {cubes, number, ::.#} sugar cubes)"
       },
       "geneticallyModified": "Contains GMO",
@@ -629,5 +631,6 @@
   "staffBenefitUsed": {
     "drink": "Free staff drink: {amount} off",
     "meal": "Free staff meal: {amount} off"
-  }
+  },
+  "storeInfo": "Store info"
 }

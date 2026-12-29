@@ -5,13 +5,16 @@ import Home from ".";
 
 import JsonLd from "@/components/JsonLd";
 
+import { ORDER_MODE } from "@/constants/orderMode";
+
 import type { Locale } from "@/i18n/routing";
 
 import { getBanners } from "@/utils/banners";
 import { settle } from "@/utils/fetcher";
 import { buildOrganization } from "@/utils/jsonLd";
 import { buildMetadata } from "@/utils/metadata";
-import { getOrganizations } from "@/utils/organizations";
+import { getOpenOrganizations } from "@/utils/organizations";
+import { getSignatureItems } from "@/utils/signatureItems";
 
 interface HomePageProps {
   params: Promise<{ locale: Locale }>;
@@ -35,7 +38,15 @@ export const generateMetadata = async ({
 const HomePage = async ({ params }: HomePageProps) => {
   const { locale } = await params;
   const [{ data: banners = [] }, { data: organizations = [], error }] =
-    await Promise.all([settle(getBanners(locale)), settle(getOrganizations())]);
+    await Promise.all([
+      settle(getBanners(locale)),
+      settle(getOpenOrganizations()),
+    ]);
+
+  const menuOrganization = organizations.find(({ comingSoon }) => !comingSoon);
+  const { data: signatureItems = [] } = menuOrganization
+    ? await settle(getSignatureItems(menuOrganization.id, locale))
+    : {};
 
   return (
     <>
@@ -43,7 +54,9 @@ const HomePage = async ({ params }: HomePageProps) => {
       <Home
         banners={banners}
         isStoresFailed={!!error}
-        organizations={organizations.filter(({ closedAt }) => !closedAt)}
+        menuHref={`/order/${ORDER_MODE.Pickup}/${menuOrganization?.slug}`}
+        organizations={organizations}
+        signatureItems={signatureItems}
       />
     </>
   );

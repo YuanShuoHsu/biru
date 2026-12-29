@@ -115,6 +115,7 @@
     },
     "paymentMethod": "お支払い方法",
     "pickupTime": {
+      "earliest": "現在受け取れる最も早い時間を入れています。変更できます",
       "label": "受け取り時間"
     },
     "placeOrder": "注文する",
@@ -357,6 +358,7 @@
       "drinkFacts": {
         "caffeineMaxMg": "総カフェイン量 最大{value} mg",
         "caloriesMaxKcal": "総カロリー 最大{value} kcal",
+        "label": "糖類・カロリー・カフェイン",
         "sugarMaxG": "総糖類量 最大{value} g(角砂糖 約{cubes, number, ::.#}個分)"
       },
       "geneticallyModified": "遺伝子組換えを含む",
@@ -629,5 +631,6 @@
   "staffBenefitUsed": {
     "drink": "従業員無料ドリンク（{amount} 引き）",
     "meal": "無料まかない（{amount} 引き）"
-  }
+  },
+  "storeInfo": "店舗情報"
 }

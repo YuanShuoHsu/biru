@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import home from "../messages/zh-TW/home.json";
+import order from "../messages/zh-TW/order.json";
 import storeOpening from "../messages/zh-TW/storeOpening.json";
 import unsubscribe from "../messages/zh-TW/unsubscribe.json";
 
@@ -74,7 +75,10 @@ test("announces a store that is not open yet and keeps it from taking orders", a
 
   await setOpening(false, null);
   await page.goto(menuPath);
-  await expect(page.getByText(/測試路 1 號/).visible()).toBeVisible();
+  await clickUntilVisible(
+    page.getByRole("button", { name: order.storeInfo }),
+    page.getByText(/測試路 1 號/).visible(),
+  );
   await expect(signUp).toHaveCount(0);
 
   await store.remove();

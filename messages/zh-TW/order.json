@@ -115,6 +115,7 @@
     },
     "paymentMethod": "付款方式",
     "pickupTime": {
+      "earliest": "已帶入目前最早可取餐的時間，可以自行更改",
       "label": "取餐時間"
     },
     "placeOrder": "下單",
@@ -357,6 +358,7 @@
       "drinkFacts": {
         "caffeineMaxMg": "總咖啡因最高值 {value} 毫克",
         "caloriesMaxKcal": "總熱量最高值 {value} 大卡",
+        "label": "糖量、熱量和咖啡因",
         "sugarMaxG": "總糖量最高值 {value} 公克（約 {cubes, number, ::.#} 顆方糖）"
       },
       "geneticallyModified": "含基因改造",
@@ -629,5 +631,6 @@
   "staffBenefitUsed": {
     "drink": "員工免費飲料，已抵 {amount}",
     "meal": "免費員工餐，已抵 {amount}"
-  }
+  },
+  "storeInfo": "門市資訊"
 }
