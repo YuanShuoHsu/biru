@@ -1,12 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { Autoplay, Mousewheel, Navigation } from "swiper/modules";
 
 import Carousel from "@/components/Carousel";
-
-import { Link } from "@/i18n/navigation";
+import ModelStage from "@/components/ModelStage";
+import SlideMedia from "@/components/SlideMedia";
 
 import { ViewCarousel } from "@mui/icons-material";
 import { Box } from "@mui/material";
@@ -38,12 +37,6 @@ const SlideBox = styled(Box)({
   alignItems: "center",
 });
 
-const StyledLink = styled(Link)({
-  display: "block",
-  width: "100%",
-  height: "100%",
-});
-
 const StyledViewCarousel = styled(ViewCarousel)(({ theme }) => ({
   fontSize: theme.spacing(8),
 }));
@@ -60,56 +53,47 @@ const Banner = ({ banners }: BannerProps) => {
   return (
     <StyledBox>
       {banners.length ? (
-        <Carousel
-          autoplay={
-            isSlideshow && {
-              delay: 2500,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
+        <ModelStage>
+          <Carousel
+            autoplay={
+              isSlideshow && {
+                delay: 2500,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+              }
             }
-          }
-          loop={isSlideshow}
-          modules={[Autoplay, Mousewheel, Navigation]}
-          mousewheel={{ forceToAxis: true }}
-          navigation={isSlideshow}
-          slidesPerView={1}
-          spaceBetween={0}
-        >
-          {banners.map(({ alt, id, imageUrl, url }, index) => {
-            const slide = (
-              <SlideBox key={id}>
-                {imageUrl ? (
-                  <Image
-                    alt={alt || t("banner.slide", { index: index + 1 })}
-                    fetchPriority={index === 0 ? "high" : undefined}
-                    fill
-                    loading={index === 0 ? "eager" : undefined}
-                    sizes="(min-width: 1200px) 1200px, 100vw"
-                    src={imageUrl}
-                    style={{ objectFit: "cover" }}
-                  />
-                ) : (
-                  <StyledViewCarousel color="disabled" />
-                )}
-              </SlideBox>
-            );
-
-            if (!url) return slide;
-
-            return (
-              <StyledLink
-                href={url}
-                key={id}
-                {...(!url.startsWith("/") && {
-                  rel: "noopener noreferrer",
-                  target: "_blank",
-                })}
-              >
-                {slide}
-              </StyledLink>
-            );
-          })}
-        </Carousel>
+            loop={isSlideshow}
+            modules={[Autoplay, Mousewheel, Navigation]}
+            mousewheel={{ forceToAxis: true }}
+            navigation={isSlideshow}
+            slidesPerView={1}
+            spaceBetween={0}
+          >
+            {banners.map(
+              ({ alt, id, imageUrl, mediaType, mediaUrl, url }, index) => (
+                <SlideBox key={id}>
+                  {imageUrl ? (
+                    <SlideMedia
+                      alt={alt || t("banner.slide", { index: index + 1 })}
+                      href={url}
+                      imageUrl={imageUrl}
+                      mediaType={mediaType}
+                      mediaUrl={mediaUrl}
+                      paced
+                      sizes="(min-width: 1200px) 1200px, 100vw"
+                      {...(index === 0 && {
+                        fetchPriority: "high",
+                        loading: "eager",
+                      })}
+                    />
+                  ) : (
+                    <StyledViewCarousel color="disabled" />
+                  )}
+                </SlideBox>
+              ),
+            )}
+          </Carousel>
+        </ModelStage>
       ) : (
         <StyledViewCarousel color="disabled" />
       )}
