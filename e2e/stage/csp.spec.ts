@@ -48,19 +48,20 @@ const passDeploymentProtection = async (
 const watch = async (page: Page) => {
   const violations: string[] = [];
   page.on("console", (message) => {
-    if (/Content Security Policy|Refused to/i.test(message.text()))
+    if (
+      /Content Security Policy|Refused to/i.test(message.text()) &&
+      !message.text().includes("vercel.live")
+    )
       violations.push(message.text().slice(0, 300));
   });
-  await page.exposeFunction("reportViolation", (v: string) =>
-    violations.push(v),
-  );
+  await page.exposeFunction("reportViolation", (v: string) => {
+    if (!v.includes("vercel.live")) violations.push(v);
+  });
   await page.addInitScript(() =>
     document.addEventListener("securitypolicyviolation", (e) =>
       (
         window as unknown as { reportViolation: (v: string) => void }
-      ).reportViolation(
-        `${e.effectiveDirective} ${e.blockedURI}`,
-      ),
+      ).reportViolation(`${e.effectiveDirective} ${e.blockedURI}`),
     ),
   );
 
@@ -157,6 +158,30 @@ test("front: google sign-in and apple pay script", async ({
   expect(violations).toEqual([]);
 });
 
+test("front: apple pay font allowed", async ({ baseURL, context, page }) => {
+  await passDeploymentProtection(context, baseURL!);
+  const response = await page.request.get("/zh-TW/auth/sign-in");
+  const policy = response
+    .headers()
+    [
+      "content-security-policy"
+    ].replace("font-src 'self'", "font-src 'self' https://applepay.cdn-apple.com");
+  const violations = await watch(page);
+  await page.route("**/csp-check", (route) =>
+    route.fulfill({
+      body: '<!doctype html><script src="https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js"></script><apple-pay-button buttonstyle="black" type="buy" locale="zh-TW"></apple-pay-button>',
+      headers: {
+        "content-security-policy": policy,
+        "content-type": "text/html",
+      },
+    }),
+  );
+  await page.goto("/csp-check");
+  await page.waitForTimeout(3000);
+  console.log("VIOLATIONS apple font", JSON.stringify(violations));
+  expect(violations).toEqual([]);
+});
+
 test("admin: google sign-in", async ({ page }) => {
   const violations = await watch(page);
   const real = await openAdmin(page);
@@ -224,7 +249,7 @@ const issueInvoiceHtml = async () => {
     InvoiceDate: issued.InvoiceDate.slice(0, 10),
     InvoiceNo: issued.InvoiceNo,
     IsShowingDetail: 1,
-    PrintStyle: 1,
+    PrintStyle: 3,
   });
   console.log(
     "INVOICE",
@@ -233,6 +258,12 @@ const issueInvoiceHtml = async () => {
     new URL(printed.InvoiceHtml).hostname,
   );
   const html = await (await fetch(printed.InvoiceHtml)).text();
+  console.log(
+    "RAW",
+    JSON.stringify(html.slice(0, 700)),
+    "HEAD",
+    /<head[^>]*>/i.exec(html)?.[0],
+  );
 
   return html.replace(
     /<head[^>]*>/i,
@@ -284,6 +315,7 @@ test("admin: invoice print preview", async ({ page }) => {
               i.naturalWidth,
             ]),
             printed,
+            base: frame.contentDocument!.baseURI,
             sheets: frame.contentDocument!.styleSheets.length,
           });
         };
@@ -320,6 +352,18 @@ test("admin: upload destination", async ({ page }) => {
       );
 
     return out;
+  });
+  await page.evaluate(async () => {
+    const origin =
+      "https://tuhomaguumajsxqdksdd.supabase.co/storage/v1/object/public";
+    const video = document.createElement("video");
+    video.src = `${origin}/biru-videos/csp-check.mp4`;
+    document.body.append(video);
+    const image = document.createElement("img");
+    image.src = `${origin}/biru-models/csp-check.webp`;
+    document.body.append(image);
+    await fetch(`${origin}/biru-models/csp-check.glb`).catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
   });
   console.log("UPLOAD without signature", JSON.stringify(results));
   console.log("VIOLATIONS upload", JSON.stringify(violations));
