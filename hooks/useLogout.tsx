@@ -65,6 +65,7 @@ export const useLogout = () => {
             !data &&
             [
               "/auth/coupons",
+              "/auth/member-tier",
               "/auth/orders",
               "/auth/points",
               "/auth/settings",

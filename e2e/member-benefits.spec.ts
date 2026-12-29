@@ -20,7 +20,7 @@ import {
 } from "./fixtures";
 import { type Admin, newAdmin } from "./menuItems";
 
-const { points } = auth;
+const { memberTier, points } = auth;
 const { checkout, mode } = order;
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -32,6 +32,7 @@ interface MyPoints {
 
 interface MyMemberTier {
   name: string;
+  nextTierName: string;
   pointsToNextTier: number;
   qualifyingPoints: number;
 }
@@ -93,18 +94,15 @@ test("shows the points earned, the way to the next tier and what the member usua
     );
     await expect(visible(points.type.earn)).toHaveCount(2);
 
-    await page.getByRole("tab", { name: points.tier.label }).click();
-    await page.waitForURL("**/zh-TW/auth/points/tier");
+    // 已寄出的信件連到舊網址
+    await page.goto("/zh-TW/auth/points/tier");
+    await page.waitForURL("**/zh-TW/auth/member-tier");
     await expect(visible(tier.name)).toBeVisible();
-    await expect(row(points.tier.qualifyingPoints)).toContainText(
-      points.points.replace("{points}", String(tier.qualifyingPoints)),
-    );
     await expect(
       page.getByRole("progressbar", {
-        name: points.tier.toNextTier.replace(
-          "{points}",
-          String(tier.pointsToNextTier),
-        ),
+        name: memberTier.toNextTier
+          .replace("{points}", String(tier.pointsToNextTier))
+          .replace("{tier}", tier.nextTierName),
       }),
     ).toHaveAttribute("aria-valuenow", String(tier.qualifyingPoints));
   });

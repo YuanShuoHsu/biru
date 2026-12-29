@@ -91,7 +91,10 @@ const addCheapestItem = async (page: Page, menuPath: string) => {
   const items = page
     .getByRole("button")
     .filter({ has: page.getByRole("heading", { level: 6 }) });
-  await expect(items.first()).toBeVisible();
+  await expect(
+    items.first(),
+    "點餐頁沒有載入品項：先看 Vercel 專案 biru 的 Runtime Errors 有沒有逾時",
+  ).toBeVisible();
 
   const candidates = (await items.all()).map(async (item, index) => {
     const text = await item.innerText();
@@ -254,9 +257,10 @@ test("pays a guest pickup order with ECPay's test card and issues the invoice", 
 
     await expect(async () => {
       await page.reload();
-      await expect(page.getByText(INVOICE_NUMBER)).toBeVisible({
-        timeout: 5_000,
-      });
+      await expect(
+        page.getByText(INVOICE_NUMBER),
+        "已付款但沒有開出發票：在 Render 的 biru-api-stage 找 Failed to issue invoice；5070350 是綠界共用的測試特店沒有可用字軌，不是程式問題",
+      ).toBeVisible({ timeout: 5_000 });
     }).toPass({ intervals: [10_000], timeout: 3 * 60_000 });
   });
 });

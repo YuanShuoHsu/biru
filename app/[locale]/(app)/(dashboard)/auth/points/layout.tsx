@@ -22,7 +22,6 @@ const AuthPointsLayout = ({ children }: { children: React.ReactNode }) => {
         tabs={[
           { path: "/auth/points/transactions" },
           { path: "/auth/points/store" },
-          { path: "/auth/points/tier" },
         ]}
       />
       {children}
