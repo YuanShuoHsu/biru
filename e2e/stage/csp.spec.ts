@@ -287,7 +287,7 @@ test("admin: real printDocument", async ({ page }) => {
   );
   await page.route(`${ADMIN_URL}/csp-check`, (route) =>
     route.fulfill({
-      body: `<!doctype html><html><head></head><body><script>${PRINT_JS}</script></body></html>`,
+      body: `<!doctype html><html><head></head><body><script>${PRINT_JS.replace("</script>", "<\\\\/script>")}</script></body></html>`,
       headers: {
         "content-security-policy": policy,
         "content-type": "text/html",
