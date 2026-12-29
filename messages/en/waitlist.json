@@ -7,6 +7,7 @@
     "calling": "Now calling",
     "empty": "No numbers called yet",
     "disabledWithQueue": "No new tickets are being taken. If you already have a ticket, please watch for your number.",
+    "rejoin": "Skipped? Come back within 30 minutes and scan the waitlist QR code again, or tap “{label}” on the ordering tablet. No new number needed.",
     "specialDay": {
       "closed": "Closed today",
       "hours": "Special opening hours today"

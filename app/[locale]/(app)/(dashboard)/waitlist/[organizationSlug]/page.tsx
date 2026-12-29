@@ -91,9 +91,7 @@ const WaitlistPage = async ({ params }: WaitlistPageProps) => {
   return (
     <Waitlist
       hasQrSession={
-        !!qrSession ||
-        (tablet?.purpose === "waitlist" &&
-          tablet.organizationSlug === organization.slug)
+        !!qrSession || tablet?.organizationSlug === organization.slug
       }
       organization={organization}
       status={status}

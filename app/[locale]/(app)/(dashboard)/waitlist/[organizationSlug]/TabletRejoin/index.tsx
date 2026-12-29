@@ -7,13 +7,9 @@ import useSWR from "swr";
 
 import { StyledCardContent } from "@/components/FormCard";
 
-import {
-  Alert,
-  Button,
-  Card,
-  DialogContentText,
-  Typography,
-} from "@mui/material";
+import { useTabletTicketDetails } from "@/hooks/useTabletTicketDetails";
+
+import { Button, Card, DialogContentText, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -28,29 +24,37 @@ import type {
 
 import { fetcher } from "@/utils/fetcher";
 
+const POLL_INTERVAL_MS = 15_000;
+
 const BoldTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
 interface TabletRejoinProps {
+  defaultOpen?: boolean;
   onRejoined: (ticket: WaitlistTicketResponse) => void;
   organizationSlug: Organization["slug"];
 }
 
-const TabletRejoin = ({ onRejoined, organizationSlug }: TabletRejoinProps) => {
+const TabletRejoin = ({
+  defaultOpen = false,
+  onRejoined,
+  organizationSlug,
+}: TabletRejoinProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
+  const getDetails = useTabletTicketDetails();
 
   const tTablet = useTranslations("tablet");
 
   const ticketsUrl = `/api/organizations/${organizationSlug}/waitlist/tickets`;
 
-  const {
-    data: tickets,
-    isLoading,
-    mutate,
-  } = useSWR<NoShowWaitlistTicket[]>(isOpen ? `${ticketsUrl}/no-show` : null);
+  const { data: tickets, mutate } = useSWR<NoShowWaitlistTicket[]>(
+    `${ticketsUrl}/no-show`,
+    { refreshInterval: POLL_INTERVAL_MS },
+  );
 
   const handleRejoin = async ({ id, ticketNumber }: NoShowWaitlistTicket) => {
     const { ticket } = await fetcher<RejoinWaitlistResponse>(
@@ -79,7 +83,7 @@ const TabletRejoin = ({ onRejoined, organizationSlug }: TabletRejoinProps) => {
         <DialogContentText>
           {tTablet.rich("rejoin.confirm", {
             bold: (chunks) => <strong>{chunks}</strong>,
-            phoneSuffix: ticket.phoneSuffix,
+            details: getDetails(ticket),
             ticketNumber: ticket.ticketNumber,
           })}
         </DialogContentText>
@@ -89,15 +93,13 @@ const TabletRejoin = ({ onRejoined, organizationSlug }: TabletRejoinProps) => {
       title: tTablet("rejoin.label"),
     });
 
-  if (!tickets)
+  if (!tickets?.length) return null;
+
+  if (!isOpen)
     return (
       <Button
         fullWidth
-        loading={isLoading}
-        onClick={() => {
-          setIsOpen(true);
-          if (isOpen) mutate();
-        }}
+        onClick={() => setIsOpen(true)}
         size="large"
         variant="outlined"
       >
@@ -111,29 +113,23 @@ const TabletRejoin = ({ onRejoined, organizationSlug }: TabletRejoinProps) => {
         <BoldTypography color="textSecondary" variant="subtitle2">
           {tTablet("rejoin.label")}
         </BoldTypography>
-        {tickets.length ? (
-          <>
-            <Typography color="textSecondary" variant="body2">
-              {tTablet("rejoin.description")}
-            </Typography>
-            {tickets.map((ticket) => (
-              <Button
-                fullWidth
-                key={ticket.id}
-                onClick={() => handleRejoinDialog(ticket)}
-                size="large"
-                variant="outlined"
-              >
-                {tTablet("rejoin.number", {
-                  phoneSuffix: ticket.phoneSuffix,
-                  ticketNumber: ticket.ticketNumber,
-                })}
-              </Button>
-            ))}
-          </>
-        ) : (
-          <Alert severity="info">{tTablet("rejoin.empty")}</Alert>
-        )}
+        <Typography color="textSecondary" variant="body2">
+          {tTablet("rejoin.description")}
+        </Typography>
+        {tickets.map((ticket) => (
+          <Button
+            fullWidth
+            key={ticket.id}
+            onClick={() => handleRejoinDialog(ticket)}
+            size="large"
+            variant="outlined"
+          >
+            {tTablet("rejoin.number", {
+              details: getDetails(ticket),
+              ticketNumber: ticket.ticketNumber,
+            })}
+          </Button>
+        ))}
       </StyledCardContent>
     </Card>
   );
