@@ -528,3 +528,18 @@ test("scrolls the page with Page Down and Page Up while a carousel is on screen"
   await page.keyboard.press("PageUp");
   await expect.poll(scrollY).toBeLessThan(beforePageUp);
 });
+
+test("expands the dining rules to the full text", async ({ page }) => {
+  await openCounterMenu(page);
+
+  const expand = page.getByRole("button", { name: order.diningRules.expand });
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expand.click();
+
+  const collapse = page.getByRole("button", {
+    name: order.diningRules.collapse,
+  });
+  await expect(collapse).toHaveAttribute("aria-expanded", "true");
+  await collapse.click();
+  await expect(expand).toBeVisible();
+});

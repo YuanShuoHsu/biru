@@ -296,6 +296,10 @@
       "title": "請備妥現金至窗口付款"
     }
   },
+  "diningRules": {
+    "collapse": "收合",
+    "expand": "看全文"
+  },
   "label": "點餐",
   "menuItem": {
     "addOn": "加購",

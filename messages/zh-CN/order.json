@@ -296,6 +296,10 @@
       "title": "请备好现金至窗口付款"
     }
   },
+  "diningRules": {
+    "collapse": "收起",
+    "expand": "看全文"
+  },
   "label": "点餐",
   "menuItem": {
     "addOn": "加购",
