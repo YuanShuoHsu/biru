@@ -1,10 +1,10 @@
 {
   "claim": {
-    "confirm": "Is <bold>{ticketNumber}</bold> (phone ending in {phoneSuffix}) your number, and are you being seated now?",
+    "confirm": "Is <bold>{ticketNumber}</bold> ({details}) your number, and are you being seated now?",
     "description": "Select your number to be seated, then choose your table to order.",
     "label": "Waitlist seating",
-    "memberNumber": "{ticketNumber} · phone ending in {phoneSuffix} · {memberName}",
-    "number": "{ticketNumber} · phone ending in {phoneSuffix}",
+    "memberNumber": "{ticketNumber} · {details} · {memberName}",
+    "number": "{ticketNumber} · {details}",
     "skip": "I'm not on the waitlist",
     "title": "Has your waitlist number been called?",
     "unavailable": "{ticketNumber} can't be seated right now. Please ask our staff."
@@ -32,8 +32,13 @@
   },
   "home": {
     "back": "Back",
+    "rejoin": "Missed your turn? Tap here to rejoin",
     "tableNumber": "Choose the number on your table card",
-    "title": "Welcome! Start your order"
+    "title": "Welcome! What would you like to do?",
+    "waitlist": {
+      "description": "If all tables are taken, get a number first",
+      "label": "Join the waitlist"
+    }
   },
   "idle": {
     "continue": "Continue",
@@ -52,18 +57,20 @@
     "title": "Pair this tablet"
   },
   "rejoin": {
-    "confirm": "Rejoin the waitlist with <bold>{ticketNumber}</bold> (phone ending in {phoneSuffix})?",
+    "confirm": "Rejoin the waitlist with <bold>{ticketNumber}</bold> ({details})?",
     "description": "Select your number to rejoin the waitlist. You can rejoin within 30 minutes of being skipped, once per ticket.",
-    "empty": "There are no numbers that can rejoin. If yours was skipped more than 30 minutes ago or has already rejoined, please get a new number.",
     "label": "My number was skipped",
-    "number": "{ticketNumber} · phone ending in {phoneSuffix}",
+    "number": "{ticketNumber} · {details}",
     "unavailable": "{ticketNumber} can no longer rejoin. Please get a new number."
   },
   "restart": "Start over",
   "ticket": {
     "board": "Please remember your number and watch the waitlist board or listen for our staff.",
+    "details": "{partySize} · joined at {time} · phone ending in {phoneSuffix}",
     "done": "Done",
+    "rejoin": "If your number is skipped, come back within 30 minutes and tap “{label}” on this tablet to rejoin.",
     "rejoinedTitle": "You're back on the waitlist",
+    "seat": "When your number is called, come back to this tablet, tap “{mode}” and pick your number to be seated.",
     "title": "You're on the waitlist"
   },
   "title": "Tablet mode"
