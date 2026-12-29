@@ -9,13 +9,14 @@ import {
   TABLET_IDLE_COUNTDOWN_MS,
   TABLET_IDLE_MS,
   TABLET_MANIFEST_PATH,
+  TABLET_PAYMENT_IDLE_MS,
 } from "../constants/tablet";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 import tablet from "../messages/zh-TW/tablet.json";
 import waitlist from "../messages/zh-TW/waitlist.json";
 
-import { mockEmbeddedPayment } from "./embeddedPayment";
+import { ECPAY_STAGE_URL, mockEmbeddedPayment } from "./embeddedPayment";
 import {
   API_URL,
   OWNER_STATE,
@@ -27,6 +28,7 @@ import {
   fillCustomer,
   pickCarrier,
 } from "./fixtures";
+import { readQrCode } from "./qrCodes";
 import {
   TABLETS_URL,
   TABLET_PATH,
@@ -403,4 +405,53 @@ test.describe("at a table", () => {
     await page.goto(`${TABLET_PATH}/order/counter/${STORE.slug}/cart`);
     await expect(page.getByText("Oat milk")).toHaveCount(0);
   });
+});
+
+test("hands a payment on ECPay's page to the guest's phone and returns home once the tablet is left idle", async ({
+  browser,
+  page,
+}, testInfo) => {
+  test.slow();
+
+  await pairTablet(
+    page,
+    owner,
+    `E2E phone payment ${testInfo.project.name}`,
+    "order",
+  );
+  await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+  const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
+  await addLatteWithOatMilk(page, menuPath);
+  await page.goto(`${menuPath}/checkout`);
+
+  const { invoice, payment, placeOrder } = order.checkout;
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.none);
+  await page.getByRole("radio", { name: payment.Jkopay }).check();
+  await page.clock.install();
+  await page.getByRole("button", { name: placeOrder }).click();
+  const { phonePayment } = tablet.complete;
+  const qrCode = page.getByRole("img", { name: phonePayment.qrCode });
+  await expect(qrCode).toBeVisible();
+  // 整頁跳到綠界的話，平板的閒置計時就停了
+  expect(new URL(page.url()).pathname).toContain(TABLET_PATH);
+
+  const phone = await browser.newPage();
+  await phone.route(`${ECPAY_STAGE_URL}**`, (route) =>
+    route.fulfill({ body: "", contentType: "text/html" }),
+  );
+  await phone.goto(
+    await readQrCode(await qrCode.screenshot({ animations: "disabled" })),
+  );
+  expect(new URL(phone.url()).pathname).not.toContain(TABLET_PATH);
+  await phone
+    .getByRole("button", { name: order.complete.embeddedPayment.pay })
+    .click();
+  await phone.waitForURL(`${ECPAY_STAGE_URL}**`);
+  await phone.close();
+
+  await page.clock.runFor(TABLET_IDLE_MS + TABLET_IDLE_COUNTDOWN_MS + 2_000);
+  await expect(qrCode).toBeVisible();
+  await page.clock.runFor(TABLET_PAYMENT_IDLE_MS);
+  await expect(homeTitle(page)).toBeVisible();
 });
