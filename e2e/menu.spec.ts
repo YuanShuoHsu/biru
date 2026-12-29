@@ -308,12 +308,7 @@ test("asks for the required choices and drops the ones that no longer apply", as
   ])
     await expect(itemDialog.getByText(message)).toBeVisible();
   // 捲到第一個漏選的題目
-  await expect(
-    itemDialog.getByRole("radio", {
-      name: servingTemperatureLevels.Hot,
-      exact: true,
-    }),
-  ).toBeFocused();
+  await expect(itemDialog.getByRole("radio").first()).toBeFocused();
 
   const boba = itemDialog.getByRole("checkbox", { name: /^Boba/ });
   const pudding = itemDialog.getByRole("checkbox", { name: /^Pudding/ });

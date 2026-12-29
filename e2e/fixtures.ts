@@ -115,8 +115,8 @@ export const pickTomorrow = async (page: Page) => {
   await expect(year).toHaveText(/^\d{4}$/);
   await year.click();
   await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("Backspace");
-  await year.click();
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("ArrowLeft");
   await page.keyboard.type(pickupTimeDigits());
 };
 
