@@ -184,8 +184,13 @@ const OrderModeOrganizationSlugCheckout = ({
   const { orderItems: cartOrderItems, refreshPrepaidTickets } =
     useCartOrderItems();
 
-  const { checkoutKey, isCartEmpty, renewCheckoutKey, setPlacedOrder } =
-    useCartStore((state) => state);
+  const {
+    checkoutKey,
+    clearPlacedCart,
+    isCartEmpty,
+    renewCheckoutKey,
+    setPlacedOrder,
+  } = useCartStore((state) => state);
 
   const { menu } = useMenuStore((state) => state);
 
@@ -611,7 +616,12 @@ const OrderModeOrganizationSlugCheckout = ({
         tableNumber: Number(searchParams.get("tableNumber")) || undefined,
       });
 
+      const isPlaced =
+        order.paymentMethod === "Cash" ||
+        order.orderStatus !== "OrderPaymentDue";
+
       if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
+      else if (isPlaced) clearPlacedCart(orderKey);
       else setPlacedOrder(order.id, orderKey);
       if (tablet) rememberTabletOrder(order.id);
       refreshPurchasedToday();
@@ -624,10 +634,7 @@ const OrderModeOrganizationSlugCheckout = ({
 
       setIsRedirecting(true);
 
-      if (
-        order.paymentMethod === "Cash" ||
-        order.orderStatus !== "OrderPaymentDue"
-      ) {
+      if (isPlaced) {
         router.replace(completePath);
 
         return;
@@ -635,6 +642,13 @@ const OrderModeOrganizationSlugCheckout = ({
 
       if (order.paymentIntegration === "embedded") {
         router.replace(`${completePath}&pay=1`);
+
+        return;
+      }
+
+      // 整頁跳到綠界後平板的閒置計時就停了，改由客人用自己的手機付款
+      if (tablet) {
+        router.replace(completePath);
 
         return;
       }

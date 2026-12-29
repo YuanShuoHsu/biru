@@ -377,6 +377,20 @@ test.describe("as a member", () => {
   });
 });
 
+test("keeps the cart when the payment fails", async ({ page }) => {
+  const { fields } = await checkoutAtEcpay(page);
+  const notification = paymentNotification(fields, {
+    RtnCode: "10100058",
+    RtnMsg: "付款失敗",
+  });
+  await notifyPayment(page.request, fields.ReturnURL, notification);
+  await returnFromEcpay(page, fields.OrderResultURL, notification);
+  await page.waitForURL(/\/complete\?.*orderId=/);
+
+  await page.goto(`${MENU_PATH}/cart`);
+  await expect(page.getByText("Latte").visible().first()).toBeVisible();
+});
+
 test("opens the unpaid order when the browser restores the checkout on going back", async ({
   page,
 }) => {

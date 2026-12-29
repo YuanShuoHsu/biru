@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { type ImageProps } from "next/image";
 
 import { styled } from "@mui/material/styles";
 
@@ -8,8 +8,8 @@ const BlurredImage = styled(Image)(({ theme }) => ({
   transform: "scale(1.2)",
 }));
 
-interface MediaPreviewProps {
-  alt: string;
+interface MediaPreviewProps
+  extends Pick<ImageProps, "alt" | "fetchPriority" | "loading" | "sizes"> {
   blurred?: boolean;
   src: string;
 }
@@ -17,16 +17,23 @@ interface MediaPreviewProps {
 const SIZES = "(min-width: 600px) 600px, 100vw";
 
 // 直式影片左右會留白，用同一張圖模糊後鋪滿
-const MediaPreview = ({ alt, blurred = false, src }: MediaPreviewProps) => (
+const MediaPreview = ({
+  alt,
+  blurred = false,
+  sizes = SIZES,
+  src,
+  ...props
+}: MediaPreviewProps) => (
   <>
     {blurred && (
       <BlurredImage alt="" draggable={false} fill sizes="64px" src={src} />
     )}
     <Image
+      {...props}
       alt={alt}
       draggable={false}
       fill
-      sizes={SIZES}
+      sizes={sizes}
       src={src}
       style={{ objectFit: blurred ? "contain" : "cover" }}
     />

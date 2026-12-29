@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 import validation from "../messages/zh-TW/validation.json";
 
@@ -8,6 +9,7 @@ import {
   COUNTER_PATH,
   STORE,
   clickUntilVisible,
+  fillCashCheckout,
   fillCustomer,
   infoRow,
   pickCarrier,
@@ -182,6 +184,23 @@ test("orders with a donated invoice", async ({ page }) => {
 
   await expect(infoRow(page, invoice.title)).toContainText(invoice.donate);
   await expect(infoRow(page, invoice.donateCode.label)).toContainText("919");
+});
+
+test("empties the cart even when the customer leaves before the order opens", async ({
+  page,
+}) => {
+  await startCounterCheckout(page);
+  await fillCashCheckout(page);
+  await page.route(/\/complete\?/, () => {});
+  await Promise.all([
+    page.waitForRequest(/\/complete\?.*orderId=/),
+    page.getByRole("button", { name: checkout.placeOrder }).click(),
+  ]);
+
+  await page.goto(`${COUNTER_PATH}/cart`);
+  await expect(
+    page.getByText(common.empty, { exact: true }).visible().first(),
+  ).toBeVisible();
 });
 
 test("copies the order number", async ({ browserName, context, page }) => {

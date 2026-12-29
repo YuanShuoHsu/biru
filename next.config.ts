@@ -54,6 +54,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/:locale/auth/points/tier",
+        destination: "/:locale/auth/member-tier",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       ...ORDER_QR_MODES.map(({ mode, tokenParam }) => ({

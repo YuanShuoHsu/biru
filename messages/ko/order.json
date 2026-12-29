@@ -120,7 +120,7 @@
     },
     "repriced": "금액이 방금 바뀌었습니다. 새 금액을 확인한 뒤 다시 주문해 주세요",
     "tabletMember": {
-      "approvalHint": "휴대폰으로 QR 코드를 스캔하고 로그인한 뒤 쿠폰을 선택하고 승인해 주세요. QR 코드는 5분 동안 유효합니다.",
+      "approvalHint": "휴대폰으로 QR 코드를 스캔하고 로그인한 뒤 쿠폰을 선택하거나 포인트로 교환하고 승인해 주세요. QR 코드는 5분 동안 유효합니다.",
       "approvalQrCode": "휴대폰 승인 QR 코드",
       "approveOnPhone": "휴대폰으로 승인",
       "camera": "카메라 화면",

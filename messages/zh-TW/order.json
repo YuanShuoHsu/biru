@@ -120,7 +120,7 @@
     },
     "repriced": "金額剛剛有變動，請確認新的金額後再下單",
     "tabletMember": {
-      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券並核准。QR code 5 分鐘內有效。",
+      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券或用點數兌換，再核准。QR code 5 分鐘內有效。",
       "approvalQrCode": "手機核准 QR code",
       "approveOnPhone": "用手機核准",
       "camera": "相機畫面",
