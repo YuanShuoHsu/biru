@@ -2,13 +2,11 @@
 
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter } from "next-intl";
 import { useId } from "react";
 
 import { LinearProgress, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-
-import type { MyMemberTier } from "@/types/points";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -19,51 +17,69 @@ const LabelTypography = styled(Typography)({
 });
 
 const StyledLinearProgress = styled(LinearProgress)(({ theme }) => ({
-  height: theme.spacing(1),
-  borderRadius: theme.shape.borderRadius,
+  height: theme.spacing(1.5),
+  borderRadius: theme.spacing(1),
+
+  "& .MuiLinearProgress-bar": {
+    borderRadius: theme.spacing(1),
+    animation: `tierProgress 1s ${theme.transitions.easing.easeOut}`,
+
+    "@media (prefers-reduced-motion: reduce)": {
+      animation: "none",
+    },
+  },
+
+  "@keyframes tierProgress": {
+    from: {
+      transform: "translateX(-100%)",
+    },
+  },
+}));
+
+const PeriodStack = styled(Stack)(({ theme }) => ({
+  flexDirection: "row",
+  justifyContent: "space-between",
+  gap: theme.spacing(1),
 }));
 
 interface TierProgressProps {
-  memberTier: MyMemberTier;
+  label: string;
+  max: number;
+  period: string | null;
+  value: number;
 }
 
-const TierProgress = ({
-  memberTier: { nextTierName, pointsToNextTier, qualifyingPoints },
-}: TierProgressProps) => {
+const TierProgress = ({ label, max, period, value }: TierProgressProps) => {
   const format = useFormatter();
 
   const labelId = useId();
 
-  const tAuth = useTranslations("auth");
-
-  const max = qualifyingPoints + (pointsToNextTier ?? 0);
-  const valueText = [qualifyingPoints, ...(pointsToNextTier ? [max] : [])]
+  const valueText = [value, max]
     .map((points) => format.number(points))
     .join(" / ");
 
   return (
     <StyledStack>
-      <LabelTypography id={labelId} variant="body2">
-        {pointsToNextTier && nextTierName
-          ? tAuth("memberTier.toNextTier", {
-              count: pointsToNextTier,
-              points: format.number(pointsToNextTier),
-              tier: nextTierName,
-            })
-          : tAuth("memberTier.highest")}
+      <LabelTypography id={labelId} variant="body1">
+        {label}
       </LabelTypography>
-      {!!pointsToNextTier && (
-        <StyledLinearProgress
-          aria-labelledby={labelId}
-          aria-valuetext={valueText}
-          max={max}
-          value={qualifyingPoints}
-          variant="determinate"
-        />
+      <StyledLinearProgress
+        aria-labelledby={labelId}
+        aria-valuetext={period ? valueText : label}
+        max={max}
+        value={value}
+        variant="determinate"
+      />
+      {period && (
+        <PeriodStack>
+          <Typography color="textSecondary" variant="body2">
+            {period}
+          </Typography>
+          <Typography color="textSecondary" variant="body2">
+            {valueText}
+          </Typography>
+        </PeriodStack>
       )}
-      <Typography color="textSecondary" variant="caption">
-        {tAuth("memberTier.qualifyingPoints", { points: valueText })}
-      </Typography>
     </StyledStack>
   );
 };
