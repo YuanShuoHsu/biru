@@ -1,0 +1,23 @@
+{
+  "carriedOver": "Carried over",
+  "clawback": "Refund clawback",
+  "clicks": "Link clicks",
+  "codeDisabled": "{code} (disabled)",
+  "commission": "Commission",
+  "healthSupplement": "NHI premium",
+  "invalid": "This link no longer works. Ask us for a new one",
+  "label": "Partnership results",
+  "month": "Month",
+  "months": "Last 12 months",
+  "monthsNote": "Only picked-up orders that used your code count, excluding full refunds.",
+  "netPay": "Net payment {amount}",
+  "newCustomers": "New customers",
+  "noSettlements": "No settlements yet",
+  "orders": "Orders",
+  "paid": "Paid on {date}",
+  "settlements": "Monthly settlements",
+  "settlementsNote": "Last month’s orders are settled on the 1st of each month, and later refunds are deducted from the next settlement. Deductions are estimates until payment.",
+  "unpaid": "Unpaid",
+  "unsettledCommission": "Commission not settled yet",
+  "withholdingTax": "Withholding tax"
+}
