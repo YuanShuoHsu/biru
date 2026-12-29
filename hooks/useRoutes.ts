@@ -52,6 +52,7 @@ import {
   Stars,
   Storefront,
   TabletAndroid,
+  Unsubscribe,
   WorkspacePremium,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
@@ -353,6 +354,11 @@ const routes: Route[] = [
     label: "company.label",
     segment: "company",
     to: null,
+  },
+  {
+    icon: Unsubscribe,
+    label: "unsubscribe.label",
+    segment: "unsubscribe",
   },
 ];
 

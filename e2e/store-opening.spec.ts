@@ -1,0 +1,131 @@
+import { expect, test } from "@playwright/test";
+
+import home from "../messages/zh-TW/home.json";
+import storeOpening from "../messages/zh-TW/storeOpening.json";
+import unsubscribe from "../messages/zh-TW/unsubscribe.json";
+
+import { ORIGIN, postAuth, readMail } from "./accounts";
+import { API_URL, clickUntilVisible } from "./fixtures";
+import { newAdmin } from "./menuItems";
+import { createStore } from "./stores";
+
+test("announces a store that is not open yet and keeps it from taking orders", async ({
+  page,
+  playwright,
+}) => {
+  // 門市清單快取一分鐘，新開的門市要等它更新
+  test.slow();
+
+  const store = await createStore(playwright, {
+    openingHours: "Mo-Su 00:00-00:00",
+  });
+  const setOpening = (comingSoon: boolean, openingDate: string | null) =>
+    store.send("patch", `/organizations/${store.slug}/opening`, {
+      comingSoon,
+      openingDate,
+    });
+  const menuPath = `/zh-TW/order/pickup/${store.slug}`;
+  const signUp = page
+    .getByRole("link", { name: storeOpening.signUp })
+    .visible();
+
+  await setOpening(true, null);
+  for (const path of [
+    menuPath,
+    `${menuPath}/cart`,
+    `${menuPath}/checkout`,
+    `/zh-TW/prepaid/${store.slug}`,
+    `/zh-TW/reservations/${store.slug}`,
+    `/zh-TW/waitlist/${store.slug}`,
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.getByText(storeOpening.comingSoon, { exact: true }).visible(),
+    ).toBeVisible();
+    await expect(signUp).toHaveAttribute("href", "/zh-TW/auth/sign-up");
+  }
+
+  const openingDate = `${new Date().getUTCFullYear() + 1}-03-01`;
+  const label = storeOpening.opensOn.replace("{date}", "3月1日");
+  await setOpening(true, openingDate);
+  await page.goto(menuPath);
+  await expect(page.getByText(label, { exact: true }).visible()).toBeVisible();
+
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get("/zh-TW")).text()).includes(store.slug),
+      { intervals: [5_000], timeout: 120_000 },
+    )
+    .toBe(true);
+  await page.goto("/zh-TW");
+  const option = page.getByRole("option", { name: store.name, exact: true });
+  await clickUntilVisible(
+    page.getByRole("combobox", { name: home.stores.selectOrganization.label }),
+    option,
+  );
+  await option.click();
+  await expect(page.getByText(label, { exact: true }).visible()).toBeVisible();
+  await expect(signUp).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: home.stores.pickup, exact: true }),
+  ).toHaveCount(0);
+
+  await setOpening(false, null);
+  await page.goto(menuPath);
+  await expect(page.getByText(/測試路 1 號/).visible()).toBeVisible();
+  await expect(signUp).toHaveCount(0);
+
+  await store.remove();
+});
+
+test("unsubscribes from a member email without signing in", async ({
+  page,
+  playwright,
+}) => {
+  const { dispose, request, send } = await newAdmin(playwright);
+  const updated = await postAuth(request, "update-user", {
+    emailSubscribed: true,
+  });
+  expect(updated.ok(), await updated.text()).toBe(true);
+
+  const { id } = await send<{ id: string }>("post", "/email-campaigns", {
+    actionLabel: null,
+    actionPath: null,
+    body: { "zh-TW": "E2E 開幕通知" },
+    subject: { "zh-TW": "E2E 開幕通知" },
+  });
+  const sent = await request.post(`${API_URL}/api/email-campaigns/${id}/test`, {
+    data: { lang: "zh-TW" },
+  });
+  expect(sent.ok(), await sent.text()).toBe(true);
+
+  const link = await readMail(
+    process.env.E2E_PLATFORM_ADMIN_EMAIL!,
+    new RegExp(`href="(${ORIGIN}/zh-TW/unsubscribe\\?token[^"]*)"`),
+  );
+  const isSubscribed = async () => {
+    const session = await request.get(`${API_URL}/api/auth/get-session`, {
+      params: { disableCookieCache: true },
+    });
+
+    return ((await session.json()) as { user: { emailSubscribed: boolean } })
+      .user.emailSubscribed;
+  };
+
+  await page.goto(link.replaceAll("&#x3D;", "="));
+  await expect(
+    page.getByText(unsubscribe.confirm.title).visible(),
+  ).toBeVisible();
+  // 只開啟連結不能取消：信箱的安全掃描會自動開啟信裡的連結
+  expect(await isSubscribed()).toBe(true);
+
+  await clickUntilVisible(
+    page.getByRole("button", { name: unsubscribe.confirm.action }),
+    page.getByText(unsubscribe.done.title, { exact: true }).visible(),
+  );
+  expect(await isSubscribed()).toBe(false);
+
+  await request.delete(`${API_URL}/api/email-campaigns/${id}`);
+  await dispose();
+});
