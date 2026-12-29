@@ -55,7 +55,7 @@ const checkMacValue = (fields: Record<string, string>) => {
 
 const fillCheckout = async (
   page: Page,
-  method: "Credit" | "iPASS" | "Jkopay" | "TWQR" | "WeiXin",
+  method: "ApplePay" | "Credit" | "iPASS" | "Jkopay" | "TWQR" | "WeiXin",
   menuPath = MENU_PATH,
 ) => {
   await addLatteWithOatMilk(page, menuPath);
@@ -260,6 +260,79 @@ test.describe("with the embedded ECPay form", () => {
   });
 });
 
+test.describe("with Apple Pay in the embedded ECPay form", () => {
+  test.use({ serviceWorkers: "block" });
+
+  const { complete } = order;
+
+  const openApplePay = async (page: Page, applePayResult?: unknown[]) => {
+    await page.addInitScript((result) => {
+      Object.assign(
+        window,
+        result
+          ? { ApplePaySession: class {}, applePayResult: result }
+          : { ApplePaySession: undefined },
+      );
+    }, applePayResult);
+    const attempts = await mockEmbeddedPayment(page);
+    await fillCheckout(page, "ApplePay");
+    await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+
+    const pay = page.getByRole("button", {
+      name: complete.embeddedPayment.pay,
+    });
+    await pay.click();
+
+    return { attempts, pay };
+  };
+
+  test("waits for the result once Apple Pay is authorized", async ({
+    page,
+  }) => {
+    const { pay } = await openApplePay(page, [
+      { RtnCode: 1, RtnMsg: "" },
+      null,
+    ]);
+
+    await expect(
+      page.getByText(complete.embeddedPayment.submitted),
+    ).toBeVisible();
+    await expect(pay).toBeHidden();
+  });
+
+  test("lets the customer pay again after closing the Apple Pay sheet", async ({
+    page,
+  }) => {
+    const { attempts, pay } = await openApplePay(page, [null, "Cancel"]);
+
+    await expect(pay).toBeEnabled();
+    expect(attempts.count).toBe(1);
+  });
+
+  test("starts a new attempt after Apple Pay is declined", async ({ page }) => {
+    const { attempts } = await openApplePay(page, [
+      { RtnCode: 10100058, RtnMsg: "付款失敗" },
+      null,
+    ]);
+
+    await expect(page.getByText("付款失敗")).toBeVisible();
+    await page.getByRole("button", { name: complete.pending.retry }).click();
+    await expect(page.getByText("token-2 zh-TW")).toBeVisible();
+    expect(attempts.count).toBe(2);
+  });
+
+  test("explains when the browser does not support Apple Pay", async ({
+    page,
+  }) => {
+    const { pay } = await openApplePay(page);
+
+    await expect(
+      page.getByText(complete.embeddedPayment.applePayUnsupported),
+    ).toBeVisible();
+    await expect(pay).toBeEnabled();
+  });
+});
+
 test.describe("as a member", () => {
   test.use({ storageState: CUSTOMER_STATE });
 
@@ -302,6 +375,20 @@ test.describe("as a member", () => {
       ),
     ).toHaveLength(1);
   });
+});
+
+test("keeps the cart when the payment fails", async ({ page }) => {
+  const { fields } = await checkoutAtEcpay(page);
+  const notification = paymentNotification(fields, {
+    RtnCode: "10100058",
+    RtnMsg: "付款失敗",
+  });
+  await notifyPayment(page.request, fields.ReturnURL, notification);
+  await returnFromEcpay(page, fields.OrderResultURL, notification);
+  await page.waitForURL(/\/complete\?.*orderId=/);
+
+  await page.goto(`${MENU_PATH}/cart`);
+  await expect(page.getByText("Latte").visible().first()).toBeVisible();
 });
 
 test("opens the unpaid order when the browser restores the checkout on going back", async ({

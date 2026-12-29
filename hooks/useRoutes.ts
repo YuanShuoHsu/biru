@@ -255,6 +255,11 @@ const routes: Route[] = [
         segment: "member-barcode",
       },
       {
+        icon: WorkspacePremium,
+        label: "auth.memberTier.label",
+        segment: "member-tier",
+      },
+      {
         icon: ReceiptLong,
         label: "auth.orders.label",
         query: ["page", "pageSize"],
@@ -263,11 +268,6 @@ const routes: Route[] = [
       {
         children: [
           { icon: Storefront, label: "auth.store.label", segment: "store" },
-          {
-            icon: WorkspacePremium,
-            label: "auth.points.tier.label",
-            segment: "tier",
-          },
           {
             icon: History,
             label: "auth.points.transactions.label",

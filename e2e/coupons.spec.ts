@@ -187,7 +187,11 @@ test.describe("as a member", () => {
     // 門市只能替在本店消費過的會員補點，先付一張訂單
     await startCounterCheckout(page);
     await fillCashCheckout(page);
-    const { id } = await placeOrder(page, COUNTER_PATH);
+    const { id, orderNo } = await placeOrder(page, COUNTER_PATH);
+    // 完成頁載入後才清空購物車，太早離開會多一杯
+    await expect(infoRow(page, complete.transaction.orderNo)).toContainText(
+      orderNo,
+    );
     await requestAs(
       playwright,
       OWNER_STATE,

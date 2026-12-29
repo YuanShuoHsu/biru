@@ -20,6 +20,7 @@ export const useAccountNavItems = (divider: Slot): NavItem[] => {
 
   return [
     navItem("/auth/member-barcode"),
+    navItem("/auth/member-tier"),
     navItem("/auth/orders"),
     navItem("/auth/coupons"),
     navItem("/auth/prepaid-tickets"),

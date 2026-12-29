@@ -10,6 +10,7 @@ import {
   DINE_IN_PATH,
   STORE,
   clickUntilVisible,
+  enterDineIn,
   infoRow,
   scanOrderQr,
 } from "./fixtures";
@@ -197,4 +198,98 @@ test("seats the reservation after the guest scans the table and confirms", async
   await expect(page.getByText(table.checkIn.success)).toBeVisible();
   expect(checkedIn).toBe(1);
   await expect(page.getByText(/18:30/)).toBeVisible();
+});
+
+test("keeps a way to check in after the prompt is closed and stops asking once the table is taken", async ({
+  page,
+}) => {
+  const tableUrl = `${API_URL}/api/organizations/${STORE.slug}/reservations/table`;
+  let seated = false;
+  await page.route(tableUrl, (route) =>
+    route.fulfill({
+      json: {
+        checkIn: seated
+          ? null
+          : {
+              maskedName: "王○明",
+              partySize: 2,
+              startAt: "2026-01-01T04:00:00.000Z",
+            },
+        nextStartAt: null,
+      },
+    }),
+  );
+  await page.route(`${tableUrl}/check-in`, (route) => {
+    seated = true;
+
+    return route.fulfill({ json: { message: "已入座" }, status: 409 });
+  });
+
+  await scanOrderQr(page, "dineIn");
+  await page.waitForURL(({ pathname }) => pathname === DINE_IN_PATH);
+
+  const checkIn = page.getByRole("dialog", { name: table.checkIn.title });
+  const reopen = page.getByText(
+    table.checkIn.reopen.replace("{time}", "12:00"),
+  );
+  await checkIn.getByRole("button", { name: table.checkIn.decline }).click();
+  await expect(checkIn).toBeHidden();
+  await expect(reopen.visible()).toBeVisible();
+
+  await page
+    .getByRole("button", { name: table.checkIn.submit })
+    .visible()
+    .click();
+  await checkIn.getByRole("button", { name: table.checkIn.submit }).click();
+  await expect(page.getByText("已入座", { exact: true })).toBeVisible();
+  await expect(checkIn).toBeHidden();
+  await expect(reopen).toBeHidden();
+});
+
+test("asks after the item dialog closes and still checks in", async ({
+  page,
+}) => {
+  const tableUrl = `${API_URL}/api/organizations/${STORE.slug}/reservations/table`;
+  let opened = false;
+  let asked = false;
+  await page.route(tableUrl, (route) => {
+    asked = opened;
+
+    return route.fulfill({
+      json: {
+        checkIn: opened
+          ? {
+              maskedName: "王○明",
+              partySize: 2,
+              startAt: "2026-01-01T04:00:00.000Z",
+            }
+          : null,
+        nextStartAt: null,
+      },
+    });
+  });
+  let checkedIn = 0;
+  await page.route(`${tableUrl}/check-in`, (route) => {
+    checkedIn += 1;
+
+    return route.fulfill({ status: 204 });
+  });
+
+  await enterDineIn(page, "dineIn");
+  const item = page.getByRole("dialog", { name: "Latte" });
+  await clickUntilVisible(
+    page.getByRole("button", { name: /^Latte/ }).last(),
+    item,
+  );
+  opened = true;
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    expect(asked).toBe(true);
+  }).toPass();
+  await item.getByRole("button", { name: dialog.close }).last().click();
+
+  const checkIn = page.getByRole("dialog", { name: table.checkIn.title });
+  await checkIn.getByRole("button", { name: table.checkIn.submit }).click();
+  await expect(page.getByText(table.checkIn.success)).toBeVisible();
+  expect(checkedIn).toBe(1);
 });

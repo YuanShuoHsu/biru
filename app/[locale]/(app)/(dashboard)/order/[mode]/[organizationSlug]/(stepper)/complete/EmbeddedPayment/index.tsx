@@ -30,7 +30,9 @@ import type {
   CreateEmbeddedTokenEcpayDto,
   CreateEmbeddedTokenEcpayResponse,
   EmbeddedServerType,
+  GetApplePayResultData,
 } from "@/types/ecpay";
+import type { OrderReceiptResponse } from "@/types/orders";
 
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
@@ -73,12 +75,28 @@ const getPayToken = () =>
     });
   });
 
+const APPLE_PAY_CANCELLED = "Cancel";
+
+// Apple 要求在點擊當下叫出付款畫面，呼叫前不能先 await
+const payWithApplePay = () =>
+  new Promise<{
+    errMsg?: string | null;
+    result: Parameters<GetApplePayResultData>[0];
+  }>((resolve, reject) => {
+    window.getApplePayResultData = (result, errMsg) =>
+      resolve({ errMsg, result });
+    window.ECPay.getPayToken((_, errMsg) =>
+      reject(new Error(errMsg ?? undefined)),
+    );
+  });
+
 interface EmbeddedPaymentProps {
   accessToken: string | null;
   attemptId: string;
   onClose: () => void;
   onOrderChange: () => void;
   orderId: string;
+  paymentMethod: OrderReceiptResponse["paymentMethod"];
 }
 
 const EmbeddedPayment = ({
@@ -87,6 +105,7 @@ const EmbeddedPayment = ({
   onClose,
   onOrderChange,
   orderId,
+  paymentMethod,
 }: EmbeddedPaymentProps) => {
   const [isLoadFailed, setIsLoadFailed] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
@@ -181,6 +200,50 @@ const EmbeddedPayment = ({
       isActive = false;
     };
   }, [isSdkLoaded, locale, token]);
+
+  const handleApplePay = async () => {
+    // 不支援時 SDK 不會回呼，付款鈕會一直轉
+    if (!window.ApplePaySession) {
+      enqueueSnackbar(tOrder("complete.embeddedPayment.applePayUnsupported"), {
+        variant: "error",
+      });
+
+      return;
+    }
+
+    setIsPaying(true);
+
+    try {
+      const { errMsg, result } = await payWithApplePay();
+
+      if (!result && errMsg === APPLE_PAY_CANCELLED) {
+        setIsPaying(false);
+
+        return;
+      }
+
+      // 沒有結果時綠界可能已扣款，不能讓顧客馬上重付
+      if (!result || result.RtnCode === 1) setIsSubmitted(true);
+      else {
+        enqueueSnackbar(
+          result.RtnMsg || tOrder("complete.embeddedPayment.invalid"),
+          { variant: "error" },
+        );
+        onClose();
+      }
+    } catch (applePayError) {
+      enqueueSnackbar(
+        getErrorMessage(applePayError) ||
+          tOrder("complete.embeddedPayment.invalid"),
+        { variant: "error" },
+      );
+      setIsPaying(false);
+
+      return;
+    }
+
+    onOrderChange();
+  };
 
   const handlePay = async () => {
     if (!token) return;
@@ -315,7 +378,11 @@ const EmbeddedPayment = ({
         />
       ))}
       {isReady ? (
-        <Button loading={isPaying} onClick={handlePay} variant="contained">
+        <Button
+          loading={isPaying}
+          onClick={paymentMethod === "ApplePay" ? handleApplePay : handlePay}
+          variant="contained"
+        >
           {tOrder("complete.embeddedPayment.pay")}
         </Button>
       ) : (

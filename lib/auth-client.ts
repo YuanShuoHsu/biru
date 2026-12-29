@@ -167,8 +167,6 @@ export const authClient = createAuthClient({
             currency: { type: "string", required: false },
 
             closedAt: { type: "date", required: false, input: false },
-
-            dineInTableCount: { type: "number", required: false },
           },
         },
       },
