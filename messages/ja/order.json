@@ -301,6 +301,10 @@
       "title": "現金をご用意のうえ、窓口でお支払いください"
     }
   },
+  "diningRules": {
+    "collapse": "閉じる",
+    "expand": "すべて読む"
+  },
   "label": "注文",
   "menuItem": {
     "addOn": "追加",

@@ -301,6 +301,10 @@
       "title": "현금을 준비하여 창구에서 결제해 주세요"
     }
   },
+  "diningRules": {
+    "collapse": "접기",
+    "expand": "전체 보기"
+  },
   "label": "주문",
   "menuItem": {
     "addOn": "추가 옵션",
