@@ -203,6 +203,56 @@ test("places one order when another tab changes the cart while its response is l
   ).toHaveValue("2");
 });
 
+test("keeps resending one order while the server is busy", async ({ page }) => {
+  const { busy, placeOrder } = order.checkout;
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  const idempotencyKeys: string[] = [];
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    idempotencyKeys.push(
+      (await route.request().headerValue("idempotency-key")) ?? "",
+    );
+    if (idempotencyKeys.length > 4) return route.continue();
+    return route.fulfill({
+      json: { code: "serverBusy", message: "busy" },
+      status: 503,
+    });
+  });
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  await page.getByRole("button", { name: placeOrder }).click();
+  await expect(page.getByRole("status").getByText(busy.title)).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(
+    new RegExp(`^${busy.remaining.replace("{seconds}", "\\d+")}$`),
+  );
+
+  await page.waitForURL(
+    ({ pathname }) => pathname === `${DINE_IN_PATH}/complete`,
+  );
+  expect(idempotencyKeys).toHaveLength(5);
+  expect(new Set(idempotencyKeys).size).toBe(1);
+});
+
+test("shows the current preparation time at checkout", async ({ page }) => {
+  const estimatedMinutes = 25;
+  await page.route("**/orders/prep-estimate", (route) =>
+    route.fulfill({ json: { estimatedMinutes } }),
+  );
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await expect(
+    page
+      .getByText(
+        order.prepEstimate.label.replace("{minutes}", String(estimatedMinutes)),
+      )
+      .visible(),
+  ).toBeVisible();
+});
+
 test("pays cash at a dine-in table as a guest", async ({ page }) => {
   const { search, tableNumber } = await enterDineIn(page, "dineIn");
   await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
