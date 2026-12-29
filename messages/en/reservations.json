@@ -29,6 +29,7 @@
       "placeholder": "For example: we need a high chair"
     },
     "partySize": {
+      "hint": "Up to {count, plural, one {# guest} other {# guests}} per reservation. For a larger group, ask another member in your party to book the same time, and add each other's names in the notes.",
       "label": "Party size",
       "placeholder": "Select your party size"
     },
