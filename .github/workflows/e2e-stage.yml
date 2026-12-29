@@ -7,6 +7,14 @@ on:
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
+    inputs:
+      opening:
+        description: hash 印出測試帳號的密碼雜湊；send 測開幕與寄信；unsubscribe 測取消訂閱
+        type: choice
+        options: ["", hash, send, unsubscribe]
+      token:
+        description: 測試信裡的取消訂閱 token
+        type: string
 
 permissions:
   contents: read
@@ -25,6 +33,7 @@ jobs:
     env:
       E2E_STAGE_URL: https://stage.birucoffee.com
       E2E_STAGE_STORE: biru
+      E2E_STAGE_API_URL: https://stage-api.birucoffee.com
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
@@ -33,8 +42,20 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright test --config playwright.stage.config.ts
+      - name: Derive the test account password
+        if: inputs.opening
+        run: |
+          password=$(node -e 'console.log("Aa1-" + require("node:crypto").createHmac("sha256", process.env.SECRET).update("e2e-stage-opening").digest("hex"))')
+          echo "::add-mask::$password"
+          echo "E2E_STAGE_PASSWORD=$password" >> "$GITHUB_ENV"
         env:
+          SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      - if: inputs.opening == 'hash'
+        run: node --input-type=module -e 'import { hashPassword } from "better-auth/crypto"; console.log("hash", await hashPassword(process.env.E2E_STAGE_PASSWORD))'
+      - if: inputs.opening != 'hash'
+        run: pnpm exec playwright test --config playwright.stage.config.ts ${{ inputs.opening == 'send' && 'store-opening -g announces' || inputs.opening == 'unsubscribe' && 'store-opening -g unsubscribes' || 'ecpay' }}
+        env:
+          E2E_STAGE_UNSUBSCRIBE_TOKEN: ${{ inputs.token }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
       - uses: actions/upload-artifact@v4
         if: always()
