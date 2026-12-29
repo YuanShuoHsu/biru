@@ -54,18 +54,23 @@ test("announces an unopened store and sends a member email", async ({
 
   await test.step("signs in with two-factor authentication", async () => {
     await passDeploymentProtection(context, baseURL);
-    await send("POST", "auth/sign-in/email", {
-      email: EMAIL,
-      password: PASSWORD,
-    });
+    const signIn = () =>
+      send("POST", "auth/sign-in/email", { email: EMAIL, password: PASSWORD });
+    await signIn();
     const { totpURI } = await send<{ totpURI: string }>(
       "POST",
       "auth/two-factor/enable",
       { password: PASSWORD },
     );
-    await send("POST", "auth/two-factor/verify-totp", {
-      code: totpOf(secretOf(totpURI)),
-    });
+    const verify = () =>
+      send("POST", "auth/two-factor/verify-totp", {
+        code: totpOf(secretOf(totpURI)),
+      });
+    await verify();
+    // 啟用時的 session 不算兩步驟登入，要重新登入一次
+    await send("POST", "auth/sign-out", {});
+    await signIn();
+    await verify();
   });
 
   await test.step("shows the opening notice instead of taking orders", async () => {
