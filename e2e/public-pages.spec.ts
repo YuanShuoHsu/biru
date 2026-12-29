@@ -206,7 +206,7 @@ test("moves the customer's number across the order board without a reload", asyn
   await owner.dispose();
 });
 
-test("ranks a member by spending after the order is picked up", async ({
+test("ranks a member by visit days and spending after the order is picked up", async ({
   baseURL,
   page,
   playwright,
@@ -238,7 +238,7 @@ test("ranks a member by spending after the order is picked up", async ({
     await page.goto(
       `/zh-TW/leaderboards?${new URLSearchParams({ organizationSlug: STORE.slug, scope: "store" })}`,
     );
-    await expect(myRank).toContainText("135", { timeout: 2_000 });
+    await expect(myRank).toContainText("1 天", { timeout: 2_000 });
   }).toPass({ intervals: [5_000] });
   await expect(myRank).toContainText(/第 \d+ 名/);
   // 沒有同意公開的會員只會顯示匿名
@@ -247,8 +247,8 @@ test("ranks a member by spending after the order is picked up", async ({
   ).toBeVisible();
 
   await clickUntilVisible(
-    page.getByRole("tab", { name: leaderboards.board.visits }),
-    myRank.filter({ hasText: "1 天" }),
+    page.getByRole("tab", { name: leaderboards.board.spending }),
+    myRank.filter({ hasText: "135" }),
   );
 
   await page.getByRole("tab", { name: leaderboards.milestones.label }).click();

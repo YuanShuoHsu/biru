@@ -92,7 +92,7 @@ test("gives a free drink for reaching a tier, which still charges the options", 
     expect(name).toBe(gifts[0].name);
 
     await page.goto("/zh-TW/auth/member-tier");
-    const list = page.getByRole("list", { name: memberTier.progress });
+    const list = page.getByRole("list", { name: memberTier.guide.label });
     await expect(list.getByRole("listitem")).toContainText(
       gifts.map(({ name }) => name),
     );

@@ -10,7 +10,7 @@ import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
-import WaitlistStatTile from "@/components/WaitlistStatTile";
+import StatTile from "@/components/StatTile";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
@@ -359,12 +359,12 @@ const WaitlistTicket = ({
           )}
           {ticket.status === "waiting" && (
             <TilesStack direction="row">
-              <WaitlistStatTile
+              <StatTile
                 icon={Campaign}
                 label={tWaitlist("ticket.stats.current")}
                 value={ticket.currentTicketNumber || "—"}
               />
-              <WaitlistStatTile
+              <StatTile
                 icon={HourglassTop}
                 label={tWaitlist("ticket.stats.ahead")}
                 value={tWaitlist("ticket.stats.aheadValue", {
@@ -375,7 +375,7 @@ const WaitlistTicket = ({
           )}
           {ticket.rejoinUntil && (
             <TilesStack direction="row">
-              <WaitlistStatTile
+              <StatTile
                 icon={AccessTime}
                 label={tWaitlist("ticket.stats.deadline")}
                 value={format.dateTime(new Date(ticket.rejoinUntil), "time", {
@@ -386,14 +386,14 @@ const WaitlistTicket = ({
           )}
           {ticket.status === "called" && ticket.holdUntil && (
             <TilesStack direction="row">
-              <WaitlistStatTile
+              <StatTile
                 icon={AccessTime}
                 label={tWaitlist("ticket.stats.deadline")}
                 value={format.dateTime(new Date(ticket.holdUntil), "time", {
                   timeZone: STORE_TIMEZONE,
                 })}
               />
-              <WaitlistStatTile
+              <StatTile
                 icon={ticket.confirmedAt ? CheckCircleOutlined : HelpOutlined}
                 label={tWaitlist("ticket.stats.reply")}
                 value={tWaitlist(

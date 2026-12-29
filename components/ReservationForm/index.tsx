@@ -258,7 +258,10 @@ const ReservationForm = ({
         <TextField
           error={!!errors.partySize}
           fullWidth
-          helperText={errors.partySize?.message}
+          helperText={
+            errors.partySize?.message ||
+            tReservations("form.partySize.hint", { count: maxPartySize })
+          }
           label={tReservations("form.partySize.label")}
           onChange={handleChoiceChange("partySize")}
           required

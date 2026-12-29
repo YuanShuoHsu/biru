@@ -1,28 +1,23 @@
-// https://mui.com/material-ui/react-stepper/#HorizontalLinearAlternativeLabelStepper.tsx
-
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
 
 import TierProgress from "./TierProgress";
 
-import CustomizedAccordions from "@/components/CustomizedAccordions";
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
   StyledListItem,
 } from "@/components/FormCard";
 
-import { CardGiftcard, WorkspacePremium } from "@mui/icons-material";
+import { WorkspacePremium } from "@mui/icons-material";
 import {
   Avatar,
+  Chip,
   List,
-  ListItem,
   ListItemAvatar,
   ListItemText,
-  Step,
-  StepLabel,
-  Stepper,
+  Stack,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -34,7 +29,13 @@ const StyledTypography = styled(Typography)({
 });
 
 const StyledAvatar = styled(Avatar)(({ theme }) => ({
+  width: theme.spacing(7),
+  height: theme.spacing(7),
   backgroundColor: theme.vars.palette.primary.main,
+}));
+
+const StyledListItemAvatar = styled(ListItemAvatar)(({ theme }) => ({
+  marginRight: theme.spacing(1),
 }));
 
 const StyledListItemText = styled(ListItemText)({
@@ -43,8 +44,11 @@ const StyledListItemText = styled(ListItemText)({
   },
 });
 
-const RulesList = styled(List)(({ theme }) => ({
-  paddingInline: theme.spacing(2),
+const NameStack = styled(Stack)(({ theme }) => ({
+  flexDirection: "row",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(1),
 }));
 
 interface MemberTierProps {
@@ -55,111 +59,104 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
   const format = useFormatter();
 
   const tAuth = useTranslations("auth");
-  const tCommon = useTranslations("common");
 
-  const { expiresAt, gifts, giftValidDays, name, nextTier, pointsToRetain } =
-    memberTier;
+  const {
+    expiresAt,
+    gifts,
+    name,
+    nextTierName,
+    pointsToNextTier,
+    pointsToRetain,
+    qualifyingPoints,
+    tier,
+  } = memberTier;
 
-  const activeStep = nextTier
-    ? gifts.findIndex((gift) => gift.tier === nextTier)
-    : gifts.length;
+  const retention =
+    pointsToRetain === null
+      ? null
+      : pointsToRetain === 0
+        ? tAuth("memberTier.retained")
+        : tAuth("memberTier.toRetain", {
+            count: pointsToRetain,
+            points: format.number(pointsToRetain),
+          });
+
+  const retentionPoints =
+    gifts.find((gift) => gift.tier === tier)?.requiredPoints ?? 0;
 
   return (
     <FormCard>
       <StyledCardHeader
         title={
           <StyledTypography color="primary" variant="h6">
-            {tAuth("memberTier.label")}
+            {tAuth("memberTier.current")}
           </StyledTypography>
         }
       />
       <StyledCardContent>
         <List disablePadding>
-          <StyledListItem disableGutters>
-            <ListItemAvatar>
+          <StyledListItem disableGutters disablePadding>
+            <StyledListItemAvatar>
               <StyledAvatar>
-                <WorkspacePremium fontSize="small" />
+                <WorkspacePremium fontSize="large" />
               </StyledAvatar>
-            </ListItemAvatar>
+            </StyledListItemAvatar>
             <StyledListItemText
-              primary={name}
-              secondary={[
+              primary={
+                <NameStack>
+                  {name}
+                  {!nextTierName && (
+                    <Chip
+                      color="primary"
+                      label={tAuth("memberTier.highest")}
+                      size="small"
+                      variant="outlined"
+                    />
+                  )}
+                </NameStack>
+              }
+              secondary={
                 expiresAt &&
-                  tAuth("points.validUntil", {
-                    date: format.dateTime(new Date(expiresAt), "date"),
-                  }),
-                pointsToRetain === 0 && tAuth("memberTier.retained"),
-                !!pointsToRetain &&
-                  tAuth("memberTier.toRetain", {
-                    count: pointsToRetain,
-                    points: format.number(pointsToRetain),
-                  }),
-              ]
-                .filter(Boolean)
-                .join(tCommon("middleDot"))}
-              slotProps={{ primary: { color: "primary", variant: "h6" } }}
+                tAuth("points.validUntil", {
+                  date: format.dateTime(new Date(expiresAt), "date"),
+                })
+              }
+              slotProps={{
+                primary: { color: "primary", component: "div", variant: "h5" },
+              }}
             />
           </StyledListItem>
         </List>
-        <Stepper
-          activeStep={activeStep}
-          alternativeLabel
-          aria-label={tAuth("memberTier.progress")}
-        >
-          {gifts.map(({ name, requiredPoints, tier }) => (
-            <Step key={tier}>
-              <StepLabel
-                optional={
-                  <Typography
-                    align="center"
-                    color="textSecondary"
-                    component="div"
-                    variant="caption"
-                  >
-                    {tAuth("points.points", {
-                      count: requiredPoints,
-                      points: format.number(requiredPoints),
-                    })}
-                  </Typography>
-                }
-              >
-                {name}
-              </StepLabel>
-            </Step>
-          ))}
-        </Stepper>
-        <TierProgress memberTier={memberTier} />
-        <List disablePadding>
-          <StyledListItem disableGutters>
-            <ListItemAvatar>
-              <StyledAvatar>
-                <CardGiftcard fontSize="small" />
-              </StyledAvatar>
-            </ListItemAvatar>
-            <StyledListItemText
-              primary={tAuth("memberTier.gift.label")}
-              secondary={tAuth("memberTier.gift.description", {
-                days: giftValidDays,
+        {nextTierName && pointsToNextTier !== null ? (
+          <>
+            <TierProgress
+              label={tAuth("memberTier.toNextTier", {
+                count: pointsToNextTier,
+                points: format.number(pointsToNextTier),
+                tier: nextTierName,
               })}
-              slotProps={{ primary: { variant: "subtitle2" } }}
+              max={qualifyingPoints + pointsToNextTier}
+              period={tAuth("memberTier.period.qualifying")}
+              value={qualifyingPoints}
             />
-          </StyledListItem>
-        </List>
-        <CustomizedAccordions
-          summary={
-            <Typography component="span" variant="subtitle2">
-              {tAuth("memberTier.rules.label")}
-            </Typography>
-          }
-        >
-          <RulesList dense>
-            {(["qualification", "gift"] as const).map((rule) => (
-              <ListItem disableGutters key={rule}>
-                <ListItemText primary={tAuth(`memberTier.rules.${rule}`)} />
-              </ListItem>
-            ))}
-          </RulesList>
-        </CustomizedAccordions>
+            {retention && (
+              <Typography color="textSecondary" variant="body2">
+                {retention}
+              </Typography>
+            )}
+          </>
+        ) : (
+          retention && (
+            <TierProgress
+              label={retention}
+              max={retentionPoints}
+              period={
+                pointsToRetain ? tAuth("memberTier.period.retention") : null
+              }
+              value={retentionPoints - (pointsToRetain ?? 0)}
+            />
+          )
+        )}
       </StyledCardContent>
     </FormCard>
   );
