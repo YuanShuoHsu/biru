@@ -7,6 +7,7 @@
     "calling": "叫号中",
     "empty": "尚未叫号",
     "disabledWithQueue": "已停止取号，已取号的顾客请留意叫号。",
+    "rejoin": "过号 30 分钟内回来，请再扫一次排队二维码，或在点餐平板按“{label}”，不用重新取号。",
     "specialDay": {
       "closed": "本日休息",
       "hours": "本日为特殊营业时间"

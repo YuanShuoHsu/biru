@@ -77,6 +77,7 @@ const WaitlistBoard = ({
   status: initialStatus,
 }: WaitlistBoardProps) => {
   const tCommon = useTranslations("common");
+  const tTablet = useTranslations("tablet");
   const tWaitlist = useTranslations("waitlist");
 
   const { status } = usePublicWaitlistStatus(organization, initialStatus);
@@ -191,6 +192,11 @@ const WaitlistBoard = ({
             );
           })}
         </StyledContainerGrid>
+      )}
+      {(status.enabled || hasQueue) && (
+        <Typography align="center" color="textSecondary" variant="h6">
+          {tWaitlist("board.rejoin", { label: tTablet("rejoin.label") })}
+        </Typography>
       )}
     </StyledStack>
   );

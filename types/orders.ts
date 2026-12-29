@@ -29,6 +29,8 @@ export type OrderInvoiceResponse = components["schemas"]["OrderInvoiceDto"];
 export type InvoiceStatus = components["schemas"]["InvoiceStatus"];
 export type OrderBoardItem = components["schemas"]["OrderBoardItemDto"];
 export type PrepEstimate = components["schemas"]["PrepEstimateResponseDto"];
+export type TrialAccessResponse =
+  components["schemas"]["TrialAccessResponseDto"];
 export type PurchasedToday = components["schemas"]["PurchasedTodayDto"];
 export type ModifierPurchasedToday =
   components["schemas"]["ModifierPurchasedTodayDto"];

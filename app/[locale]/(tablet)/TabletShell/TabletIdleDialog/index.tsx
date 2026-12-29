@@ -3,11 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-import {
-  TABLET_IDLE_COUNTDOWN_MS,
-  TABLET_PATH,
-  TABLET_WAITLIST_PATH,
-} from "@/constants/tablet";
+import { TABLET_IDLE_COUNTDOWN_MS, TABLET_PATH } from "@/constants/tablet";
 
 import { usePathname } from "@/i18n/navigation";
 
@@ -19,6 +15,8 @@ import {
   DialogContentText,
   DialogTitle,
 } from "@mui/material";
+
+import { useTablet } from "@/providers/tablet-provider";
 
 import { restartTablet } from "@/utils/tablet";
 
@@ -34,8 +32,8 @@ const TabletIdleDialog = ({ idleMs }: TabletIdleDialogProps) => {
   const lastActiveAtRef = useRef<number | null>(null);
 
   const pathname = usePathname();
-  const isUntouchedAtFirst =
-    pathname === TABLET_PATH || pathname.startsWith(TABLET_WAITLIST_PATH);
+  const purpose = useTablet()?.tablet.purpose;
+  const isUntouchedAtFirst = pathname === TABLET_PATH || purpose === "waitlist";
 
   const tTablet = useTranslations("tablet");
 

@@ -32,6 +32,7 @@ const TabletWaitlistTicket = ({
 }: TabletWaitlistTicketProps) => {
   const tablet = useTablet();
 
+  const tOrder = useTranslations("order");
   const tTablet = useTranslations("tablet");
   const tWaitlist = useTranslations("waitlist");
 
@@ -58,6 +59,16 @@ const TabletWaitlistTicket = ({
             {tWaitlist("ticket.stats.aheadValue", { count: ticket.aheadCount })}
           </Typography>
           <Typography variant="body1">{tTablet("ticket.board")}</Typography>
+          {tablet?.tablet.purpose === "order" && (
+            <Typography variant="body1">
+              {tTablet("ticket.seat", { mode: tOrder("mode.dineIn.label") })}
+            </Typography>
+          )}
+          {!hasRejoined && (
+            <Typography color="textSecondary" variant="body2">
+              {tTablet("ticket.rejoin", { label: tTablet("rejoin.label") })}
+            </Typography>
+          )}
         </CenterCardContent>
       </Card>
       <Button

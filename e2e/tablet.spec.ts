@@ -36,7 +36,7 @@ import {
   pairTablet,
   showsPairingCode,
 } from "./tablets";
-import { takeWaitlistTicket, waitlistUrl } from "./waitlists";
+import { waitlistUrl } from "./waitlists";
 
 const modeButton = (page: Page, mode: "counter" | "dineIn") =>
   page.getByRole("button", { name: order.mode[mode].label });
@@ -51,6 +51,43 @@ test.beforeEach(async ({ baseURL, playwright }) => {
 });
 
 test.afterEach(() => owner.dispose());
+
+const takeNumber = async (page: Page, phone: string) => {
+  const { form } = waitlist;
+  await clickUntilVisible(
+    page.getByRole("combobox", { name: form.partySize.label }),
+    page.getByRole("listbox"),
+  );
+  await page
+    .getByRole("option", { name: form.partySize.value.replace("{count}", "2") })
+    .click();
+  await page
+    .getByRole("textbox", { name: order.checkout.customer.name.label })
+    .fill("E2E");
+  await page
+    .getByRole("textbox", { name: order.checkout.customer.telephone.label })
+    .fill(phone);
+  const taken = page.waitForResponse("**/waitlist/tickets");
+  await page.getByRole("button", { name: form.submit }).click();
+  const { id, ticketNumber } = (await (await taken).json()) as {
+    id: string;
+    ticketNumber: string;
+  };
+
+  await expect(
+    page.getByRole("heading", { name: tablet.ticket.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(ticketNumber, { exact: true }).visible(),
+  ).toBeVisible();
+
+  return { id, ticketNumber };
+};
+
+const numberButton = (page: Page, ticketNumber: string, phone: string) =>
+  page.getByRole("button", {
+    name: new RegExp(`^${ticketNumber}.*${phone.slice(-3)}$`),
+  });
 
 const openCheckout = async (page: Page) => {
   await page.goto(`${new URL(page.url()).pathname}/checkout`);
@@ -179,6 +216,48 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
   expect(nextCode).not.toBe(code);
 });
 
+test("stops new waitlist numbers on the tablet's home screen, but still lets skipped guests in", async ({
+  page,
+}, testInfo) => {
+  const noShowUrl = `${waitlistUrl(STORE.slug)}/tickets/no-show`;
+  await page.route(noShowUrl, (route) => route.fulfill({ json: [] }));
+  await page.route(waitlistUrl(STORE.slug), async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      json: { ...(await response.json()), cutoff: true },
+      response,
+    });
+  });
+  await pairTablet(page, owner, `E2E cutoff ${testInfo.project.name}`, "order");
+  await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+
+  const joinWaitlist = page.getByRole("button", {
+    name: tablet.home.waitlist.label,
+  });
+  await expect(page.getByText(waitlist.unavailable.cutoff)).toBeVisible();
+  await expect(joinWaitlist).toBeDisabled();
+  await expect(modeButton(page, "dineIn")).toBeEnabled();
+
+  await page.route(noShowUrl, (route) =>
+    route.fulfill({
+      json: [
+        {
+          createdAt: new Date().toISOString(),
+          id: "skipped",
+          partySize: 2,
+          phoneSuffix: "678",
+          ticketNumber: "A012",
+        },
+      ],
+    }),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: tablet.rejoin.label }),
+  ).toBeEnabled();
+  await expect(joinWaitlist).toBeDisabled();
+});
+
 test("picks a table on the tablet and clears everything after it is left idle", async ({
   page,
 }, testInfo) => {
@@ -218,29 +297,53 @@ test("picks a table on the tablet and clears everything after it is left idle", 
   await expect(homeTitle(page)).toBeVisible();
 });
 
-test("seats a guest who picks their called waitlist number on the order tablet", async ({
+test("takes a waitlist number on the order tablet, checks in again after being skipped, then seats the guest", async ({
   page,
 }, testInfo) => {
   const phone =
     testInfo.project.name === "Mobile Chrome" ? "0911000003" : "0911000004";
   const ticketsUrl = `${waitlistUrl(STORE.slug)}/tickets`;
-  const { id, ticketNumber } = await takeWaitlistTicket(
-    owner,
-    STORE.slug,
-    phone,
-  );
-  const called = await owner.patch(`${ticketsUrl}/${id}/transitions/called`);
-  expect(called.ok(), await called.text()).toBe(true);
 
   await pairTablet(page, owner, `E2E claim ${testInfo.project.name}`, "order");
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: tablet.home.waitlist.label }).click();
+  const { id, ticketNumber } = await takeNumber(page, phone);
+  await expect(
+    page.getByText(
+      tablet.ticket.seat.replace("{mode}", order.mode.dineIn.label),
+    ),
+  ).toBeVisible();
+  await page.getByRole("button", { name: tablet.ticket.done }).click();
+  await expect(homeTitle(page)).toBeVisible();
 
-  const { claim } = tablet;
-  const mine = page.getByRole("button", {
-    name: claim.number
-      .replace("{ticketNumber}", ticketNumber)
-      .replace("{phoneSuffix}", phone.slice(-3)),
-  });
+  const moveTo = async (status: "called" | "noShow") => {
+    const moved = await owner.patch(
+      `${ticketsUrl}/${id}/transitions/${status}`,
+    );
+    expect(moved.ok(), await moved.text()).toBe(true);
+  };
+  const { claim, rejoin } = tablet;
+  const mine = numberButton(page, ticketNumber, phone);
+
+  await moveTo("called");
+  await moveTo("noShow");
+  await page.reload();
+  await clickUntilVisible(
+    page.getByRole("button", { name: rejoin.label }),
+    mine,
+  );
+  await mine.click();
+  await page
+    .getByRole("dialog", { name: rejoin.label })
+    .getByRole("button", { exact: true, name: dialog.confirm })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: tablet.ticket.rejoinedTitle }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: tablet.ticket.done }).click();
+  await expect(homeTitle(page)).toBeVisible();
+
+  await moveTo("called");
   await clickUntilVisible(modeButton(page, "dineIn"), mine);
   await mine.click();
   const confirmation = page.getByRole("dialog", { name: claim.label });
@@ -275,35 +378,9 @@ test("takes a waitlist number on the waitlist tablet and checks in again after b
     { timeout: 15_000 },
   );
 
-  const { form } = waitlist;
   const phone =
     testInfo.project.name === "Mobile Chrome" ? "0911000001" : "0911000002";
-  await clickUntilVisible(
-    page.getByRole("combobox", { name: form.partySize.label }),
-    page.getByRole("listbox"),
-  );
-  await page
-    .getByRole("option", { name: form.partySize.value.replace("{count}", "2") })
-    .click();
-  await page
-    .getByRole("textbox", { name: order.checkout.customer.name.label })
-    .fill("E2E");
-  await page
-    .getByRole("textbox", { name: order.checkout.customer.telephone.label })
-    .fill(phone);
-  const taken = page.waitForResponse("**/waitlist/tickets");
-  await page.getByRole("button", { name: form.submit }).click();
-  const { id, ticketNumber } = (await (await taken).json()) as {
-    id: string;
-    ticketNumber: string;
-  };
-
-  await expect(
-    page.getByRole("heading", { name: tablet.ticket.title }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(ticketNumber, { exact: true }).visible(),
-  ).toBeVisible();
+  const { id, ticketNumber } = await takeNumber(page, phone);
   await page.getByRole("button", { name: tablet.ticket.done }).click();
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
@@ -316,11 +393,8 @@ test("takes a waitlist number on the waitlist tablet and checks in again after b
     expect(moved.ok(), await moved.text()).toBe(true);
   }
   const { rejoin } = tablet;
-  const skipped = page.getByRole("button", {
-    name: rejoin.number
-      .replace("{ticketNumber}", ticketNumber)
-      .replace("{phoneSuffix}", phone.slice(-3)),
-  });
+  const skipped = numberButton(page, ticketNumber, phone);
+  await page.reload();
   await clickUntilVisible(
     page.getByRole("button", { name: rejoin.label }),
     skipped,
