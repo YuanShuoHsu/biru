@@ -84,6 +84,7 @@
       "confirm": "这桌是 <bold>{name}</bold> {time} 的订位，共 {count} 位。确认入座吗？",
       "decline": "我不是这组客人",
       "guest": "会员",
+      "reopen": "这张桌 {time} 有订位。如果是您的订位，请确认入座；如果不是，请找店员换一张桌。",
       "submit": "确认入座",
       "success": "已完成入座，请开始点餐",
       "title": "这张桌有订位"
