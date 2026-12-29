@@ -31,7 +31,10 @@ export const mockEmbeddedPayment = async (page: Page) => {
           document.getElementById("ECPayPayment").textContent = [token, language].join(" ");
           callback(null);
         },
-        getPayToken: (callback) => callback({ PayToken: "pay-token" }, null),
+        getPayToken: (callback) =>
+          window.applePayResult
+            ? window.getApplePayResultData(...window.applePayResult)
+            : callback({ PayToken: "pay-token" }, null),
       };`,
       contentType: "text/javascript",
     }),

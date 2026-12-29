@@ -155,6 +155,7 @@
     "copied": "已複製訂單編號",
     "copyFailed": "無法複製到剪貼簿",
     "embeddedPayment": {
+      "applePayUnsupported": "這台裝置或瀏覽器無法使用 Apple Pay，請用支援的裝置付款，或改選其他付款方式重新下單",
       "close": "關閉",
       "invalid": "請確認付款資料是否填寫正確",
       "loadFailed": "付款欄位載入失敗，請重新整理後再付款",

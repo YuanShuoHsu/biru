@@ -155,6 +155,7 @@
     "copied": "Order number copied",
     "copyFailed": "Couldn't copy to the clipboard",
     "embeddedPayment": {
+      "applePayUnsupported": "Apple Pay is not available on this device or browser. Pay on a supported device, or place a new order with another payment method.",
       "close": "Close",
       "invalid": "Please check that your payment details are correct",
       "loadFailed": "The payment form could not be loaded. Refresh the page and pay again.",

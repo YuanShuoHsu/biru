@@ -497,6 +497,7 @@ const OrderModeOrganizationSlugComplete = ({
               onClose={() => setPaymentAttemptId(null)}
               onOrderChange={() => mutate()}
               orderId={order.id}
+              paymentMethod={order.paymentMethod}
             />
           ) : (
             <Button
