@@ -1,5 +1,7 @@
 "use client";
 
+import OrderStepper from "@/components/OrderStepper";
+
 import { Skeleton } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -13,6 +15,7 @@ const ButtonSkeleton = styled(Skeleton)(({ theme }) => ({
 
 const OrderModeOrganizationSlugCompleteLoading = () => (
   <>
+    <OrderStepper />
     <ReceiptSkeleton aria-busy variant="rounded" />
     <ButtonSkeleton variant="rounded" />
   </>

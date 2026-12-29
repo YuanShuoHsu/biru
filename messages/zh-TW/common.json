@@ -43,7 +43,7 @@
   "middleDot": "・",
   "multiply": "×",
   "notFound": {
-    "description": "找不到您要的頁面。",
+    "description": "這個網址可能打錯，或頁面已經移除。",
     "home": "回到首頁",
     "title": "找不到頁面"
   },

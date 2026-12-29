@@ -20,7 +20,9 @@
     "single": "{count}명",
     "current": "현재 호출",
     "waiting": "대기",
-    "waitingValue": "{count}팀"
+    "waitingValue": "{count}팀",
+    "estimate": "예상 대기",
+    "estimateValue": "약 {minutes}분"
   },
   "unavailable": {
     "closed": "지금은 영업시간이 아니라 대기 등록을 받지 않습니다.",
@@ -50,12 +52,12 @@
       "aheadValue": "{count}팀",
       "deadline": "도착 기한",
       "reply": "회신",
-      "replied": "대기 유지됨",
+      "replied": "방문 예정",
       "notReplied": "미회신"
     },
     "steps": {
       "taken": "등록",
-      "called": "호출",
+      "called": "호출 대기",
       "seated": "착석"
     },
     "status": {
@@ -84,17 +86,18 @@
       "success": "{ticketNumber} 대기가 취소되었습니다"
     },
     "confirm": {
-      "label": "대기 유지",
-      "success": "{ticketNumber} 대기를 유지했습니다"
+      "label": "갈게요",
+      "success": "매장에 방문 의사를 전달했습니다 ({ticketNumber})"
     },
     "share": {
       "label": "번호표 공유",
-      "copied": "번호표 링크를 복사했습니다. 일행도 열어서 진행 상황을 보고 대기를 유지하거나 취소할 수 있습니다",
+      "copied": "번호표 링크를 복사했습니다. 일행도 순서를 확인하고 방문 의사를 알리거나 취소할 수 있습니다",
       "copyFailed": "클립보드에 복사하지 못했습니다"
     },
     "again": "번호 다시 받기",
-    "done": "완료",
-    "store": "매장 정보"
+    "done": "홈으로 돌아가기",
+    "store": "매장 정보",
+    "menu": "메뉴 먼저 보기"
   },
   "rejoin": {
     "success": "{ticketNumber} 도착이 확인되어 다시 대기 중입니다. 앞에 {count}팀이 있습니다."

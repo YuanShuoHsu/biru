@@ -20,7 +20,9 @@
     "single": "{count} 位",
     "current": "当前叫号",
     "waiting": "等候",
-    "waitingValue": "{count} 组"
+    "waitingValue": "{count} 组",
+    "estimate": "预计等候",
+    "estimateValue": "约 {minutes} 分"
   },
   "unavailable": {
     "closed": "当前非营业时间，暂不开放取号。",
@@ -50,12 +52,12 @@
       "aheadValue": "{count} 组",
       "deadline": "报到期限",
       "reply": "回复",
-      "replied": "已保留排队",
+      "replied": "已回复会到",
       "notReplied": "尚未回复"
     },
     "steps": {
       "taken": "取号",
-      "called": "叫号",
+      "called": "等候叫号",
       "seated": "入座"
     },
     "status": {
@@ -84,17 +86,18 @@
       "success": "已取消排队 {ticketNumber}"
     },
     "confirm": {
-      "label": "保留排队",
-      "success": "已保留 {ticketNumber} 的排队"
+      "label": "我会到",
+      "success": "已通知店家您会到（{ticketNumber}）"
     },
     "share": {
       "label": "分享号码牌",
-      "copied": "已复制号码牌链接，同行者打开后也能查看进度、保留或取消排队",
+      "copied": "已复制号码牌链接，同行者打开后也能查看进度、回复会到或取消候位",
       "copyFailed": "无法复制到剪贴板"
     },
     "again": "重新取号",
-    "done": "完成",
-    "store": "门店信息"
+    "done": "回到首页",
+    "store": "门店信息",
+    "menu": "先看菜单"
   },
   "rejoin": {
     "success": "{ticketNumber} 已报到并重新排队，前方 {count} 组。"

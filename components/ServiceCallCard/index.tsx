@@ -7,14 +7,19 @@ import useSWR from "swr";
 
 import { menuSocket } from "@/app/socket";
 
-import { StyledCardContent, StyledCardHeader } from "@/components/FormCard";
-
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { useTablet } from "@/providers/tablet-provider";
 
 import { RoomService } from "@mui/icons-material";
-import { Alert, Button, Card, Stack, Typography } from "@mui/material";
+import {
+  Alert,
+  Button,
+  ListSubheader,
+  Menu,
+  MenuItem,
+  Stack,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { serviceCallTypeValues } from "@/types/api";
@@ -29,9 +34,22 @@ import { type FetchError, fetcher } from "@/utils/fetcher";
 
 const POLL_INTERVAL_MS = 15_000;
 
-const ButtonStack = styled(Stack)(({ theme }) => ({
-  flexWrap: "wrap",
+const RegionStack = styled(Stack, {
+  shouldForwardProp: (prop) => prop !== "fullWidth",
+})<{ fullWidth: boolean }>(({ fullWidth, theme }) => ({
+  alignItems: "flex-start",
+  flexBasis: fullWidth ? "100%" : "auto",
   gap: theme.spacing(1),
+}));
+
+const StyledAlert = styled(Alert)({
+  width: "100%",
+});
+
+const StyledListSubheader = styled(ListSubheader)(({ theme }) => ({
+  ...theme.typography.caption,
+  maxWidth: theme.spacing(32),
+  paddingBlock: theme.spacing(1),
 }));
 
 interface ServiceCallCardProps {
@@ -44,7 +62,8 @@ const ServiceCallCard = ({ organizationSlug }: ServiceCallCardProps) => {
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
-  const [callingType, setCallingType] = useState<ServiceCallType | null>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [isCalling, setIsCalling] = useState(false);
 
   const { isConnected } = useSocketConnection(menuSocket);
 
@@ -77,7 +96,8 @@ const ServiceCallCard = ({ organizationSlug }: ServiceCallCardProps) => {
   }, [isConnected, mutate, tableNumber]);
 
   const handleCall = async (type: ServiceCallType) => {
-    setCallingType(type);
+    setAnchorEl(null);
+    setIsCalling(true);
 
     try {
       await mutate(
@@ -92,7 +112,7 @@ const ServiceCallCard = ({ organizationSlug }: ServiceCallCardProps) => {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       mutate();
     } finally {
-      setCallingType(null);
+      setIsCalling(false);
     }
   };
 
@@ -106,60 +126,56 @@ const ServiceCallCard = ({ organizationSlug }: ServiceCallCardProps) => {
   if (tablet || (!isScanRequired && !data?.isOpen && !data?.calls.length))
     return null;
 
+  const calls = data?.calls ?? [];
+
   return (
-    <Card
+    <RegionStack
       aria-label={tOrder("serviceCall.title")}
+      fullWidth={isScanRequired || calls.length > 0}
       role="region"
-      variant="outlined"
     >
-      <StyledCardHeader
-        avatar={<RoomService color="primary" />}
-        slotProps={{
-          subheader: { variant: "caption" },
-          title: { variant: "subtitle2" },
-        }}
-        subheader={
-          isScanRequired
-            ? tOrder("serviceCall.rescan")
-            : tOrder("serviceCall.table", { tableNumber: data!.tableNumber })
-        }
-        title={tOrder("serviceCall.title")}
-      />
-      <StyledCardContent>
-        {!isScanRequired && (
-          <>
-            {data!.calls.map(({ status, type }) => (
-              <Alert
-                key={type}
-                severity={status === "accepted" ? "success" : "info"}
-              >
-                {tOrder(`serviceCall.type.${type}`)}
-                {tCommon("colon")}
-                {tOrder(`serviceCall.status.${status}`)}
-              </Alert>
-            ))}
-            {!!callableTypes.length && (
-              <ButtonStack direction="row">
-                {callableTypes.map((type) => (
-                  <Button
-                    disabled={!!callingType}
-                    key={type}
-                    loading={callingType === type}
-                    onClick={() => handleCall(type)}
-                    variant="outlined"
-                  >
-                    {tOrder(`serviceCall.type.${type}`)}
-                  </Button>
-                ))}
-              </ButtonStack>
-            )}
-          </>
-        )}
-        <Typography color="textSecondary" variant="caption">
+      {isScanRequired && (
+        <StyledAlert icon={<RoomService />} severity="info">
+          {tOrder("serviceCall.rescan")}
+        </StyledAlert>
+      )}
+      {!isScanRequired && !!callableTypes.length && (
+        <Button
+          aria-haspopup="menu"
+          loading={isCalling}
+          onClick={(event) => setAnchorEl(event.currentTarget)}
+          size="small"
+          startIcon={<RoomService />}
+          variant="outlined"
+        >
+          {tOrder("serviceCall.title")}
+        </Button>
+      )}
+      {calls.map(({ status, type }) => (
+        <StyledAlert
+          key={type}
+          severity={status === "accepted" ? "success" : "info"}
+        >
+          {tOrder(`serviceCall.type.${type}`)}
+          {tCommon("colon")}
+          {tOrder(`serviceCall.status.${status}`)}
+        </StyledAlert>
+      ))}
+      <Menu
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        open={!!anchorEl}
+      >
+        {callableTypes.map((type) => (
+          <MenuItem key={type} onClick={() => handleCall(type)}>
+            {tOrder(`serviceCall.type.${type}`)}
+          </MenuItem>
+        ))}
+        <StyledListSubheader>
           {tOrder("serviceCall.emergency")}
-        </Typography>
-      </StyledCardContent>
-    </Card>
+        </StyledListSubheader>
+      </Menu>
+    </RegionStack>
   );
 };
 

@@ -3,6 +3,12 @@
 import { Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+export const ActionStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
 export const StyledStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   alignItems: "center",

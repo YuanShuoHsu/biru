@@ -34,11 +34,18 @@ const submitDialog = async (page: Page, title: string, confirm: string) => {
   await expect(target).toBeHidden();
 };
 
-const startSharedCart = async (page: Page) => {
+const openSharedCartMenu = async (page: Page, title: string) => {
+  const item = page.getByRole("menuitem", { name: title });
   await clickUntilVisible(
-    page.getByRole("button", { name: sharedCart.create.title }),
-    page.getByRole("dialog", { name: sharedCart.create.title }),
+    page.getByRole("button", { name: sharedCart.label, exact: true }),
+    item,
   );
+  await item.click();
+  await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+};
+
+const startSharedCart = async (page: Page) => {
+  await openSharedCartMenu(page, sharedCart.create.title);
   const [created] = await Promise.all([
     page.waitForResponse(
       (response) =>
@@ -85,7 +92,7 @@ const quantityOf = (page: Page, name: string) =>
 
 const subtotalRegion = (page: Page, total: number) =>
   page.getByRole("region", {
-    name: new RegExp(`^${common.subtotal}.*${total}$`),
+    name: new RegExp(`^${common.total}.*${total}$`),
   });
 
 // 兩個人都在同一張單的購物車頁，各點一項
@@ -155,7 +162,7 @@ test("tells a guest when they are removed but not when they leave", async ({
   await host.getByRole("button", { name: sharedCart.leave.title }).click();
   await submitDialog(host, sharedCart.leave.title, dialog.confirm);
   await expect(
-    host.getByRole("button", { name: sharedCart.create.title }),
+    host.getByRole("button", { name: sharedCart.label, exact: true }),
   ).toBeVisible();
   await expect(host.getByText(sharedCart.notice.removed)).toBeHidden();
 
@@ -295,7 +302,7 @@ test("puts items in the personal cart while in another order mode", async ({
   await expect(otherMode).toBeVisible();
   await expect(
     page
-      .getByRole("region", { name: new RegExp(`^${common.subtotal}`) })
+      .getByRole("region", { name: new RegExp(`^${common.total}`) })
       .getByText("Oat milk"),
   ).toBeVisible();
 });
@@ -314,10 +321,8 @@ test("joins with the code, is turned down, then cancels and joins with the new c
   await guest.goto(MENU_PATH);
   const joinDialog = guest.getByRole("dialog", { name: sharedCart.join.title });
   const join = async (value: string) => {
-    await clickUntilVisible(
-      guest.getByRole("button", { name: sharedCart.join.title }),
-      joinDialog,
-    );
+    if (!(await joinDialog.isVisible()))
+      await openSharedCartMenu(guest, sharedCart.join.title);
     await joinDialog
       .getByRole("textbox", { name: sharedCart.code.label })
       .fill(value);

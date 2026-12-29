@@ -43,7 +43,7 @@
   "middleDot": "・",
   "multiply": "×",
   "notFound": {
-    "description": "お探しのページが見つかりませんでした。",
+    "description": "URL が間違っているか、ページが削除された可能性があります。",
     "home": "ホームに戻る",
     "title": "ページが見つかりません"
   },

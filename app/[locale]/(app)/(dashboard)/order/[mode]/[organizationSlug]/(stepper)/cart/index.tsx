@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useTransition } from "react";
 
@@ -9,6 +9,7 @@ import CartAccordion from "@/components/CartAccordion";
 import SharedCartActions from "@/components/SharedCartActions";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
+import UnpaidOrderAlert from "@/components/UnpaidOrderAlert";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useOrderPath } from "@/hooks/useOrderPath";
@@ -22,6 +23,8 @@ import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
+
+import type { RouteParams } from "@/types/routeParams";
 
 import { getErrorMessage } from "@/utils/errors";
 import { canCheckOutSharedCart } from "@/utils/sharedCarts";
@@ -41,6 +44,7 @@ const OrderModeOrganizationSlugCart = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
+  const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
   const orderPath = useOrderPath();
 
   const router = useRouter();
@@ -56,6 +60,7 @@ const OrderModeOrganizationSlugCart = () => {
 
   return (
     <>
+      <UnpaidOrderAlert organizationSlug={organizationSlug} />
       <SharedCartActions />
       {joinedSharedCart ? (
         <>

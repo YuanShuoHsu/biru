@@ -43,7 +43,7 @@
   "middleDot": "・",
   "multiply": "×",
   "notFound": {
-    "description": "找不到您要的页面。",
+    "description": "这个网址可能有误，或页面已被移除。",
     "home": "返回首页",
     "title": "找不到页面"
   },

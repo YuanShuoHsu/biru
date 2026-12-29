@@ -88,6 +88,7 @@ import type {
   ValidateCouponDto,
   ValidateCouponResponse,
 } from "@/types/coupons";
+import type { CheckoutDefaults } from "@/types/checkoutDefaults";
 import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
 import type { TabletMemberGrant } from "@/types/memberBarcodes";
 import type {
@@ -153,11 +154,13 @@ const PaymentImage = ({ method }: { method: CreateOrderPayment }) => (
 );
 
 interface OrderModeOrganizationSlugCheckoutProps {
+  checkoutDefaults: CheckoutDefaults | null;
   organization: OrganizationResponse;
   paymentMethods: PaymentAvailability[];
 }
 
 const OrderModeOrganizationSlugCheckout = ({
+  checkoutDefaults,
   organization,
   paymentMethods,
 }: OrderModeOrganizationSlugCheckoutProps) => {
@@ -237,17 +240,45 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const locale = useLocale();
 
+  const { mode, organizationSlug } =
+    useParams<RouteParams<"mode" | "organizationSlug">>();
+  const isPickup = mode === ORDER_MODE.Pickup;
+  const orderPath = useOrderPath();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
+  const query = search ? `?${search}` : "";
+  const tableNumber = searchParams.get("tableNumber");
+  const isDineIn = mode === ORDER_MODE.DineIn;
+
+  const tCommon = useTranslations("common");
+  const tOrder = useTranslations("order");
+  const tValidation = useTranslations("validation");
+
+  const lastCheckout = tablet ? null : checkoutDefaults;
   const customerInvoiceDefaults = getCustomerInvoiceDefaults(
     session?.user,
     locale,
+    lastCheckout?.invoice,
   );
+  const lastPayment = paymentMethods.find(
+    ({ paymentMethod, unavailableReason }) =>
+      !unavailableReason && paymentMethod === lastCheckout?.payment,
+  )?.paymentMethod;
 
   const form = useForm<CustomerPaymentFormValues>({
     defaultValues: {
       ...customerInvoiceDefaults,
       coupon: "",
-      customer: { ...customerInvoiceDefaults.customer, remark: "" },
-      payment: null,
+      customer: {
+        ...customerInvoiceDefaults.customer,
+        name:
+          customerInvoiceDefaults.customer.name ||
+          (isDineIn && tableNumber
+            ? tOrder("mode.dineIn.tableNumber.value", { tableNumber })
+            : ""),
+        remark: "",
+      },
+      payment: lastPayment ?? null,
       pickupTime: "",
     },
     resolver: zodResolver(customerPaymentFormSchema),
@@ -273,14 +304,6 @@ const OrderModeOrganizationSlugCheckout = ({
         "pickupTime",
       ],
     });
-
-  const { mode, organizationSlug } =
-    useParams<RouteParams<"mode" | "organizationSlug">>();
-  const isPickup = mode === ORDER_MODE.Pickup;
-  const orderPath = useOrderPath();
-  const searchParams = useSearchParams();
-  const search = searchParams.toString();
-  const query = search ? `?${search}` : "";
 
   const [isCouponChosen, setIsCouponChosen] = useState(false);
 
@@ -470,10 +493,6 @@ const OrderModeOrganizationSlugCheckout = ({
   const isEmailRequired = isContactRequired && !telephone;
   const isTelephoneRequired = isPickup || (isContactRequired && !email);
 
-  const tCommon = useTranslations("common");
-  const tOrder = useTranslations("order");
-  const tValidation = useTranslations("validation");
-
   const { mutate } = useSWRConfig();
 
   const {
@@ -508,6 +527,11 @@ const OrderModeOrganizationSlugCheckout = ({
       shouldRetryOnError: false,
     },
   );
+
+  const handleCouponClear = () => {
+    setValue("coupon", "", { shouldDirty: true });
+    setIsCouponChosen(true);
+  };
 
   const refreshCoupons = () =>
     void mutate(
@@ -633,7 +657,7 @@ const OrderModeOrganizationSlugCheckout = ({
           partySize: Number(searchParams.get("partySize")) || undefined,
           payment: payment ?? freeOrderPayment,
           pickupTime: pickupTime || undefined,
-          tableNumber: Number(searchParams.get("tableNumber")) || undefined,
+          tableNumber: Number(tableNumber) || undefined,
         },
         retry,
       });
@@ -642,9 +666,6 @@ const OrderModeOrganizationSlugCheckout = ({
         order.paymentMethod === "Cash" ||
         order.orderStatus !== "OrderPaymentDue";
 
-      if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
-      else if (isPlaced) clearPlacedCart(orderKey);
-      else setPlacedOrder(order.id, orderKey);
       if (tablet) rememberTabletOrder(order.id);
       refreshPurchasedToday();
       void refreshPrepaidTickets();
@@ -653,6 +674,10 @@ const OrderModeOrganizationSlugCheckout = ({
       completeSearchParams.set("orderId", order.id);
       completeSearchParams.set("accessToken", order.accessToken);
       completePath = `${orderPath}/complete?${completeSearchParams}`;
+
+      if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
+      else if (isPlaced) clearPlacedCart(orderKey);
+      else setPlacedOrder(order.id, completePath, orderKey);
 
       setIsRedirecting(true);
 
@@ -755,7 +780,7 @@ const OrderModeOrganizationSlugCheckout = ({
             <CartAccordion
               coupon={appliedCoupon}
               couponUnresolved={isCouponUnresolved}
-              defaultExpanded={false}
+              defaultExpanded
               memberGrantId={memberGrant?.id}
               pickupTime={pickupTime || undefined}
               showExpectedPoints={!tablet}
@@ -828,6 +853,7 @@ const OrderModeOrganizationSlugCheckout = ({
             <ContactFields
               eitherContactAccepted={isContactRequired && !isPickup}
               emailRequired={isEmailRequired}
+              hideName={isDineIn}
               telephoneRequired={isTelephoneRequired}
             />
             {isPickup && (
@@ -924,6 +950,18 @@ const OrderModeOrganizationSlugCheckout = ({
         )}
         {isSubmitting && busyDeadline && (
           <SubmissionBusyAlert deadline={busyDeadline} />
+        )}
+        {isCouponUnresolved && !!couponError && (
+          <Alert
+            action={
+              <Button color="inherit" onClick={handleCouponClear} size="small">
+                {tOrder("checkout.coupon.clear")}
+              </Button>
+            }
+            severity="warning"
+          >
+            {tOrder("checkout.coupon.unresolved", { code: couponCode })}
+          </Alert>
         )}
         <StyledStack direction="row">
           <Button

@@ -1,7 +1,7 @@
 {
   "about": {
     "hero": {
-      "description": "We give guests the food, service, and space to bring a stunning dining experience to life with unrivalled warmth and ease.",
+      "description": "We serve coffee, pasta, and desserts, and take care with the food, the service, and the space so every guest can feel at ease.",
       "stats": {
         "founded": {
           "label": "Born in Dayuan, Taoyuan",
@@ -11,9 +11,9 @@
           "label": "Brunch to Dinner",
           "value": "All Day"
         },
-        "ingredients": {
-          "label": "Fresh ingredients daily",
-          "value": "100%"
+        "ordering": {
+          "label": "Scan at the table or book a pickup",
+          "value": "Order by phone"
         }
       },
       "subtitle": "About us",
@@ -22,7 +22,7 @@
     },
     "joinUs": {
       "button": "View careers",
-      "description": "We give every team member the tools and stage to bring unforgettable moments to life with unrivalled passion and creativity.",
+      "description": "Prepare good food, look after our guests, and get the everyday details right with us.",
       "label": "Join us",
       "titleLine1": "Build the next generation",
       "titleLine2": "of dining experiences"

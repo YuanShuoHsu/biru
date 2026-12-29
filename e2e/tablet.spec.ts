@@ -158,7 +158,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
   await page.waitForURL(({ pathname }) => pathname === menuPath);
   await addLatteWithOatMilk(page, menuPath);
   await expect(
-    page.getByRole("button", { name: order.sharedCart.create.title }),
+    page.getByRole("button", { name: order.sharedCart.label }),
   ).toBeHidden();
   await openCheckout(page);
 
@@ -519,7 +519,7 @@ test("hands a payment on ECPay's page to the guest's phone and returns home once
   );
   expect(new URL(phone.url()).pathname).not.toContain(TABLET_PATH);
   await phone
-    .getByRole("button", { name: order.complete.embeddedPayment.pay })
+    .getByRole("button", { name: order.complete.pending.retry })
     .click();
   await phone.waitForURL(`${ECPAY_STAGE_URL}**`);
   await phone.close();

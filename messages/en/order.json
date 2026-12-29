@@ -51,7 +51,9 @@
       "minSubtotal": "Min. spend {amount}",
       "placeholder": "Please enter your promo code",
       "validUntil": "Valid until {date}",
-      "wallet": "My coupon"
+      "wallet": "My coupon",
+      "unresolved": "The coupon code “{code}” cannot be used. Change or clear it before placing your order.",
+      "clear": "Clear code"
     },
     "customer": {
       "countryCode": {
@@ -104,7 +106,7 @@
       "Credit": "Credit Card",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "TWQR": "Mobile Payment",
+      "TWQR": "Mobile payment (Taiwan Pay / TWQR)",
       "unavailableReason": {
         "cardUnavailableOnTablet": "Not available on the store tablet",
         "cashUnavailableForMode": "Not available for online pickup",
@@ -146,7 +148,8 @@
     "cancel": {
       "contentText": {
         "free": "Cancel this order? The coupons and prepaid vouchers you used will be returned. This can't be undone, so you'll need to place a new order if you change your mind.",
-        "refund": "Cancel this order? The full {amount} will be refunded to the card you paid with. When it shows on your account depends on your card issuer. This can't be undone, so you'll need to place a new order if you change your mind."
+        "refund": "Cancel this order? The full {amount} will be refunded to the card you paid with. When it shows on your account depends on your card issuer. This can't be undone, so you'll need to place a new order if you change your mind.",
+        "unpaid": "Cancel this order? It has not been paid, so you will not be charged, and any coupon you used will be returned. This cannot be undone. If you would still like to order, please place a new one."
       },
       "keep": "Keep order",
       "label": "Cancel order",
@@ -170,9 +173,7 @@
       "pay": "Pay now",
       "reload": "Refresh",
       "scan": "Scan the QR code within 10 minutes with a banking or payment app that supports TWQR. This page updates once the payment is complete.",
-      "submitted": "Your payment was sent and we are waiting for the result. This page updates once it is confirmed, so please do not pay again. If nothing changes after a while, refresh the page.",
-      "subtitle": "Your order was created. Follow the steps below to complete your payment.",
-      "title": "Complete your payment"
+      "submitted": "Your payment was sent and we are waiting for the result. This page updates once it is confirmed, so please do not pay again. If nothing changes after a while, refresh the page."
     },
     "error": {
       "subtitle": "The transaction was not completed. Please try again, or ask our staff for assistance.",
@@ -254,9 +255,13 @@
       "title": "Order not found"
     },
     "pending": {
-      "retry": "Pay again",
-      "subtitle": "Your order was created but payment has not been received. If you have already paid, this page will update shortly; if not, please ask our staff for assistance.",
-      "title": "Payment not completed"
+      "retry": "Pay now",
+      "subtitle": "Please pay by {time}, or the order will be cancelled automatically. This page updates once you have paid, so there is no need to pay twice.",
+      "title": "Please pay {amount}",
+      "changePayment": {
+        "label": "Change payment method",
+        "contentText": "This unpaid order will be cancelled, and you will return to checkout to choose another payment method. The items in your cart will be kept."
+      }
     },
     "returned": {
       "title": "Order not placed",
@@ -464,6 +469,10 @@
           "label": "Party size",
           "placeholder": "Please select your party size",
           "value": "{count, plural, one {# person} other {# people}}"
+        },
+        "prompt": {
+          "title": "How many people are dining?",
+          "description": "Choose how many are at this table to see the menu."
         }
       },
       "tableNumber": {
@@ -478,7 +487,8 @@
     },
     "pickup": {
       "label": "Online pickup",
-      "unavailable": "Unavailable for online pickup"
+      "unavailable": "Unavailable for online pickup",
+      "storePrompt": "Which store will you pick up from?"
     },
     "storeSlug": {
       "tableNumber": {
@@ -491,7 +501,7 @@
         "search": {
           "clear": "Clear search",
           "noResults": "No matching items found",
-          "placeholder": "Please enter your menu name"
+          "placeholder": "Search the menu"
         },
         "sections": "Menu categories",
         "stepper": {
@@ -503,6 +513,9 @@
           },
           "complete": {
             "label": "Complete"
+          },
+          "payment": {
+            "label": "Payment"
           }
         },
         "topSold": "Best sellers",
@@ -521,7 +534,7 @@
     }
   },
   "ownCupNotice": "Please hand your cup to the counter. We'll make that drink once we have it.",
-  "pickupPaymentNotice": "Online pickup orders must be paid online; cash is not accepted.",
+  "pickupPaymentNotice": "Online payment only",
   "prepaidUsed": "{count, plural, one {# prepaid voucher used} other {# prepaid vouchers used}}",
   "prepEstimate": {
     "label": "Currently ready in about {minutes} min"
@@ -629,11 +642,27 @@
       "qrCodeTitle": "QR code for the group order link",
       "qrRequired": "Have friends first scan the ordering QR code at the store or on the table, then enter this code to join",
       "title": "Share"
-    }
+    },
+    "label": "Group order"
   },
   "staffBenefitUsed": {
     "drink": "Free staff drink: {amount} off",
     "meal": "Free staff meal: {amount} off"
   },
-  "storeInfo": "Store info"
+  "storeInfo": "Store info",
+  "storeStatus": {
+    "closed": "We're closed right now",
+    "nextOpening": "Next open: {time}.",
+    "pickup": "You can still order and pick a time during opening hours.",
+    "inStore": "You can browse the menu, but orders open during opening hours."
+  },
+  "qrInvalid": {
+    "title": "This ordering link has expired",
+    "description": "Scan the QR code in the store again, or ask our staff for help.",
+    "pickup": "Order online for pickup"
+  },
+  "unpaidOrder": {
+    "title": "You have an unpaid order",
+    "description": "{amount} is due by {time}. Ordering again now will create a separate order."
+  }
 }

@@ -12,6 +12,7 @@ import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
 import StatTile from "@/components/StatTile";
 
+import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
@@ -25,9 +26,10 @@ import {
   AccessTime,
   Campaign,
   CheckCircleOutlined,
-  Done,
   HelpOutlined,
+  Home,
   HourglassTop,
+  MenuBook,
   People,
   Replay,
   Share,
@@ -371,6 +373,15 @@ const WaitlistTicket = ({
                   count: ticket.aheadCount,
                 })}
               />
+              {ticket.estimatedWaitMinutes !== null && (
+                <StatTile
+                  icon={AccessTime}
+                  label={tWaitlist("groups.estimate")}
+                  value={tWaitlist("groups.estimateValue", {
+                    minutes: ticket.estimatedWaitMinutes,
+                  })}
+                />
+              )}
             </TilesStack>
           )}
           {ticket.rejoinUntil && (
@@ -444,10 +455,13 @@ const WaitlistTicket = ({
                 </Button>
               )}
               <Button
-                onClick={() => router.push(`/waitlist/${organization.slug}`)}
-                startIcon={<Done />}
+                href={`/order/${ORDER_MODE.Pickup}/${organization.slug}`}
+                startIcon={<MenuBook />}
                 variant="outlined"
               >
+                {tWaitlist("ticket.menu")}
+              </Button>
+              <Button href="/" startIcon={<Home />} variant="outlined">
                 {tWaitlist("ticket.done")}
               </Button>
               <Button

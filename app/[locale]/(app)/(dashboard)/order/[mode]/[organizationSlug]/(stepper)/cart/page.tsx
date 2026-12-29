@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import OrderModeOrganizationSlugCart from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import OrderQrInvalidCard from "@/components/OrderQrInvalidCard";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
@@ -59,7 +60,8 @@ const OrderModeOrganizationSlugCartPage = async ({
     hasOrderAccess(organization.slug, mode, query.tableNumber),
   );
   if (accessError) return <ErrorAlert />;
-  if (!canOrder) notFound();
+  if (!canOrder)
+    return <OrderQrInvalidCard organizationSlug={organization.slug} />;
 
   return <OrderModeOrganizationSlugCart />;
 };

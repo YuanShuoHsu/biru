@@ -52,12 +52,12 @@ const orderAtCounter = async (page: Page) => {
 
 const expectOrderTotal = (page: Page, total: number) =>
   expect(infoRow(page, order.complete.cashDue.amount).last()).toContainText(
-    `TWD ${total}`,
+    `$${total}`,
   );
 
 const cartWithSubtotal = (page: Page, subtotal: number) =>
   page.getByRole("region", {
-    name: new RegExp(`^${common.subtotal}.*\\D${subtotal}$`),
+    name: new RegExp(`^${common.total}.*\\D${subtotal}$`),
   });
 
 test("charges the sale price instead of the regular price", async ({
@@ -68,8 +68,8 @@ test("charges the sale price instead of the regular price", async ({
   });
   await openCounterMenu(page);
 
-  await expect(menuCard(page, name)).toContainText("TWD 100");
-  await expect(menuCard(page, name)).toContainText("TWD 80");
+  await expect(menuCard(page, name)).toContainText("$100");
+  await expect(menuCard(page, name)).toContainText("$80");
   await openMenuItem(page, name);
   await addToCart(page, name);
   await orderAtCounter(page);
@@ -91,7 +91,7 @@ test("charges the add-on price for an item added to another one", async ({
   await itemDialog
     .getByRole("checkbox", { name: new RegExp(`^${addOn.name}`) })
     .check();
-  await expect(itemDialog.getByText("TWD 130", { exact: true })).toBeVisible();
+  await expect(itemDialog.getByText("$130", { exact: true })).toBeVisible();
   await addToCart(page, name);
   await orderAtCounter(page);
 

@@ -22,6 +22,7 @@ import {
   scanOrderQr,
 } from "./fixtures";
 
+const [paymentDueTitle] = order.complete.pending.title.split("{amount}");
 const ECPAY_AIO_CHECKOUT_URL = `${ECPAY_STAGE_URL}Cashier/AioCheckOut/V5`;
 const LATTE_WITH_OAT_MILK_TOTAL = "135";
 
@@ -414,7 +415,7 @@ test("opens the unpaid order when the browser restores the checkout on going bac
 
   await page.waitForURL(/\/complete\?.*orderId=/);
   await expect(
-    page.getByRole("heading", { name: order.complete.pending.title }),
+    page.getByRole("heading", { name: paymentDueTitle }),
   ).toBeVisible();
 });
 
@@ -477,7 +478,7 @@ test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
 
   await page.goto(returnUrl);
   await expect(
-    page.getByRole("heading", { name: order.complete.pending.title }),
+    page.getByRole("heading", { name: paymentDueTitle }),
   ).toBeVisible();
 });
 
@@ -496,7 +497,7 @@ test("keeps the order unpaid and takes the payment for refund when the paid amou
 
   await page.goto(returnUrl);
   await expect(
-    page.getByRole("heading", { name: order.complete.pending.title }),
+    page.getByRole("heading", { name: paymentDueTitle }),
   ).toBeVisible();
   await expect(
     page

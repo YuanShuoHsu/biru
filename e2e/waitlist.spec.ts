@@ -173,11 +173,8 @@ test("asks to scan the QR code, then takes a ticket and follows it until it is c
   // 回覆保留後，報到期限從 10 分鐘延長為 20 分鐘
   await expect(deadline).not.toHaveText(calledDeadline);
 
-  await page.getByRole("button", { name: ticket.done }).click();
-  await page.waitForURL(
-    ({ pathname }) => pathname === waitlistPath(store.slug),
-  );
-  await expect(nameField(page)).toHaveValue("");
+  await page.getByRole("link", { name: ticket.done }).click();
+  await page.waitForURL(({ pathname }) => pathname === "/zh-TW");
 });
 
 // 候位平板故障時，店員用自己的手機幫沒有手機的客人取號
@@ -191,10 +188,7 @@ test("takes tickets for two parties in a row on the same phone", async ({
   const firstPath = await waitForTicket(page, store.slug);
   await showsTicketNumber(page, "A001");
 
-  await page.getByRole("button", { name: ticket.done }).click();
-  await page.waitForURL(
-    ({ pathname }) => pathname === waitlistPath(store.slug),
-  );
+  await page.goto(waitlistPath(store.slug));
   await fillTicketForm(page, newPhone());
   await submitTicketForm(page);
 

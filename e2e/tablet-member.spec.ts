@@ -407,9 +407,9 @@ test("charges the member price on a store tablet after scanning the barcode", as
 
   const amount = (text: string) =>
     page.getByText(text, { exact: true }).visible().first();
-  await expect(amount("TWD 100")).toBeVisible();
+  await expect(amount("$100")).toBeVisible();
   await scanMemberBarcode(page);
-  await expect(amount("TWD 80")).toBeVisible();
+  await expect(amount("$80")).toBeVisible();
 
   const { id } = await placeOrder(
     page,

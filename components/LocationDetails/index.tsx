@@ -4,11 +4,9 @@ import {
   type CountryCode,
   parsePhoneNumberFromString,
 } from "libphonenumber-js";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
-import { countries } from "@/constants/countries";
-
-import { LocaleEnum } from "@/enums/Locale";
+import { useStoreAddress } from "@/hooks/useStoreAddress";
 
 import { AccessTime, EventSeat, LocationOn, Phone } from "@mui/icons-material";
 import { Link, Stack, Typography } from "@mui/material";
@@ -85,31 +83,14 @@ const LocationDetails = ({
   showMap = true,
   showReservation = true,
 }: LocationDetailsProps) => {
-  const locale = useLocale();
+  const getStoreAddress = useStoreAddress();
 
   const tCommon = useTranslations("common");
   const tReservations = useTranslations("reservations");
 
   const tablet = useTablet();
 
-  const countryLabel =
-    countries.find(({ code }) => code === organization?.addressCountry)
-      ?.label || organization?.addressCountry;
-
-  const addressGroups = [
-    [organization?.streetAddress, organization?.extendedAddress],
-    [organization?.addressLocality],
-    [organization?.addressRegion],
-    [organization?.postalCode],
-    [countryLabel],
-  ];
-
-  const address = (
-    locale === LocaleEnum.En ? addressGroups : [...addressGroups].reverse()
-  )
-    .flat()
-    .filter(Boolean)
-    .join(", ");
+  const address = organization ? getStoreAddress(organization) : "";
 
   const mapUrl = (() => {
     if (!organization?.hasMap) return null;

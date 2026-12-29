@@ -90,6 +90,8 @@ const MenuCard = () => {
     return () => resizeObserver.disconnect();
   }, []);
 
+  if (!menu?.imageUrl && !menu?.description) return null;
+
   return (
     <StyledCard variant="outlined">
       <StyledCardMedia image={menu?.imageUrl ?? undefined}>

@@ -48,55 +48,53 @@ interface BannerProps {
 const Banner = ({ banners }: BannerProps) => {
   const t = useTranslations("home");
 
+  if (!banners.length) return null;
+
   const isSlideshow = banners.length > 1;
 
   return (
     <StyledBox>
-      {banners.length ? (
-        <ModelStage>
-          <Carousel
-            autoplay={
-              isSlideshow && {
-                delay: 2500,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-              }
+      <ModelStage>
+        <Carousel
+          autoplay={
+            isSlideshow && {
+              delay: 2500,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
             }
-            loop={isSlideshow}
-            modules={[Autoplay, Mousewheel, Navigation]}
-            mousewheel={{ forceToAxis: true }}
-            navigation={isSlideshow}
-            slidesPerView={1}
-            spaceBetween={0}
-          >
-            {banners.map(
-              ({ alt, id, imageUrl, mediaType, mediaUrl, url }, index) => (
-                <SlideBox key={id}>
-                  {imageUrl ? (
-                    <SlideMedia
-                      alt={alt || t("banner.slide", { index: index + 1 })}
-                      href={url}
-                      imageUrl={imageUrl}
-                      mediaType={mediaType}
-                      mediaUrl={mediaUrl}
-                      paced
-                      sizes="(min-width: 1200px) 1200px, 100vw"
-                      {...(index === 0 && {
-                        fetchPriority: "high",
-                        loading: "eager",
-                      })}
-                    />
-                  ) : (
-                    <StyledViewCarousel color="disabled" />
-                  )}
-                </SlideBox>
-              ),
-            )}
-          </Carousel>
-        </ModelStage>
-      ) : (
-        <StyledViewCarousel color="disabled" />
-      )}
+          }
+          loop={isSlideshow}
+          modules={[Autoplay, Mousewheel, Navigation]}
+          mousewheel={{ forceToAxis: true }}
+          navigation={isSlideshow}
+          slidesPerView={1}
+          spaceBetween={0}
+        >
+          {banners.map(
+            ({ alt, id, imageUrl, mediaType, mediaUrl, url }, index) => (
+              <SlideBox key={id}>
+                {imageUrl ? (
+                  <SlideMedia
+                    alt={alt || t("banner.slide", { index: index + 1 })}
+                    href={url}
+                    imageUrl={imageUrl}
+                    mediaType={mediaType}
+                    mediaUrl={mediaUrl}
+                    paced
+                    sizes="(min-width: 1200px) 1200px, 100vw"
+                    {...(index === 0 && {
+                      fetchPriority: "high",
+                      loading: "eager",
+                    })}
+                  />
+                ) : (
+                  <StyledViewCarousel color="disabled" />
+                )}
+              </SlideBox>
+            ),
+          )}
+        </Carousel>
+      </ModelStage>
     </StyledBox>
   );
 };

@@ -115,7 +115,7 @@ test.describe("as a member", () => {
     const vouchers = page
       .locator(".MuiFormControl-root")
       .filter({ hasText: /^Latte.*Oat milk/ });
-    const extra = `TWD ${LATTE_WITH_OAT_MILK_TOTAL - LATTE_PRICE}`;
+    const extra = `$${LATTE_WITH_OAT_MILK_TOTAL - LATTE_PRICE}`;
     await expect(async () => {
       await vouchers
         .getByRole("button", { name: common.increase })
