@@ -75,7 +75,11 @@ test("gives a free drink for reaching a tier, which still charges the options", 
 
   await registerMember(page);
   await checkOutDrink();
-  const { id } = await placeOrder(page, COUNTER_PATH);
+  const { id, orderNo } = await placeOrder(page, COUNTER_PATH);
+  // 完成頁載入後才清空購物車，太早離開會多一杯
+  await expect(infoRow(page, complete.transaction.orderNo)).toContainText(
+    orderNo,
+  );
   const owner = await newOwner(playwright, baseURL);
   await moveOrder(owner, id, "OrderProcessing");
   await owner.dispose();
