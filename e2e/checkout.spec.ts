@@ -187,6 +187,7 @@ test("orders with a donated invoice", async ({ page }) => {
 });
 
 test("empties the cart even when the customer leaves before the order opens", async ({
+  context,
   page,
 }) => {
   await startCounterCheckout(page);
@@ -197,9 +198,11 @@ test("empties the cart even when the customer leaves before the order opens", as
     page.getByRole("button", { name: checkout.placeOrder }).click(),
   ]);
 
-  await page.goto(`${COUNTER_PATH}/cart`);
+  const newPage = await context.newPage();
+  await page.close();
+  await newPage.goto(`${COUNTER_PATH}/cart`);
   await expect(
-    page.getByText(common.empty, { exact: true }).visible().first(),
+    newPage.getByText(common.empty, { exact: true }).visible().first(),
   ).toBeVisible();
 });
 

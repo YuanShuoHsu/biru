@@ -25,7 +25,7 @@ test.beforeAll(async ({ playwright }) => {
   admin = await newAdmin(playwright);
 });
 
-test.afterAll(() => admin.dispose());
+test.afterAll(() => admin?.dispose());
 
 test.skip(
   !S3_PUBLIC_URL?.startsWith("http://localhost"),
