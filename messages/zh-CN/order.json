@@ -2,6 +2,10 @@
   "board": {
     "count": "共 {count} 笔",
     "empty": "目前没有订单",
+    "fullscreen": {
+      "enter": "全屏显示",
+      "exit": "退出全屏"
+    },
     "label": "取餐号码",
     "link": "查看取餐号码",
     "mine": "您的号码",

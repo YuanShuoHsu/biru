@@ -177,7 +177,7 @@ test("moves the customer's number across the order board without a reload", asyn
   baseURL,
   page,
   playwright,
-}) => {
+}, testInfo) => {
   test.slow();
 
   const { board } = order;
@@ -198,6 +198,24 @@ test("moves the customer's number across the order board without a reload", asyn
   await expect(mineIn("OrderProcessing")).toBeVisible({ timeout: 20_000 });
   await moveOrder(owner, orderId, "OrderPickupAvailable");
   await expect(mineIn("OrderPickupAvailable")).toBeVisible({ timeout: 20_000 });
+
+  await test.step("shows only the numbers in full screen", async () => {
+    // iPhone 的 Safari 不支援全螢幕
+    if (testInfo.project.name === "Mobile Safari") return;
+
+    const paymentDue = page.getByRole("heading", {
+      name: board.status.OrderPaymentDue,
+    });
+    await expect(paymentDue).toBeVisible();
+    await page.getByRole("button", { name: board.fullscreen.enter }).click();
+    await expect(paymentDue).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: board.status.OrderPickupAvailable }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: board.fullscreen.exit }).click();
+    await expect(paymentDue).toBeVisible();
+  });
+
   await moveOrder(owner, orderId, "OrderDelivered");
   await expect(page.getByText(board.mine).visible()).toBeHidden({
     timeout: 20_000,
