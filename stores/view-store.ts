@@ -3,7 +3,7 @@ import { createStore } from "zustand/vanilla";
 import { ViewMode } from "@/types/view";
 
 type ViewState = {
-  // 品項影片的聲音：開過一次，這次造訪的其他影片也有聲音
+  // 影片的聲音：開過一次，這次造訪的其他影片也有聲音
   muted: boolean;
   view: ViewMode;
 };
