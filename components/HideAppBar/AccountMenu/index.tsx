@@ -271,6 +271,7 @@ const AccountMenu = () => {
         {session &&
           renderMenuItems(pathname, [
             navItem("/auth/member-barcode"),
+            navItem("/auth/member-tier"),
             navItem("/auth/orders"),
             navItem("/auth/coupons"),
             navItem("/auth/points"),

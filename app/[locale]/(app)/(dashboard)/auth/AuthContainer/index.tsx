@@ -21,6 +21,7 @@ const AuthContainer = ({ children }: AuthContainerProps) => {
 
   const isAccountPage = [
     "/auth/coupons",
+    "/auth/member-tier",
     "/auth/orders",
     "/auth/points",
     "/auth/referral",

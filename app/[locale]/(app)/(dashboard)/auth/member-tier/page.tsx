@@ -19,16 +19,16 @@ import { fetcher, settle } from "@/utils/fetcher";
 
 export const generateMetadata = async ({
   params,
-}: PageProps<"/[locale]/auth/points/tier">): Promise<Metadata> => {
+}: PageProps<"/[locale]/auth/member-tier">): Promise<Metadata> => {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const tAuth = await getTranslations({ locale, namespace: "auth" });
 
-  return { title: tAuth("points.tier.label") };
+  return { title: tAuth("memberTier.label") };
 };
 
-const AuthPointsTierPage = async () => {
+const AuthMemberTierPage = async () => {
   const [locale, reqHeaders] = await Promise.all([getLocale(), headers()]);
   const requestHeaders = {
     cookie: reqHeaders.get("cookie") || "",
@@ -62,4 +62,4 @@ const AuthPointsTierPage = async () => {
   );
 };
 
-export default AuthPointsTierPage;
+export default AuthMemberTierPage;
