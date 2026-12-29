@@ -144,6 +144,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/attendance/settings/store-travels": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 到同一雇主其他門市的交通時間
+     * @description 只列出有本店員工同時任職的門市
+     */
+    get: operations["AttendanceEmployeesController_storeTravels"];
+    /** 儲存到另一間門市的交通時間，兩間門市共用 */
+    put: operations["AttendanceEmployeesController_saveStoreTravel"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/attendance/employees/{employeeId}/health-checks": {
     parameters: {
       query?: never;
@@ -403,6 +424,23 @@ export interface paths {
     };
     /** 指定期間的全店班表 */
     get: operations["AttendanceShiftsController_calendarShifts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/attendance/shifts/other-stores": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本店員工在同一雇主其他門市的班次 */
+    get: operations["AttendanceShiftsController_otherStoreShifts"];
     put?: never;
     post?: never;
     delete?: never;
@@ -10739,6 +10777,7 @@ export interface components {
       | "employmentInsuranceIneligible"
       | "employmentInsuranceRequired"
       | "employmentWindowConflict"
+      | "employmentWindowRequestConflict"
       | "futureCorrection"
       | "futureRecordDate"
       | "healthCheckExists"
@@ -10788,11 +10827,13 @@ export interface components {
       | "nonResidentPaymentNotFound"
       | "notFound"
       | "openShiftClosed"
+      | "otherStorePayrollLocked"
       | "outsideShiftWindow"
       | "occupationalIndustryInvalid"
       | "overlappingAttendance"
       | "overlappingAvailability"
       | "overlappingLeave"
+      | "overlappingOtherStoreShift"
       | "overlappingOvertimeExtensions"
       | "overlappingShift"
       | "overtimeAgreementRequired"
@@ -10843,6 +10884,9 @@ export interface components {
       | "splitLeaveByYear"
       | "statutoryBalanceAutomatic"
       | "statutoryLeaveTypeLocked"
+      | "storeTravelNotFound"
+      | "storeTravelTimeRequired"
+      | "storeTravelTimeTooShort"
       | "studentWeeklyHoursExceeded"
       | "swapCounterpartPending"
       | "taxIdentityRequired"
@@ -11228,6 +11272,18 @@ export interface components {
       radiusMeters: number;
       graceMinutes: number;
     };
+    AttendanceStoreTravelResponseDto: {
+      organizationId: string;
+      organizationName: string;
+      /** @description 還沒設定時為 null */
+      minutes: number | null;
+    };
+    SaveAttendanceStoreTravelDto: {
+      /** @description 另一間門市 */
+      organizationId: string;
+      /** @description 兩間門市之間必要的交通時間（分鐘），同一天往返兩店時計入工時 */
+      minutes: number;
+    };
     AttendanceHealthCheckResponseDto: {
       id: string;
       employeeId: string;
@@ -11422,6 +11478,17 @@ export interface components {
       /** @description 是否同意以電子方式簽署就食名單；可隨時撤回 */
       agreed: boolean;
     };
+    AttendanceOtherStoreShiftResponseDto: {
+      id: string;
+      /** @description 這位員工在本店的員工編號 */
+      employeeId: string;
+      employeeName: string;
+      organizationName: string;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+    };
     AttendanceHolidaySubstituteCandidatesResponseDto: {
       data: components["schemas"]["AttendanceShiftResponseDto"][];
       /** @description 搜尋範圍的結束日（不含），台灣日期 */
@@ -11552,6 +11619,10 @@ export interface components {
       | "payrollLocked"
       | "reservedMakeupRest"
       | "overlappingShift"
+      | "overlappingOtherStoreShift"
+      | "storeTravelTimeRequired"
+      | "storeTravelTimeTooShort"
+      | "otherStorePayrollLocked"
       | "overlappingLeave";
     AttendanceSkippedShiftResponseDto: {
       sourceShiftId: string;
@@ -15220,6 +15291,7 @@ export interface components {
       | "noShifts"
       | "occupationalAccidentRateRequired"
       | "openingHoursRequired"
+      | "otherStoreAttendancePending"
       | "overlappingLeaveAttendance"
       | "parentalReturnPending"
       | "partTimeLadderRequiresPartTime"
@@ -15230,6 +15302,7 @@ export interface components {
       | "pensionIneligible"
       | "pensionRequired"
       | "prorationRequired"
+      | "storeTravelTimeRequired"
       | "taiwanStaySinceRequired"
       | "terminationReasonRequired"
       | "unreviewedOvertime"
@@ -26011,6 +26084,66 @@ export interface operations {
       };
     };
   };
+  AttendanceEmployeesController_storeTravels: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceStoreTravelResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceEmployeesController_saveStoreTravel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveAttendanceStoreTravelDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceStoreTravelResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   AttendanceFoodHygieneController_healthChecks: {
     parameters: {
       query?: never;
@@ -26685,6 +26818,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AttendanceShiftResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AttendanceShiftsController_otherStoreShifts: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceOtherStoreShiftResponseDto"][];
         };
       };
       /** @description Internal server error */
@@ -50322,6 +50486,7 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "employmentInsuranceIneligible",
   "employmentInsuranceRequired",
   "employmentWindowConflict",
+  "employmentWindowRequestConflict",
   "futureCorrection",
   "futureRecordDate",
   "healthCheckExists",
@@ -50371,11 +50536,13 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "nonResidentPaymentNotFound",
   "notFound",
   "openShiftClosed",
+  "otherStorePayrollLocked",
   "outsideShiftWindow",
   "occupationalIndustryInvalid",
   "overlappingAttendance",
   "overlappingAvailability",
   "overlappingLeave",
+  "overlappingOtherStoreShift",
   "overlappingOvertimeExtensions",
   "overlappingShift",
   "overtimeAgreementRequired",
@@ -50426,6 +50593,9 @@ export const attendanceErrorCodeValues: ReadonlyArray<
   "splitLeaveByYear",
   "statutoryBalanceAutomatic",
   "statutoryLeaveTypeLocked",
+  "storeTravelNotFound",
+  "storeTravelTimeRequired",
+  "storeTravelTimeTooShort",
   "studentWeeklyHoursExceeded",
   "swapCounterpartPending",
   "taxIdentityRequired",
@@ -50594,6 +50764,10 @@ export const attendanceCopySkipReasonValues: ReadonlyArray<
   "payrollLocked",
   "reservedMakeupRest",
   "overlappingShift",
+  "overlappingOtherStoreShift",
+  "storeTravelTimeRequired",
+  "storeTravelTimeTooShort",
+  "otherStorePayrollLocked",
   "overlappingLeave",
 ];
 export const reviewShiftSwapDtoStatusValues: ReadonlyArray<
@@ -51593,6 +51767,7 @@ export const payrollBlockerValues: ReadonlyArray<
   "noShifts",
   "occupationalAccidentRateRequired",
   "openingHoursRequired",
+  "otherStoreAttendancePending",
   "overlappingLeaveAttendance",
   "parentalReturnPending",
   "partTimeLadderRequiresPartTime",
@@ -51603,6 +51778,7 @@ export const payrollBlockerValues: ReadonlyArray<
   "pensionIneligible",
   "pensionRequired",
   "prorationRequired",
+  "storeTravelTimeRequired",
   "taiwanStaySinceRequired",
   "terminationReasonRequired",
   "unreviewedOvertime",
