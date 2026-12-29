@@ -2,10 +2,11 @@
 
 // https://swiperjs.com/swiper-api#param-loop
 
-import Image from "next/image";
 import { Autoplay } from "swiper/modules";
 
 import Carousel from "@/components/Carousel";
+import ModelStage from "@/components/ModelStage";
+import SlideMedia from "@/components/SlideMedia";
 
 import { PhotoLibrary } from "@mui/icons-material";
 import { Box } from "@mui/material";
@@ -73,50 +74,57 @@ const PhotoSlider = ({ storePhotos }: PhotoSliderProps) => {
 
   return (
     <MaskBox>
-      <Carousel
-        autoplay={{
-          delay: 0,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: true,
-        }}
-        breakpoints={{
-          0: { slidesPerView: 1, spaceBetween: 8 },
-          600: { slidesPerView: 2, spaceBetween: 12 },
-          900: { slidesPerView: 3, spaceBetween: 16 },
-          1200: { slidesPerView: 4, spaceBetween: 16 },
-        }}
-        loop={true}
-        modules={[Autoplay]}
-        onSetTransition={(swiper) => {
-          swiper.wrapperEl.style.transitionTimingFunction = "linear";
-        }}
-        pagination={false}
-        spaceBetween={8}
-        speed={4000}
-      >
-        {slides.map((storePhoto, index) => {
-          const isRepeat = index >= storePhotos.length;
+      <ModelStage>
+        <Carousel
+          autoplay={{
+            delay: 0,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+          }}
+          breakpoints={{
+            0: { slidesPerView: 1, spaceBetween: 8 },
+            600: { slidesPerView: 2, spaceBetween: 12 },
+            900: { slidesPerView: 3, spaceBetween: 16 },
+            1200: { slidesPerView: 4, spaceBetween: 16 },
+          }}
+          loop={true}
+          modules={[Autoplay]}
+          onSetTransition={(swiper) => {
+            swiper.wrapperEl.style.transitionTimingFunction = "linear";
+          }}
+          onTouchEnd={({ params: { autoplay }, swipeDirection }) => {
+            if (swipeDirection && typeof autoplay === "object")
+              autoplay.reverseDirection = swipeDirection === "prev";
+          }}
+          pagination={false}
+          spaceBetween={8}
+          speed={4000}
+        >
+          {slides.map((storePhoto, index) => {
+            const isRepeat = index >= storePhotos.length;
 
-          return (
-            <PhotoBox
-              aria-hidden={isRepeat || undefined}
-              key={storePhoto ? `${storePhoto.id}-${index}` : index}
-            >
-              {storePhoto?.imageUrl ? (
-                <Image
-                  alt={isRepeat ? "" : storePhoto.alt}
-                  fill
-                  sizes="(min-width: 1200px) 288px, (min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
-                  src={storePhoto.imageUrl}
-                  style={{ objectFit: "cover" }}
-                />
-              ) : (
-                <StyledPhotoLibrary color="disabled" />
-              )}
-            </PhotoBox>
-          );
-        })}
-      </Carousel>
+            return (
+              <PhotoBox
+                aria-hidden={isRepeat || undefined}
+                key={storePhoto ? `${storePhoto.id}-${index}` : index}
+              >
+                {storePhoto?.imageUrl ? (
+                  <SlideMedia
+                    alt={isRepeat ? "" : storePhoto.alt}
+                    decorative={isRepeat}
+                    imageUrl={storePhoto.imageUrl}
+                    mediaType={storePhoto.mediaType}
+                    mediaUrl={storePhoto.mediaUrl}
+                    sizes="(min-width: 1200px) 288px, (min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
+                  />
+                ) : (
+                  <StyledPhotoLibrary color="disabled" />
+                )}
+              </PhotoBox>
+            );
+          })}
+        </Carousel>
+      </ModelStage>
     </MaskBox>
   );
 };
