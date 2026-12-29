@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import WaitlistStatTile from "@/components/WaitlistStatTile";
+import StatTile from "@/components/StatTile";
 
 import { usePublicWaitlistStatus } from "@/hooks/usePublicWaitlistStatus";
 
@@ -178,7 +178,7 @@ const WaitlistBoard = ({
                   </CalledStack>
                   <Divider />
                   <CardContent>
-                    <WaitlistStatTile
+                    <StatTile
                       icon={HourglassTop}
                       label={tWaitlist("groups.waiting")}
                       value={tWaitlist("groups.waitingValue", {
