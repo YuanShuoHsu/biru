@@ -136,6 +136,8 @@ test("plays a banner video muted until it ends, then moves on and keeps the vide
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // CI 用軟體畫 3D，會拖慢換頁，影片來不及暫停
+  await page.route("**/*.glb", (route) => route.abort());
   const { video: slide } = await openSlides(page, HOME_PATH);
   const video = slide.locator("video");
 
