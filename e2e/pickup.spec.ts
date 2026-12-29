@@ -17,6 +17,9 @@ import {
   addLatteWithOatMilk,
   clickUntilVisible,
 } from "./fixtures";
+import { createMenuItem, newAdmin } from "./menuItems";
+
+const { S3_PUBLIC_URL } = process.env;
 
 test("lists the stores on the home page", async ({ page }) => {
   await page.goto("/zh-TW");
@@ -38,6 +41,35 @@ test("opens a store's pickup menu from the home page", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: /^Latte/ }).last(),
   ).toBeVisible();
+});
+
+test("shows signature items on the home page and opens the menu from them", async ({
+  page,
+  playwright,
+}) => {
+  test.skip(!S3_PUBLIC_URL, "needs the storage biru-api accepts images from");
+  test.slow();
+
+  const admin = await newAdmin(playwright);
+  await createMenuItem(admin, {
+    fields: { image: `${S3_PUBLIC_URL}/catalogItem/${"0".repeat(16)}.png` },
+    offer: { price: "100" },
+  });
+  await admin.dispose();
+
+  const section = page.locator("section").filter({
+    has: page.getByRole("link", { name: home.signatureItems.viewMenu }),
+  });
+  // 首頁的品項有快取，剛上架的要等快取更新
+  await expect(async () => {
+    await page.goto("/zh-TW");
+    await expect(section).toBeVisible({ timeout: 1_000 });
+  }).toPass({ intervals: [5_000], timeout: 150_000 });
+
+  const names = section.getByRole("heading", { level: 3 });
+  expect(await names.count()).toBeLessThanOrEqual(4);
+  await names.first().click();
+  await page.waitForURL(MENU_PATH);
 });
 
 test("adds a customized item to the cart", async ({ page }) => {
