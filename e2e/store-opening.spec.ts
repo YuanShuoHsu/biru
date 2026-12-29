@@ -51,21 +51,22 @@ test("announces a store that is not open yet and keeps it from taking orders", a
   await page.goto(menuPath);
   await expect(page.getByText(label, { exact: true }).visible()).toBeVisible();
 
-  await expect
-    .poll(
-      async () =>
-        (await (await page.request.get("/zh-TW")).text()).includes(store.slug),
-      { intervals: [5_000], timeout: 120_000 },
-    )
-    .toBe(true);
-  await page.goto("/zh-TW");
-  const option = page.getByRole("option", { name: store.name, exact: true });
-  await clickUntilVisible(
-    page.getByRole("combobox", { name: home.stores.selectOrganization.label }),
-    option,
-  );
-  await option.click();
-  await expect(page.getByText(label, { exact: true }).visible()).toBeVisible();
+  // 快取可能停在設定開幕日之前，整段重試到它更新
+  await expect(async () => {
+    await page.goto("/zh-TW");
+    expect(await page.content()).toContain(store.slug);
+    const option = page.getByRole("option", { name: store.name, exact: true });
+    await clickUntilVisible(
+      page.getByRole("combobox", {
+        name: home.stores.selectOrganization.label,
+      }),
+      option,
+    );
+    await option.click();
+    await expect(page.getByText(label, { exact: true })).toBeVisible({
+      timeout: 2_000,
+    });
+  }).toPass({ intervals: [5_000] });
   await expect(signUp).toBeVisible();
   await expect(
     page.getByRole("link", { name: home.stores.pickup, exact: true }),
