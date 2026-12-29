@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
+    inputs:
+      prepaid:
+        description: hash 印出測試帳號的密碼雜湊；test 只跑寄杯餐券
+        type: choice
+        options: ["", hash, test]
 
 permissions:
   contents: read
@@ -18,13 +23,14 @@ concurrency:
 jobs:
   e2e-stage:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001 --ipc=host
     env:
       E2E_STAGE_URL: https://stage.birucoffee.com
       E2E_STAGE_STORE: biru
+      E2E_STAGE_API_URL: https://stage-api.birucoffee.com
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
@@ -33,7 +39,18 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright test --config playwright.stage.config.ts
+      - name: Derive the test account password
+        if: inputs.prepaid
+        run: |
+          password=$(node -e 'console.log("Aa1-" + require("node:crypto").createHmac("sha256", process.env.SECRET).update("e2e-stage-prepaid").digest("hex"))')
+          echo "::add-mask::$password"
+          echo "E2E_STAGE_PASSWORD=$password" >> "$GITHUB_ENV"
+        env:
+          SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      - if: inputs.prepaid == 'hash'
+        run: node --input-type=module -e 'import { hashPassword } from "better-auth/crypto"; console.log("hash", await hashPassword(process.env.E2E_STAGE_PASSWORD))'
+      - if: inputs.prepaid != 'hash'
+        run: pnpm exec playwright test --config playwright.stage.config.ts ${{ inputs.prepaid == 'test' && 'prepaid' || 'ecpay' }}
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
       - uses: actions/upload-artifact@v4
