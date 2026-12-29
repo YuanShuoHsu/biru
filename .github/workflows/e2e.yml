@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1/2"]
+        shard: ["1/2", "2/2"]
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001 --ipc=host
@@ -182,7 +182,7 @@ jobs:
       - run: pnpm build
         env:
           SKIP_TYPE_CHECK: "true"
-      - run: pnpm test:e2e probe --project="Mobile Safari" --retries=0 --reporter=line
+      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ inputs.api-ref && '--project="Mobile Chrome"' || '' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

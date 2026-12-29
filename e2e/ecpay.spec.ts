@@ -66,7 +66,10 @@ const fillCheckout = async (
   const telephone = page.getByRole("textbox", {
     name: checkout.customer.telephone.label,
   });
-  await expect(telephone).toBeEditable();
+  // React 接手前填的內容會被清掉，等購物車載入、按鈕可按才填
+  await expect(
+    page.getByRole("button", { name: checkout.placeOrder }),
+  ).toBeEnabled();
   await page
     .getByRole("textbox", { name: checkout.customer.name.label })
     .fill("E2E");
