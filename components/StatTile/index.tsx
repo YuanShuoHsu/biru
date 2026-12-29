@@ -30,18 +30,18 @@ const ValueTypography = styled(Typography)({
   lineHeight: 1.2,
 });
 
-interface WaitlistStatTileProps extends Pick<TypographyProps, "color"> {
+interface StatTileProps extends Pick<TypographyProps, "color"> {
   icon: ElementType<SvgIconProps>;
   label: string;
   value: string;
 }
 
-const WaitlistStatTile = ({
+const StatTile = ({
   color,
   icon: Icon,
   label,
   value,
-}: WaitlistStatTileProps) => (
+}: StatTileProps) => (
   <StyledStack>
     <LabelStack direction="row">
       <Icon fontSize="inherit" />
@@ -53,4 +53,4 @@ const WaitlistStatTile = ({
   </StyledStack>
 );
 
-export default WaitlistStatTile;
+export default StatTile;

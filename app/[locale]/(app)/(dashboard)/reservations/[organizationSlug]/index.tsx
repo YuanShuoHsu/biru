@@ -34,7 +34,14 @@ import type {
 
 const REFRESH_INTERVAL_MS = 60_000;
 
-const RULES = ["hold", "modify", "stay", "suspension"] as const;
+const RULES = [
+  "hold",
+  "group",
+  "solo",
+  "modify",
+  "noShow",
+  "suspension",
+] as const;
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   alignSelf: "center",
@@ -48,10 +55,15 @@ const BoldTypography = styled(Typography)({
 });
 
 const RuleList = styled("ul")(({ theme }) => ({
+  listStyle: "disc",
   margin: 0,
   paddingLeft: theme.spacing(2.5),
   ...theme.typography.body2,
   color: theme.vars.palette.text.secondary,
+
+  "& li + li": {
+    marginTop: theme.spacing(1),
+  },
 }));
 
 interface ReservationsProps {

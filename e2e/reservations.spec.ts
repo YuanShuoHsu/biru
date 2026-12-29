@@ -11,14 +11,12 @@ import {
   STORE,
   clickUntilVisible,
   enterDineIn,
-  infoRow,
   scanOrderQr,
 } from "./fixtures";
 import { type StoreFixture, addDiningTables, createStore } from "./stores";
 
 const {
   cancel,
-  details,
   edit,
   form,
   keep,
@@ -121,10 +119,14 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
     pathname.startsWith(`${reservationsPath(store.slug)}/`),
   );
   await expect(statusChip(page, "booked")).toBeVisible();
-  await expect(infoRow(page, details.time)).toContainText("12:00");
-  await expect(infoRow(page, details.tables)).toContainText(
-    reservations.tableNumber.replace("{number}", "7"),
-  );
+  await expect(page.getByRole("heading", { name: "12:00" })).toBeVisible();
+  await expect(
+    page
+      .getByText(reservations.tableNumber.replace("{number}", "7"), {
+        exact: true,
+      })
+      .visible(),
+  ).toBeVisible();
 
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(reservationsPath(store.slug));
@@ -140,7 +142,7 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
   await slot(page, "13:00").click();
   await page.getByRole("button", { name: edit.submit }).click();
   await expect(page.getByText(edit.success)).toBeVisible();
-  await expect(infoRow(page, details.time)).toContainText("13:00");
+  await expect(page.getByRole("heading", { name: "13:00" })).toBeVisible();
 
   await page.getByRole("button", { name: keep.label }).click();
   await expect(page.getByText(keep.done)).toBeVisible();

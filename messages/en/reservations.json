@@ -8,11 +8,9 @@
   },
   "closed": "This store isn't taking online reservations. You're welcome to join the waitlist at the store.",
   "details": {
-    "date": "Date",
     "heldUntil": "Your table is held until {time}. If you're running late, please call the store.",
     "partySize": "Party size",
-    "tables": "Table",
-    "time": "Time"
+    "tables": "Table"
   },
   "edit": {
     "label": "Change reservation",
@@ -56,10 +54,12 @@
   "partySize": "{count, plural, one {# guest} other {# guests}}",
   "reservation": "Reservation",
   "rules": {
+    "group": "Tables for 2 or more are reserved for 2 hours.",
     "hold": "We hold your table for up to 10 minutes if you're late.",
-    "modify": "You can make changes until 2 hours before. Cancelling within 1 hour counts as half a no-show, and not showing up counts as one.",
+    "modify": "You can make changes until 2 hours before.",
+    "noShow": "Cancelling within 1 hour counts as half a no-show, and not showing up counts as one.",
+    "solo": "Solo guests can stay as long as they like, though we may ask you to move if the seat is reserved.",
     "suspension": "Two no-shows within 12 months pause online reservations. The waitlist and ordering aren't affected.",
-    "stay": "Solo guests can stay as long as they like, though we may ask you to move if the seat is reserved. Tables for 2 or more are reserved for 2 hours.",
     "title": "Before you book"
   },
   "status": {
