@@ -528,6 +528,20 @@
       "title": "{orderNumber}번 주문이 준비되었습니다"
     }
   },
+  "serviceCall": {
+    "title": "직원 호출",
+    "table": "직원이 테이블 {tableNumber}(으)로 갑니다",
+    "rescan": "테이블의 QR 코드를 다시 스캔한 후 직원을 호출해 주세요.",
+    "emergency": "긴급 상황에는 직원에게 직접 알리거나 119에 전화해 주세요.",
+    "type": {
+      "assistance": "도움이 필요해요",
+      "cleaning": "청소가 필요해요"
+    },
+    "status": {
+      "pending": "직원에게 알렸습니다",
+      "accepted": "직원이 곧 갑니다"
+    }
+  },
   "sharedCart": {
     "avatar": {
       "hint": "선택하지 않으면 동물 이미지가 무작위로 정해집니다",

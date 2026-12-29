@@ -528,6 +528,20 @@
       "title": "{orderNumber} 番のご注文ができました"
     }
   },
+  "serviceCall": {
+    "title": "スタッフを呼ぶ",
+    "table": "テーブル {tableNumber} にスタッフが伺います",
+    "rescan": "テーブルの QR コードをもう一度読み取ってから、スタッフをお呼びください。",
+    "emergency": "緊急時は直接スタッフに声をかけるか、119 番に電話してください。",
+    "type": {
+      "assistance": "手伝ってほしい",
+      "cleaning": "清掃してほしい"
+    },
+    "status": {
+      "pending": "スタッフに知らせました",
+      "accepted": "スタッフがすぐに伺います"
+    }
+  },
   "sharedCart": {
     "avatar": {
       "hint": "選ばない場合は動物アイコンがランダムで選ばれます",

@@ -1,0 +1,13 @@
+{
+  "confirm": {
+    "action": "Unsubscribe",
+    "description": "You will no longer get emails about offers and events. Emails about your orders, reservations and account will still arrive.",
+    "title": "Unsubscribe from our emails?"
+  },
+  "done": {
+    "description": "You can turn them back on anytime in your profile settings.",
+    "title": "You are unsubscribed"
+  },
+  "home": "Back to home",
+  "label": "Unsubscribe"
+}
