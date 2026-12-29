@@ -296,6 +296,10 @@
       "title": "Please have your cash ready and pay at the window"
     }
   },
+  "diningRules": {
+    "collapse": "Show less",
+    "expand": "Read all"
+  },
   "label": "Order",
   "menuItem": {
     "addOn": "Add-ons",
