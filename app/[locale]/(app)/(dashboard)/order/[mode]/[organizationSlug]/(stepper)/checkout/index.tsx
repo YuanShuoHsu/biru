@@ -32,8 +32,10 @@ import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 import InvoiceFields from "@/components/InvoiceFields";
 import ListRadioGroup from "@/components/ListRadioGroup";
+import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import ReferralCodeButton from "@/components/ReferralCodeButton";
 import SharedCartList from "@/components/SharedCartList";
+import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { PICKUP_MINUTES_STEP } from "@/constants/pickup";
@@ -41,6 +43,7 @@ import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { type BusyRetry, useBusyRetry } from "@/hooks/useBusyRetry";
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
@@ -96,6 +99,7 @@ import type { OrganizationResponse } from "@/types/organizations";
 import type { RouteParams } from "@/types/routeParams";
 
 import { enableAlerts } from "@/utils/alerts";
+import { isServerBusy, isUnconfirmed } from "@/utils/busyRetry";
 import {
   getCustomerInvoiceDefaults,
   toOrderCustomer,
@@ -124,28 +128,6 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
-
-const isUnconfirmed = ({ status }: FetchError) => !status || status >= 500;
-
-const sendUntilConfirmed = async <T,>(send: () => Promise<T>): Promise<T> => {
-  let unconfirmedError: unknown;
-
-  for (const delay of [0, ...ORDER_RETRY_DELAYS_MS]) {
-    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-
-    try {
-      return await send();
-    } catch (error) {
-      const fetchError = error as FetchError;
-      if (!isUnconfirmed(fetchError))
-        throw (fetchError.status === 429 && unconfirmedError) || error;
-
-      unconfirmedError = error;
-    }
-  }
-
-  throw unconfirmedError;
-};
 
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
@@ -234,6 +216,8 @@ const OrderModeOrganizationSlugCheckout = ({
     joinedSharedCart,
     !isRedirecting,
   );
+
+  const { busyDeadline, startBusyRetry } = useBusyRetry();
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -426,16 +410,22 @@ const OrderModeOrganizationSlugCheckout = ({
   const { trigger: triggerOrder } = useSWRMutation(
     `/api/organizations/${String(organizationSlug)}/orders`,
     // 重送要用同一份內容與同一把 key；等待時購物車、共享單或預購券一變，trigger 會改讀新的 key
-    (url: string, options: { arg: CreateOrderDto }) => {
-      if (!orderKey)
-        return sendRequest<CreateOrderResponse, CreateOrderDto>()(url, options);
-
-      const send = sendRequest<CreateOrderResponse, CreateOrderDto>({
-        headers: { "Idempotency-Key": orderKey },
-      });
-
-      return sendUntilConfirmed(() => send(url, options));
-    },
+    (
+      url: string,
+      {
+        arg: { dto, retry },
+      }: { arg: { dto: CreateOrderDto; retry: BusyRetry } },
+    ) =>
+      orderKey
+        ? retry(
+            (signal) =>
+              sendRequest<CreateOrderResponse, CreateOrderDto>({
+                headers: { "Idempotency-Key": orderKey },
+                signal,
+              })(url, { arg: dto }),
+            ORDER_RETRY_DELAYS_MS,
+          )
+        : sendRequest<CreateOrderResponse, CreateOrderDto>()(url, { arg: dto }),
     { onError: () => {} },
   );
 
@@ -581,9 +571,12 @@ const OrderModeOrganizationSlugCheckout = ({
 
     let completePath: string | null = null;
 
+    const retry = startBusyRetry();
+
     try {
       const lockedSharedCart =
-        joinedSharedCart && (await requestAction("POST", "checkout"));
+        joinedSharedCart &&
+        (await retry(() => requestAction("POST", "checkout")));
       // 沒收到回應的訂單可能已成立，要照原樣重送，不能因為新的金額擋下
       if (
         !isOrderUnconfirmed &&
@@ -598,22 +591,25 @@ const OrderModeOrganizationSlugCheckout = ({
       setSubmittedOffer(newCustomerOffer);
 
       const order = await triggerOrder({
-        customer: {
-          ...toOrderCustomer(customer),
-          remark: customer.remark || undefined,
+        dto: {
+          customer: {
+            ...toOrderCustomer(customer),
+            remark: customer.remark || undefined,
+          },
+          discountCode: appliedCoupon?.code,
+          invoice: toOrderInvoice(
+            invoice,
+            (!isFree && invoice.type) || "personal",
+          ),
+          ...(joinedSharedCart ? { sharedCart: true } : { items: orderItems }),
+          memberGrantId: memberGrant?.id,
+          mode: API_ORDER_MODE[mode],
+          partySize: Number(searchParams.get("partySize")) || undefined,
+          payment: payment ?? freeOrderPayment,
+          pickupTime: pickupTime || undefined,
+          tableNumber: Number(searchParams.get("tableNumber")) || undefined,
         },
-        discountCode: appliedCoupon?.code,
-        invoice: toOrderInvoice(
-          invoice,
-          (!isFree && invoice.type) || "personal",
-        ),
-        ...(joinedSharedCart ? { sharedCart: true } : { items: orderItems }),
-        memberGrantId: memberGrant?.id,
-        mode: API_ORDER_MODE[mode],
-        partySize: Number(searchParams.get("partySize")) || undefined,
-        payment: payment ?? freeOrderPayment,
-        pickupTime: pickupTime || undefined,
-        tableNumber: Number(searchParams.get("tableNumber")) || undefined,
+        retry,
       });
 
       const isPlaced =
@@ -664,11 +660,16 @@ const OrderModeOrganizationSlugCheckout = ({
         TradeDesc: tOrder("checkout.tradeDesc"),
       };
 
-      const ecpayCheckout = await triggerEcpay(dto);
+      const ecpayCheckout = await retry(() => triggerEcpay(dto));
       setSubmittedOrderPath(completePath);
       submitEcpayCheckout(ecpayCheckout);
     } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      enqueueSnackbar(
+        !completePath && isServerBusy(error as FetchError)
+          ? tOrder("checkout.busy.failed")
+          : getErrorMessage(error),
+        { variant: "error" },
+      );
       handleRefreshNow();
       refreshPurchasedToday();
       if (isMemberGrantError(error)) handleMemberGrantChange(null);
@@ -870,6 +871,15 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
           </StyledCardContent>
         </Card>
+        {!isPickup && (
+          <OrderPrepEstimateChip
+            initialEstimate={null}
+            organizationSlug={organization.slug}
+          />
+        )}
+        {isSubmitting && busyDeadline && (
+          <SubmissionBusyAlert deadline={busyDeadline} />
+        )}
         <StyledStack direction="row">
           <Button
             disabled={isSubmitting || isRedirecting}

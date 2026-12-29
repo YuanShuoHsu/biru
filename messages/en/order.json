@@ -39,6 +39,12 @@
   },
   "checkout": {
     "back": "Back to cart",
+    "busy": {
+      "description": "Stay on this page. You don't need to press the button again. We'll take you to the next step once it goes through, and your order won't be placed twice.",
+      "failed": "There are too many orders right now and we haven't received a result yet. Everything you entered is still here. Submitting again continues the same order, so it won't be placed twice.",
+      "remaining": "Up to {seconds} more seconds",
+      "title": "We're busy right now and are sending your order automatically"
+    },
     "coupon": {
       "available": "Available coupons",
       "label": "Promo code",
