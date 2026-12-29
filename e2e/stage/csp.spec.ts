@@ -275,82 +275,50 @@ const issueInvoiceHtml = async () => {
   );
 };
 
-const PRINT_SCRIPT = `<script>addEventListener("afterprint",()=>parent.postMessage("printed","*"));addEventListener("load",()=>print())</script>`;
+const PRINT_JS =
+  '// 跨來源碰不到 contentWindow.print()，改由文件自己列印再通知；\n// 列印對話框按取消也會觸發 afterprint，分不出有沒有真的印出來\nconst PRINT_SCRIPT = `<script>\naddEventListener("afterprint", () => parent.postMessage("afterprint", "*"));\naddEventListener("load", () => print());\n<\/script>`;\n/**\n * 用隱藏 iframe 印出一段 HTML。\n *\n * 綠界的列印頁禁止跨網域嵌入，所以用 srcdoc；條碼與 QR code 由它的程式畫出來，必須允許執行。\n */\nconst printDocument = (html) => new Promise((resolve) => {\n    const frame = document.createElement("iframe");\n    // display: none 的 iframe 不會排版，印出來是空白；只能移到畫面外\n    frame.style.border = "0";\n    frame.style.bottom = "0";\n    frame.style.height = "0";\n    frame.style.position = "fixed";\n    frame.style.right = "0";\n    frame.style.width = "0";\n    // 加 allow-same-origin 等於讓綠界的 HTML 在後台網域執行腳本\n    frame.sandbox.add("allow-modals", "allow-scripts");\n    const handleMessage = ({ data, source }) => {\n        if (source !== frame.contentWindow || data !== "afterprint")\n            return;\n        window.removeEventListener("message", handleMessage);\n        frame.remove();\n        resolve();\n    };\n    window.addEventListener("message", handleMessage);\n    frame.srcdoc = html + PRINT_SCRIPT;\n    document.body.appendChild(frame);\n});\nconst escapeHtml = (value) => value.replace(/[&<>"\']/g, (char) => ({\n    "&": "&amp;",\n    "<": "&lt;",\n    ">": "&gt;",\n    \'"\': "&quot;",\n    "\'": "&#39;",\n})[char]);\nconst printFields = (title, fields) => {\n    const rows = fields\n        .map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`)\n        .join("");\n    const printWindow = window.open("", "_blank");\n    if (!printWindow)\n        return;\n    printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:8px;text-align:left}th{width:30%;background:#f4f4f4}</style></head><body><h1>${escapeHtml(title)}</h1><table>${rows}</table></body></html>`);\n    printWindow.document.close();\n    printWindow.focus();\n    printWindow.print();\n};\n';
 
-test("admin: invoice variants", async ({ page }) => {
+test("admin: real printDocument", async ({ page }) => {
   const html = await issueInvoiceHtml();
-  const data = Buffer.from(html).toString("base64");
-  for (let i = 0; i < data.length; i += 4000)
-    console.log(`IMG html ${data.slice(i, i + 4000)}`);
+  const violations = await watch(page);
+  const policy = ADMIN_POLICY.replace(
+    "script-src 'self'",
+    "script-src 'self' https://vendor.ecpay.com.tw/Scripts/ https://vendor-stage.ecpay.com.tw/Scripts/",
+  );
+  await page.route(`${ADMIN_URL}/csp-check`, (route) =>
+    route.fulfill({
+      body: `<!doctype html><html><head></head><body><script>${PRINT_JS}</script></body></html>`,
+      headers: {
+        "content-security-policy": policy,
+        "content-type": "text/html",
+      },
+    }),
+  );
+  await page.goto(`${ADMIN_URL}/csp-check`);
+  const result = await page.evaluate(async (source) => {
+    const append = document.body.appendChild.bind(document.body);
+    let drawn: unknown;
+    document.body.appendChild = ((node: Node) => append(node)) as typeof append;
+    const done = (
+      window as unknown as { printDocument: (h: string) => Promise<void> }
+    ).printDocument(source);
+    const sandbox = document.querySelector("iframe")?.getAttribute("sandbox");
+    await Promise.race([
+      done,
+      new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 10000)),
+    ]);
 
-  const vendor =
-    "https://vendor.ecpay.com.tw/Scripts/ https://vendor-stage.ecpay.com.tw/Scripts/";
-  for (const [name, sandbox, policy, source] of [
-    ["now", "allow-same-origin allow-modals", ADMIN_POLICY, html],
-    ["nocsp", "allow-same-origin allow-modals", "", html],
-    [
-      "opaqueold",
-      "allow-scripts allow-modals",
-      ADMIN_POLICY,
-      html + PRINT_SCRIPT,
-    ],
-    [
-      "opaquenew",
-      "allow-scripts allow-modals",
-      ADMIN_POLICY.replace("script-src 'self'", `script-src 'self' ${vendor}`),
-      html + PRINT_SCRIPT,
-    ],
-  ]) {
-    const tab = await page.context().newPage();
-    const violations = await watch(tab);
-    tab.on("pageerror", (e) => console.log("PAGEERROR", name, e.message));
-    await tab.setViewportSize({ height: 620, width: 400 });
-    await tab.route(`${ADMIN_URL}/csp-check`, (route) =>
-      route.fulfill({
-        body: "<!doctype html><html><head></head><body></body></html>",
-        headers: {
-          ...(policy && { "content-security-policy": policy }),
-          "content-type": "text/html",
-        },
-      }),
-    );
-    await tab.goto(`${ADMIN_URL}/csp-check`);
-    const printed = await tab.evaluate(
-      ([tokens, srcdoc]) =>
-        new Promise((resolve) => {
-          const frame = document.createElement("iframe");
-          frame.style.cssText = "border:0;width:380px;height:600px";
-          frame.setAttribute("sandbox", tokens);
-          addEventListener("message", (e) => {
-            if (e.source === frame.contentWindow)
-              resolve(`message ${e.data} from ${e.origin}`);
-          });
-          setTimeout(() => resolve("no message"), 6000);
-          frame.srcdoc = srcdoc;
-          document.body.append(frame);
-        }),
-      [sandbox, source],
-    );
-    await tab.waitForTimeout(1000);
-    const frame = tab.frames()[1];
-    const drawn = await frame
-      .evaluate(() => ({
-        canvas: document.querySelectorAll("canvas").length,
-        img: [...document.images].map((i) => i.naturalWidth),
-        table: document.querySelectorAll("table").length,
-      }))
-      .catch((e) => String(e).slice(0, 100));
-    console.log(
-      "VARIANT",
-      name,
-      printed,
-      JSON.stringify(drawn),
-      "VIOL",
-      JSON.stringify(violations.filter((v) => !v.startsWith("Loading"))).slice(
-        0,
-        700,
-      ),
-    );
-    await dump(`inv-${name}`, tab);
-  }
+    return {
+      drawn,
+      framesLeft: document.querySelectorAll("iframe").length,
+      sandbox,
+    };
+  }, html);
+  console.log(
+    "VARIANT real",
+    JSON.stringify(result),
+    "VIOL",
+    JSON.stringify(violations.filter((v) => !v.startsWith("Loading"))),
+  );
+  expect(result.framesLeft).toBe(0);
 });
