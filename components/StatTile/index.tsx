@@ -36,12 +36,7 @@ interface StatTileProps extends Pick<TypographyProps, "color"> {
   value: string;
 }
 
-const StatTile = ({
-  color,
-  icon: Icon,
-  label,
-  value,
-}: StatTileProps) => (
+const StatTile = ({ color, icon: Icon, label, value }: StatTileProps) => (
   <StyledStack>
     <LabelStack direction="row">
       <Icon fontSize="inherit" />

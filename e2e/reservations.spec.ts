@@ -15,17 +15,8 @@ import {
 } from "./fixtures";
 import { type StoreFixture, addDiningTables, createStore } from "./stores";
 
-const {
-  cancel,
-  edit,
-  form,
-  keep,
-  mine,
-  partySize,
-  rules,
-  status,
-  table,
-} = reservations;
+const { cancel, edit, form, keep, mine, partySize, rules, status, table } =
+  reservations;
 const { customer } = order.checkout;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -85,6 +76,9 @@ test("asks a guest to sign in and keeps the time they picked", async ({
   await addDiningTables(store.request, store.slug, [1, 2]);
   await page.reload();
   await expect(page.getByText(rules.hold).visible()).toBeVisible();
+  await expect(
+    page.getByText(form.partySize.hint.replace("{count}", "4")).visible(),
+  ).toBeVisible();
   await chooseTime(page, 2, "12:00");
   await page.getByRole("link", { name: form.signIn }).click();
   await page.waitForURL(({ pathname }) => pathname === "/zh-TW/auth/sign-in");
