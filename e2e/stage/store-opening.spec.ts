@@ -104,9 +104,9 @@ test("announces an unopened store and sends a member email", async ({
     }
     await expect(async () => {
       await page.goto(menuPath);
-      await expect(
-        page.getByText(/測試地址（請更新）/).visible(),
-      ).toBeVisible({ timeout: 5_000 });
+      await expect(page.getByText(/測試地址（請更新）/).visible()).toBeVisible({
+        timeout: 5_000,
+      });
       await expect(signUp).toHaveCount(0);
     }).toPass({ timeout: 90_000 });
   });
