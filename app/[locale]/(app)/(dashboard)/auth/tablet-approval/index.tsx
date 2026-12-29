@@ -13,6 +13,7 @@ import FormCard, {
   StyledCardHeader,
 } from "@/components/FormCard";
 import ListRadioGroup from "@/components/ListRadioGroup";
+import RedeemableCoupons from "@/components/RedeemableCoupons";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useCouponValue } from "@/hooks/useCouponValue";
@@ -31,6 +32,7 @@ import { styled } from "@mui/material/styles";
 
 import type {
   AvailableCoupon,
+  UserCoupon,
   ValidateCouponDto,
   ValidateCouponResponse,
 } from "@/types/coupons";
@@ -38,6 +40,7 @@ import type {
   ApproveTabletApprovalDto,
   TabletApproval as TabletApprovalResponse,
 } from "@/types/memberBarcodes";
+import type { PointsCoupon, RedeemPointsDto } from "@/types/points";
 
 import { couponValidUntil } from "@/utils/couponValidity";
 import { getErrorMessage } from "@/utils/errors";
@@ -89,9 +92,9 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
   const couponsUrl =
     approval && `/api/organizations/${approval.organizationSlug}/coupons`;
 
-  const { data: coupons = [] } = useSWR<AvailableCoupon[]>(
-    couponsUrl ? `${couponsUrl}/available?lang=${locale}` : null,
-  );
+  const { data: coupons = [], mutate: mutateCoupons } = useSWR<
+    AvailableCoupon[]
+  >(couponsUrl ? `${couponsUrl}/available?lang=${locale}` : null);
 
   const newCustomerOffer = useNewCustomerOffer({
     cart: approval,
@@ -133,6 +136,15 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
   const handleApprove = async () => {
     await approve({ couponCode: couponCode || undefined });
     setIsApproved(true);
+  };
+
+  const handleRedeem = async ({ code, id, pointsCost }: PointsCoupon) => {
+    await sendRequest<UserCoupon, RedeemPointsDto>()(
+      "/api/users/me/points/redeem",
+      { arg: { couponId: id, pointsCost } },
+    );
+    await Promise.all([mutate(), mutateCoupons()]);
+    setChosenCoupon(code);
   };
 
   if (isApproved)
@@ -221,6 +233,11 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
             value={couponCode}
           />
         )}
+        <RedeemableCoupons
+          coupons={approval.redeemableCoupons}
+          onRedeem={handleRedeem}
+          pointsBalance={approval.pointsBalance}
+        />
         {approveError && (
           <Alert severity="error">{getErrorMessage(approveError)}</Alert>
         )}

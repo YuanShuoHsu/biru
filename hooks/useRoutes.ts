@@ -30,6 +30,7 @@ import {
   EventSeat,
   Gavel,
   GroupAdd,
+  Handshake,
   History,
   HourglassTop,
   HelpOutlined,
@@ -44,6 +45,7 @@ import {
   QrCode2,
   QrCodeScanner,
   ReceiptLong,
+  Redeem,
   Restaurant,
   Security,
   Settings,
@@ -224,6 +226,11 @@ const routes: Route[] = [
     segment: "leaderboards",
   },
   {
+    icon: Handshake,
+    label: "partnerResults.label",
+    segment: "partner-results",
+  },
+  {
     icon: SportsEsports,
     label: "game.label",
     segment: "game",
@@ -236,6 +243,13 @@ const routes: Route[] = [
         segment: "accept-invitation",
       },
       {
+        children: [
+          {
+            icon: Redeem,
+            label: "auth.coupons.partnerOffer.label",
+            segment: "claim",
+          },
+        ],
         icon: ConfirmationNumber,
         label: "auth.coupons.label",
         segment: "coupons",

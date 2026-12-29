@@ -43,9 +43,11 @@ export const proxy = async (request: NextRequest) => {
   if (isMaintenancePath)
     return NextResponse.redirect(new URL(`/${locale}`, request.url));
 
+  const { searchParams } = request.nextUrl;
   const isInvitation =
-    pathname === `/${locale}/auth/referral` &&
-    request.nextUrl.searchParams.has(query.ref);
+    (pathname === `/${locale}/auth/referral` && searchParams.has(query.ref)) ||
+    (pathname === `/${locale}/auth/coupons/claim` &&
+      searchParams.has(query.code));
 
   const isAccountPage = [
     `/${locale}/auth/coupons`,

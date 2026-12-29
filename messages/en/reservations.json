@@ -74,7 +74,7 @@
     "noShow": "This reservation was marked as a no-show. Please contact the store if this is wrong.",
     "overdue": "The hold time has passed. Please contact the store.",
     "seated": "Enjoy your meal.",
-    "storeClosed": "The store is closed that day, so this reservation was cancelled. We're sorry for the inconvenience."
+    "storeClosed": "The store is closed at that time, so this reservation was cancelled. We're sorry for the inconvenience."
   },
   "store": "Store information",
   "success": "You're booked. A confirmation is on its way to your email",

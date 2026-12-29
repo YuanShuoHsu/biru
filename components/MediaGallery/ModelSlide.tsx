@@ -3,7 +3,8 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import MediaPreview from "./MediaPreview";
-import { PlayButton, PlayIcon } from "./PlayButton";
+
+import { PlayButton, PlayIcon } from "@/components/VideoPlayer/PlayButton";
 
 import { styled } from "@mui/material/styles";
 

@@ -9,6 +9,7 @@ import leaderboards from "./en/leaderboards.json";
 import maintenance from "./en/maintenance.json";
 import metadata from "./en/metadata.json";
 import order from "./en/order.json";
+import partnerResults from "./en/partnerResults.json";
 import prepaid from "./en/prepaid.json";
 import reservations from "./en/reservations.json";
 import storeOpening from "./en/storeOpening.json";
@@ -29,6 +30,7 @@ const messages = {
   maintenance,
   metadata,
   order,
+  partnerResults,
   prepaid,
   reservations,
   storeOpening,
