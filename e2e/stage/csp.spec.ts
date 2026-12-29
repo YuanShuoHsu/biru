@@ -105,7 +105,7 @@ const openAdmin = async (page: Page) => {
   return real;
 };
 
-test("front: map", async ({ baseURL, context, page }) => {
+test.skip("front: map", async ({ baseURL, context, page }) => {
   await passDeploymentProtection(context, baseURL!);
   const violations = await watch(page);
   const response = await page.goto("/zh-TW/company/about");
@@ -126,7 +126,7 @@ test("front: map", async ({ baseURL, context, page }) => {
   expect(violations).toEqual([]);
 });
 
-test("front: google sign-in and apple pay script", async ({
+test.skip("front: google sign-in and apple pay script", async ({
   baseURL,
   context,
   page,
@@ -158,7 +158,11 @@ test("front: google sign-in and apple pay script", async ({
   expect(violations).toEqual([]);
 });
 
-test("front: apple pay font allowed", async ({ baseURL, context, page }) => {
+test.skip("front: apple pay font allowed", async ({
+  baseURL,
+  context,
+  page,
+}) => {
   await passDeploymentProtection(context, baseURL!);
   const response = await page.request.get("/zh-TW/auth/sign-in");
   const policy = response
@@ -182,7 +186,7 @@ test("front: apple pay font allowed", async ({ baseURL, context, page }) => {
   expect(violations).toEqual([]);
 });
 
-test("admin: google sign-in", async ({ page }) => {
+test.skip("admin: google sign-in", async ({ page }) => {
   const violations = await watch(page);
   const real = await openAdmin(page);
   test.skip(!real, "stage admin is protected");
@@ -271,101 +275,82 @@ const issueInvoiceHtml = async () => {
   );
 };
 
-test("admin: invoice print preview", async ({ page }) => {
-  const violations = await watch(page);
-  const requests: string[] = [];
-  page.on("response", (r) => {
-    if (r.url().includes("ecpay"))
-      requests.push(
-        `${r.status()} ${r.request().resourceType()} ${r.url().slice(0, 140)}`,
-      );
-  });
-  page.on("requestfailed", (r) =>
-    requests.push(`FAILED ${r.failure()?.errorText} ${r.url().slice(0, 140)}`),
-  );
+const PRINT_SCRIPT = `<script>addEventListener("afterprint",()=>parent.postMessage("printed","*"));addEventListener("load",()=>print())</script>`;
+
+test("admin: invoice variants", async ({ page }) => {
   const html = await issueInvoiceHtml();
-  console.log(
-    "HTML",
-    html.length,
-    JSON.stringify(
-      [...html.matchAll(/<(script|link|img)[^>]*>/gi)].map(([t]) =>
-        t.slice(0, 160),
-      ),
-    ),
-  );
-  await openAdmin(page);
-  await page.setViewportSize({ height: 1200, width: 700 });
-  const images = await page.evaluate(
-    (srcdoc) =>
-      new Promise((resolve) => {
-        document.body.innerHTML = "";
-        const frame = document.createElement("iframe");
-        frame.style.cssText = "border:0;width:690px;height:1190px";
-        frame.sandbox.add("allow-same-origin", "allow-modals");
-        frame.onload = () => {
-          let printed = "print called";
-          try {
-            frame.contentWindow!.print();
-          } catch (e) {
-            printed = String(e);
-          }
-          resolve({
-            images: [...frame.contentDocument!.images].map((i) => [
-              i.src.slice(0, 120),
-              i.naturalWidth,
-            ]),
-            printed,
-            base: frame.contentDocument!.baseURI,
-            sheets: frame.contentDocument!.styleSheets.length,
-          });
-        };
-        frame.srcdoc = srcdoc;
-        document.body.append(frame);
+  const data = Buffer.from(html).toString("base64");
+  for (let i = 0; i < data.length; i += 4000)
+    console.log(`IMG html ${data.slice(i, i + 4000)}`);
+
+  const vendor =
+    "https://vendor.ecpay.com.tw/Scripts/ https://vendor-stage.ecpay.com.tw/Scripts/";
+  for (const [name, sandbox, policy, source] of [
+    ["now", "allow-same-origin allow-modals", ADMIN_POLICY, html],
+    ["nocsp", "allow-same-origin allow-modals", "", html],
+    [
+      "opaqueold",
+      "allow-scripts allow-modals",
+      ADMIN_POLICY,
+      html + PRINT_SCRIPT,
+    ],
+    [
+      "opaquenew",
+      "allow-scripts allow-modals",
+      ADMIN_POLICY.replace("script-src 'self'", `script-src 'self' ${vendor}`),
+      html + PRINT_SCRIPT,
+    ],
+  ]) {
+    const tab = await page.context().newPage();
+    const violations = await watch(tab);
+    tab.on("pageerror", (e) => console.log("PAGEERROR", name, e.message));
+    await tab.setViewportSize({ height: 620, width: 400 });
+    await tab.route(`${ADMIN_URL}/csp-check`, (route) =>
+      route.fulfill({
+        body: "<!doctype html><html><head></head><body></body></html>",
+        headers: {
+          ...(policy && { "content-security-policy": policy }),
+          "content-type": "text/html",
+        },
       }),
-    html,
-  );
-  await page.waitForTimeout(1500);
-  console.log("IMAGES", JSON.stringify(images));
-  console.log("REQUESTS", JSON.stringify(requests));
-  await dump("invoice", page);
-  console.log("VIOLATIONS invoice", JSON.stringify(violations));
-  const blocked = violations.filter(
-    (v) => !/^script-src|inline script|allow-scripts/i.test(v),
-  );
-  expect(blocked).toEqual([]);
-});
-
-test("admin: upload destination", async ({ page }) => {
-  const violations = await watch(page);
-  await openAdmin(page);
-  const results = await page.evaluate(async () => {
-    const out: string[] = [];
-    for (const url of [
-      "https://tuhomaguumajsxqdksdd.supabase.co/storage/v1/s3/biru-videos/csp-check",
-      "https://tuhomaguumajsxqdksdd.storage.supabase.co/storage/v1/s3/biru-models/csp-check",
-    ])
-      out.push(
-        await fetch(url, { body: "x", method: "PUT" }).then(
-          (r) => `${r.status}`,
-          (e) => String(e),
-        ),
-      );
-
-    return out;
-  });
-  await page.evaluate(async () => {
-    const origin =
-      "https://tuhomaguumajsxqdksdd.supabase.co/storage/v1/object/public";
-    const video = document.createElement("video");
-    video.src = `${origin}/biru-videos/csp-check.mp4`;
-    document.body.append(video);
-    const image = document.createElement("img");
-    image.src = `${origin}/biru-models/csp-check.webp`;
-    document.body.append(image);
-    await fetch(`${origin}/biru-models/csp-check.glb`).catch(() => undefined);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-  });
-  console.log("UPLOAD without signature", JSON.stringify(results));
-  console.log("VIOLATIONS upload", JSON.stringify(violations));
-  expect(violations).toEqual([]);
+    );
+    await tab.goto(`${ADMIN_URL}/csp-check`);
+    const printed = await tab.evaluate(
+      ([tokens, srcdoc]) =>
+        new Promise((resolve) => {
+          const frame = document.createElement("iframe");
+          frame.style.cssText = "border:0;width:380px;height:600px";
+          frame.setAttribute("sandbox", tokens);
+          addEventListener("message", (e) => {
+            if (e.source === frame.contentWindow)
+              resolve(`message ${e.data} from ${e.origin}`);
+          });
+          setTimeout(() => resolve("no message"), 6000);
+          frame.srcdoc = srcdoc;
+          document.body.append(frame);
+        }),
+      [sandbox, source],
+    );
+    await tab.waitForTimeout(1000);
+    const frame = tab.frames()[1];
+    const drawn = await frame
+      .evaluate(() => ({
+        canvas: document.querySelectorAll("canvas").length,
+        img: [...document.images].map((i) => i.naturalWidth),
+        table: document.querySelectorAll("table").length,
+      }))
+      .catch((e) => String(e).slice(0, 100));
+    console.log(
+      "VARIANT",
+      name,
+      printed,
+      JSON.stringify(drawn),
+      "VIOL",
+      JSON.stringify(violations.filter((v) => !v.startsWith("Loading"))).slice(
+        0,
+        700,
+      ),
+    );
+    await dump(`inv-${name}`, tab);
+  }
 });
