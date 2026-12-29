@@ -2,9 +2,12 @@ import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 
 import LocationDetails from "@/components/LocationDetails";
+import StoreOpeningSignUpButton from "@/components/StoreOpeningSignUpButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
+
+import { useStoreOpeningLabel } from "@/hooks/useStoreOpeningLabel";
 
 import {
   EventAvailable,
@@ -87,6 +90,7 @@ const StoreCard = ({
   upcomingSpecialHours,
 }: StoreCardProps) => {
   const format = useFormatter();
+  const getOpeningLabel = useStoreOpeningLabel();
 
   const tCommon = useTranslations("common");
   const tHomeStores = useTranslations("home.stores");
@@ -95,12 +99,20 @@ const StoreCard = ({
     <StyledCard variant="outlined">
       <CardHeader
         action={
-          isOpen !== null && (
+          organization.comingSoon ? (
             <Chip
-              color={isOpen ? "success" : "default"}
-              label={tHomeStores(isOpen ? "open" : "closed")}
+              color="info"
+              label={getOpeningLabel(organization)}
               size="small"
             />
+          ) : (
+            isOpen !== null && (
+              <Chip
+                color={isOpen ? "success" : "default"}
+                label={tHomeStores(isOpen ? "open" : "closed")}
+                size="small"
+              />
+            )
           )
         }
         avatar={
@@ -165,22 +177,28 @@ const StoreCard = ({
         )}
       </StyledCardContent>
       <StyledCardActions>
-        <Button
-          href={`/order/${ORDER_MODE.Pickup}/${organization.slug}`}
-          size="small"
-          startIcon={<LocalMall />}
-          variant="contained"
-        >
-          {tHomeStores("pickup")}
-        </Button>
-        <Button
-          href={`/order-board/${organization.slug}`}
-          size="small"
-          startIcon={<ReceiptLong />}
-          variant="outlined"
-        >
-          {tHomeStores("orderBoard")}
-        </Button>
+        {organization.comingSoon ? (
+          <StoreOpeningSignUpButton />
+        ) : (
+          <>
+            <Button
+              href={`/order/${ORDER_MODE.Pickup}/${organization.slug}`}
+              size="small"
+              startIcon={<LocalMall />}
+              variant="contained"
+            >
+              {tHomeStores("pickup")}
+            </Button>
+            <Button
+              href={`/order-board/${organization.slug}`}
+              size="small"
+              startIcon={<ReceiptLong />}
+              variant="outlined"
+            >
+              {tHomeStores("orderBoard")}
+            </Button>
+          </>
+        )}
       </StyledCardActions>
     </StyledCard>
   );

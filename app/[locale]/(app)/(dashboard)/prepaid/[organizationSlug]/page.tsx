@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Prepaid from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
 
@@ -47,6 +48,8 @@ const PrepaidPage = async ({ params }: PrepaidPageProps) => {
     (slug) => `/prepaid/${slug}`,
   );
   if (organization.closedAt) return notFound();
+  if (organization.comingSoon)
+    return <StoreOpeningNotice organization={organization} />;
 
   const { data: plans, error: plansError } = await settle(
     getPrepaidPlans(organization.slug),

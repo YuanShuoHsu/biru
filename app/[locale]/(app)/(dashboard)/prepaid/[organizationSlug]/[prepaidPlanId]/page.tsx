@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import PrepaidPurchase from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import { query } from "@/constants/query";
 
@@ -49,6 +50,8 @@ const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
     (slug) => `/prepaid/${slug}/${prepaidPlanId}`,
   );
   if (organization.closedAt) return notFound();
+  if (organization.comingSoon)
+    return <StoreOpeningNotice organization={organization} />;
 
   if (!(await getSession()))
     redirect({

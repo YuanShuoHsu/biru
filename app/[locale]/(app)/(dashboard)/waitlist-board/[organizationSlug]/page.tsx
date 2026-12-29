@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
 
@@ -57,6 +58,8 @@ const WaitlistBoardPage = async ({ params }: WaitlistBoardPageProps) => {
   );
 
   if (organization.closedAt || statusError?.status === 404) notFound();
+  if (organization.comingSoon)
+    return <StoreOpeningNotice organization={organization} />;
   if (statusError) return <ErrorAlert />;
 
   return <WaitlistBoard organization={organization} status={status} />;
