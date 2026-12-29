@@ -45,6 +45,7 @@ interface CartState {
 interface CartActions {
   addCartItem: (item: CartItem) => void;
   clearCart: () => void;
+  clearPlacedCart: (orderKey: string | null) => void;
   deleteCartItem: (item: CartItem) => void;
   getCartItemTotalQuantity: (
     menuItemId: string,
@@ -143,6 +144,9 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
           clearCart: () => {
             set({ prepaidQuantities: {} });
             setActiveCart({});
+          },
+          clearPlacedCart: (orderKey) => {
+            if (get().checkoutKey === orderKey) get().clearCart();
           },
           deleteCartItem: (item) => {
             const newMap = { ...get().cartItemsMap };
