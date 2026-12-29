@@ -150,3 +150,27 @@ test("unsubscribes from a member email without signing in", async ({
   await request.delete(`${API_URL}/api/email-campaigns/${id}`);
   await dispose();
 });
+
+test("says when a closed store opens next and still shows the menu", async ({
+  page,
+  playwright,
+}) => {
+  const openingDay = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei",
+    weekday: "short",
+  })
+    .format(Date.now() + 3 * 24 * 60 * 60 * 1000)
+    .slice(0, 2);
+  const store = await createStore(playwright, {
+    openingHours: `${openingDay} 08:00-18:00`,
+  });
+
+  await page.goto(`/zh-TW/order/pickup/${store.slug}`);
+  const notice = page
+    .getByRole("alert")
+    .filter({ hasText: order.storeStatus.closed });
+  await expect(notice).toContainText("08:00");
+  await expect(notice).toContainText(order.storeStatus.pickup);
+
+  await store.remove();
+});

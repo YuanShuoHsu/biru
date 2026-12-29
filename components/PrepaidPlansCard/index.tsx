@@ -7,11 +7,19 @@ import { StyledCardHeader } from "@/components/FormCard";
 import { useTablet } from "@/providers/tablet-provider";
 
 import { CardGiftcard } from "@mui/icons-material";
-import { Button, Card } from "@mui/material";
+import { Button, Card, cardHeaderClasses } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const PlansCardHeader = styled(StyledCardHeader)(({ theme }) => ({
   paddingBottom: theme.spacing(2),
+
+  [theme.breakpoints.down("sm")]: {
+    paddingBlock: theme.spacing(1),
+
+    [`& .${cardHeaderClasses.subheader}`]: {
+      display: "none",
+    },
+  },
 }));
 
 interface PrepaidPlansCardProps {

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import SharedCartShare from "@/components/SharedCartShare";
 
@@ -15,7 +15,14 @@ import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 import { useSharedCartDialog } from "@/hooks/useSharedCartDialog";
 
 import { Edit, GroupAdd, Groups, Logout, Share } from "@mui/icons-material";
-import { Alert, Button, Stack } from "@mui/material";
+import {
+  Alert,
+  Button,
+  ListItemIcon,
+  Menu,
+  MenuItem,
+  Stack,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -30,6 +37,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
+  flexBasis: "100%",
   flexWrap: "wrap",
   gap: theme.spacing(1),
 }));
@@ -46,6 +54,7 @@ const SharedCartActions = () => {
 
   const { enqueueSnackbar } = useSnackbar();
 
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [isCancelPending, startCancelTransition] = useTransition();
 
   const tablet = useTablet();
@@ -82,23 +91,41 @@ const SharedCartActions = () => {
   if (tablet) return null;
 
   if (!sharedCart) {
+    const handleSelect = (action: "create" | "join") => () => {
+      setAnchorEl(null);
+      openSharedCartDialog(action);
+    };
+
     return (
-      <StyledStack direction="row">
+      <>
         <Button
-          onClick={() => openSharedCartDialog("create")}
+          aria-haspopup="menu"
+          onClick={(event) => setAnchorEl(event.currentTarget)}
+          size="small"
           startIcon={<Groups />}
           variant="outlined"
         >
-          {tOrder("sharedCart.create.title")}
+          {tOrder("sharedCart.label")}
         </Button>
-        <Button
-          onClick={() => openSharedCartDialog("join")}
-          startIcon={<GroupAdd />}
-          variant="outlined"
+        <Menu
+          anchorEl={anchorEl}
+          onClose={() => setAnchorEl(null)}
+          open={!!anchorEl}
         >
-          {tOrder("sharedCart.join.title")}
-        </Button>
-      </StyledStack>
+          <MenuItem onClick={handleSelect("create")}>
+            <ListItemIcon>
+              <Groups fontSize="small" />
+            </ListItemIcon>
+            {tOrder("sharedCart.create.title")}
+          </MenuItem>
+          <MenuItem onClick={handleSelect("join")}>
+            <ListItemIcon>
+              <GroupAdd fontSize="small" />
+            </ListItemIcon>
+            {tOrder("sharedCart.join.title")}
+          </MenuItem>
+        </Menu>
+      </>
     );
   }
 

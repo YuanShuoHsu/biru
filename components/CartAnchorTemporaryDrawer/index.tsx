@@ -77,7 +77,7 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 
 const CartAnchorTemporaryDrawer = () => {
   const { isCartEmpty } = useCartStore((state) => state);
-  const { formatAmount, isQuoted, subtotal } = useCartQuote();
+  const { formatAmount, isQuoted, total } = useCartQuote();
   const hasInvalidItems = useCartHasInvalidItems();
   const joinedSharedCart = useJoinedSharedCart();
   const { drawer } = useDrawerStore((state) => state);
@@ -126,14 +126,14 @@ const CartAnchorTemporaryDrawer = () => {
         {!joinedSharedCart && (
           <StyledStack>
             <Typography component="span" variant="subtitle1">
-              {tCommon("subtotal")}
+              {tCommon("total")}
             </Typography>
             <StyledTypography
               color={isQuoted ? "primary" : "textDisabled"}
               component="span"
               variant="h6"
             >
-              {formatAmount(subtotal)}
+              {formatAmount(total)}
             </StyledTypography>
           </StyledStack>
         )}

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import ErrorAlert from "@/components/ErrorAlert";
+import OrderStoreCards from "@/components/OrderStoreCards";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
@@ -37,11 +41,16 @@ const OrderModePage = async ({ params }: OrderModePageProps) => {
 
   if (mode !== ORDER_MODE.Pickup) return notFound();
 
-  const { data: organizations = [] } = await settle(getOpenOrganizations());
+  const { data: organizations, error } = await settle(getOpenOrganizations());
+  if (error) return <ErrorAlert />;
   if (organizations.length === 1)
     redirect({ href: `/order/${mode}/${organizations[0].slug}`, locale });
 
-  return null;
+  return (
+    <Suspense>
+      <OrderStoreCards mode={mode} organizations={organizations} />
+    </Suspense>
+  );
 };
 
 export default OrderModePage;

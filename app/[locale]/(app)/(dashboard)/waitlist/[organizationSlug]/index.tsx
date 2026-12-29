@@ -24,6 +24,7 @@ import { useSession } from "@/hooks/useSession";
 import { useRouter } from "@/i18n/navigation";
 
 import {
+  AccessTime,
   Campaign,
   EventSeat,
   HourglassTop,
@@ -342,6 +343,15 @@ const Waitlist = ({
                       count: group.waitingCount,
                     })}
                   />
+                  {group.estimatedWaitMinutes !== null && (
+                    <StatTile
+                      icon={AccessTime}
+                      label={tWaitlist("groups.estimate")}
+                      value={tWaitlist("groups.estimateValue", {
+                        minutes: group.estimatedWaitMinutes,
+                      })}
+                    />
+                  )}
                 </GroupRowStack>
               ))}
             </Stack>

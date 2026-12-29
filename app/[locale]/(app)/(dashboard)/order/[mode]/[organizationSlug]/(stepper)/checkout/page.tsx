@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import OrderModeOrganizationSlugCheckout from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import OrderQrInvalidCard from "@/components/OrderQrInvalidCard";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
@@ -13,6 +14,7 @@ import type { Locale } from "@/i18n/routing";
 
 import type { OrderMode } from "@/types/orderMode";
 
+import { getCheckoutDefaults } from "@/utils/checkoutDefaults";
 import { settle } from "@/utils/fetcher";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
@@ -64,15 +66,23 @@ const OrderModeOrganizationSlugCheckoutPage = async ({
     hasOrderAccess(organization.slug, mode, query.tableNumber),
   );
   if (accessError) return <ErrorAlert />;
-  if (!canOrder) return notFound();
+  if (!canOrder)
+    return <OrderQrInvalidCard organizationSlug={organization.slug} />;
 
-  const { data: paymentMethods, error: paymentMethodsError } = await settle(
-    getPaymentMethods(organization.slug, API_ORDER_MODE[mode as OrderMode]),
-  );
+  const [
+    { data: paymentMethods, error: paymentMethodsError },
+    checkoutDefaults,
+  ] = await Promise.all([
+    settle(
+      getPaymentMethods(organization.slug, API_ORDER_MODE[mode as OrderMode]),
+    ),
+    getCheckoutDefaults(),
+  ]);
   if (paymentMethodsError) return <ErrorAlert />;
 
   return (
     <OrderModeOrganizationSlugCheckout
+      checkoutDefaults={checkoutDefaults}
       organization={organization}
       paymentMethods={paymentMethods}
     />

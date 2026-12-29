@@ -66,9 +66,11 @@ export const fillCustomer = async (page: Page) => {
     name: checkout.customer.telephone.label,
   });
   await expect(telephone).toBeEditable();
-  await page
-    .getByRole("textbox", { name: checkout.customer.name.label })
-    .fill("E2E");
+  // 內用以桌號辨識，不問姓名
+  if (!page.url().includes("/dine-in/"))
+    await page
+      .getByRole("textbox", { name: checkout.customer.name.label })
+      .fill("E2E");
   await telephone.fill("0912345678");
 };
 
@@ -192,12 +194,9 @@ export const enterDineIn = async (
   const tableNumber = new URL(page.url()).searchParams.get("tableNumber") ?? "";
 
   const { partySize } = order.mode.dineIn;
-  await clickUntilVisible(
-    page.getByRole("combobox", { name: partySize.select.label }),
-    page.getByRole("listbox"),
-  );
   await page
-    .getByRole("option", {
+    .getByRole("link", {
+      exact: true,
       name: partySize.select.value.replace("{count}", PARTY_SIZE),
     })
     .click();

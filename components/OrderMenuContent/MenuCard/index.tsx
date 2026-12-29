@@ -55,6 +55,8 @@ const DescriptionTypography = styled(Typography)(({ theme }) => ({
 const MenuCard = () => {
   const { menu } = useMenuStore((state) => state);
 
+  if (!menu?.imageUrl && !menu?.description) return null;
+
   return (
     <StyledCard variant="outlined">
       <StyledCardMedia image={menu?.imageUrl ?? undefined}>

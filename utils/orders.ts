@@ -1,6 +1,6 @@
 import type { CartItem } from "@/stores/cart-store";
 
-import type { OrderItemResponse } from "@/types/orders";
+import type { OrderItemResponse, OrderReceiptResponse } from "@/types/orders";
 
 type ModifierSnapshot = NonNullable<OrderItemResponse["modifiers"]>[number];
 
@@ -40,3 +40,33 @@ export const getCartItems = (items: OrderItemResponse[]): CartItem[] =>
       sweetnessLevel: sweetnessLevel || null,
     }),
   );
+
+const SUCCESS_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
+  "OrderDelivered",
+  "OrderPickupAvailable",
+  "OrderProcessing",
+];
+
+export type OrderProgress = "cancelling" | "error" | "pending" | "success";
+
+export const getOrderProgress = ({
+  cancellationPending,
+  orderStatus,
+}: OrderReceiptResponse): OrderProgress => {
+  if (cancellationPending) return "cancelling";
+  if (SUCCESS_ORDER_STATUSES.includes(orderStatus)) return "success";
+
+  return orderStatus === "OrderPaymentDue" ? "pending" : "error";
+};
+
+export const isCashDue = ({
+  orderStatus,
+  paymentMethod,
+}: OrderReceiptResponse) =>
+  paymentMethod === "Cash" && orderStatus === "OrderPaymentDue";
+
+export const isOnlinePaymentDue = ({
+  orderStatus,
+  paymentMethod,
+}: OrderReceiptResponse) =>
+  paymentMethod !== "Cash" && orderStatus === "OrderPaymentDue";

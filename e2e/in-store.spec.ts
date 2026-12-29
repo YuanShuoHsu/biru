@@ -58,13 +58,13 @@ const reorderFromMyOrders = async (page: Page, orderNo: string) => {
   await reorder.click();
 };
 
-test("shows the not found page at the counter without the QR code", async ({
+test("asks to scan again at the counter without the QR code", async ({
   page,
 }) => {
   await page.goto(COUNTER_PATH);
 
   await expect(
-    page.getByRole("heading", { name: common.notFound.title }),
+    page.getByRole("heading", { name: order.qrInvalid.title }),
   ).toBeVisible();
 });
 
@@ -84,7 +84,7 @@ test.describe("as a member", () => {
     await page.waitForURL(`${MENU_PATH}/cart`);
     await expect(
       page
-        .getByRole("region", { name: new RegExp(`^${common.subtotal}.*135$`) })
+        .getByRole("region", { name: new RegExp(`^${common.total}.*135$`) })
         .getByText("Oat milk"),
     ).toBeVisible();
   });
@@ -187,7 +187,7 @@ test("places one order when another tab changes the cart while its response is l
   await page.getByRole("button", { name: order.checkout.placeOrder }).click();
   await expect.poll(() => orderIds.length).toBeGreaterThan(0);
   await expect(
-    page.locator("[inert]").filter({ hasText: common.subtotal }),
+    page.locator("[inert]").filter({ hasText: common.total }),
   ).toBeVisible();
   await increase.click();
 

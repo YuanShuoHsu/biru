@@ -161,7 +161,7 @@ const SharedCartList = ({
         summary={
           <>
             <LabelTypography component="span" variant="subtitle1">
-              {tCommon(coupon ? "total" : "subtotal")}
+              {tCommon("total")}
             </LabelTypography>
             <AmountStack direction="row">
               {coupon && (

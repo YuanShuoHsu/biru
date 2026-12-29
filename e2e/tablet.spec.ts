@@ -158,7 +158,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
   await page.waitForURL(({ pathname }) => pathname === menuPath);
   await addLatteWithOatMilk(page, menuPath);
   await expect(
-    page.getByRole("button", { name: order.sharedCart.create.title }),
+    page.getByRole("button", { name: order.sharedCart.label }),
   ).toBeHidden();
   await openCheckout(page);
 

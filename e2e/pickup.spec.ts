@@ -80,7 +80,7 @@ test("adds a customized item to the cart", async ({ page }) => {
   await page.waitForURL(`${MENU_PATH}/cart`);
   await expect(
     page
-      .getByRole("region", { name: new RegExp(`^${common.subtotal}.*135$`) })
+      .getByRole("region", { name: new RegExp(`^${common.total}.*135$`) })
       .getByText("Oat milk"),
   ).toBeVisible();
 });
@@ -121,7 +121,7 @@ test("recalculates the cart when the quantity changes", async ({ page }) => {
   await page.goto(`${MENU_PATH}/cart`);
 
   const cart = page.getByRole("region", {
-    name: new RegExp(`^${common.subtotal}.*270$`),
+    name: new RegExp(`^${common.total}.*270$`),
   });
   const increase = page.getByRole("button", { name: common.increase });
   await expect(cart).toBeHidden();
@@ -139,7 +139,7 @@ test("doesn't take the order while the cart can't be priced", async ({
 
   await expect(
     page.getByRole("button", {
-      name: new RegExp(`^${common.subtotal}.*–$`),
+      name: new RegExp(`^${common.total}.*–$`),
     }),
   ).toBeVisible();
   await expect(
@@ -305,7 +305,7 @@ test("refreshes the cart amount when the store updates its menu", async ({
   await page.goto(`${MENU_PATH}/cart`);
   await expect(
     page.getByRole("region", {
-      name: new RegExp(`^${common.subtotal}.*135$`),
+      name: new RegExp(`^${common.total}.*135$`),
     }),
   ).toBeVisible();
 
@@ -328,7 +328,7 @@ test("refreshes the cart amount when the store updates its menu", async ({
     expect(updated.ok()).toBe(true);
     await expect(
       page.getByRole("region", {
-        name: new RegExp(`^${common.subtotal}.*150$`),
+        name: new RegExp(`^${common.total}.*150$`),
       }),
     ).toBeVisible({ timeout: 2_000 });
   }).toPass();

@@ -4322,7 +4322,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 下單者在開始製作前取消預約自取的訂單，並全額退款（重複送出不會重複退款） */
+    /** 下單者取消還沒付款的線上付款訂單，或在開始製作前取消預約自取的訂單並全額退款（重複送出不會重複退款）；取消前查到已付款時不取消，回傳已付款的訂單 */
     post: operations["EcpayOrderCancellationController_cancel"];
     delete?: never;
     options?: never;
@@ -6027,6 +6027,23 @@ export interface paths {
     };
     /** 查詢我在此門市常點的品項與上次的客製 */
     get: operations["UserFrequentItemsController_findAll"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/me/checkout-defaults": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢我上次結帳選的發票與付款方式 */
+    get: operations["UserCheckoutDefaultsController_find"];
     put?: never;
     post?: never;
     delete?: never;
@@ -18739,6 +18756,42 @@ export interface components {
       /** @description 捐贈發票必填，3 至 7 碼數字 */
       donateCode?: string;
     };
+    CheckoutDefaultsInvoiceDto: {
+      /** @enum {string} */
+      type: "personal" | "company" | "donate";
+      /**
+       * @description 僅個人發票使用；未帶則開紙本
+       * @enum {string}
+       */
+      carrierType?: "mobile" | "certificate";
+      /** @description 個人發票帶載具時必填：手機條碼為 / 加 7 碼，自然人憑證為 2 碼大寫英文加 14 碼數字 */
+      carrierNum?: string;
+      /** @description 公司發票必填，8 碼數字且須通過統一編號檢查碼 */
+      customerIdentifier?: string;
+      /** @description 公司發票必填 */
+      customerName?: string;
+      /** @description 公司發票必填 */
+      customerAddr?: string;
+      /** @description 捐贈發票必填，3 至 7 碼數字 */
+      donateCode?: string;
+    };
+    CheckoutDefaultsDto: {
+      /** @description 上一張訂單的發票開立方式；沒有可沿用的為 null */
+      invoice: components["schemas"]["CheckoutDefaultsInvoiceDto"] | null;
+      /**
+       * @description 上一張訂單的付款方式；沒有可沿用的為 null
+       * @enum {string|null}
+       */
+      payment:
+        | "ApplePay"
+        | "Cash"
+        | "Credit"
+        | "iPASS"
+        | "Jkopay"
+        | "TWQR"
+        | "WeiXin"
+        | null;
+    };
     CreateOrderDto: {
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
@@ -18939,7 +18992,7 @@ export interface components {
       updatedAt: string;
       /**
        * Format: date-time
-       * @description 下單者可以自行取消到什麼時候；不能自行取消（不是預約自取、付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
+       * @description 下單者可以自行取消到什麼時候：線上付款還沒付時為付款期限，已付款的預約自取為開始製作前；不能自行取消（付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
        */
       cancellableUntil: string | null;
       /** @description 下單者已自行取消，還在確認款項是否退回 */
@@ -18950,6 +19003,11 @@ export interface components {
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
+      /**
+       * Format: date-time
+       * @description 線上付款還沒付時的付款期限，逾時訂單自動取消；其他為 null
+       */
+      paymentDeadline: string | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
       /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
@@ -19529,7 +19587,7 @@ export interface components {
       updatedAt: string;
       /**
        * Format: date-time
-       * @description 下單者可以自行取消到什麼時候；不能自行取消（不是預約自取、付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
+       * @description 下單者可以自行取消到什麼時候：線上付款還沒付時為付款期限，已付款的預約自取為開始製作前；不能自行取消（付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
        */
       cancellableUntil: string | null;
       /** @description 下單者已自行取消，還在確認款項是否退回 */
@@ -19540,6 +19598,11 @@ export interface components {
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
+      /**
+       * Format: date-time
+       * @description 線上付款還沒付時的付款期限，逾時訂單自動取消；其他為 null
+       */
+      paymentDeadline: string | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
       /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
@@ -19705,7 +19768,7 @@ export interface components {
       updatedAt: string;
       /**
        * Format: date-time
-       * @description 下單者可以自行取消到什麼時候；不能自行取消（不是預約自取、付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
+       * @description 下單者可以自行取消到什麼時候：線上付款還沒付時為付款期限，已付款的預約自取為開始製作前；不能自行取消（付款方式不能自動退款、已過截止時間、已開始製作、有退款紀錄，或查詢者不是下單者）時為 null
        */
       cancellableUntil: string | null;
       /** @description 下單者已自行取消，還在確認款項是否退回 */
@@ -19716,6 +19779,11 @@ export interface components {
       customerProvidedCup: boolean;
       /** @description 這張單可得的點數，與實際入點同一算法；未付款訂單依每 50 元 1 點、已付款訂單依付款時的快照計算，並扣掉退款已收回的點數。訪客訂單、終止狀態（取消／異常／退貨）或點數啟用前付款的訂單為 null；平板訂單只有會員本人登入查詢時才有值 */
       expectedPoints: number | null;
+      /**
+       * Format: date-time
+       * @description 線上付款還沒付時的付款期限，逾時訂單自動取消；其他為 null
+       */
+      paymentDeadline: string | null;
       /** @description 線上付款的串接方式：aio 整頁導向綠界付款頁，embedded 在完成頁顯示綠界的付款欄位；現金為 null */
       paymentIntegration: components["schemas"]["EcpayIntegration"] | null;
       /** @description 已確認退出的退款總額；不含結果未明的退款與 returnedPayments */
@@ -21063,6 +21131,8 @@ export interface components {
        * @example A008
        */
       currentTicketNumber?: string | null;
+      /** @description 現在取號大約要等的分鐘數，依最近兩小時的叫號速度推算；叫號不到三次時無法推算，為 null */
+      estimatedWaitMinutes: number | null;
       waitingCount: number;
     };
     PublicSpecialHoursDto: {
@@ -21351,6 +21421,8 @@ export interface components {
        * @example B003
        */
       currentTicketNumber?: string | null;
+      /** @description 大約還要等的分鐘數，依同組最近兩小時的叫號速度推算；非候位中或叫號不到三次時為 null */
+      estimatedWaitMinutes: number | null;
       /**
        * Format: date-time
        * @description 過號後可以回來報到的期限，不能報到為 null
@@ -40137,6 +40209,32 @@ export interface operations {
       };
     };
   };
+  UserCheckoutDefaultsController_find: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutDefaultsDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   UserOrdersController_findAll: {
     parameters: {
       query?: {
@@ -52722,6 +52820,15 @@ export const createOrderInvoiceDtoTypeValues: ReadonlyArray<
 export const createOrderInvoiceDtoCarrierTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateOrderInvoiceDto"]["carrierType"]
 > = ["mobile", "certificate"];
+export const checkoutDefaultsInvoiceDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CheckoutDefaultsInvoiceDto"]["type"]
+> = ["personal", "company", "donate"];
+export const checkoutDefaultsInvoiceDtoCarrierTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CheckoutDefaultsInvoiceDto"]["carrierType"]
+> = ["mobile", "certificate"];
+export const checkoutDefaultsDtoPaymentValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["CheckoutDefaultsDto"]["payment"]
+> = ["ApplePay", "Cash", "Credit", "iPASS", "Jkopay", "TWQR", "WeiXin"];
 export const createOrderDtoModeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CreateOrderDto"]["mode"]
 > = ["counter", "dineIn", "driveThru", "pickup"];

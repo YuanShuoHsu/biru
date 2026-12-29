@@ -39,6 +39,7 @@ interface CartState {
   checkoutKey: string | null;
   checkoutKeys: Record<string, string>;
   lastOrderId: string | null;
+  lastOrderPath: string | null;
   prepaidQuantities: Record<string, number>;
 }
 
@@ -61,8 +62,12 @@ interface CartActions {
     mode: OrderMode | null,
     slug: Organization["slug"] | null,
   ) => void;
-  setLastOrderId: (orderId: string | null) => void;
-  setPlacedOrder: (orderId: string, orderKey: string | null) => void;
+  clearLastOrder: () => void;
+  setPlacedOrder: (
+    orderId: string,
+    orderPath: string,
+    orderKey: string | null,
+  ) => void;
   setPrepaidQuantity: (item: CartItem, quantity: number) => void;
   updateCartItem: (oldItem: CartItem, newItem: CartItem) => void;
 }
@@ -92,6 +97,7 @@ const defaultInitState: CartState = {
   checkoutKey: null,
   checkoutKeys: {},
   lastOrderId: null,
+  lastOrderPath: null,
   prepaidQuantities: {},
 };
 
@@ -207,12 +213,12 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
               ...deriveCartState((key && carts[key]) || {}),
             }));
           },
-          setLastOrderId: (orderId) => set({ lastOrderId: orderId }),
+          clearLastOrder: () => set({ lastOrderId: null, lastOrderPath: null }),
           // 完成頁會清空 lastOrderId 對應的購物車，送單後改過的購物車要留著
-          setPlacedOrder: (orderId, orderKey) =>
+          setPlacedOrder: (orderId, orderPath, orderKey) =>
             set(({ checkoutKeys }) =>
               Object.values(checkoutKeys).some((key) => key === orderKey)
-                ? { lastOrderId: orderId }
+                ? { lastOrderId: orderId, lastOrderPath: orderPath }
                 : {},
             ),
           setPrepaidQuantity: (item, quantity) =>
@@ -257,10 +263,11 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
       {
         name: "biru-cart",
         storage: createJSONStorage(() => localStorage),
-        partialize: ({ carts, checkoutKeys, lastOrderId }) => ({
+        partialize: ({ carts, checkoutKeys, lastOrderId, lastOrderPath }) => ({
           carts,
           checkoutKeys,
           lastOrderId,
+          lastOrderPath,
         }),
         version: 9,
         migrate: () => ({ carts: {} }),

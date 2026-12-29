@@ -54,18 +54,18 @@ test("starts a set's price at its cheapest choice", async ({ page }) => {
   await openCounterMenu(page);
 
   await expect(menuCard(page, combo.name)).toContainText(
-    priceFrom.replace("{price}", "TWD 200"),
+    priceFrom.replace("{price}", "$200"),
   );
-  await expect(menuCard(page, upgradeOnly.name)).toContainText("TWD 230");
+  await expect(menuCard(page, upgradeOnly.name)).toContainText("$230");
   await expect(menuCard(page, upgradeOnly.name)).not.toContainText(
-    priceFrom.replace("{price}", "TWD 230"),
+    priceFrom.replace("{price}", "$230"),
   );
 
   const comboDialog = await openMenuItem(page, combo.name);
   await comboDialog
     .getByRole("radio", { name: new RegExp(`^${upgrade.name}`) })
     .check();
-  await expect(comboDialog.getByText("TWD 230", { exact: true })).toBeVisible();
+  await expect(comboDialog.getByText("$230", { exact: true })).toBeVisible();
 });
 
 test("hides a set only when a group has nothing left without the allergen", async ({

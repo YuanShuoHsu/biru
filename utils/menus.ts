@@ -852,15 +852,20 @@ export const getTopSoldItems = (menu: OrderMenu | null): OrderMenuItem[] =>
     .sort((a, b) => b.sold - a.sold)
     .slice(0, FEATURED_LIMIT);
 
-export const getLatestItems = (menu: OrderMenu | null): OrderMenuItem[] =>
-  (menu?.sections || [])
-    .flatMap(({ menuItems }) => menuItems)
-    .filter(
-      ({ createdAt }) =>
-        dayjs().diff(dayjs(createdAt), "day") <= NEW_PRODUCT_DAYS,
-    )
+export const getLatestItems = (menu: OrderMenu | null): OrderMenuItem[] => {
+  const menuItems = (menu?.sections || []).flatMap(
+    ({ menuItems }) => menuItems,
+  );
+  const latestItems = menuItems.filter(
+    ({ createdAt }) =>
+      dayjs().diff(dayjs(createdAt), "day") <= NEW_PRODUCT_DAYS,
+  );
+  if (latestItems.length > menuItems.length / 2) return [];
+
+  return latestItems
     .sort((a, b) => dayjs(b.createdAt).diff(dayjs(a.createdAt)))
     .slice(0, FEATURED_LIMIT);
+};
 
 export const getOfferStock = (offer?: StockedEntry): number | null => {
   if (
