@@ -1,5 +1,6 @@
 export const query = {
   back: "back",
+  code: "code",
   email: "email",
   methods: "methods",
   oauth: "oauth",

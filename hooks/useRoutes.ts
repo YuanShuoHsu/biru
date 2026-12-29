@@ -44,6 +44,7 @@ import {
   QrCode2,
   QrCodeScanner,
   ReceiptLong,
+  Redeem,
   Restaurant,
   Security,
   Settings,
@@ -235,6 +236,13 @@ const routes: Route[] = [
         segment: "accept-invitation",
       },
       {
+        children: [
+          {
+            icon: Redeem,
+            label: "auth.coupons.partnerOffer.label",
+            segment: "claim",
+          },
+        ],
         icon: ConfirmationNumber,
         label: "auth.coupons.label",
         segment: "coupons",
