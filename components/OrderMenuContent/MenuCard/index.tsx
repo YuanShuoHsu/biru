@@ -6,27 +6,20 @@ import { type CSSObject, styled } from "@mui/material/styles";
 
 import { useMenuStore } from "@/providers/menu-store-provider";
 
-const StyledCard = styled(Card)(({ theme }) => ({
+const StyledCard = styled(Card)({
   display: "flex",
-  flexDirection: "column",
-
-  [theme.breakpoints.up("sm")]: {
-    flexDirection: "row",
-  },
-}));
+});
 
 const StyledCardMedia = styled(CardMedia)(({ theme }) => ({
-  width: "100%",
+  width: theme.spacing(12),
   backgroundColor: theme.vars.palette.action.hover,
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  aspectRatio: "16/9",
   flexShrink: 0,
 
   [theme.breakpoints.up("sm")]: {
     width: theme.spacing(25),
-    aspectRatio: "auto",
   },
 }));
 
@@ -47,10 +40,17 @@ const NameTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-const WrapTypography = styled(Typography)({
+const DescriptionTypography = styled(Typography)(({ theme }) => ({
   ...wrapStyle,
   whiteSpace: "pre-line",
-});
+
+  [theme.breakpoints.down("sm")]: {
+    display: "-webkit-box",
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: "vertical",
+    overflow: "hidden",
+  },
+}));
 
 const MenuCard = () => {
   const { menu } = useMenuStore((state) => state);
@@ -65,9 +65,9 @@ const MenuCard = () => {
       <StyledCardContent>
         <NameTypography variant="subtitle1">{menu?.name}</NameTypography>
         {menu?.description && (
-          <WrapTypography color="textSecondary" variant="body2">
+          <DescriptionTypography color="textSecondary" variant="body2">
             {menu.description}
-          </WrapTypography>
+          </DescriptionTypography>
         )}
       </StyledCardContent>
     </StyledCard>

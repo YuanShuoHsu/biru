@@ -3,7 +3,15 @@ import { useMemo } from "react";
 
 import CaffeineIcon from "@/components/CaffeineIcon";
 
-import { Chip, Stack, Typography } from "@mui/material";
+import { ExpandMore } from "@mui/icons-material";
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Chip,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import {
@@ -31,6 +39,28 @@ const FactStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(0.5),
 }));
+
+const FactsAccordion = styled(Accordion)({
+  backgroundColor: "transparent",
+  backgroundImage: "none",
+
+  "&::before": {
+    display: "none",
+  },
+});
+
+const FactsAccordionSummary = styled(AccordionSummary)(({ theme }) => ({
+  minHeight: 0,
+  padding: 0,
+
+  "& .MuiAccordionSummary-content": {
+    marginBlock: theme.spacing(0.5),
+  },
+}));
+
+const FactsAccordionDetails = styled(AccordionDetails)({
+  padding: 0,
+});
 
 interface MenuItemLabelsProps {
   item: Pick<OrderMenuItem, "drinkFacts" | "ingredientOrigins">;
@@ -111,21 +141,32 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
   );
   const drinkLabels = (
     <>
-      {drinkFacts.map(({ caffeineLevel, cupSize, facts }) => (
-        <Stack key={cupSize}>
-          <Typography variant="subtitle2" component="p">
-            {tOrder(`menuItem.labels.cupSizes.${cupSize}`)}
-          </Typography>
-          {facts.map(({ key, line }) => (
-            <FactStack direction="row" key={key}>
-              <Typography variant="body2">{line}</Typography>
-              {key === "caffeineMaxMg" && caffeineLevel && (
-                <CaffeineIcon level={caffeineLevel} />
-              )}
-            </FactStack>
-          ))}
-        </Stack>
-      ))}
+      {drinkFacts.length > 0 && (
+        <FactsAccordion disableGutters elevation={0}>
+          <FactsAccordionSummary expandIcon={<ExpandMore />}>
+            <Typography variant="body2">
+              {tOrder("menuItem.labels.drinkFacts.label")}
+            </Typography>
+          </FactsAccordionSummary>
+          <FactsAccordionDetails>
+            {drinkFacts.map(({ caffeineLevel, cupSize, facts }) => (
+              <Stack key={cupSize}>
+                <Typography variant="subtitle2" component="p">
+                  {tOrder(`menuItem.labels.cupSizes.${cupSize}`)}
+                </Typography>
+                {facts.map(({ key, line }) => (
+                  <FactStack direction="row" key={key}>
+                    <Typography variant="body2">{line}</Typography>
+                    {key === "caffeineMaxMg" && caffeineLevel && (
+                      <CaffeineIcon level={caffeineLevel} />
+                    )}
+                  </FactStack>
+                ))}
+              </Stack>
+            ))}
+          </FactsAccordionDetails>
+        </FactsAccordion>
+      )}
       {drinkOrigins.map((line) => (
         <Typography key={line} variant="body2">
           {line}

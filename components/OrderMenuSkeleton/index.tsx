@@ -2,13 +2,13 @@
 
 import { ViewGridSizes } from "@/constants/view";
 
-import { Grid, Skeleton, Stack } from "@mui/material";
+import { Grid, Skeleton } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 const ITEM_COUNT = 6;
 
-const LocationStack = styled(Stack)(({ theme }) => ({
-  gap: theme.spacing(1),
+const StoreInfoSkeleton = styled(Skeleton)(({ theme }) => ({
+  height: theme.spacing(7),
 }));
 
 const ChipSkeleton = styled(Skeleton)(({ theme }) => ({
@@ -32,10 +32,7 @@ const ItemSkeleton = styled(Skeleton)({
 
 const OrderMenuSkeleton = () => (
   <>
-    <LocationStack aria-busy>
-      <Skeleton variant="text" width="70%" />
-      <Skeleton variant="text" width="40%" />
-    </LocationStack>
+    <StoreInfoSkeleton aria-busy variant="rounded" />
     <ChipSkeleton variant="rounded" />
     <HeaderSkeleton variant="rounded" />
     <Grid container spacing={2}>

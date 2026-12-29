@@ -28,6 +28,7 @@ export interface Modifier {
 
 interface MenuItemFixture {
   addOns?: { catalogItemId: string; price: string }[];
+  catalogSectionId?: string;
   fields?: object;
   modifiers?: Modifier[];
   offer: { price: string; [field: string]: unknown };
@@ -84,21 +85,23 @@ const createModifierGroup = async ({ send }: Admin, modifiers: Modifier[]) => {
 // 每個測試用自己的品項，改售價或售完才不會影響同時跑的測試
 export const createMenuItem = async (
   admin: Admin,
-  { addOns, fields, modifiers, offer }: MenuItemFixture,
+  { addOns, catalogSectionId, fields, modifiers, offer }: MenuItemFixture,
 ) => {
   const name = `E2E ${randomUUID().slice(0, 8)}`;
-  const section = await admin.send<{ id: string }>(
-    "post",
-    `${CATALOG_PATH}/sections`,
-    { name: localized(`${name} section`) },
-  );
+  const sectionId =
+    catalogSectionId ??
+    (
+      await admin.send<{ id: string }>("post", `${CATALOG_PATH}/sections`, {
+        name: localized(`${name} section`),
+      })
+    ).id;
   const { id: catalogItemId, ownerOrganizationId } = await admin.send<{
     id: string;
     ownerOrganizationId: string;
   }>("post", `${CATALOG_PATH}/items`, {
     ...fields,
     addOns,
-    catalogSectionId: section.id,
+    catalogSectionId: sectionId,
     modifierGroupIds: modifiers && [
       await createModifierGroup(admin, modifiers),
     ],
@@ -113,6 +116,7 @@ export const createMenuItem = async (
 
   return {
     catalogItemId,
+    catalogSectionId: sectionId,
     menuItemId: listing.id,
     name,
     offerId: listing.offer.id,

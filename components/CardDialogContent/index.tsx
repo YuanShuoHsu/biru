@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Swiper as SwiperClass } from "swiper";
 
@@ -143,14 +143,21 @@ const AddOnAvatar = styled(Avatar, {
 }));
 
 const FooterStack = styled(Stack)(({ theme }) => ({
-  width: "100%",
-  flexWrap: "wrap",
+  position: "sticky",
+  zIndex: 2,
+  bottom: theme.spacing(-2),
   alignItems: "center",
   gap: theme.spacing(2),
+  marginInline: theme.spacing(-2),
+  marginBottom: theme.spacing(-2),
+  padding: theme.spacing(1, 2),
+  borderTop: `1px solid ${theme.vars.palette.divider}`,
+  backgroundColor: theme.vars.palette.background.paper,
+  backgroundImage: "var(--Paper-overlay)",
 }));
 
 const PriceStack = styled(Stack)({
-  flex: 1,
+  flexShrink: 0,
 });
 
 const OriginalPriceTypography = styled(Typography, {
@@ -168,11 +175,25 @@ const PriceTypography = styled(Typography)<TypographyProps>({
   fontWeight: "bold",
 });
 
-const StyledNumberSpinner = styled(NumberSpinner)(({ theme }) => ({
-  [theme.breakpoints.up("sm")]: {
-    flex: 1,
-  },
-}));
+const StyledNumberSpinner = styled(NumberSpinner)({
+  flex: 1,
+});
+
+const focusFirstError = (form: HTMLFormElement | null) => {
+  const group = form?.querySelector(
+    ".MuiFormHelperText-root.Mui-error",
+  )?.parentElement;
+
+  group?.scrollIntoView({ behavior: "smooth", block: "center" });
+  group
+    ?.querySelector<HTMLInputElement>("input:not(:disabled)")
+    ?.focus({ preventScroll: true });
+};
+
+const isRecommendedModifier = (
+  { spiceLevel }: OrderMenuModifier,
+  item: OrderMenuItem | MenuItemOption["item"],
+) => !!spiceLevel && spiceLevel === item.recommendedSpiceLevel;
 
 interface CardDialogContentProps {
   cartItem?: CartItem;
@@ -290,6 +311,29 @@ const CardDialogContent = ({
   const addOnOptions = options.filter(({ comboGroupId }) => !comboGroupId);
   const itemModifiers = useMemo(() => getItemModifiers(menuItem), [menuItem]);
 
+  const getRecommendedChoices = (
+    item: OrderMenuItem | MenuItemOption["item"],
+  ) =>
+    Object.fromEntries(
+      item.modifierGroups.flatMap((group) => {
+        const recommended =
+          group.minSelectionCount === 1 && group.maxSelectionCount === 1
+            ? group.modifiers.find(
+                (modifier) =>
+                  isRecommendedModifier(modifier, item) &&
+                  Number(modifier.priceAdjustment || 0) <= 0 &&
+                  !getUnavailableLabel(
+                    modifier.availability,
+                    modifier.availableModes,
+                    null,
+                  ),
+              )
+            : undefined;
+
+        return recommended ? [[group.id, [recommended.id]]] : [];
+      }),
+    );
+
   const initialItem = upgradedItem ?? cartItem ?? frequentItem;
   const initialAddOns = (initialItem?.addOns ?? []).filter((addOn) => {
     const option = options.find(({ key }) => key === getOptionKey(addOn));
@@ -313,12 +357,16 @@ const CardDialogContent = ({
     handleSubmit,
     setValue,
     trigger,
-    formState: { errors, isSubmitted },
+    formState: { errors, isSubmitted, submitCount },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
       quantity: (upgradedItem ?? cartItem)?.quantity || 1,
-      servingTemperatureLevel: initialItem?.servingTemperatureLevel || null,
-      sweetnessLevel: initialItem?.sweetnessLevel || null,
+      servingTemperatureLevel: initialItem
+        ? initialItem.servingTemperatureLevel || null
+        : recommendedServingTemperatureLevel || null,
+      sweetnessLevel: initialItem
+        ? initialItem.sweetnessLevel || null
+        : recommendedSweetnessLevel || null,
       choices: initialItem
         ? {
             ...initialItem.modifiers,
@@ -326,7 +374,7 @@ const CardDialogContent = ({
               .filter(({ comboGroupId }) => !comboGroupId)
               .map(({ menuItemId }) => menuItemId),
           }
-        : {},
+        : getRecommendedChoices(menuItem),
       comboChoices: Object.fromEntries(
         comboGroups.map(({ id }) => [
           id,
@@ -335,32 +383,46 @@ const CardDialogContent = ({
             .map(({ menuItemId }) => menuItemId),
         ]),
       ),
-      addOnServingTemperatureLevels: initialItem
-        ? Object.fromEntries(
-            initialAddOns.map((addOn) => [
-              getOptionKey(addOn),
-              addOn.servingTemperatureLevel,
-            ]),
-          )
-        : {},
-      addOnSweetnessLevels: initialItem
-        ? Object.fromEntries(
-            initialAddOns.map((addOn) => [
-              getOptionKey(addOn),
-              addOn.sweetnessLevel,
-            ]),
-          )
-        : {},
-      addOnChoices: initialItem
-        ? Object.fromEntries(
-            initialAddOns.map((addOn) => [
-              getOptionKey(addOn),
-              addOn.modifiers,
-            ]),
-          )
-        : {},
+      addOnServingTemperatureLevels: {
+        ...Object.fromEntries(
+          options.map(({ item, key }) => [
+            key,
+            item.recommendedServingTemperatureLevel || null,
+          ]),
+        ),
+        ...Object.fromEntries(
+          initialAddOns.map((addOn) => [
+            getOptionKey(addOn),
+            addOn.servingTemperatureLevel,
+          ]),
+        ),
+      },
+      addOnSweetnessLevels: {
+        ...Object.fromEntries(
+          options.map(({ item, key }) => [
+            key,
+            item.recommendedSweetnessLevel || null,
+          ]),
+        ),
+        ...Object.fromEntries(
+          initialAddOns.map((addOn) => [
+            getOptionKey(addOn),
+            addOn.sweetnessLevel,
+          ]),
+        ),
+      },
+      addOnChoices: {
+        ...Object.fromEntries(
+          options.map(({ item, key }) => [key, getRecommendedChoices(item)]),
+        ),
+        ...Object.fromEntries(
+          initialAddOns.map((addOn) => [getOptionKey(addOn), addOn.modifiers]),
+        ),
+      },
     },
     resolver: zodResolver(addToCartFormSchema),
+    // 選項的錯誤由 focusFirstError 捲過去
+    shouldFocusError: false,
   });
 
   const [
@@ -715,10 +777,25 @@ const CardDialogContent = ({
     closeDialog();
   });
 
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // https://react-hook-form.com/docs/useform/formstate
+  useEffect(() => {
+    if (submitCount) focusFirstError(formRef.current);
+  }, [submitCount]);
+
   const formatPriceAdjustment = (adjustment: number) =>
     adjustment === 0
       ? ""
       : `${adjustment > 0 ? "+" : "-"}${formatMoney(Math.abs(adjustment), priceCurrency)}`;
+
+  const hasPriceNotes =
+    !!promoInfo?.name ||
+    !!promoInfo?.validThrough ||
+    otherPromotions.length > 0 ||
+    isDailyLimited ||
+    showStockLeft ||
+    maxPurchaseQuantity != null;
 
   const getGroupHint = ({
     minSelectionCount,
@@ -747,6 +824,7 @@ const CardDialogContent = ({
     error?: { message?: string },
   ) => (
     <ListRadioGroup
+      compact
       error={!!error}
       helperText={error?.message}
       label={getServingTemperatureLabel(servingTemperaturesOffered)}
@@ -774,6 +852,7 @@ const CardDialogContent = ({
   ) =>
     sweetnessOffered === "Fixed" ? (
       <ListRadioGroup
+        compact
         label={tOrder("menuItem.sweetness.label")}
         options={
           fixedLevel
@@ -791,6 +870,7 @@ const CardDialogContent = ({
       />
     ) : (
       <ListRadioGroup
+        compact
         error={!!error}
         helperText={error?.message}
         label={tOrder("menuItem.sweetness.label")}
@@ -952,7 +1032,6 @@ const CardDialogContent = ({
         imageUrl,
         ownCupDiscount,
         priceAdjustment,
-        spiceLevel,
       } = modifier;
       const unavailableLabel =
         getUnavailableLabel(
@@ -989,7 +1068,7 @@ const CardDialogContent = ({
             Number(priceAdjustment || 0) - (ownCupDiscount ?? 0),
           ),
           ...getModifierLimitNotes(modifier),
-          spiceLevel && spiceLevel === ruleItem.recommendedSpiceLevel
+          isRecommendedModifier(modifier, ruleItem)
             ? tOrder("menuItem.recommended")
             : "",
         ]
@@ -999,9 +1078,12 @@ const CardDialogContent = ({
       };
     });
 
+    const compact = options.every(({ icon }) => !icon);
+
     return isSingleChoice ? (
       <ListRadioGroup
         key={groupId}
+        compact={compact}
         error={!!error}
         helperText={helperText}
         label={displayName}
@@ -1013,6 +1095,7 @@ const CardDialogContent = ({
     ) : (
       <ListCheckboxGroup
         key={groupId}
+        compact={compact}
         error={!!error}
         helperText={helperText}
         label={displayName}
@@ -1178,7 +1261,7 @@ const CardDialogContent = ({
   };
 
   return (
-    <FormBox id="add-to-cart-form" onSubmit={onSubmit}>
+    <FormBox id="add-to-cart-form" onSubmit={onSubmit} ref={formRef}>
       <MediaGallery
         media={getGalleryMedia(
           menuItem,
@@ -1328,27 +1411,10 @@ const CardDialogContent = ({
           value={selectedAddOnIds}
         />
       )}
-      {(hasBuiltInChoices ||
-        modifierGroups.length > 0 ||
-        options.length > 0) && <Divider flexItem />}
-      <FooterStack direction="row">
-        <PriceStack direction="column">
-          {promoInfo && (
-            <OriginalPriceTypography
-              color="textDisabled"
-              isPromo
-              variant="caption"
-            >
-              {formatMoney(originalAmount, priceCurrency)}
-            </OriginalPriceTypography>
-          )}
-          <PriceTypography
-            color={promoInfo ? "error" : "primary"}
-            component="span"
-            variant="h6"
-          >
-            {displayPrice}
-          </PriceTypography>
+      {(hasBuiltInChoices || modifierGroups.length > 0 || options.length > 0) &&
+        hasPriceNotes && <Divider flexItem />}
+      {hasPriceNotes && (
+        <Stack>
           {promoInfo?.name && (
             <Typography color="error" variant="caption">
               {[
@@ -1426,6 +1492,26 @@ const CardDialogContent = ({
                   )}
             </Typography>
           )}
+        </Stack>
+      )}
+      <FooterStack direction="row">
+        <PriceStack direction="column">
+          {promoInfo && (
+            <OriginalPriceTypography
+              color="textDisabled"
+              isPromo
+              variant="caption"
+            >
+              {formatMoney(originalAmount, priceCurrency)}
+            </OriginalPriceTypography>
+          )}
+          <PriceTypography
+            color={promoInfo ? "error" : "primary"}
+            component="span"
+            variant="h6"
+          >
+            {displayPrice}
+          </PriceTypography>
         </PriceStack>
         <StyledNumberSpinner
           disabled={!quantity}

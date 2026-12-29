@@ -110,6 +110,7 @@ import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
 import { getCartAvailableHours, hasPromotions } from "@/utils/menus";
 import {
+  getEarliestPickupTime,
   getPickupWindow,
   hasPickupTimeInHour,
   hasPickupTimeInWindow,
@@ -128,6 +129,7 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
+const PICKUP_DEFAULT_REFRESH_MS = 60_000;
 
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
@@ -386,6 +388,40 @@ const OrderModeOrganizationSlugCheckout = ({
     [cartAvailableHours, isPickupTimeAllowed, pickupWindow],
   );
 
+  // 選時間時不能把字串轉回來的日期交給欄位，打到一半的年份會被改掉
+  const [chosenPickupTime, setChosenPickupTime] = useState<Dayjs | null>();
+  const isPickupTimeDefault = isPickup && chosenPickupTime === undefined;
+
+  // 客人還沒選時先帶最早可取餐的時間，過期了再往後移
+  useEffect(() => {
+    if (
+      !isPickupTimeDefault ||
+      (pickupTime && isPickupTimeAllowed(dayjs(pickupTime).tz(STORE_TIMEZONE)))
+    )
+      return;
+
+    const earliest = getEarliestPickupTime(pickupWindow, cartAvailableHours);
+    setValue("pickupTime", earliest?.toISOString() ?? "");
+  }, [
+    cartAvailableHours,
+    isPickupTimeAllowed,
+    isPickupTimeDefault,
+    pickupTime,
+    pickupWindow,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    if (!isPickupTimeDefault) return;
+
+    const timer = setInterval(
+      () => setNow(dayjs().tz(STORE_TIMEZONE)),
+      PICKUP_DEFAULT_REFRESH_MS,
+    );
+
+    return () => clearInterval(timer);
+  }, [isPickupTimeDefault]);
+
   const router = useRouter();
 
   // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
@@ -507,6 +543,15 @@ const OrderModeOrganizationSlugCheckout = ({
       0;
   if (isFree !== isNothingDue) setIsFree(isNothingDue);
 
+  const unavailableReasons = new Map<
+    string,
+    PaymentAvailability["unavailableReason"]
+  >(
+    paymentMethods.map(({ paymentMethod, unavailableReason }) => [
+      paymentMethod,
+      unavailableReason,
+    ]),
+  );
   const paymentOptions = [
     {
       icon: <Payments fontSize="small" />,
@@ -543,7 +588,11 @@ const OrderModeOrganizationSlugCheckout = ({
       id: "Jkopay",
       label: tOrder("checkout.payment.Jkopay"),
     },
-  ];
+  ].toSorted(
+    (a, b) =>
+      Number(!!unavailableReasons.get(a.id)) -
+      Number(!!unavailableReasons.get(b.id)),
+  );
 
   // 有優惠碼時畫面上的應付金額是驗證優惠碼的結果，要一起重算
   const isRepriced = async (sharedCartSubtotal?: string) => {
@@ -799,7 +848,8 @@ const OrderModeOrganizationSlugCheckout = ({
                   maxDateTime={pickupWindow.to}
                   minDateTime={pickupWindow.from}
                   minutesStep={PICKUP_MINUTES_STEP}
-                  onChange={(value) =>
+                  onChange={(value) => {
+                    setChosenPickupTime(value);
                     setValue(
                       "pickupTime",
                       value?.isValid()
@@ -808,8 +858,8 @@ const OrderModeOrganizationSlugCheckout = ({
                       {
                         shouldValidate: isSubmitted,
                       },
-                    )
-                  }
+                    );
+                  }}
                   onOpen={handleRefreshNow}
                   shouldDisableDate={handleDisableDate}
                   shouldDisableTime={handleDisableTime}
@@ -821,14 +871,20 @@ const OrderModeOrganizationSlugCheckout = ({
                       fullWidth: true,
                       helperText: pickupUnavailableReason
                         ? tValidation(`pickupTime.${pickupUnavailableReason}`)
-                        : errors.pickupTime?.message,
+                        : errors.pickupTime?.message ||
+                          (isPickupTimeDefault &&
+                            tOrder("checkout.pickupTime.earliest")),
                       required: true,
                     },
                   }}
                   timeSteps={{ minutes: PICKUP_MINUTES_STEP }}
                   timezone={STORE_TIMEZONE}
                   value={
-                    pickupTime ? dayjs(pickupTime).tz(STORE_TIMEZONE) : null
+                    chosenPickupTime !== undefined
+                      ? chosenPickupTime
+                      : pickupTime
+                        ? dayjs(pickupTime).tz(STORE_TIMEZONE)
+                        : null
                   }
                 />
               </>
@@ -849,9 +905,7 @@ const OrderModeOrganizationSlugCheckout = ({
                     })
                   }
                   options={paymentOptions.map(({ icon, id, label }) => {
-                    const unavailableReason = paymentMethods.find(
-                      ({ paymentMethod }) => paymentMethod === id,
-                    )?.unavailableReason;
+                    const unavailableReason = unavailableReasons.get(id);
 
                     return {
                       disabled: !!unavailableReason,

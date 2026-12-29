@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 import auth from "../messages/zh-TW/auth.json";
-import home from "../messages/zh-TW/home.json";
 import order from "../messages/zh-TW/order.json";
 
 import { registerMember } from "./accounts";
@@ -53,11 +52,7 @@ test("shows the points earned, the way to the next tier and what the member usua
   test.slow();
 
   await registerMember(page);
-  await page.goto("/zh-TW");
-  await page
-    .getByRole("link", { name: home.highlights.items.points.description })
-    .click();
-  await page.waitForURL("**/zh-TW/auth/points/transactions**");
+  await page.goto("/zh-TW/auth/points/transactions");
   await expect(
     page.getByText(points.transactions.empty).visible(),
   ).toBeVisible();

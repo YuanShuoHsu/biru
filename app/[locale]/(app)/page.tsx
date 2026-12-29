@@ -11,7 +11,8 @@ import { getBanners } from "@/utils/banners";
 import { settle } from "@/utils/fetcher";
 import { buildOrganization } from "@/utils/jsonLd";
 import { buildMetadata } from "@/utils/metadata";
-import { getOrganizations } from "@/utils/organizations";
+import { getOpenOrganizations } from "@/utils/organizations";
+import { getSignatureItems } from "@/utils/signatureItems";
 
 interface HomePageProps {
   params: Promise<{ locale: Locale }>;
@@ -35,7 +36,15 @@ export const generateMetadata = async ({
 const HomePage = async ({ params }: HomePageProps) => {
   const { locale } = await params;
   const [{ data: banners = [] }, { data: organizations = [], error }] =
-    await Promise.all([settle(getBanners(locale)), settle(getOrganizations())]);
+    await Promise.all([
+      settle(getBanners(locale)),
+      settle(getOpenOrganizations()),
+    ]);
+
+  const [firstOrganization] = organizations;
+  const { data: signatureItems = [] } = firstOrganization
+    ? await settle(getSignatureItems(firstOrganization.id, locale))
+    : {};
 
   return (
     <>
@@ -43,7 +52,8 @@ const HomePage = async ({ params }: HomePageProps) => {
       <Home
         banners={banners}
         isStoresFailed={!!error}
-        organizations={organizations.filter(({ closedAt }) => !closedAt)}
+        organizations={organizations}
+        signatureItems={signatureItems}
       />
     </>
   );

@@ -102,39 +102,41 @@ const Stores = ({ isFailed, organizations }: StoresProps) => {
         <ErrorAlert />
       ) : (
         <ContentStack>
-          <StyledOrganizationSelect
-            label={tHomeStores("selectOrganization.label")}
-            select
-            size="small"
-            slotProps={{
-              inputLabel: { shrink: true },
-              select: {
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  const selectedOrganization = organizations.find(
-                    ({ id }) => id === selected,
-                  );
+          {organizations.length > 1 && (
+            <StyledOrganizationSelect
+              label={tHomeStores("selectOrganization.label")}
+              select
+              size="small"
+              slotProps={{
+                inputLabel: { shrink: true },
+                select: {
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    const selectedOrganization = organizations.find(
+                      ({ id }) => id === selected,
+                    );
 
-                  return selectedOrganization ? (
-                    selectedOrganization.name
-                  ) : (
-                    <em>{tHomeStores("selectOrganization.placeholder")}</em>
-                  );
+                    return selectedOrganization ? (
+                      selectedOrganization.name
+                    ) : (
+                      <em>{tHomeStores("selectOrganization.placeholder")}</em>
+                    );
+                  },
                 },
-              },
-            }}
-            value={selectedOrganizationId}
-            {...register("organizationId")}
-          >
-            <MenuItem disabled value="">
-              <em>{tHomeStores("selectOrganization.placeholder")}</em>
-            </MenuItem>
-            {organizations.map(({ id, name }) => (
-              <MenuItem key={id} value={id}>
-                {name}
+              }}
+              value={selectedOrganizationId}
+              {...register("organizationId")}
+            >
+              <MenuItem disabled value="">
+                <em>{tHomeStores("selectOrganization.placeholder")}</em>
               </MenuItem>
-            ))}
-          </StyledOrganizationSelect>
+              {organizations.map(({ id, name }) => (
+                <MenuItem key={id} value={id}>
+                  {name}
+                </MenuItem>
+              ))}
+            </StyledOrganizationSelect>
+          )}
           {organization && (
             <StoreCard
               isOpen={

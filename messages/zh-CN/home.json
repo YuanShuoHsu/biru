@@ -46,49 +46,23 @@
     "copyright": "Copyright © {year} {brand}."
   },
   "hero": {
-    "description": "在线点餐、到店扫码、现场排队与累积猫罐头，一个平台完成您在 Biru Coffee 的每一次体验。",
+    "description": "咖啡、意大利面和甜点，在线点好再来取餐，或到店里慢慢享用。",
     "orderBoard": "查看取餐号码",
     "pickup": "立即外带自取",
     "subtitle": "Biru Coffee",
     "titleLine1": "为你的每一天",
     "titleLine2": "冲一杯好咖啡"
   },
-  "highlights": {
-    "description": "从在线下单到到店取餐，我们把等待的时间还给您。",
-    "items": {
-      "coupons": {
-        "description": "领取与管理您的优惠券，结账时一键抵扣。",
-        "title": "优惠券"
-      },
-      "orderBoard": {
-        "description": "实时查看各门店的取餐号码与准备进度，餐点好了马上知道。",
-        "title": "取餐号码看板"
-      },
-      "pickup": {
-        "description": "在线选择门店与餐点并完成支付，按取餐时间到店直接领取。",
-        "title": "外带自取"
-      },
-      "points": {
-        "description": "登录会员即可在每次消费累积猫罐头，兑换优惠券在结账时使用。",
-        "title": "猫罐头"
-      },
-      "qrOrder": {
-        "description": "堂食、柜台与得来速扫描门店二维码即可点餐支付，无需排队等候。",
-        "title": "到店扫码点餐"
-      },
-      "waitlist": {
-        "description": "客满时扫码取号，轮到您时以浏览器通知或电子邮件提醒，也可在叫号看板查看进度。",
-        "title": "现场排队"
-      }
-    },
-    "subtitle": "服务特色",
-    "titleHighlight": "更轻松",
-    "titlePrefix": "让每一次光临都 "
-  },
   "installPrompt": {
     "ios": "把 Biru Coffee 添加到主屏幕，下次就能像 App 一样直接打开：轻点 <share></share> 分享，再选择「添加到主屏幕」<add></add>。"
   },
   "label": "首页",
+  "signatureItems": {
+    "subtitle": "招牌餐点",
+    "titleHighlight": "什么",
+    "titlePrefix": "今天想来点 ",
+    "viewMenu": "查看完整菜单"
+  },
   "stores": {
     "closed": "休息中",
     "description": "查看各门店的地址、营业时间与联系方式，直接在线开始点餐。",

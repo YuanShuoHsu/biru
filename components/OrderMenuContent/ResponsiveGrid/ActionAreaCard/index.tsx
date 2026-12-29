@@ -258,6 +258,7 @@ const ActionAreaCard = ({
       ),
       formId: "add-to-cart-form",
       open: true,
+      scroll: "paper",
       title: name,
     });
   };

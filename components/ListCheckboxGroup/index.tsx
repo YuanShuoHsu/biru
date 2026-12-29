@@ -5,6 +5,8 @@
 
 import { Fragment, useId, type ChangeEvent } from "react";
 
+import CompactOption, { CompactOptionsStack } from "@/components/CompactOption";
+
 import {
   Checkbox,
   Chip,
@@ -57,6 +59,8 @@ interface ListCheckboxGroupOption {
 }
 
 interface ListCheckboxGroupProps {
+  // 選項排成並排的小按鈕，不顯示 icon 和 children
+  compact?: boolean;
   error?: FormHelperTextProps["error"];
   helperText?: FormHelperTextProps["children"];
   label: string;
@@ -67,6 +71,7 @@ interface ListCheckboxGroupProps {
 }
 
 const ListCheckboxGroup = ({
+  compact = false,
   error,
   helperText,
   label,
@@ -90,6 +95,22 @@ const ListCheckboxGroup = ({
     );
   };
 
+  const groupProps = {
+    "aria-describedby": helperText ? helperTextId : undefined,
+    "aria-labelledby": labelId,
+    role: "group",
+  };
+
+  const renderCheckbox = (optionValue: string) => (
+    <Checkbox
+      checked={value.includes(optionValue)}
+      disableRipple={compact}
+      name={optionValue}
+      onChange={handleChange}
+      size="small"
+    />
+  );
+
   return (
     <StyledFormControl
       error={error}
@@ -100,62 +121,66 @@ const ListCheckboxGroup = ({
       <StyledFormLabel focused={false} id={labelId}>
         {label}
       </StyledFormLabel>
-      <Paper variant="outlined">
-        <FormGroup
-          aria-describedby={helperText ? helperTextId : undefined}
-          aria-labelledby={labelId}
-          role="group"
-        >
-          {options.map(
-            (
-              {
-                children,
-                disabled,
-                disabledReason,
-                icon,
-                label,
-                secondary,
-                value: optionValue,
-              },
-              index,
-            ) => (
-              <Fragment key={optionValue}>
-                {index !== 0 && <Divider />}
-                <StyledFormControlLabel
-                  control={
-                    <Checkbox
-                      checked={value.includes(optionValue)}
-                      name={optionValue}
-                      onChange={handleChange}
-                      size="small"
-                    />
-                  }
-                  disabled={disabled}
-                  label={
-                    <OptionLabelStack direction="row">
-                      {icon}
-                      <Stack>
-                        <LabelTypography variant="body2">
-                          {label}
-                        </LabelTypography>
-                        {secondary && (
-                          <Typography color="textSecondary" variant="caption">
-                            {secondary}
-                          </Typography>
+      {compact ? (
+        <CompactOptionsStack {...groupProps}>
+          {options.map(({ value: optionValue, ...option }) => (
+            <CompactOption
+              control={renderCheckbox(optionValue)}
+              disabled={option.disabled}
+              disabledReason={option.disabledReason}
+              key={optionValue}
+              label={option.label}
+              secondary={option.secondary}
+            />
+          ))}
+        </CompactOptionsStack>
+      ) : (
+        <Paper variant="outlined">
+          <FormGroup {...groupProps}>
+            {options.map(
+              (
+                {
+                  children,
+                  disabled,
+                  disabledReason,
+                  icon,
+                  label,
+                  secondary,
+                  value: optionValue,
+                },
+                index,
+              ) => (
+                <Fragment key={optionValue}>
+                  {index !== 0 && <Divider />}
+                  <StyledFormControlLabel
+                    control={renderCheckbox(optionValue)}
+                    disabled={disabled}
+                    label={
+                      <OptionLabelStack direction="row">
+                        {icon}
+                        <Stack>
+                          <LabelTypography variant="body2">
+                            {label}
+                          </LabelTypography>
+                          {secondary && (
+                            <Typography color="textSecondary" variant="caption">
+                              {secondary}
+                            </Typography>
+                          )}
+                        </Stack>
+                        {disabledReason && (
+                          <Chip label={disabledReason} size="small" />
                         )}
-                      </Stack>
-                      {disabledReason && (
-                        <Chip label={disabledReason} size="small" />
-                      )}
-                    </OptionLabelStack>
-                  }
-                />
-                {children}
-              </Fragment>
-            ),
-          )}
-        </FormGroup>
-      </Paper>
+                      </OptionLabelStack>
+                    }
+                  />
+                  {children}
+                </Fragment>
+              ),
+            )}
+          </FormGroup>
+        </Paper>
+      )}
       {helperText && (
         <FormHelperText id={helperTextId}>{helperText}</FormHelperText>
       )}

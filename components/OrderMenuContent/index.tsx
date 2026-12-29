@@ -52,6 +52,7 @@ import {
   getLatestItems,
   getTopSoldItems,
   isMenuItemExcludedByAllergens,
+  isMenuItemOrderable,
 } from "@/utils/menus";
 
 const TABS_HEIGHT = 48;
@@ -214,18 +215,23 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     ...sections,
   ];
 
+  const isOrderable = (item: OrderMenuItem) =>
+    isMenuItemOrderable(item, API_ORDER_MODE[mode], isOutsideAvailableHours);
+
   const filteredSections = combinedSections
     .map((section) => ({
       ...section,
-      menuItems: section.menuItems.filter(
-        (item) =>
-          !isMenuItemExcludedByAllergens(
-            item,
-            excludedAllergens,
-            API_ORDER_MODE[mode],
-            isOutsideAvailableHours,
-          ),
-      ),
+      menuItems: section.menuItems
+        .filter(
+          (item) =>
+            !isMenuItemExcludedByAllergens(
+              item,
+              excludedAllergens,
+              API_ORDER_MODE[mode],
+              isOutsideAvailableHours,
+            ),
+        )
+        .toSorted((a, b) => Number(isOrderable(b)) - Number(isOrderable(a))),
     }))
     .filter(({ menuItems }) => menuItems.length > 0)
     .map((section) =>

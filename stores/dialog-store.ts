@@ -14,6 +14,7 @@ type DialogState = {
   onConfirm?: () => Promise<void>;
   onExited?: () => void;
   open: boolean;
+  scroll: DialogProps["scroll"];
   showCancel?: boolean;
   showConfirm?: boolean;
   title: React.ReactNode;
@@ -39,6 +40,7 @@ export const defaultInitState: DialogState = {
   onConfirm: undefined,
   onExited: undefined,
   open: false,
+  scroll: "body",
   showCancel: true,
   showConfirm: true,
   title: "",

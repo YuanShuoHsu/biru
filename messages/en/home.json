@@ -46,49 +46,23 @@
     "copyright": "Copyright © {year} {brand}."
   },
   "hero": {
-    "description": "Online ordering, in-store QR ordering, waitlist and Cat Treats—everything for your Biru Coffee visit in one place.",
+    "description": "Coffee, pasta and desserts. Order online for pickup, or take your time in store.",
     "orderBoard": "View pickup numbers",
     "pickup": "Order for pickup",
     "subtitle": "Biru Coffee",
     "titleLine1": "Coffee, crafted",
     "titleLine2": "for your day"
   },
-  "highlights": {
-    "description": "From ordering online to picking up in store, we give the waiting and queueing time back to you.",
-    "items": {
-      "coupons": {
-        "description": "Collect and manage your coupons, then apply them with one tap at checkout.",
-        "title": "Coupons"
-      },
-      "orderBoard": {
-        "description": "See each store's pickup numbers and preparation status in real time, so you know the moment your order is ready.",
-        "title": "Pickup board"
-      },
-      "pickup": {
-        "description": "Choose a store and your items online, pay, and collect at the store at your chosen time.",
-        "title": "Pickup"
-      },
-      "points": {
-        "description": "Sign in to earn Cat Treats on every purchase and redeem them for coupons to use at checkout.",
-        "title": "Cat Treats"
-      },
-      "qrOrder": {
-        "description": "Dine-in, counter and drive-thru: scan the store's QR code to order and pay without lining up.",
-        "title": "In-store QR ordering"
-      },
-      "waitlist": {
-        "description": "When the store is full, scan to take a number. We'll send you a browser notification or an email when it's your turn, and you can follow the calling board.",
-        "title": "Waitlist"
-      }
-    },
-    "subtitle": "Highlights",
-    "titleHighlight": "easier",
-    "titlePrefix": "Making every visit "
-  },
   "installPrompt": {
     "ios": "Add Biru Coffee to your Home Screen to open it like an app: tap <share></share> Share, then \"Add to Home Screen\" <add></add>."
   },
   "label": "Home",
+  "signatureItems": {
+    "subtitle": "Signature items",
+    "titleHighlight": "today?",
+    "titlePrefix": "What are you craving ",
+    "viewMenu": "View full menu"
+  },
   "stores": {
     "closed": "Closed",
     "description": "Find each store's address, opening hours and contact details, and start ordering online right away.",
