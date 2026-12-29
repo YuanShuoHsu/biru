@@ -90,6 +90,12 @@ const Model = ({
   );
 };
 
+const LoadFailure = ({ onError }: Pick<ModelView, "onError">) => {
+  useEffect(onError, [onError]);
+
+  return null;
+};
+
 const ModelScene = ({
   autoRotate,
   environment,
@@ -107,7 +113,7 @@ const ModelScene = ({
   });
 
   return createPortal(
-    <ErrorBoundary fallback={null}>
+    <ErrorBoundary fallback={<LoadFailure onError={view.onError} />}>
       <Suspense fallback={null}>
         <Model autoRotate={autoRotate} view={view} />
       </Suspense>

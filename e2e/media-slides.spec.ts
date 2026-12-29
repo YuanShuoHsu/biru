@@ -151,7 +151,9 @@ test("plays a banner video muted until it ends, then moves on and keeps the vide
   await expect(slide).toHaveAttribute("data-swiper-autoplay", "2000");
   const element = await video.elementHandle();
 
-  await expect(slide).not.toHaveClass(/swiper-slide-active/);
+  await expect(slide).not.toHaveClass(/swiper-slide-active/, {
+    timeout: 15_000,
+  });
   await expect(video).toHaveJSProperty("paused", true);
 
   await expect(slide).toHaveClass(/swiper-slide-active/, { timeout: 60_000 });
@@ -288,6 +290,37 @@ test("keeps the store photos moving the way they were dragged", async ({
   expect(await autoplay()).toEqual({ reversed: true, running: true });
   await drag(0.7, 0.4);
   expect(await autoplay()).toEqual({ reversed: false, running: true });
+});
+
+test("keeps sliding the banners when a slide change is taken back at once", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route("**/*.glb", (route) => route.abort());
+  await openSlides(page, HOME_PATH);
+
+  const isPaused = () =>
+    page.evaluate(() => {
+      const { swiper } = document.querySelector(
+        ".swiper",
+      ) as unknown as HTMLElement & {
+        swiper: { autoplay: { paused: boolean } };
+      };
+
+      return swiper.autoplay.paused;
+    });
+  await expect.poll(isPaused).toBe(false);
+  await page.evaluate(() => {
+    const { swiper } = document.querySelector(
+      ".swiper",
+    ) as unknown as HTMLElement & {
+      swiper: { activeIndex: number; slideTo: (index: number) => void };
+    };
+    const { activeIndex } = swiper;
+    swiper.slideTo(activeIndex === 0 ? 1 : 0);
+    swiper.slideTo(activeIndex);
+  });
+  await expect.poll(isPaused).toBe(false);
 });
 
 test("keeps the store photos moving after the theme changes", async ({

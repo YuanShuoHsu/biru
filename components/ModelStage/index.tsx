@@ -14,6 +14,7 @@ const ModelCanvas = dynamic(() => import("./ModelCanvas"), { ssr: false });
 export interface ModelView {
   element: HTMLElement;
   id: string;
+  onError: () => void;
   onReady: () => void;
   url: string;
 }

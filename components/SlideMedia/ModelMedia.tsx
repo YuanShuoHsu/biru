@@ -73,6 +73,7 @@ const ModelMedia = ({
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const stoppedRef = useRef(false);
 
+  const [broken, setBroken] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [requested, setRequested] = useState(false);
 
@@ -82,7 +83,7 @@ const ModelMedia = ({
   const swiper = useSwiper();
   const tOrder = useTranslations("order");
 
-  const available = inView && !failed && canUseWebgl();
+  const available = inView && !broken && !failed && canUseWebgl();
   // 開省流量時，點了才下載模型
   const shown = available && (requested || !isSavingData());
 
@@ -92,6 +93,7 @@ const ModelMedia = ({
     const hide = show({
       element: coverRef.current!,
       id,
+      onError: () => setBroken(true),
       onReady: () => setIsReady(true),
       url,
     });
