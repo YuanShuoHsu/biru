@@ -15,6 +15,7 @@ import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
 import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import ReservationTableNotice from "@/components/ReservationTableNotice";
+import ServiceCallCard from "@/components/ServiceCallCard";
 import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -176,6 +177,7 @@ const OrderModeOrganizationSlugPage = async ({
           <OrderTableNumberChip tableNumber={tableNumber} />
           <OrderPartySizeTextField />
         </StyledStack>
+        <ServiceCallCard organizationSlug={organization.slug} />
       </>
     );
   }
@@ -196,6 +198,7 @@ const OrderModeOrganizationSlugPage = async ({
         <OrderPartySizeTextField partySize={partySize} />
         {prepEstimateChip}
       </StyledStack>
+      <ServiceCallCard organizationSlug={organization.slug} />
       {prepaidPlansCard}
       <OrderMenuContent frequentItems={frequentItems} />
     </>

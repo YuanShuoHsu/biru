@@ -16,6 +16,7 @@ import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
 import OrderCancellation from "@/components/OrderCancellation";
 import ReturnedPayments from "@/components/ReturnedPayments";
+import ServiceCallCard from "@/components/ServiceCallCard";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { INVOICE_STATUS_COLORS } from "@/constants/orders";
@@ -551,6 +552,9 @@ const OrderModeOrganizationSlugComplete = ({
   return (
     <>
       {statusCard}
+      {order?.mode === "dineIn" && !isPrepaidPurchase && (
+        <ServiceCallCard organizationSlug={organization.slug} />
+      )}
       {order && isPlaced && (
         <>
           {!isPrepaidPurchase && (

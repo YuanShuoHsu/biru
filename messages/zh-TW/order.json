@@ -522,6 +522,20 @@
       "title": "{orderNumber} 號餐點好了"
     }
   },
+  "serviceCall": {
+    "title": "呼叫店員",
+    "table": "會請店員到桌號 {tableNumber}",
+    "rescan": "請重新掃描桌上的 QR code，再呼叫店員。",
+    "emergency": "緊急時請直接找店員，或撥打 119。",
+    "type": {
+      "assistance": "需要協助",
+      "cleaning": "需要清潔"
+    },
+    "status": {
+      "pending": "已通知店員",
+      "accepted": "店員馬上過來"
+    }
+  },
   "sharedCart": {
     "avatar": {
       "hint": "未選擇時隨機挑選動物頭像",
