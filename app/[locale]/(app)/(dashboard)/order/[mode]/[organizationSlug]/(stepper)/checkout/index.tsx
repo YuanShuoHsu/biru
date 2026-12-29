@@ -54,6 +54,7 @@ import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 import { useSession } from "@/hooks/useSession";
+import { sharedCartKey } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 import { useSharedCartCheckoutLock } from "@/hooks/useSharedCartCheckoutLock";
 
@@ -297,7 +298,7 @@ const OrderModeOrganizationSlugCheckout = ({
   // 在手機上核准的會員已經選好優惠券，不把錢包攤在店裡的螢幕上
   const isApprovedOnPhone = !!confirmedMember?.isApprovedOnPhone;
 
-  const { isQuoted, refreshQuote, revalidateQuote, total } = useCartQuote(
+  const { isQuoted, revalidateQuote, total } = useCartQuote(
     memberGrant?.id,
     pickupTime || undefined,
   );
@@ -534,13 +535,13 @@ const OrderModeOrganizationSlugCheckout = ({
     ((!couponError || isOrderUnconfirmed) && coupon) || null;
   const isCouponUnresolved = !!couponCode && !appliedCoupon;
 
+  const amountDue = appliedCoupon?.total ?? joinedSharedCart?.subtotal ?? total;
+
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders
   const isNothingDue =
     (joinedSharedCart
       ? canCheckOutSharedCart(joinedSharedCart)
-      : !isCartEmpty) &&
-    Number(appliedCoupon?.total ?? joinedSharedCart?.subtotal ?? total ?? 1) ===
-      0;
+      : !isCartEmpty) && Number(amountDue ?? 1) === 0;
   if (isFree !== isNothingDue) setIsFree(isNothingDue);
 
   const unavailableReasons = new Map<
@@ -594,21 +595,6 @@ const OrderModeOrganizationSlugCheckout = ({
       Number(!!unavailableReasons.get(b.id)),
   );
 
-  // 有優惠碼時畫面上的應付金額是驗證優惠碼的結果，要一起重算
-  const isRepriced = async (sharedCartSubtotal?: string) => {
-    const [isQuoteChanged, refreshedCoupon] = await Promise.all([
-      joinedSharedCart
-        ? !!sharedCartSubtotal &&
-          sharedCartSubtotal !== joinedSharedCart.subtotal
-        : refreshQuote(),
-      appliedCoupon && hasPromotions(menu) ? refreshCoupon() : null,
-    ]);
-
-    return appliedCoupon
-      ? !!refreshedCoupon && refreshedCoupon.total !== appliedCoupon.total
-      : isQuoteChanged;
-  };
-
   const onSubmit = handleSubmit(async ({ customer, invoice, payment }) => {
     if (!isFree && !(await checkMobileCarrier(invoice))) {
       setError("invoice.carrierNum", {
@@ -623,18 +609,8 @@ const OrderModeOrganizationSlugCheckout = ({
     const retry = startBusyRetry();
 
     try {
-      const lockedSharedCart =
-        joinedSharedCart &&
-        (await retry(() => requestAction("POST", "checkout")));
-      // 沒收到回應的訂單可能已成立，要照原樣重送，不能因為新的金額擋下
-      if (
-        !isOrderUnconfirmed &&
-        (await isRepriced(lockedSharedCart?.subtotal))
-      ) {
-        enqueueSnackbar(tOrder("checkout.repriced"), { variant: "warning" });
-
-        return;
-      }
+      if (joinedSharedCart)
+        await retry(() => requestAction("POST", "checkout"));
 
       // 訂單成立後就不再有預設的優惠，固定住才能用同一把 key 重送
       setSubmittedOffer(newCustomerOffer);
@@ -646,6 +622,7 @@ const OrderModeOrganizationSlugCheckout = ({
             remark: customer.remark || undefined,
           },
           discountCode: appliedCoupon?.code,
+          expectedTotal: amountDue,
           invoice: toOrderInvoice(
             invoice,
             (!isFree && invoice.type) || "personal",
@@ -713,6 +690,21 @@ const OrderModeOrganizationSlugCheckout = ({
       setSubmittedOrderPath(completePath);
       submitEcpayCheckout(ecpayCheckout);
     } catch (error) {
+      const { info, status } = error as FetchError;
+      if (info?.code === "orderTotalChanged") {
+        setUnconfirmedOrderKey(null);
+        setSubmittedOffer(null);
+        await Promise.all([
+          joinedSharedCart
+            ? mutate(sharedCartKey(organizationSlug))
+            : revalidateQuote(),
+          refreshCoupon(),
+        ]);
+        enqueueSnackbar(getErrorMessage(error), { variant: "warning" });
+
+        return;
+      }
+
       enqueueSnackbar(
         !completePath && isServerBusy(error as FetchError)
           ? tOrder("checkout.busy.failed")
@@ -722,7 +714,6 @@ const OrderModeOrganizationSlugCheckout = ({
       handleRefreshNow();
       refreshPurchasedToday();
       if (isMemberGrantError(error)) handleMemberGrantChange(null);
-      const { status } = error as FetchError;
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
       if (!completePath && status !== 429)
         setUnconfirmedOrderKey(

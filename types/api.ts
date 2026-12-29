@@ -18291,6 +18291,8 @@ export interface components {
         | "TWQR"
         | "WeiXin";
       discountCode?: string;
+      /** @description 顧客確認時看到的應付金額；與目前算出的不同就拒絕下單（orderTotalChanged）。同一把 Idempotency-Key 重送時可以不同 */
+      expectedTotal?: string;
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
       /** @description 從呼叫者所在的共享點餐單送單：品項取自共享點餐單，呼叫者須持有有效的結帳鎖定 */
       sharedCart?: boolean;
@@ -20242,6 +20244,7 @@ export interface components {
       | "orderReviewLocked"
       | "orderReviewNotFound"
       | "orderReviewReplyExpired"
+      | "orderTotalChanged"
       | "orderTotalTooLarge"
       | "paymentAttemptsExhausted"
       | "paymentContactRequired"
@@ -51753,6 +51756,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "orderReviewLocked",
   "orderReviewNotFound",
   "orderReviewReplyExpired",
+  "orderTotalChanged",
   "orderTotalTooLarge",
   "paymentAttemptsExhausted",
   "paymentContactRequired",

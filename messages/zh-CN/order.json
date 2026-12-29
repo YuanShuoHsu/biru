@@ -125,7 +125,6 @@
       "max": "最多用 {count} 张",
       "ownCupCoupon": "有 {count} 杯的自带杯优惠这张单折不到，会改成优惠券存进您的账号。"
     },
-    "repriced": "金额刚刚有变动，请确认新的金额后再下单",
     "tabletMember": {
       "approvalHint": "用手机扫描二维码，登录会员后选择优惠券或用积分兑换，再核准。二维码 5 分钟内有效。",
       "approvalQrCode": "手机核准二维码",

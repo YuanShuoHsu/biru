@@ -125,7 +125,6 @@
       "max": "最多用 {count} 張",
       "ownCupCoupon": "有 {count} 杯的自備杯優惠這張單折不到，會改成優惠券存進您的帳號。"
     },
-    "repriced": "金額剛剛有變動，請確認新的金額後再下單",
     "tabletMember": {
       "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券或用點數兌換，再核准。QR code 5 分鐘內有效。",
       "approvalQrCode": "手機核准 QR code",
