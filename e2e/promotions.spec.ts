@@ -65,10 +65,12 @@ test("asks to confirm when the total changed before ordering", async ({
   await page.waitForURL(COUNTER_PATH);
   await openMenuItem(page, name);
   await addToCart(page, name);
-  await page.goto(`${COUNTER_PATH}/checkout`);
-  await fillCashCheckout(page);
+  const total = (amount: number) =>
+    page.getByRole("button", {
+      name: new RegExp(`^${common.subtotal}.*TWD ${amount}$`),
+    });
 
-  // 促銷時段剛好在填資料時結束
+  // 促銷剛好在填資料時開始，畫面上還是原價
   await page.route("**/orders/quote", async (route) => {
     const response = await route.fetch();
     await route.fulfill({
@@ -76,8 +78,15 @@ test("asks to confirm when the total changed before ordering", async ({
       response,
     });
   });
+  await page.goto(`${COUNTER_PATH}/checkout`);
+  await fillCashCheckout(page);
+  await expect(total(100)).toBeVisible();
+  await page.unroute("**/orders/quote");
+
   await page.getByRole("button", { name: checkout.placeOrder }).click();
-  await expect(page.getByText(checkout.repriced)).toBeVisible();
+  await expect(page.getByRole("alert").getByText("TWD 80")).toBeVisible();
+  await expect(total(80)).toBeVisible();
+  await expect(page).toHaveURL(`${COUNTER_PATH}/checkout`);
 
   await placeOrder(page, COUNTER_PATH);
 });

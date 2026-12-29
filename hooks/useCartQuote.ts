@@ -126,14 +126,6 @@ const useCartQuote = (memberGrantId?: string, pickupTime?: string) => {
       amount ? formatMoney(Number(amount), menu?.currency) : "–",
     getItemPrice: (item: CartItem) => quote?.prices.get(getItemKey(item)),
     isQuoted,
-    // 有促銷或員工免費額度時送單前重新試算；金額和畫面上的不同時回傳 true
-    refreshQuote: async () => {
-      if (!hasPromotions(menu) && !data?.staffMealDiscount) return false;
-
-      const refreshed = await mutate();
-
-      return !!refreshed && !!data && refreshed.total !== data.total;
-    },
     ownCupCouponQuantity: isCartEmpty ? 0 : (quote?.ownCupCouponQuantity ?? 0),
     revalidateQuote: mutate,
     staffDiscount: isCartEmpty ? null : quote?.staffDiscount,
