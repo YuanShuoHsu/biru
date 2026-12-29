@@ -1,0 +1,23 @@
+{
+  "carriedOver": "전기 이월",
+  "clawback": "환불 차감",
+  "clicks": "링크 클릭",
+  "codeDisabled": "{code} (중지됨)",
+  "commission": "수익 배분",
+  "healthSupplement": "보충 보험료",
+  "invalid": "이 링크는 더 이상 사용할 수 없습니다. 새 링크를 요청해 주세요",
+  "label": "제휴 성과",
+  "month": "월",
+  "months": "최근 12개월",
+  "monthsNote": "제휴 코드를 사용하고 수령된 주문만 집계하며 전액 환불은 제외합니다.",
+  "netPay": "실지급액 {amount}",
+  "newCustomers": "신규 고객",
+  "noSettlements": "아직 정산 내역이 없습니다",
+  "orders": "주문",
+  "paid": "{date} 지급 완료",
+  "settlements": "월별 정산",
+  "settlementsNote": "매월 1일에 지난달 주문을 정산하며, 이후 환불은 다음 정산에서 차감됩니다. 지급 전 공제액은 예상 금액입니다.",
+  "unpaid": "미지급",
+  "unsettledCommission": "아직 정산되지 않은 수익 배분",
+  "withholdingTax": "원천징수세액"
+}

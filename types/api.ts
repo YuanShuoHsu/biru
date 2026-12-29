@@ -9756,6 +9756,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/partner-results/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 合作對象用祕密連結看自己的成效；只有彙總數字，沒有顧客資料 */
+    get: operations["PartnerResultsController_getResults"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -21073,6 +21090,51 @@ export interface components {
       refusal: components["schemas"]["PartnerCodeRefusal"] | null;
       /** @description 這是新客優惠，而登入的會員已有其他沒用過的新客優惠；只能擇一使用，領取前要提醒 */
       holdsNewCustomerOffer: boolean;
+    };
+    PartnerResultsCodeDto: {
+      code: string;
+      isDisabled: boolean;
+    };
+    PartnerResultsMonthDto: {
+      /** @description YYYY-MM */
+      month: string;
+      /** @description 合作連結被打開的次數 */
+      clicks: number;
+      /** @description 用了合作碼且已取餐的訂單數 */
+      orders: number;
+      newCustomers: number;
+      /** @description 分潤，新台幣元 */
+      commission: number;
+    };
+    PartnerResultsSettlementDto: {
+      /** @description YYYY-MM */
+      month: string;
+      /** @description 這一期新增的分潤，新台幣元 */
+      commission: number;
+      /** @description 已結算的訂單後來退款而扣回，0 或負數 */
+      clawback: number;
+      /** @description 前一期不夠扣而留下來的金額，0 或負數 */
+      carriedOver: number;
+      /** @description 應付金額；不夠扣時為 0，差額留到下一期 */
+      payable: number;
+      /** @description 扣繳稅額；付款前依目前的受款人身分與費率試算，null = 沒有可用的費率 */
+      withholdingTax: number | null;
+      /** @description 二代健保補充保險費；同扣繳稅額，付款前為試算 */
+      healthSupplement: number | null;
+      /** @description 實付金額 */
+      netPay: number | null;
+      /** @description 付款日（YYYY-MM-DD）；null = 還沒付 */
+      paidOn: string | null;
+    };
+    PartnerResultsPageDto: {
+      partnerName: string;
+      codes: components["schemas"]["PartnerResultsCodeDto"][];
+      /** @description 還沒結算的分潤，之後退款會減少 */
+      unsettledCommission: number;
+      /** @description 最近 12 個月，新的在前 */
+      months: components["schemas"]["PartnerResultsMonthDto"][];
+      /** @description 每月結算，新的在前 */
+      settlements: components["schemas"]["PartnerResultsSettlementDto"][];
     };
     CreatePromotionDto: {
       /**
@@ -41672,6 +41734,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["UserCouponResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PartnerResultsController_getResults: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PartnerResultsPageDto"];
         };
       };
       /** @description Internal server error */

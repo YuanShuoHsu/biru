@@ -30,6 +30,7 @@ import {
   EventSeat,
   Gavel,
   GroupAdd,
+  Handshake,
   History,
   HourglassTop,
   HelpOutlined,
@@ -222,6 +223,11 @@ const routes: Route[] = [
     icon: EmojiEvents,
     label: "leaderboards.label",
     segment: "leaderboards",
+  },
+  {
+    icon: Handshake,
+    label: "partnerResults.label",
+    segment: "partner-results",
   },
   {
     icon: SportsEsports,
