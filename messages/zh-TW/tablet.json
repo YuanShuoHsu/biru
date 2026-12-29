@@ -21,6 +21,10 @@
       "subtitle": "餐點準備中。",
       "title": "訂單已成立"
     },
+    "phonePayment": {
+      "qrCode": "手機付款 QR code",
+      "scan": "請用手機掃描 QR code，在手機上完成付款，付款後本頁會自動更新。"
+    },
     "staffCash": {
       "subtitle": "請告訴店員取餐號碼，付款後才會開始製作。",
       "title": "請備妥現金至櫃檯付款"

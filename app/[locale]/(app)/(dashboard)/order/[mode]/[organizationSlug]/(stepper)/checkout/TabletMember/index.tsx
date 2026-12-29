@@ -1,30 +1,17 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
-import { useSnackbar } from "notistack";
+import { useTranslations } from "next-intl";
 
 import MemberBarcodeScanner from "./MemberBarcodeScanner";
 import PhoneApproval from "./PhoneApproval";
 
 import ErrorAlert from "@/components/ErrorAlert";
-import {
-  StyledListItemText,
-  StyledOutlinedListItem,
-} from "@/components/FormCard";
+import RedeemableCoupons from "@/components/RedeemableCoupons";
 
-import { useCouponLimits } from "@/hooks/useCouponLimits";
-import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useTabletMemberBenefits } from "@/hooks/useTabletMemberBenefits";
 
 import { PhoneAndroid, QrCodeScanner } from "@mui/icons-material";
-import {
-  Alert,
-  Button,
-  DialogContentText,
-  List,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Alert, Button, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -44,12 +31,6 @@ import {
 } from "@/utils/tabletMember";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
-  gap: theme.spacing(1),
-}));
-
-const StyledList = styled(List)(({ theme }) => ({
-  display: "flex",
-  flexDirection: "column",
   gap: theme.spacing(1),
 }));
 
@@ -83,14 +64,6 @@ const TabletMember = ({
 
   const { closeDialog, setDialog } = useDialogStore((state) => state);
 
-  const { enqueueSnackbar } = useSnackbar();
-
-  const format = useFormatter();
-  const couponLimits = useCouponLimits();
-  const formatMoney = useFormatMoney();
-
-  const tAuth = useTranslations("auth");
-  const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
   const handleScan = async (token: string) => {
@@ -128,35 +101,17 @@ const TabletMember = ({
       title: tOrder("checkout.tabletMember.approveOnPhone"),
     });
 
-  const handleRedeemDialog = (
+  const handleRedeem = async (
     grantId: string,
     { code, id, pointsCost }: PointsCoupon,
-  ) =>
-    setDialog({
-      content: (
-        <DialogContentText>
-          {tAuth.rich("points.redeem.confirmContentText", {
-            bold: (chunks) => <strong>{chunks}</strong>,
-            code,
-            count: pointsCost,
-            points: format.number(pointsCost),
-          })}
-        </DialogContentText>
-      ),
-      onConfirm: async () => {
-        await sendRequest<UserCoupon, RedeemPointsDto>()(
-          `${memberGrantUrl(grantId)}/point-redemptions`,
-          { arg: { couponId: id, pointsCost } },
-        );
-        await mutate();
-        onCouponRedeem(code);
-        enqueueSnackbar(tAuth("points.redeem.success", { code }), {
-          variant: "success",
-        });
-      },
-      open: true,
-      title: tAuth("points.redeem.label"),
-    });
+  ) => {
+    await sendRequest<UserCoupon, RedeemPointsDto>()(
+      `${memberGrantUrl(grantId)}/point-redemptions`,
+      { arg: { couponId: id, pointsCost } },
+    );
+    await mutate();
+    onCouponRedeem(code);
+  };
 
   if (!memberGrant)
     return (
@@ -206,58 +161,11 @@ const TabletMember = ({
       </Alert>
       {error && <ErrorAlert onRetry={() => mutate()} />}
       {benefits && (
-        <Typography variant="body2">
-          {tAuth("points.balance")}
-          {tCommon("middleDot")}
-          {tAuth("points.points", {
-            count: benefits.pointsBalance,
-            points: format.number(benefits.pointsBalance),
-          })}
-        </Typography>
-      )}
-      {!!benefits?.redeemableCoupons.length && (
-        <StyledList disablePadding>
-          {benefits.redeemableCoupons.map((coupon) => (
-            <StyledOutlinedListItem
-              key={coupon.id}
-              secondaryAction={
-                <Button
-                  disabled={benefits.pointsBalance < coupon.pointsCost}
-                  onClick={() => handleRedeemDialog(memberGrant.id, coupon)}
-                  size="small"
-                  variant="contained"
-                >
-                  {tAuth("points.redeem.label")}
-                </Button>
-              }
-            >
-              <StyledListItemText
-                primary={[
-                  coupon.discountType === "percentage"
-                    ? `-${format.number(Number(coupon.discountValue))}%`
-                    : `-${formatMoney(Number(coupon.discountValue), coupon.discountCurrency)}`,
-                  coupon.code,
-                ].join(tCommon("middleDot"))}
-                secondary={[
-                  tAuth("points.points", {
-                    count: coupon.pointsCost,
-                    points: format.number(coupon.pointsCost),
-                  }),
-                  ...couponLimits(coupon),
-                  Number(coupon.minSubtotal) > 0 &&
-                    tOrder("checkout.coupon.minSubtotal", {
-                      amount: formatMoney(
-                        Number(coupon.minSubtotal),
-                        coupon.discountCurrency,
-                      ),
-                    }),
-                ]
-                  .filter(Boolean)
-                  .join(tCommon("middleDot"))}
-              />
-            </StyledOutlinedListItem>
-          ))}
-        </StyledList>
+        <RedeemableCoupons
+          coupons={benefits.redeemableCoupons}
+          onRedeem={(coupon) => handleRedeem(memberGrant.id, coupon)}
+          pointsBalance={benefits.pointsBalance}
+        />
       )}
     </StyledStack>
   );

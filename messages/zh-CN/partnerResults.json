@@ -1,0 +1,23 @@
+{
+  "carriedOver": "前期结转",
+  "clawback": "退款扣回",
+  "clicks": "链接点击",
+  "codeDisabled": "{code}（已停用）",
+  "commission": "分润",
+  "healthSupplement": "补充保险费",
+  "invalid": "这个链接已失效，请向我们索取新的链接",
+  "label": "合作成效",
+  "month": "月份",
+  "months": "最近 12 个月",
+  "monthsNote": "只计入用了合作码并取餐的订单，全额退款的不算。",
+  "netPay": "实付 {amount}",
+  "newCustomers": "新客",
+  "noSettlements": "还没有结算",
+  "orders": "订单",
+  "paid": "{date} 已付款",
+  "settlements": "每月结算",
+  "settlementsNote": "每月 1 日结算上个月的订单；之后的退款会在下一期扣回。付款前的扣缴金额是试算。",
+  "unpaid": "待付款",
+  "unsettledCommission": "还没结算的分润",
+  "withholdingTax": "扣缴税额"
+}

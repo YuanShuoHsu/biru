@@ -21,6 +21,10 @@
       "subtitle": "We're preparing your order.",
       "title": "Order placed"
     },
+    "phonePayment": {
+      "qrCode": "QR code for paying on your phone",
+      "scan": "Scan the QR code with your phone and pay there. This page updates automatically once you have paid."
+    },
     "staffCash": {
       "subtitle": "Tell the staff your pickup number. We'll start preparing your order once you've paid.",
       "title": "Please have your cash ready and pay at the counter"

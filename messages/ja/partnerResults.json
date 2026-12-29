@@ -1,0 +1,23 @@
+{
+  "carriedOver": "前期繰越",
+  "clawback": "返金による控除",
+  "clicks": "リンクのクリック",
+  "codeDisabled": "{code}（停止中）",
+  "commission": "分配",
+  "healthSupplement": "補充保険料",
+  "invalid": "このリンクは無効です。新しいリンクをお問い合わせください",
+  "label": "提携の実績",
+  "month": "月",
+  "months": "直近 12 か月",
+  "monthsNote": "コラボコードを使い、受け取り済みの注文のみを集計し、全額返金は除きます。",
+  "netPay": "実支払額 {amount}",
+  "newCustomers": "新規のお客様",
+  "noSettlements": "精算はまだありません",
+  "orders": "注文",
+  "paid": "{date} 支払い済み",
+  "settlements": "月ごとの精算",
+  "settlementsNote": "毎月 1 日に前月の注文を精算し、その後の返金は次回から差し引きます。支払い前の控除額は試算です。",
+  "unpaid": "未払い",
+  "unsettledCommission": "未精算の分配",
+  "withholdingTax": "源泉徴収税額"
+}

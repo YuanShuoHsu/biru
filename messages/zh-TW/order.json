@@ -39,6 +39,12 @@
   },
   "checkout": {
     "back": "返回購物車",
+    "busy": {
+      "description": "請留在這一頁，不用重新按下單。送出成功後會自動前往下一步，不會重複下單",
+      "failed": "目前訂單太多，還沒有等到結果。您填的內容都還在，再送出一次會接續同一筆，不會重複下單",
+      "remaining": "最多再等 {seconds} 秒",
+      "title": "目前訂單較多，正在自動為您送出"
+    },
     "coupon": {
       "available": "可用優惠券",
       "label": "優惠碼",
@@ -120,7 +126,7 @@
     },
     "repriced": "金額剛剛有變動，請確認新的金額後再下單",
     "tabletMember": {
-      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券並核准。QR code 5 分鐘內有效。",
+      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券或用點數兌換，再核准。QR code 5 分鐘內有效。",
       "approvalQrCode": "手機核准 QR code",
       "approveOnPhone": "用手機核准",
       "camera": "相機畫面",
