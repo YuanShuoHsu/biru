@@ -17,6 +17,7 @@ import { settle } from "@/utils/fetcher";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
 import { getPaymentMethods } from "@/utils/paymentMethods";
+import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 interface OrderModeOrganizationSlugCheckoutPageProps {
   params: Promise<{ locale: Locale; mode: string; organizationSlug: string }>;
@@ -56,7 +57,7 @@ const OrderModeOrganizationSlugCheckoutPage = async ({
     query,
   );
   if (organization.closedAt) return notFound();
-  if (organization.comingSoon)
+  if (organization.comingSoon && !(await canPlaceTrialOrder(organization.slug)))
     return <StoreOpeningNotice organization={organization} />;
 
   const { data: canOrder, error: accessError } = await settle(

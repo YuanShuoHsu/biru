@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 
 import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
@@ -15,8 +15,23 @@ const { S3_PUBLIC_URL } = process.env;
 
 const { position: mediaPosition } = order.menuItem.media;
 
-// Safari 的圖片寬度會四捨五入，整張都在畫面裡時比例也可能是 0.9996
-const FULLY_SHOWN = { ratio: 0.99 };
+// Playwright 點選項時會把對話框往下捲，圖片可能捲出畫面，所以只比對輪播裡的水平位置
+const expectShown = (slide: Locator) =>
+  expect
+    .poll(async () => {
+      const carousel = slide.locator(
+        "xpath=ancestor::*[contains(concat(' ', @class, ' '), ' swiper ')][1]",
+      );
+      const [slideBox, carouselBox] = await Promise.all([
+        slide.boundingBox(),
+        carousel.boundingBox(),
+      ]);
+
+      return slideBox && carouselBox
+        ? Math.abs(slideBox.x - carouselBox.x)
+        : Infinity;
+    })
+    .toBeLessThan(2);
 
 let admin: Admin;
 
@@ -87,26 +102,26 @@ test("slides through an item's images and to the images of a selected modifier",
   await expect(cover).toBeInViewport();
   await expect(second).not.toBeInViewport();
   await next.click();
-  await expect(second).toBeInViewport(FULLY_SHOWN);
+  await expectShown(second);
 
   await modifier("Plain").check();
-  await expect(second).toBeInViewport(FULLY_SHOWN);
+  await expectShown(second);
 
   await modifier("Pearls").check();
-  await expect(pearls).toBeInViewport(FULLY_SHOWN);
+  await expectShown(pearls);
   // 新加的選項排在最前面，所以椰果的圖插在珍珠前面
   await modifier("Jelly").check();
-  await expect(slide("Jelly")).toBeInViewport(FULLY_SHOWN);
+  await expectShown(slide("Jelly"));
   await expect(itemDialog.locator("[data-image-key]")).toHaveCount(5);
 
   await next.click();
-  await expect(pearls).toBeInViewport(FULLY_SHOWN);
+  await expectShown(pearls);
   await modifier("Jelly").uncheck();
   await expect(slide("Jelly")).toHaveCount(0);
-  await expect(pearls).toBeInViewport(FULLY_SHOWN);
+  await expectShown(pearls);
 
   await modifier("Pearls").uncheck();
-  await expect(cover).toBeInViewport(FULLY_SHOWN);
+  await expectShown(cover);
 });
 
 test("shows a selected add-on's image next to an item with one image", async ({
@@ -127,19 +142,19 @@ test("shows a selected add-on's image next to an item with one image", async ({
     name: new RegExp(`^${addOn.name}`),
   });
 
-  await expect(slide(name)).toBeInViewport(FULLY_SHOWN);
+  await expectShown(slide(name));
   await expect(thumb).toHaveCount(0);
 
   await checkbox.check();
-  await expect(slide(addOn.name)).toBeInViewport(FULLY_SHOWN);
+  await expectShown(slide(addOn.name));
 
   await thumb.click();
-  await expect(slide(name)).toBeInViewport(FULLY_SHOWN);
+  await expectShown(slide(name));
 
   await checkbox.uncheck();
   await expect(thumb).toHaveCount(0);
   await checkbox.check();
-  await expect(slide(addOn.name)).toBeInViewport(FULLY_SHOWN);
+  await expectShown(slide(addOn.name));
   await expect(
     itemDialog
       .locator(".swiper-slide-thumb-active")
