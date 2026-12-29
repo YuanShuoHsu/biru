@@ -5878,6 +5878,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/orders/trial-access": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查詢這個帳號或平板能否在開幕前試點餐（公開）；已開幕為 false */
+    get: operations["OrdersController_findTrialAccess"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/orders/prep-times": {
     parameters: {
       query?: never;
@@ -16433,6 +16450,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -18750,6 +18769,8 @@ export interface components {
     };
     CreateOrderResponseDto: {
       id: string;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19072,6 +19093,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19220,6 +19243,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19319,6 +19344,9 @@ export interface components {
         | "onlinePaymentUnavailableForStore"
         | null;
     };
+    TrialAccessResponseDto: {
+      allowed: boolean;
+    };
     PrepTimeResponseDto: {
       menuItemId: string;
       name: components["schemas"]["LocalizedTextDto"];
@@ -19331,6 +19359,8 @@ export interface components {
     };
     OrderReceiptResponseDto: {
       id: string;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19414,6 +19444,8 @@ export interface components {
       id: string;
       sellerId: string;
       userId?: string | null;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -19503,6 +19535,8 @@ export interface components {
     };
     UserOrderResponseDto: {
       id: string;
+      /** @description 門市開幕前由店員或店內平板試點的訂單；不算會員消費 */
+      isTrial: boolean;
       /** @enum {string} */
       mode: "counter" | "dineIn" | "driveThru" | "pickup";
       orderNumber: string;
@@ -39585,6 +39619,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PaymentAvailabilityResponseDto"][];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  OrdersController_findTrialAccess: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrialAccessResponseDto"];
         };
       };
       /** @description Internal server error */
