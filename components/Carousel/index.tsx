@@ -1,4 +1,5 @@
 import { Children } from "react";
+import type { Swiper as SwiperClass } from "swiper";
 import { FreeMode, Keyboard, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide, type SwiperProps } from "swiper/react";
 
@@ -49,6 +50,20 @@ const StyledSwiperSlide = styled(SwiperSlide)({
   alignItems: "center",
 });
 
+// next-themes 套用主題時會關掉 transition，Swiper 等不到 transitionend 就不再自動輪播
+// https://developer.mozilla.org/en-US/docs/Web/API/Element/transitioncancel_event
+const recoverCancelledTransition = (swiper: SwiperClass) => {
+  const { wrapperEl } = swiper;
+  const recover = () => {
+    if (swiper.animating && !wrapperEl.getAnimations().length)
+      wrapperEl.dispatchEvent(new TransitionEvent("transitionend"));
+  };
+  wrapperEl.addEventListener("transitioncancel", ({ target }) => {
+    // 排在 next-themes 恢復 transition 的計時器之後，否則下一次換頁也沒有動畫
+    if (target === wrapperEl) setTimeout(recover, 1);
+  });
+};
+
 const Carousel = ({
   autoplay,
   children,
@@ -81,6 +96,7 @@ const Carousel = ({
           prevEl: ".custom-swiper-button-prev",
         }
       }
+      onInit={recoverCancelledTransition}
       pagination={{
         clickable: true,
       }}
