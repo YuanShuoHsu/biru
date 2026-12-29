@@ -519,7 +519,7 @@ test("hands a payment on ECPay's page to the guest's phone and returns home once
   );
   expect(new URL(phone.url()).pathname).not.toContain(TABLET_PATH);
   await phone
-    .getByRole("button", { name: order.complete.embeddedPayment.pay })
+    .getByRole("button", { name: order.complete.pending.retry })
     .click();
   await phone.waitForURL(`${ECPAY_STAGE_URL}**`);
   await phone.close();
