@@ -308,7 +308,6 @@
     }
   },
   "diningRules": {
-    "collapse": "접기",
     "expand": "전체 보기"
   },
   "label": "주문",

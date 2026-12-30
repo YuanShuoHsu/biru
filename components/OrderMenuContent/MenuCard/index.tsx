@@ -1,6 +1,6 @@
 "use client";
 
-import { ExpandLess, ExpandMore, RestaurantMenu } from "@mui/icons-material";
+import { Article, RestaurantMenu } from "@mui/icons-material";
 import {
   Button,
   Card,
@@ -10,8 +10,11 @@ import {
 } from "@mui/material";
 import { type CSSObject, styled } from "@mui/material/styles";
 import { useTranslations } from "next-intl";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 
+import DiningRules from "./DiningRules";
+
+import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 
 const StyledCard = styled(Card)({
@@ -48,34 +51,23 @@ const NameTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-const DescriptionTypography = styled(Typography, {
-  shouldForwardProp: (prop) => prop !== "expanded",
-})<{ expanded: boolean }>({
+const DescriptionTypography = styled(Typography)({
   ...wrapStyle,
   whiteSpace: "pre-line",
-
-  variants: [
-    {
-      props: { expanded: false },
-      style: {
-        display: "-webkit-box",
-        WebkitLineClamp: 2,
-        WebkitBoxOrient: "vertical",
-        overflow: "hidden",
-      },
-    },
-  ],
+  display: "-webkit-box",
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: "vertical",
+  overflow: "hidden",
 });
 
-const ToggleButton = styled(Button)({
+const ReadAllButton = styled(Button)({
   alignSelf: "flex-start",
 });
 
 const MenuCard = () => {
+  const { setDialog } = useDialogStore((state) => state);
   const { menu } = useMenuStore((state) => state);
-  const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
-  const descriptionId = useId();
 
   const tOrder = useTranslations("order");
 
@@ -92,36 +84,40 @@ const MenuCard = () => {
 
   if (!menu?.imageUrl && !menu?.description) return null;
 
+  const handleReadAll = () =>
+    setDialog({
+      content: <DiningRules description={menu.description ?? ""} />,
+      open: true,
+      scroll: "paper",
+      showConfirm: false,
+      title: menu.name,
+    });
+
   return (
     <StyledCard variant="outlined">
-      <StyledCardMedia image={menu?.imageUrl ?? undefined}>
-        {!menu?.imageUrl && (
-          <RestaurantMenu color="disabled" fontSize="large" />
-        )}
+      <StyledCardMedia image={menu.imageUrl ?? undefined}>
+        {!menu.imageUrl && <RestaurantMenu color="disabled" fontSize="large" />}
       </StyledCardMedia>
       <StyledCardContent>
-        <NameTypography variant="subtitle1">{menu?.name}</NameTypography>
-        {menu?.description && (
+        <NameTypography variant="subtitle1">{menu.name}</NameTypography>
+        {menu.description && (
           <DescriptionTypography
             color="textSecondary"
-            expanded={expanded}
-            id={descriptionId}
             ref={observeDescription}
             variant="body2"
           >
             {menu.description}
           </DescriptionTypography>
         )}
-        {(expanded || clamped) && (
-          <ToggleButton
-            aria-controls={descriptionId}
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
+        {clamped && (
+          <ReadAllButton
+            aria-haspopup="dialog"
+            onClick={handleReadAll}
             size="small"
-            startIcon={expanded ? <ExpandLess /> : <ExpandMore />}
+            startIcon={<Article />}
           >
-            {tOrder(expanded ? "diningRules.collapse" : "diningRules.expand")}
-          </ToggleButton>
+            {tOrder("diningRules.expand")}
+          </ReadAllButton>
         )}
       </StyledCardContent>
     </StyledCard>

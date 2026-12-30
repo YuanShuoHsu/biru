@@ -308,7 +308,6 @@
     }
   },
   "diningRules": {
-    "collapse": "Show less",
     "expand": "Read all"
   },
   "label": "Order",
