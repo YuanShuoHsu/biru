@@ -63,6 +63,11 @@ const TemporaryDrawer = () => {
 
   const toggleDrawer = useToggleDrawer();
   const handleClose = toggleDrawer("nav", false);
+  const handleContentClick = ({ target }: React.MouseEvent<HTMLElement>) => {
+    if ((target as Element).closest("a, button, [role='button']")) {
+      handleClose();
+    }
+  };
 
   const tAppBar = useTranslations("appBar");
 
@@ -72,7 +77,7 @@ const TemporaryDrawer = () => {
       onClose={handleClose}
       open={open}
     >
-      <StyledBox onClick={handleClose} role="presentation">
+      <StyledBox onClick={handleContentClick} role="presentation">
         <StyledAppBar component="div" position="sticky">
           <StyledToolbar open={open}>
             <IconButton
