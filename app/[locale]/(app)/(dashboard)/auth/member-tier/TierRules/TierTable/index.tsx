@@ -27,7 +27,7 @@ interface TierTableProps {
 }
 
 const TierTable = ({
-  memberTier: { gifts, renewalDiscount, tier: currentTier },
+  memberTier: { currency, gifts, renewalDiscount, tier: currentTier },
 }: TierTableProps) => {
   const format = useFormatter();
   const formatMoney = useFormatMoney();
@@ -63,7 +63,7 @@ const TierTable = ({
                 <StyledTableCell>
                   {tAuth(
                     `memberTier.rules.table.gifts.${renewalGift ?? "none"}`,
-                    { amount: formatMoney(renewalDiscount, "TWD") },
+                    { amount: formatMoney(renewalDiscount, currency) },
                   )}
                 </StyledTableCell>
               </TableRow>

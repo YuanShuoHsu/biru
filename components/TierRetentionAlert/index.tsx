@@ -49,7 +49,7 @@ const TierRetentionAlert = (props: AlertProps) => {
         {tAuth("memberTier.reminder.title", { tier: memberTier.name })}
       </AlertTitle>
       {tAuth("memberTier.reminder.description", {
-        amount: formatMoney(memberTier.amountToRetain, "TWD"),
+        amount: formatMoney(memberTier.amountToRetain, memberTier.currency),
         date: format.dateTime(new Date(memberTier.expiresAt), "date"),
       })}
     </Alert>
