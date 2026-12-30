@@ -7,7 +7,7 @@ import { useSWRConfig } from "swr";
 
 import { authClient } from "@/lib/auth-client";
 
-import { Close } from "@mui/icons-material";
+import { Logout } from "@mui/icons-material";
 import { Button, DialogContentText } from "@mui/material";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -87,7 +87,7 @@ const OtherSessionItem = ({ session }: OtherSessionItemProps) => {
           loadingPosition="end"
           onClick={handleRevokeDialog}
           size="small"
-          startIcon={<Close fontSize="small" />}
+          startIcon={<Logout fontSize="small" />}
           variant="outlined"
         >
           {tAuth("settings.sessions.revoke.label")}
