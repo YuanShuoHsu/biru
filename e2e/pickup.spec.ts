@@ -247,8 +247,11 @@ test("sends the member to LINE to verify a new customer offer", async ({
   expect(provider).toBe("line");
   expect(callbackURL).toContain(`${MENU_PATH}/checkout`);
 
-  await page.goto(callbackURL);
-  await expect(page.getByText(lineVerification.success)).toBeVisible();
+  // 提示 5 秒後會自己消失，goto 等圖片載完才回來可能就看不到了，所以先開始等
+  await Promise.all([
+    page.getByText(lineVerification.success).waitFor(),
+    page.goto(callbackURL),
+  ]);
 });
 
 test("offers to remove an item the store just took off the menu", async ({

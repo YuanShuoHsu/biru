@@ -136,6 +136,13 @@ const theme = createTheme({
         component: LinkBehavior,
       } as LinkProps,
     },
+    MuiListSubheader: {
+      styleOverrides: {
+        sticky: {
+          backgroundImage: "var(--Paper-overlay)",
+        },
+      },
+    },
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({
