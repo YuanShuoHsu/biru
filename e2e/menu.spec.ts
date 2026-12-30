@@ -512,17 +512,26 @@ test("scrolls the page with Page Down and Page Up while a carousel is on screen"
   await expect.poll(scrollY).toBeLessThan(beforePageUp);
 });
 
-test("expands the dining rules to the full text", async ({ page }) => {
+test("opens the full dining rules without moving the menu", async ({
+  page,
+}) => {
   await openCounterMenu(page);
+  const readAll = page.getByRole("button", { name: order.diningRules.expand });
+  const card = page
+    .locator(".MuiCard-root")
+    .filter({ hasText: order.diningRules.expand });
+  await expect(readAll).toBeVisible();
+  const collapsed = await card.boundingBox();
 
-  const expand = page.getByRole("button", { name: order.diningRules.expand });
-  await expect(expand).toHaveAttribute("aria-expanded", "false");
-  await expand.click();
+  await readAll.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { level: 3 }).first()).toBeVisible();
+  expect(await card.boundingBox()).toEqual(collapsed);
 
-  const collapse = page.getByRole("button", {
-    name: order.diningRules.collapse,
-  });
-  await expect(collapse).toHaveAttribute("aria-expanded", "true");
-  await collapse.click();
-  await expect(expand).toBeVisible();
+  await dialog
+    .getByRole("button", { name: dialogMessages.close, exact: true })
+    .last()
+    .click();
+  await expect(dialog).toBeHidden();
+  await expect(readAll).toBeFocused();
 });

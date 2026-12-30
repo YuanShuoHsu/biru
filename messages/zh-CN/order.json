@@ -309,7 +309,6 @@
     }
   },
   "diningRules": {
-    "collapse": "收起",
     "expand": "看全文"
   },
   "label": "点餐",
