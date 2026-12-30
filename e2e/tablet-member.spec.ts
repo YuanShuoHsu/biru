@@ -322,6 +322,8 @@ test("redeems points for a coupon while approving on the member's phone", async 
     `E2E redeem ${testInfo.project.name}`,
   );
   await phone.goto(await openPhoneApproval(page));
+  await phone.waitForTimeout(2500);
+  await phone.screenshot({ path: `tier-screens/6-phone-approval.png`, fullPage: true });
   const { redeem } = auth.points;
   const confirmation = phone.getByRole("dialog", { name: redeem.label });
   await clickUntilVisible(

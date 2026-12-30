@@ -1,0 +1,123 @@
+name: Tier screens (temporary)
+
+on:
+  push:
+    branches: [claude/tmp-20261230-tier-screens]
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001 --ipc=host
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: biru_e2e
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/biru_e2e
+      BETTER_AUTH_SECRET: e2e-secret-e2e-secret-e2e-secret
+      FIELD_ENCRYPTION_KEYS: v2:ZTJlLXNlY3JldC1lMmUtc2VjcmV0LWUyZS1zZWNyZXQ=
+      BETTER_AUTH_URL: http://localhost:3001
+      NEXT_URL: http://localhost:3000
+      NEXT_ADMIN_URL: http://localhost:3002
+      FALLBACK_LANGUAGE: zh-TW
+      GOOGLE_CLIENT_ID: e2e
+      GOOGLE_CLIENT_SECRET: e2e
+      ECPAY_OPERATION_MODE: Test
+      ECPAY_BASE_MERCHANT_ID: e2e
+      ECPAY_BASE_HASH_KEY: e2e
+      ECPAY_BASE_HASH_IV: e2e
+      ECPAY_BASE_RETURN_URL: http://localhost:3001/api/ecpay/return
+      ECPAY_INVOICE_MERCHANT_ID: e2e
+      ECPAY_INVOICE_HASH_KEY: e2e
+      ECPAY_INVOICE_HASH_IV: e2e
+      ECPAY_TICKET_HASH_KEY: e2ee2ee2ee2ee2e1
+      ECPAY_TICKET_HASH_IV: e2ee2ee2ee2ee2e2
+      MAIL_PREVIEW: "true"
+      # e2e/storage.mts，由 playwright.config.ts 啟動
+      S3_ENDPOINT: http://localhost:3003
+      S3_REGION: e2e
+      S3_ACCESS_KEY_ID: e2e
+      S3_SECRET_ACCESS_KEY: e2e
+      S3_BUCKET: e2e
+      S3_PUBLIC_URL: http://localhost:3003/e2e
+      PORT: "3001"
+      NEXT_PUBLIC_NEST_URL: http://localhost:3001
+      NEXT_PUBLIC_NEXT_URL: http://localhost:3000
+      NEXT_PUBLIC_ADMIN_URL: http://localhost:3002
+      NEXT_PUBLIC_MAINTENANCE: "false"
+      CSP_ENFORCE: "true"
+    defaults:
+      run:
+        shell: bash
+        working-directory: storefront
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: YuanShuoHsu/biru
+          ref: ${{ github.ref }}
+          path: storefront
+      - uses: actions/checkout@v7
+        with:
+          repository: YuanShuoHsu/biru-api
+          ref: ${{ github.ref_name }}
+          path: biru-api
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@24
+          working-directory: storefront
+          cache: true
+          install: false
+      - name: Generate test accounts
+        run: |
+          for role in PLATFORM_ADMIN OWNER ADMIN MEMBER CUSTOMER; do
+            password=$(openssl rand -hex 24)
+            echo "::add-mask::$password"
+            echo "E2E_${role}_EMAIL=$(echo "$role" | tr 'A-Z_' 'a-z-')@e2e.test" >> "$GITHUB_ENV"
+            echo "E2E_${role}_PASSWORD=$password" >> "$GITHUB_ENV"
+          done
+      - name: Start biru-api
+        working-directory: biru-api
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm tsx scripts/migrate-fresh-db.ts
+          pnpm tsx scripts/seed-e2e.ts
+          pnpm run build
+          nohup node dist/main > api.log 2>&1 &
+          for _ in $(seq 60); do
+            curl -sf http://localhost:3001/api/health && exit 0
+            sleep 2
+          done
+          cat api.log
+          exit 1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          SKIP_TYPE_CHECK: "true"
+      - run: pnpm test:e2e --project="Mobile Chrome" zz-redeem-screens tablet-member coupons member-benefits
+      - name: Print screens
+        if: always()
+        run: |
+          for f in tier-screens/*; do echo "@@BEGIN $(basename "$f")"; base64 -w 4000 "$f"; echo "@@END"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tier-screens
+          path: |
+            storefront/tier-screens/
+            storefront/playwright-report/
+            storefront/test-results/
+            biru-api/api.log
+          retention-days: 1
