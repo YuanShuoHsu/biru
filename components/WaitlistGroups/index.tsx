@@ -15,6 +15,8 @@ import { styled } from "@mui/material/styles";
 
 import type { WaitlistStatusResponse } from "@/types/waitlist";
 
+const OTHER_CALLED_TICKET_LIMIT = 3;
+
 const ContainerStack = styled(Stack)({
   containerType: "inline-size",
   flex: 1,
@@ -87,9 +89,11 @@ const WaitlistGroups = ({ groups }: WaitlistGroupsProps) => {
     <ContainerStack>
       <StyledStack divider={<Divider flexItem />}>
         {groups.map((group) => {
-          const otherCalledTicketNumbers = group.calledTicketNumbers.filter(
-            (ticketNumber) => ticketNumber !== group.currentTicketNumber,
-          );
+          const otherCalledTicketNumbers = group.calledTicketNumbers
+            .filter(
+              (ticketNumber) => ticketNumber !== group.currentTicketNumber,
+            )
+            .slice(0, OTHER_CALLED_TICKET_LIMIT);
 
           return (
             <GroupStack key={group.prefix}>
