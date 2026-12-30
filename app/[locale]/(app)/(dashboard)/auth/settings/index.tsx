@@ -22,12 +22,12 @@ const Settings = ({ linkProviders, twoFactorRequired }: SettingsProps) => (
     {twoFactorRequired && <TwoFactor required />}
     <Profile />
     <Leaderboard />
-    <LinkedAccounts linkProviders={linkProviders} />
+    <Accounts />
     <Password />
+    <LinkedAccounts linkProviders={linkProviders} />
     {!twoFactorRequired && <TwoFactor required={false} />}
     <Passkeys />
     <Sessions />
-    <Accounts />
     <Organizations />
     <Privacy />
     <Danger />
