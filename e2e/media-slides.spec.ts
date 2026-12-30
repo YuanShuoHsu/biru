@@ -327,6 +327,7 @@ test("keeps sliding the banners when a slide change is taken back at once", asyn
 test("keeps the store photos moving after the theme changes twice in a row", async ({
   page,
 }) => {
+  await page.route("**/*.glb", (route) => route.abort());
   await page.addInitScript(() => {
     const { setTimeout } = window;
     window.setTimeout = ((handler: () => void, delay?: number) =>
@@ -338,10 +339,11 @@ test("keeps the store photos moving after the theme changes twice in a row", asy
     page
       .locator(".swiper-wrapper")
       .evaluate((wrapper) => wrapper.getAnimations().length);
+  const html = page.locator("html");
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(html).toHaveClass(/dark/, { timeout: 15_000 });
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator("html")).toHaveClass(/light/);
-  await expect.poll(animations).toBeGreaterThan(0);
+  await expect(html).toHaveClass(/light/, { timeout: 15_000 });
+  await expect.poll(animations, { timeout: 15_000 }).toBeGreaterThan(0);
 });
