@@ -78,7 +78,7 @@
     "storeClosed": "The store is closed at that time, so this reservation was cancelled. We're sorry for the inconvenience."
   },
   "store": "Store information",
-  "success": "You're booked. A confirmation is on its way to your email",
+  "success": "You're booked. A confirmation is on its way to <bold>{email}</bold>",
   "suspended": "Because of repeated no-shows, online reservations are paused until {date}. The waitlist and ordering aren't affected.",
   "table": {
     "checkIn": {

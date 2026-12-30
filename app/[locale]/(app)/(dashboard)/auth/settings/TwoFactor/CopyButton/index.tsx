@@ -7,11 +7,12 @@ import { ContentCopy } from "@mui/icons-material";
 import { Button } from "@mui/material";
 
 interface CopyButtonProps {
+  copiedMessage: string;
   label: string;
   text: string;
 }
 
-const CopyButton = ({ label, text }: CopyButtonProps) => {
+const CopyButton = ({ copiedMessage, label, text }: CopyButtonProps) => {
   const { enqueueSnackbar } = useSnackbar();
 
   const tAuth = useTranslations("auth");
@@ -20,9 +21,7 @@ const CopyButton = ({ label, text }: CopyButtonProps) => {
     try {
       await navigator.clipboard.writeText(text);
 
-      enqueueSnackbar(tAuth("settings.twoFactor.copied"), {
-        variant: "success",
-      });
+      enqueueSnackbar(copiedMessage, { variant: "success" });
     } catch {
       enqueueSnackbar(tAuth("settings.twoFactor.copyFailed"), {
         variant: "error",

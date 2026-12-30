@@ -6,6 +6,7 @@ import dialogMessages from "../messages/zh-TW/dialog.json";
 import {
   type Account,
   SETTINGS_PATH,
+  accountMessage,
   newAccount,
   openSettingsDialog,
   postAuth,
@@ -126,7 +127,11 @@ test("creates a password for a member who signed up with Google, who can then un
     password.sendResetLink,
   );
   expect(requested.ok()).toBe(true);
-  await expect(page.getByText(password.sendResetLinkSuccess)).toBeVisible();
+  await expect(
+    page.getByText(
+      accountMessage(password.sendResetLinkSuccess, account.email),
+    ),
+  ).toBeVisible();
 
   await page.goto(await readMailLink(account.email, "reset-password"));
   const created = await submitAuth(

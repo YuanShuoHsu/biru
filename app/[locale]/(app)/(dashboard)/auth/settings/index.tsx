@@ -24,9 +24,9 @@ const Settings = ({ linkProviders, twoFactorRequired }: SettingsProps) => (
     <Leaderboard />
     <Accounts />
     <Password />
-    <LinkedAccounts linkProviders={linkProviders} />
     {!twoFactorRequired && <TwoFactor required={false} />}
     <Passkeys />
+    <LinkedAccounts linkProviders={linkProviders} />
     <Sessions />
     <Organizations />
     <Privacy />

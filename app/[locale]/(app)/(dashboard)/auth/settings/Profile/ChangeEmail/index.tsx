@@ -55,9 +55,15 @@ const ChangeEmail = () => {
           onSuccess: () => {
             closeDialog();
 
-            enqueueSnackbar(tAuth("settings.email.success"), {
-              variant: "success",
-            });
+            enqueueSnackbar(
+              <span>
+                {tAuth.rich("settings.email.success", {
+                  bold: (chunks) => <strong>{chunks}</strong>,
+                  email: session?.user.email || "",
+                })}
+              </span>,
+              { variant: "success" },
+            );
           },
         },
       });

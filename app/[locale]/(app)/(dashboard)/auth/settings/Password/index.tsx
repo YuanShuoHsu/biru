@@ -73,9 +73,15 @@ const Password = () => {
           },
           onRequest: () => setLoading(true),
           onSuccess: () => {
-            enqueueSnackbar(tAuth("settings.password.sendResetLinkSuccess"), {
-              variant: "success",
-            });
+            enqueueSnackbar(
+              <span>
+                {tAuth.rich("settings.password.sendResetLinkSuccess", {
+                  bold: (chunks) => <strong>{chunks}</strong>,
+                  email: session.user.email,
+                })}
+              </span>,
+              { variant: "success" },
+            );
           },
         },
       );

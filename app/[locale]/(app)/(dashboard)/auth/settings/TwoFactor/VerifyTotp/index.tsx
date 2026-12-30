@@ -16,12 +16,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { authClient } from "@/lib/auth-client";
 
-import {
-  DialogContentText,
-  Link as MuiLink,
-  Stack,
-  TextField,
-} from "@mui/material";
+import { OpenInNew } from "@mui/icons-material";
+import { Button, DialogContentText, Stack, TextField } from "@mui/material";
 import { styled, useTheme } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -33,6 +29,12 @@ const QR_CODE_SIZE = 192;
 const SetupStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(1.5),
+}));
+
+const ActionStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  justifyContent: "center",
+  gap: theme.spacing(1),
 }));
 
 export const verifyTotpFormId = "verify-totp-form";
@@ -112,13 +114,21 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
           title={tAuth("settings.twoFactor.enable.qrCodeTitle")}
           value={totpURI}
         />
-        <CopyButton
-          label={tAuth("settings.twoFactor.enable.copySecret")}
-          text={secret}
-        />
-        <MuiLink href={totpURI} underline="hover" variant="body2">
-          {tAuth("settings.twoFactor.enable.openInApp")}
-        </MuiLink>
+        <ActionStack direction="row">
+          <Button
+            href={totpURI}
+            size="small"
+            startIcon={<OpenInNew />}
+            variant="outlined"
+          >
+            {tAuth("settings.twoFactor.enable.openInApp")}
+          </Button>
+          <CopyButton
+            copiedMessage={tAuth("settings.twoFactor.enable.copiedSecret")}
+            label={tAuth("settings.twoFactor.enable.copySecret")}
+            text={secret}
+          />
+        </ActionStack>
       </SetupStack>
       <TextField
         autoComplete="one-time-code"
