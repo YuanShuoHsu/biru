@@ -404,7 +404,7 @@ test("tells customers an item's labels aren't available yet", async ({
   ).toBeVisible();
 });
 
-test("marks items without labels when excluding an allergen", async ({
+test("sets items without labels aside when excluding an allergen", async ({
   page,
 }) => {
   await page.goto(MENU_PATH);
@@ -413,27 +413,25 @@ test("marks items without labels when excluding an allergen", async ({
     page.getByRole("button", {
       name: order.mode.storeSlug.tableNumber.allergenFilter.label,
     }),
-    page.getByRole("menu"),
+    page.getByRole("dialog"),
   );
   await page
-    .getByRole("menuitem", {
+    .getByRole("checkbox", {
       name: order.menuItem.labels.allergens.options.Egg,
     })
     .click();
   await page.keyboard.press("Escape");
 
-  await expect(
-    page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.hint),
-  ).toBeVisible();
-  await expect(
-    page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.unconfirmed),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /^Latte/ }).last(),
-  ).toContainText(
-    order.mode.storeSlug.tableNumber.allergenFilter.mayContain.replace(
-      "{allergens}",
-      order.menuItem.labels.allergens.options.Egg,
-    ),
+  const latte = page.getByRole("button", { name: /^Latte/ }).last();
+  await expect(latte).toHaveCount(0);
+  await page
+    .getByRole("button", {
+      name: order.mode.storeSlug.tableNumber.allergenFilter.show.split(
+        "{count}",
+      )[0],
+    })
+    .click();
+  await expect(latte).toContainText(
+    order.mode.storeSlug.tableNumber.allergenFilter.askStaff,
   );
 });

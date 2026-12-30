@@ -10,7 +10,6 @@ import { styled } from "@mui/material/styles";
 import type { PrepaidPlan } from "@/types/prepaidPlans";
 
 import { localize } from "@/utils/locale";
-import { PREPAID_CURRENCY } from "@/utils/prepaidTickets";
 
 const BoldTypography = styled(Typography)({
   fontWeight: "bold",
@@ -27,7 +26,7 @@ interface PrepaidPlanSummaryProps {
 }
 
 const PrepaidPlanSummary = ({
-  plan: { catalogItem, giftQuantity, name, paidQuantity, unitPrice },
+  plan: { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice },
 }: PrepaidPlanSummaryProps) => {
   const formatMoney = useFormatMoney();
 
@@ -56,11 +55,11 @@ const PrepaidPlanSummary = ({
         </BoldTypography>
         <PriceStack direction="row">
           <BoldTypography color="primary" variant="h5">
-            {formatMoney(Number(unitPrice) * paidQuantity, PREPAID_CURRENCY)}
+            {formatMoney(Number(unitPrice) * paidQuantity, currency)}
           </BoldTypography>
           <Typography color="textSecondary" variant="body2">
             {tPrepaid("plan.unitPrice", {
-              amount: formatMoney(Number(unitPrice), PREPAID_CURRENCY),
+              amount: formatMoney(Number(unitPrice), currency),
             })}
           </Typography>
         </PriceStack>

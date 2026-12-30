@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 
@@ -15,7 +15,11 @@ import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
-import { RestaurantMenu, WarningAmber } from "@mui/icons-material";
+import {
+  CheckCircleOutlined,
+  RestaurantMenu,
+  WarningAmber,
+} from "@mui/icons-material";
 import {
   Box,
   Card,
@@ -215,7 +219,6 @@ const ActionAreaCard = ({
   const getAvailableHoursLabel = useAvailableHoursLabel();
   const isOutsideAvailableHours = useOutsideAvailableHours();
 
-  const format = useFormatter();
   const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
@@ -231,13 +234,12 @@ const ActionAreaCard = ({
     apiMode,
     isOutsideAvailableHours,
   );
-  const isAllergenUnconfirmed =
-    getMenuItemAllergenStatus(
-      menuItem,
-      excludedAllergens,
-      apiMode,
-      isOutsideAvailableHours,
-    ) === "unconfirmed";
+  const allergenStatus = getMenuItemAllergenStatus(
+    menuItem,
+    excludedAllergens,
+    apiMode,
+    isOutsideAvailableHours,
+  );
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,
@@ -333,20 +335,18 @@ const ActionAreaCard = ({
               menuItem={menuItem}
             />
           </TitleBox>
-          {isAllergenUnconfirmed && (
+          {allergenStatus && (
             <AllergenBox>
-              <WarningAmber color="warning" fontSize="small" />
+              {allergenStatus === "free" ? (
+                <CheckCircleOutlined color="success" fontSize="small" />
+              ) : (
+                <WarningAmber color="warning" fontSize="small" />
+              )}
               <AllergenTypography variant="caption">
                 {tOrder(
-                  "mode.storeSlug.tableNumber.allergenFilter.mayContain",
-                  {
-                    allergens: format.list(
-                      excludedAllergens.map((allergen) =>
-                        tOrder(`menuItem.labels.allergens.options.${allergen}`),
-                      ),
-                      { type: "disjunction" },
-                    ),
-                  },
+                  allergenStatus === "free"
+                    ? "mode.storeSlug.tableNumber.allergenFilter.free"
+                    : "mode.storeSlug.tableNumber.allergenFilter.askStaff",
                 )}
               </AllergenTypography>
             </AllergenBox>

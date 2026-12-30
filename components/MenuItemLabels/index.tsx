@@ -180,7 +180,7 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
       <LabelsStack>
         {titleLabel}
         {drinkLabels}
-        <Typography color="textSecondary" variant="caption">
+        <Typography color="warning" variant="body2">
           {tOrder("menuItem.labels.underivableIngredients")}
         </Typography>
       </LabelsStack>
@@ -188,7 +188,7 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
 
   if (!labels.derivable)
     return (
-      <Typography color="textSecondary" variant="caption">
+      <Typography color="warning" variant="body2">
         {title
           ? `${title}${tCommon("colon")}${tOrder("menuItem.labels.underivable")}`
           : tOrder("menuItem.labels.underivable")}
@@ -203,6 +203,12 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
     vegetarianCategory,
   } = labels;
 
+  const allergenList = format.list(
+    allergens.map((allergen) =>
+      tOrder(`menuItem.labels.allergens.options.${allergen}`),
+    ),
+    "enumeration",
+  );
   const lines = [
     ...ANIMALS.flatMap((animal) => {
       const codes = animalOrigins[animal];
@@ -217,14 +223,9 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
           ),
         ]
       : []),
-    ...(allergens.length
+    ...(complete && allergens.length
       ? [
-          `${tOrder("menuItem.labels.allergens.label")}${tCommon("colon")}${format.list(
-            allergens.map((allergen) =>
-              tOrder(`menuItem.labels.allergens.options.${allergen}`),
-            ),
-            "enumeration",
-          )}`,
+          `${tOrder("menuItem.labels.allergens.label")}${tCommon("colon")}${allergenList}`,
         ]
       : []),
   ];
@@ -253,7 +254,11 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
       )}
       {!complete && (
         <Typography color="warning" variant="body2">
-          {tOrder("menuItem.labels.incomplete")}
+          {allergens.length
+            ? tOrder("menuItem.labels.incompleteKnown", {
+                allergens: allergenList,
+              })
+            : tOrder("menuItem.labels.incomplete")}
         </Typography>
       )}
     </LabelsStack>

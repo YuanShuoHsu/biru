@@ -55,7 +55,14 @@ interface PartnerResultsProps {
 }
 
 const PartnerResults = ({
-  results: { codes, months, partnerName, settlements, unsettledCommission },
+  results: {
+    codes,
+    currency,
+    months,
+    partnerName,
+    settlements,
+    unsettledCommission,
+  },
 }: PartnerResultsProps) => {
   const format = useFormatter();
 
@@ -96,7 +103,7 @@ const PartnerResults = ({
               {tPartnerResults("unsettledCommission")}
             </Typography>
             <Typography variant="h5">
-              {formatMoney(unsettledCommission, "TWD")}
+              {formatMoney(unsettledCommission, currency)}
             </Typography>
           </div>
         </StyledCardContent>
@@ -114,7 +121,7 @@ const PartnerResults = ({
                 const adjustments = ADJUSTMENT_FIELDS.flatMap((field) =>
                   settlement[field]
                     ? [
-                        `${tPartnerResults(field)} ${formatMoney(settlement[field], "TWD")}`,
+                        `${tPartnerResults(field)} ${formatMoney(settlement[field], currency)}`,
                       ]
                     : [],
                 );
@@ -149,11 +156,11 @@ const PartnerResults = ({
                       primary={`${formatMonth(month)} ${tPartnerResults(
                         "netPay",
                         {
-                          amount: formatMoney(netPay ?? payable, "TWD"),
+                          amount: formatMoney(netPay ?? payable, currency),
                         },
                       )}`}
                       secondary={[
-                        `${tPartnerResults("commission")} ${formatMoney(settlement.commission, "TWD")}`,
+                        `${tPartnerResults("commission")} ${formatMoney(settlement.commission, currency)}`,
                         ...adjustments,
                       ].join(tCommon("delimiter"))}
                     />
@@ -194,7 +201,7 @@ const PartnerResults = ({
                   <TableRow key={row.month}>
                     <NoWrapTableCell>{formatMonth(row.month)}</NoWrapTableCell>
                     <NoWrapTableCell align="right">
-                      {formatMoney(row.commission, "TWD")}
+                      {formatMoney(row.commission, currency)}
                     </NoWrapTableCell>
                     {MONTH_FIELDS.map((field) => (
                       <TableCell align="right" key={field}>

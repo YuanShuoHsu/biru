@@ -39,7 +39,7 @@ interface LeaderboardListProps {
 }
 
 const LeaderboardList = ({
-  leaderboard: { board, data, total },
+  leaderboard: { board, currency, data, total },
 }: LeaderboardListProps) => {
   const formatValue = useFormatLeaderboardValue();
 
@@ -61,7 +61,7 @@ const LeaderboardList = ({
           key={index}
           secondaryAction={
             <RankTypography color="primary" variant="subtitle1">
-              {formatValue(board, value)}
+              {formatValue(board, value, currency)}
             </RankTypography>
           }
         >

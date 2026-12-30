@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -30,7 +30,6 @@ import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 
 import {
   Alert,
-  AlertTitle,
   Box,
   Button,
   Stack,
@@ -173,15 +172,19 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
 
   const { menu } = useMenuStore((state) => state);
 
-  const { clearExcludedAllergens, excludedAllergens, orderSearchText } =
-    useOrderSearchStore((state) => state);
+  const {
+    clearExcludedAllergens,
+    excludedAllergens,
+    orderSearchText,
+    setShowUnconfirmedItems,
+    showUnconfirmedItems,
+  } = useOrderSearchStore((state) => state);
   const searchText = orderSearchText.trim().toLowerCase();
 
   const trigger = useScrollTrigger({
     threshold: SCROLL_TRIGGER_THRESHOLD,
   });
 
-  const format = useFormatter();
   const tOrder = useTranslations("order");
 
   const sections = menu?.sections || [];
@@ -241,32 +244,43 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
       isOutsideAvailableHours,
     );
 
-  const filteredSections = combinedSections
-    .map((section) => ({
-      ...section,
-      menuItems: section.menuItems
-        .filter((item) => getAllergenStatus(item) !== "contains")
-        .toSorted((a, b) => Number(isOrderable(b)) - Number(isOrderable(a))),
-    }))
-    .filter(({ menuItems }) => menuItems.length > 0)
-    .map((section) =>
-      section.name.toLowerCase().includes(searchText)
-        ? section
-        : {
-            ...section,
-            menuItems: section.menuItems.filter(({ name }) =>
-              name.toLowerCase().includes(searchText),
-            ),
-          },
-    )
-    .filter(
-      ({ menuItems, name }) =>
-        name.toLowerCase().includes(searchText) || menuItems.length > 0,
-    );
+  const filterSections = (
+    menuSections: typeof combinedSections,
+    isShown: (item: OrderMenuItem) => boolean,
+  ) =>
+    menuSections
+      .map((section) => ({
+        ...section,
+        menuItems: section.menuItems
+          .filter(isShown)
+          .toSorted((a, b) => Number(isOrderable(b)) - Number(isOrderable(a))),
+      }))
+      .filter(({ menuItems }) => menuItems.length > 0)
+      .map((section) =>
+        section.name.toLowerCase().includes(searchText)
+          ? section
+          : {
+              ...section,
+              menuItems: section.menuItems.filter(({ name }) =>
+                name.toLowerCase().includes(searchText),
+              ),
+            },
+      )
+      .filter(({ menuItems }) => menuItems.length > 0);
 
-  const hasUnconfirmedItems = filteredSections.some(({ menuItems }) =>
-    menuItems.some((item) => getAllergenStatus(item) === "unconfirmed"),
-  );
+  const filteredSections = filterSections(combinedSections, (item) => {
+    const status = getAllergenStatus(item);
+
+    return (
+      !status ||
+      status === "free" ||
+      (showUnconfirmedItems && status === "unconfirmed")
+    );
+  });
+  const unconfirmedCount = filterSections(
+    sections,
+    (item) => getAllergenStatus(item) === "unconfirmed",
+  ).reduce((sum, { menuItems }) => sum + menuItems.length, 0);
 
   const getSectionQuantity = (menuItems: OrderMenuItem[]) => {
     const menuItemIds = new Set(menuItems.map(({ id }) => id));
@@ -400,34 +414,39 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
           </StyledTabs>
         )}
       </HeaderBox>
-      {!!excludedAllergens.length && (
-        <Alert severity={hasUnconfirmedItems ? "warning" : "info"}>
-          <AlertTitle>
-            {tOrder("mode.storeSlug.tableNumber.allergenFilter.hidden", {
-              allergens: format.list(
-                excludedAllergens.map((allergen) =>
-                  tOrder(`menuItem.labels.allergens.options.${allergen}`),
-                ),
-                { type: "disjunction" },
-              ),
-            })}
-          </AlertTitle>
-          {hasUnconfirmedItems && (
-            <Typography variant="body2">
-              {tOrder("mode.storeSlug.tableNumber.allergenFilter.unconfirmed")}
-            </Typography>
-          )}
-          <Typography variant="body2">
-            {tOrder("mode.storeSlug.tableNumber.allergenFilter.hint")}
-          </Typography>
-        </Alert>
-      )}
+      {!!excludedAllergens.length &&
+        (!!filteredSections.length || !!unconfirmedCount) && (
+          <Alert
+            action={
+              !!unconfirmedCount && (
+                <Button
+                  aria-expanded={showUnconfirmedItems}
+                  color="inherit"
+                  onClick={() => setShowUnconfirmedItems(!showUnconfirmedItems)}
+                  size="small"
+                >
+                  {tOrder(
+                    `mode.storeSlug.tableNumber.allergenFilter.${showUnconfirmedItems ? "hide" : "show"}`,
+                    { count: unconfirmedCount },
+                  )}
+                </Button>
+              )
+            }
+            severity="warning"
+          >
+            {tOrder("mode.storeSlug.tableNumber.allergenFilter.notice")}
+          </Alert>
+        )}
       {!filteredSections.length && (
         <NoResultsStack>
           <Typography color="textSecondary">
-            {tOrder("mode.storeSlug.tableNumber.search.noResults")}
+            {tOrder(
+              unconfirmedCount
+                ? "mode.storeSlug.tableNumber.allergenFilter.noneFree"
+                : "mode.storeSlug.tableNumber.search.noResults",
+            )}
           </Typography>
-          {!!excludedAllergens.length && (
+          {!!excludedAllergens.length && !unconfirmedCount && (
             <Button
               onClick={clearExcludedAllergens}
               size="small"

@@ -79,7 +79,7 @@ const createModifierGroup = async ({ send }: Admin, modifiers: Modifier[]) => {
     ids.set(displayName, id);
   }
 
-  return group.id;
+  return { id: group.id, ids };
 };
 
 // 每個測試用自己的品項，改售價或售完才不會影響同時跑的測試
@@ -95,6 +95,7 @@ export const createMenuItem = async (
         name: localized(`${name} section`),
       })
     ).id;
+  const group = modifiers && (await createModifierGroup(admin, modifiers));
   const { id: catalogItemId, ownerOrganizationId } = await admin.send<{
     id: string;
     ownerOrganizationId: string;
@@ -102,9 +103,7 @@ export const createMenuItem = async (
     ...fields,
     addOns,
     catalogSectionId: sectionId,
-    modifierGroupIds: modifiers && [
-      await createModifierGroup(admin, modifiers),
-    ],
+    modifierGroupIds: group && [group.id],
     name: localized(name),
     suggestedPrice: offer.price,
   });
@@ -118,6 +117,7 @@ export const createMenuItem = async (
     catalogItemId,
     catalogSectionId: sectionId,
     menuItemId: listing.id,
+    modifierIds: group?.ids ?? new Map<string, string>(),
     name,
     offerId: listing.offer.id,
     ownerOrganizationId,
@@ -147,7 +147,7 @@ export const createPromotedItem = async (
 // 標示由食譜裡的食材推算
 export const addIngredient = async (
   admin: Admin,
-  menuItemId: string,
+  target: string | { modifierId: string },
   labels: object,
 ) => {
   const name = localized(`E2E ${randomUUID().slice(0, 8)}`);
@@ -166,7 +166,10 @@ export const addIngredient = async (
   const recipe = await admin.send<{ id: string }>(
     "post",
     `/organizations/${STORE.slug}/recipes`,
-    { menuItemId, name },
+    {
+      ...(typeof target === "string" ? { menuItemId: target } : target),
+      name,
+    },
   );
   await admin.send("post", `/recipes/${recipe.id}/recipe-ingredients`, {
     ingredientId,

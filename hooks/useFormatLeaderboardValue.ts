@@ -4,17 +4,15 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import type { LeaderboardBoard } from "@/types/leaderboards";
 
-const LEADERBOARD_CURRENCY = "TWD";
-
 export const useFormatLeaderboardValue = () => {
   const formatMoney = useFormatMoney();
 
   const tLeaderboards = useTranslations("leaderboards");
 
-  return (board: LeaderboardBoard, value: number) => {
+  return (board: LeaderboardBoard, value: number, currency: string | null) => {
     switch (board) {
       case "spending":
-        return formatMoney(value, LEADERBOARD_CURRENCY);
+        return formatMoney(value, currency);
       case "visits":
         return tLeaderboards("days", { count: value });
       case "game":
