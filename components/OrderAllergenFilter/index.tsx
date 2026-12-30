@@ -50,7 +50,11 @@ const OrderAllergenFilter = () => {
           onClick={(event) => setAnchorEl(event.currentTarget)}
           size="small"
         >
-          <Badge badgeContent={excludedAllergens.length} color="secondary">
+          <Badge
+            badgeContent={excludedAllergens.length}
+            color="secondary"
+            overlap="circular"
+          >
             <FilterList />
           </Badge>
         </IconButton>
