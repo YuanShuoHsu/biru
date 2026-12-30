@@ -52,6 +52,9 @@ test.beforeEach(async ({ baseURL, playwright }) => {
 
 test.afterEach(() => owner.dispose());
 
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 const takeNumber = async (page: Page, phone: string) => {
   const { form } = waitlist;
   await clickUntilVisible(
