@@ -194,9 +194,14 @@ const WaitlistBoard = ({
         </StyledContainerGrid>
       )}
       {(status.enabled || hasQueue) && (
-        <Typography align="center" color="textSecondary" variant="h6">
-          {tWaitlist("board.rejoin", { label: tTablet("rejoin.label") })}
-        </Typography>
+        <Stack>
+          <Typography align="center" color="textSecondary" variant="h6">
+            {tWaitlist("board.rejoin", { label: tTablet("rejoin.label") })}
+          </Typography>
+          <Typography align="center" color="textSecondary" variant="h6">
+            {tWaitlist("board.rejoinExpired")}
+          </Typography>
+        </Stack>
       )}
     </StyledStack>
   );
