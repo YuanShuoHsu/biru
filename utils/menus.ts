@@ -53,41 +53,10 @@ export const isStockLeftShown = (offer?: StockedEntry): boolean => {
 
 interface PromoInfo {
   availableHours: string | null;
-  name: string | null;
+  name: string;
   price: number;
   validThrough: Date | null;
 }
-
-// API 計價用同一個格式判斷促銷期間，改這裡要一起改
-const PROMO_DATE_PATTERN =
-  /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$/;
-
-const storeDateOf = (value: string): string | null => {
-  if (!PROMO_DATE_PATTERN.test(value)) return null;
-  const date = dayjs.utc(value);
-  return date.isValid() ? date.tz(STORE_TIMEZONE).format("YYYY-MM-DD") : null;
-};
-
-const getSpecifiedPromo = (offer?: OrderMenuOffer): PromoInfo | null => {
-  const priceSpecification = offer?.priceSpecification;
-  if (!priceSpecification) return null;
-
-  const { validFrom, validThrough } = priceSpecification;
-  const firstDay = validFrom ? storeDateOf(validFrom) : undefined;
-  const lastDay = validThrough ? storeDateOf(validThrough) : undefined;
-  const today = dayjs().tz(STORE_TIMEZONE).format("YYYY-MM-DD");
-
-  if (firstDay === null || lastDay === null) return null;
-  if (firstDay && today < firstDay) return null;
-  if (lastDay && today > lastDay) return null;
-
-  return {
-    availableHours: null,
-    name: null,
-    price: Number(priceSpecification.price),
-    validThrough: lastDay ? new Date(lastDay) : null,
-  };
-};
 
 const isPromotionRunning = ({
   availableHours,
@@ -103,7 +72,7 @@ const isPromotionRunning = ({
   );
 };
 
-// 和後端一樣只取最低價的一個，比既有的促銷價低才套用；時段看現在，不看取餐時間
+// 和後端一樣只取最低價的一個；時段看現在，不看取餐時間
 export const getActivePromo = (
   offer: OrderMenuOffer | undefined,
   isMember: boolean,
@@ -123,7 +92,7 @@ export const getActivePromo = (
               validThrough: validThrough ? new Date(validThrough) : null,
             }
           : best,
-      getSpecifiedPromo(offer),
+      null,
     );
 
 // 現在套不到、但登入或換個時間會更便宜的促銷
