@@ -276,8 +276,12 @@ test("offers to remove an item the store just took off the menu", async ({
     }),
   );
   await page.goto(MENU_PATH);
-  await expect(page.getByText(order.cart.hasInvalidItems)).toBeVisible();
-  await page.goto(`${MENU_PATH}/cart`);
+  const cartLink = page.getByRole("link", { name: order.cart.view });
+  await expect(cartLink).toHaveAccessibleDescription(
+    order.cart.hasInvalidItems,
+  );
+  await cartLink.click();
+  await page.waitForURL(`${MENU_PATH}/cart`);
 
   await expect(
     page.getByRole("button", { name: order.cart.next }),
