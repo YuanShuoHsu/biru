@@ -328,7 +328,11 @@ const Leaderboards = ({
                     </RankAvatar>
                   </ListItemAvatar>
                   <NameListItemText
-                    primary={formatValue(myRank.board, myRank.value)}
+                    primary={formatValue(
+                      myRank.board,
+                      myRank.value,
+                      myRank.currency,
+                    )}
                     secondary={tLeaderboards("mine.total", {
                       total: myRank.total,
                     })}

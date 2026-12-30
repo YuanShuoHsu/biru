@@ -39,6 +39,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
   const tAuth = useTranslations("auth");
 
   const {
+    currency,
     expiresAt,
     gifts,
     name,
@@ -51,7 +52,7 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
     tier,
   } = memberTier;
 
-  const amount = formatMoney(renewalDiscount, "TWD");
+  const amount = formatMoney(renewalDiscount, currency);
   const currentGift = gifts.find((gift) => gift.tier === tier);
   const expiryDate = expiresAt && format.dateTime(new Date(expiresAt), "date");
 
