@@ -75,7 +75,7 @@ test("shows allergens, meat origins and vegetarian labels before ordering", asyn
   ).toHaveCount(0);
 });
 
-test("hides items with a chosen allergen or unchecked labels", async ({
+test("hides items with a chosen allergen and sets unchecked ones apart", async ({
   page,
 }) => {
   const milk = await createLabelledItem({
@@ -88,12 +88,13 @@ test("hides items with a chosen allergen or unchecked labels", async ({
     labelsConfirmed: true,
   });
   const unchecked = await createLabelledItem({});
+  const uncheckedMilk = await createLabelledItem({ allergens: ["Milk"] });
   await openCounterMenu(page);
   const uncheckedDialog = await openMenuItem(page, unchecked);
   await expect(uncheckedDialog.getByText(labels.incomplete)).toBeVisible();
 
   await openCounterMenu(page);
-  for (const name of [milk, peanut, unchecked])
+  for (const name of [milk, peanut, unchecked, uncheckedMilk])
     await expect(menuCard(page, name)).toBeVisible();
   const option = page.getByRole("menuitem", {
     name: labels.allergens.options.Milk,
@@ -110,6 +111,30 @@ test("hides items with a chosen allergen or unchecked labels", async ({
 
   await expect(page.getByText(allergenFilter.hint)).toBeVisible();
   await expect(menuCard(page, milk)).toBeHidden();
-  await expect(menuCard(page, unchecked)).toBeHidden();
+  await expect(menuCard(page, uncheckedMilk)).toBeHidden();
   await expect(menuCard(page, peanut)).toBeVisible();
+  await expect(
+    page.getByText(allergenFilter.unconfirmed.description),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: allergenFilter.unconfirmed.label }),
+  ).toBeVisible();
+  await expect(menuCard(page, unchecked)).toBeVisible();
+
+  const search = page.getByPlaceholder(
+    order.mode.storeSlug.tableNumber.search.placeholder,
+  );
+  await search.fill(peanut);
+  await expect(menuCard(page, peanut)).toBeVisible();
+  await expect(
+    page.getByText(allergenFilter.unconfirmed.description),
+  ).toBeHidden();
+  await search.fill(milk);
+  await expect(
+    page.getByText(order.mode.storeSlug.tableNumber.search.noResults),
+  ).toBeVisible();
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+
+  await page.getByRole("button", { name: allergenFilter.clear }).click();
+  await expect(menuCard(page, milk)).toBeVisible();
 });
