@@ -20,9 +20,9 @@ import {
   APP_BAR_TOOLBAR_HEIGHT_SM_UP,
   APP_BAR_TOOLBAR_HEIGHT_XS_UP_LANDSCAPE,
 } from "@/constants/appBar";
-import { API_ORDER_MODE } from "@/constants/orderMode";
+import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
-import { FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
+import { FEATURED_MIN, FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
 
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 
@@ -254,6 +254,10 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     .filter(
       ({ menuItems, name }) =>
         name.toLowerCase().includes(searchText) || menuItems.length > 0,
+    )
+    .filter(
+      ({ id, menuItems }) =>
+        (id !== TOP_SOLD && id !== LATEST) || menuItems.length >= FEATURED_MIN,
     );
 
   const hasUnconfirmedItems = filteredSections.some(({ menuItems }) =>
@@ -348,7 +352,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   return (
     <>
       {/* hook.js:608 Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element */}
-      <MenuCard />
+      {mode === ORDER_MODE.DineIn && <MenuCard />}
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />
