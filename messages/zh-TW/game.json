@@ -18,6 +18,7 @@
     "running": "按空白鍵、上方向鍵或點一下畫面跳躍"
   },
   "leaderboard": {
+    "mine": "我的本月名次",
     "view": "完整排行榜",
     "unavailable": "排行榜暫時無法使用",
     "notSubmitted": "這次的成績沒有送上排行榜",

@@ -6,8 +6,8 @@
     "game": "小游戏分数榜"
   },
   "scope": {
-    "brand": "全品牌",
-    "store": "门店"
+    "brand": "所有门店",
+    "store": "单一门店"
   },
   "filter": {
     "board": "榜单",
@@ -23,7 +23,7 @@
   "points": "{count, plural, other {# 分}}",
   "anonymous": "匿名会员",
   "empty": "这段期间还没有人上榜",
-  "gameStoreHint": "门店的小游戏分数榜只列出在该门店消费过的会员",
+  "gameHint": "小游戏不分门店，不论在哪里玩，分数都算在同一个榜",
   "mine": {
     "label": "我的名次",
     "signIn": "登录后可以看到自己的名次",
