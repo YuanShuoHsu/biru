@@ -50,7 +50,7 @@ const StyledSwiperSlide = styled(SwiperSlide)({
   alignItems: "center",
 });
 
-// 換頁動畫沒有真的開始（馬上又換回來）或被取消（next-themes 套用主題時關掉 transition）時，
+// 換頁動畫沒有真的開始（馬上又換回來）或被取消（MUI 套用主題時關掉 transition）時，
 // Swiper 等不到 transitionend，就不再自動輪播
 // https://developer.mozilla.org/en-US/docs/Web/API/Element/transitioncancel_event
 const recoverMissedTransition = (swiper: SwiperClass) => {
@@ -59,7 +59,7 @@ const recoverMissedTransition = (swiper: SwiperClass) => {
     if (swiper.animating && !wrapperEl.getAnimations().length)
       wrapperEl.dispatchEvent(new TransitionEvent("transitionend"));
   };
-  // 排在 next-themes 恢復 transition 的計時器之後，否則下一次換頁也沒有動畫
+  // 排在 MUI 恢復 transition 的計時器之後，否則下一次換頁也沒有動畫
   const scheduleRecover = () => setTimeout(recover, 1);
 
   swiper.on("beforeTransitionStart", scheduleRecover);

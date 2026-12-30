@@ -254,6 +254,7 @@ test("plays only the store photos on screen and draws every model on one canvas"
 test("keeps the store photos moving the way they were dragged", async ({
   page,
 }) => {
+  await page.route("**/*.glb", (route) => route.abort());
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openSlides(page, ABOUT_PATH);
 
@@ -323,19 +324,24 @@ test("keeps sliding the banners when a slide change is taken back at once", asyn
   await expect.poll(isPaused).toBe(false);
 });
 
-test("keeps the store photos moving after the theme changes", async ({
+test("keeps the store photos moving after the theme changes twice in a row", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    const { setTimeout } = window;
+    window.setTimeout = ((handler: () => void, delay?: number) =>
+      setTimeout(handler, delay === 1 ? 1000 : delay)) as typeof setTimeout;
+  });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openSlides(page, ABOUT_PATH);
-  const position = () =>
+  const animations = () =>
     page
       .locator(".swiper-wrapper")
-      .evaluate((wrapper) => getComputedStyle(wrapper).transform);
+      .evaluate((wrapper) => wrapper.getAnimations().length);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.waitForTimeout(500);
-  const stopped = await position();
-  await expect.poll(position).not.toBe(stopped);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveClass(/light/);
+  await expect.poll(animations).toBeGreaterThan(0);
 });
