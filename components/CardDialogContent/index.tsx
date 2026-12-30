@@ -47,6 +47,7 @@ import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useOrderSearchStore } from "@/providers/order-search-store-provider";
 import { useTablet } from "@/providers/tablet-provider";
 
 import type { CartItem } from "@/stores/cart-store";
@@ -74,6 +75,7 @@ import {
   allowsServingTemperatureLevel,
   type ComboUpgrade,
   getActivePromo,
+  getChoiceAllergenStatus,
   getAddOnsCap,
   getComboUpgrades,
   getGalleryMedia,
@@ -81,6 +83,7 @@ import {
   getItemKey,
   getItemModifiers,
   getLatestItems,
+  getMenuItemAllergenStatus,
   getMenuItemOptions,
   getModifiersCap,
   getModifierServings,
@@ -110,6 +113,12 @@ import {
   getSharedCartInMode,
   getSharedCartItemTotalQuantity,
 } from "@/utils/sharedCarts";
+
+const ALLERGEN_STATUS_LABELS = {
+  contains: "contains",
+  free: "free",
+  unconfirmed: "askStaff",
+} as const;
 
 const WrapTypography = styled(Typography)({
   overflowWrap: "anywhere",
@@ -251,6 +260,10 @@ const CardDialogContent = ({
     updateCartItem,
   } = useCartStore((state) => state);
 
+  const excludedAllergens = useOrderSearchStore(
+    (state) => state.excludedAllergens,
+  );
+
   const { getModifierPurchasedToday, getPurchasedToday, isMember } =
     usePurchasedToday();
   const promoInfo = getActivePromo(offer, isMember);
@@ -274,6 +287,12 @@ const CardDialogContent = ({
   const getOpeningHoursText = useOpeningHoursText();
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const getServingTemperatureLabel = useServingTemperatureLabel();
+  const itemAllergenStatus = getMenuItemAllergenStatus(
+    menuItem,
+    excludedAllergens,
+    apiMode,
+    isOutsideAvailableHours,
+  );
   const itemAvailableHoursLabel = getAvailableHoursLabel(offer?.availableHours);
 
   const tCommon = useTranslations("common");
@@ -1127,6 +1146,7 @@ const CardDialogContent = ({
     } = item;
     const hasBuiltInChoices =
       servingTemperatures.length > 0 || sweetness !== "NotApplicable";
+    const allergenStatus = getChoiceAllergenStatus(item, excludedAllergens);
     const checked = selected.includes(id);
     const { cap } = getAddOnsCap(
       [
@@ -1212,6 +1232,10 @@ const CardDialogContent = ({
       secondary: [
         formatPriceAdjustment(getOptionPrice(item, isMember)),
         getAvailableHoursLabel(offers[0]?.availableHours),
+        allergenStatus &&
+          tOrder(
+            `mode.storeSlug.tableNumber.allergenFilter.${ALLERGEN_STATUS_LABELS[allergenStatus]}`,
+          ),
       ]
         .filter(Boolean)
         .join(tCommon("delimiter")),
@@ -1259,6 +1283,14 @@ const CardDialogContent = ({
     );
   };
 
+  const itemLabels = getSelectedLabels(menuItem, choices);
+  const allergenNotice =
+    itemAllergenStatus === "contains"
+      ? "contains"
+      : itemAllergenStatus === "unconfirmed" && itemLabels.complete
+        ? "unconfirmedItem"
+        : null;
+
   return (
     <FormBox id="add-to-cart-form" onSubmit={onSubmit} ref={formRef}>
       <MediaGallery
@@ -1292,19 +1324,27 @@ const CardDialogContent = ({
           ))}
         </DietStack>
       )}
-      <MenuItemLabels
-        item={menuItem}
-        labels={getSelectedLabels(menuItem, choices)}
-        title={comboGroups.length > 0 ? name : undefined}
-      />
-      {comboGroups.some(
-        ({ id, minSelectionCount }) =>
-          (comboChoices[id]?.length ?? 0) < minSelectionCount,
-      ) && (
+      {allergenNotice && (
         <Typography color="warning" variant="body2">
-          {tOrder("menuItem.labels.comboUnselected")}
+          {tOrder(
+            `mode.storeSlug.tableNumber.allergenFilter.${allergenNotice}`,
+          )}
         </Typography>
       )}
+      <MenuItemLabels
+        item={menuItem}
+        labels={itemLabels}
+        title={comboGroups.length > 0 ? name : undefined}
+      />
+      {!excludedAllergens.length &&
+        comboGroups.some(
+          ({ id, minSelectionCount }) =>
+            (comboChoices[id]?.length ?? 0) < minSelectionCount,
+        ) && (
+          <Typography color="warning" variant="body2">
+            {tOrder("menuItem.labels.comboUnselected")}
+          </Typography>
+        )}
       {selectedOptions.map(({ item, key }) => (
         <MenuItemLabels
           item={item}

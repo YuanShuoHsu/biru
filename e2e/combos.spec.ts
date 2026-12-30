@@ -86,7 +86,7 @@ test("hides a set only when a group has nothing left without the allergen", asyn
   for (const { name } of [mixed, milkOnly])
     await expect(menuCard(page, name)).toBeVisible();
 
-  const option = page.getByRole("menuitem", {
+  const option = page.getByRole("checkbox", {
     name: labels.allergens.options.Milk,
   });
   await clickUntilVisible(
@@ -96,6 +96,14 @@ test("hides a set only when a group has nothing left without the allergen", asyn
   await option.click();
   await page.keyboard.press("Escape");
 
+  await expect(menuCard(page, milkFree.name)).toContainText(
+    allergenFilter.free,
+  );
+  await page
+    .getByRole("button", { name: allergenFilter.show.split("{count}")[0] })
+    .click();
+  await expect(menuCard(page, mixed.name)).toContainText(
+    allergenFilter.askStaff,
+  );
   await expect(menuCard(page, milkOnly.name)).toBeHidden();
-  await expect(menuCard(page, mixed.name)).toBeVisible();
 });

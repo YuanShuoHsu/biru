@@ -1,8 +1,9 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import dialogMessages from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 
-import { COUNTER_PATH, scanOrderQr } from "./fixtures";
+import { COUNTER_PATH, clickUntilVisible, scanOrderQr } from "./fixtures";
 import {
   type Admin,
   addIngredient,
@@ -75,7 +76,7 @@ test("shows allergens, meat origins and vegetarian labels before ordering", asyn
   ).toHaveCount(0);
 });
 
-test("hides items with a chosen allergen and marks unchecked ones", async ({
+test("hides items with a chosen allergen and marks the ones free of it", async ({
   page,
 }) => {
   const milk = await createLabelledItem({
@@ -94,9 +95,20 @@ test("hides items with a chosen allergen and marks unchecked ones", async ({
   await expect(uncheckedDialog.getByText(labels.incomplete)).toBeVisible();
 
   await openCounterMenu(page);
+  const uncheckedMilkDialog = await openMenuItem(page, uncheckedMilk);
+  await expect(
+    uncheckedMilkDialog.getByText(
+      labels.incompleteKnown.replace(
+        "{allergens}",
+        labels.allergens.options.Milk,
+      ),
+    ),
+  ).toBeVisible();
+
+  await openCounterMenu(page);
   for (const name of [milk, peanut, unchecked, uncheckedMilk])
     await expect(menuCard(page, name)).toBeVisible();
-  const option = page.getByRole("menuitem", {
+  const option = page.getByRole("checkbox", {
     name: labels.allergens.options.Milk,
   });
   const openFilter = () =>
@@ -107,38 +119,63 @@ test("hides items with a chosen allergen and marks unchecked ones", async ({
           .click({ timeout: 1_000 });
       await expect(option).toBeVisible({ timeout: 1_000 });
     }).toPass();
-  const clearOption = page.getByRole("menuitem", {
+  const clearOption = page.getByRole("button", {
     name: allergenFilter.clear,
   });
   await openFilter();
   await expect(clearOption).toBeDisabled();
   await option.click();
   await clearOption.click();
-  await expect(option).toBeHidden();
+  await expect(option).not.toBeChecked();
+  await expect(clearOption).toBeDisabled();
+  await page.keyboard.press("Escape");
   await expect(menuCard(page, milk)).toBeVisible();
 
   await openFilter();
   await option.click();
   await page.keyboard.press("Escape");
 
-  const mayContainMilk = allergenFilter.mayContain.replace(
-    "{allergens}",
-    labels.allergens.options.Milk,
-  );
-  await expect(page.getByText(allergenFilter.hint)).toBeVisible();
-  await expect(page.getByText(allergenFilter.unconfirmed)).toBeVisible();
   await expect(menuCard(page, milk)).toBeHidden();
   await expect(menuCard(page, uncheckedMilk)).toBeHidden();
-  await expect(menuCard(page, peanut)).toBeVisible();
-  await expect(menuCard(page, peanut)).not.toContainText(mayContainMilk);
-  await expect(menuCard(page, unchecked)).toContainText(mayContainMilk);
+  await expect(menuCard(page, unchecked)).toBeHidden();
+  await expect(menuCard(page, peanut)).toContainText(allergenFilter.free);
+
+  await expect(page.getByText(allergenFilter.notice)).toHaveCount(1);
+  await page
+    .getByRole("button", { name: allergenFilter.show.split("{count}")[0] })
+    .click();
+  await expect(menuCard(page, unchecked)).toContainText(
+    allergenFilter.askStaff,
+  );
+  await expect(menuCard(page, milk)).toBeHidden();
+  await expect(menuCard(page, uncheckedMilk)).toBeHidden();
+  const dialog = await openMenuItem(page, unchecked);
+  await expect(dialog.getByText(labels.incomplete)).toBeVisible();
+  await expect(dialog.getByText(allergenFilter.unconfirmedItem)).toHaveCount(0);
+  await dialog
+    .getByRole("button", { name: dialogMessages.close })
+    .last()
+    .click();
+  await expect(dialog).toBeHidden();
+
+  await page
+    .getByRole("button", { name: allergenFilter.hide.split("{count}")[0] })
+    .click();
+  await expect(menuCard(page, unchecked)).toBeHidden();
 
   const search = page.getByPlaceholder(
     order.mode.storeSlug.tableNumber.search.placeholder,
   );
   await search.fill(peanut);
   await expect(menuCard(page, peanut)).toBeVisible();
-  await expect(page.getByText(allergenFilter.unconfirmed)).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: allergenFilter.show.split("{count}")[0] }),
+  ).toBeHidden();
+  await search.fill(unchecked);
+  await expect(page.getByText(allergenFilter.noneFree)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: allergenFilter.show.split("{count}")[0] }),
+  ).toBeVisible();
   await search.fill(milk);
   await expect(
     page.getByText(order.mode.storeSlug.tableNumber.search.noResults),
@@ -147,4 +184,97 @@ test("hides items with a chosen allergen and marks unchecked ones", async ({
 
   await page.getByRole("button", { name: allergenFilter.clear }).click();
   await expect(menuCard(page, milk)).toBeVisible();
+});
+
+test("marks an item free of an allergen only when all its options are", async ({
+  page,
+}) => {
+  const createItemWithOption = async (option?: object) => {
+    const { menuItemId, modifierIds, name } = await createMenuItem(admin, {
+      modifiers: [{ displayName: "E2E option" }],
+      offer: { price: "100" },
+    });
+    await addIngredient(admin, menuItemId, { labelsConfirmed: true });
+    if (option)
+      await addIngredient(
+        admin,
+        { modifierId: modifierIds.get("E2E option")! },
+        option,
+      );
+
+    return name;
+  };
+  const free = await createItemWithOption({ labelsConfirmed: true });
+  const milkOption = await createItemWithOption({
+    allergens: ["Milk"],
+    containsMilk: true,
+    labelsConfirmed: true,
+  });
+  const uncheckedOption = await createItemWithOption({});
+  const optionWithoutRecipe = await createItemWithOption();
+  await openCounterMenu(page);
+
+  const option = page.getByRole("checkbox", {
+    name: labels.allergens.options.Milk,
+  });
+  await clickUntilVisible(
+    page.getByRole("button", { name: allergenFilter.label }),
+    option,
+  );
+  await option.click();
+  await page.keyboard.press("Escape");
+
+  await expect(menuCard(page, free)).toContainText(allergenFilter.free);
+  await page
+    .getByRole("button", { name: allergenFilter.show.split("{count}")[0] })
+    .click();
+  for (const name of [milkOption, uncheckedOption, optionWithoutRecipe])
+    await expect(menuCard(page, name)).toContainText(allergenFilter.askStaff);
+  const dialog = await openMenuItem(page, milkOption);
+  await expect(dialog.getByText(allergenFilter.unconfirmedItem)).toBeVisible();
+});
+
+test("marks add-ons by whether they contain a chosen allergen", async ({
+  page,
+}) => {
+  const milk = await createMenuItem(admin, { offer: { price: "50" } });
+  const unchecked = await createMenuItem(admin, { offer: { price: "50" } });
+  const main = await createMenuItem(admin, {
+    addOns: [milk, unchecked].map(({ catalogItemId }) => ({
+      catalogItemId,
+      price: "30",
+    })),
+    offer: { price: "100" },
+  });
+  await addIngredient(admin, milk.menuItemId, {
+    allergens: ["Milk"],
+    containsMilk: true,
+    labelsConfirmed: true,
+  });
+  await addIngredient(admin, unchecked.menuItemId, {});
+  await addIngredient(admin, main.menuItemId, { labelsConfirmed: true });
+  await openCounterMenu(page);
+
+  const option = page.getByRole("checkbox", {
+    name: labels.allergens.options.Milk,
+  });
+  await clickUntilVisible(
+    page.getByRole("button", { name: allergenFilter.label }),
+    option,
+  );
+  await option.click();
+  await page.keyboard.press("Escape");
+
+  await expect(menuCard(page, main.name)).toContainText(allergenFilter.free);
+  const dialog = await openMenuItem(page, main.name);
+  await expect(
+    dialog.getByRole("checkbox", {
+      name: new RegExp(`^${milk.name}.*${allergenFilter.contains}`),
+    }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("checkbox", {
+      name: new RegExp(`^${unchecked.name}.*${allergenFilter.askStaff}`),
+    }),
+  ).toBeVisible();
 });
