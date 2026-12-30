@@ -355,14 +355,14 @@
           "Crustacean": "甲壳类",
           "Mango": "芒果",
           "Peanut": "花生",
-          "Milk": "牛奶羊奶",
+          "Milk": "牛奶、羊奶",
           "Egg": "蛋",
           "TreeNut": "坚果类",
           "Sesame": "芝麻",
           "Gluten": "含麸质的谷物（含燕麦）",
           "Soybean": "大豆",
           "Fish": "鱼类",
-          "Sulfite": "亚硫酸盐"
+          "Sulfite": "亚硫酸盐类"
         }
       },
       "comboUnselected": "标示不含还没选的套餐品项，选好后会显示各品项的过敏原与产地",
@@ -499,8 +499,13 @@
     "storeSlug": {
       "tableNumber": {
         "allergenFilter": {
-          "hint": "已隐藏含所选过敏原的品项，以及标示信息不完整的品项。加选的定制选项与套餐可选的品项可能另含过敏原，请在品项详情确认。",
-          "label": "排除过敏原"
+          "clear": "清除筛选",
+          "hint": "已隐藏含所选过敏原的品项。定制选项与套餐内容可能另含过敏原，请看品项详情。",
+          "label": "排除过敏原",
+          "unconfirmed": {
+            "description": "以下品项可能含有所选的过敏原，点餐前请先询问店员。",
+            "label": "过敏原未确认"
+          }
         },
         "frequent": "你常点的",
         "latest": "新品上架",

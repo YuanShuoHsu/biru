@@ -12,7 +12,6 @@ import MenuCard from "./MenuCard";
 import OrderBottomBar from "./OrderBottomBar";
 import ResponsiveGrid from "./ResponsiveGrid";
 
-import OrderAllergenFilter from "@/components/OrderAllergenFilter";
 import OrderSearch from "@/components/OrderSearch";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
 
@@ -23,13 +22,22 @@ import {
 } from "@/constants/appBar";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
-import { FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
+import {
+  FREQUENT,
+  LATEST,
+  TOP_SOLD,
+  UNCONFIRMED_ALLERGENS,
+} from "@/constants/tab";
 
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 
 import {
+  Alert,
+  AlertTitle,
   Badge,
   Box,
+  Button,
+  Stack,
   Tab,
   Tabs,
   Typography,
@@ -49,8 +57,8 @@ import type { RouteParams } from "@/types/routeParams";
 import {
   findItemById,
   getLatestItems,
+  getMenuItemAllergenStatus,
   getTopSoldItems,
-  isMenuItemExcludedByAllergens,
   isMenuItemOrderable,
 } from "@/utils/menus";
 
@@ -111,6 +119,11 @@ const QuantityBadge = styled(Badge)(({ theme }) => ({
   },
 }));
 
+const FilterStack = styled(Stack)(({ theme }) => ({
+  alignItems: "flex-start",
+  gap: theme.spacing(1),
+}));
+
 const SectionBox = styled(Box)(({ theme }) => ({
   display: "flex",
   flexDirection: "column",
@@ -157,9 +170,8 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
 
   const { menu } = useMenuStore((state) => state);
 
-  const { excludedAllergens, orderSearchText } = useOrderSearchStore(
-    (state) => state,
-  );
+  const { clearExcludedAllergens, excludedAllergens, orderSearchText } =
+    useOrderSearchStore((state) => state);
   const searchText = orderSearchText.trim().toLowerCase();
 
   const trigger = useScrollTrigger({
@@ -217,20 +229,38 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   const isOrderable = (item: OrderMenuItem) =>
     isMenuItemOrderable(item, API_ORDER_MODE[mode], isOutsideAvailableHours);
 
-  const filteredSections = combinedSections
+  const getAllergenStatus = (item: OrderMenuItem) =>
+    getMenuItemAllergenStatus(
+      item,
+      excludedAllergens,
+      API_ORDER_MODE[mode],
+      isOutsideAvailableHours,
+    );
+
+  const allergenSections = [
+    ...combinedSections.map((section) => ({
+      ...section,
+      menuItems: section.menuItems.filter(
+        (item) => getAllergenStatus(item) === "clear",
+      ),
+    })),
+    {
+      id: UNCONFIRMED_ALLERGENS,
+      menuItems: sections.flatMap(({ menuItems }) =>
+        menuItems.filter((item) => getAllergenStatus(item) === "unconfirmed"),
+      ),
+      name: tOrder(
+        "mode.storeSlug.tableNumber.allergenFilter.unconfirmed.label",
+      ),
+    },
+  ];
+
+  const filteredSections = allergenSections
     .map((section) => ({
       ...section,
-      menuItems: section.menuItems
-        .filter(
-          (item) =>
-            !isMenuItemExcludedByAllergens(
-              item,
-              excludedAllergens,
-              API_ORDER_MODE[mode],
-              isOutsideAvailableHours,
-            ),
-        )
-        .toSorted((a, b) => Number(isOrderable(b)) - Number(isOrderable(a))),
+      menuItems: section.menuItems.toSorted(
+        (a, b) => Number(isOrderable(b)) - Number(isOrderable(a)),
+      ),
     }))
     .filter(({ menuItems }) => menuItems.length > 0)
     .map((section) =>
@@ -340,39 +370,49 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />
-          <OrderAllergenFilter />
           <ViewToggleButtons />
         </ControlsBox>
-        <StyledTabs
-          aria-label={tOrder("mode.storeSlug.tableNumber.sections")}
-          onChange={handleChange}
-          scrollButtons="auto"
-          value={displayIndex}
-          variant="scrollable"
-        >
-          {filteredSections.map(({ id, menuItems, name }) => (
-            <Tab
-              key={id}
-              label={
-                id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
-                  name
-                ) : (
-                  <QuantityBadge
-                    badgeContent={getSectionQuantity(menuItems)}
-                    color="secondary"
-                  >
-                    {name}
-                  </QuantityBadge>
-                )
-              }
-            />
-          ))}
-        </StyledTabs>
+        {!!filteredSections.length && (
+          <StyledTabs
+            aria-label={tOrder("mode.storeSlug.tableNumber.sections")}
+            onChange={handleChange}
+            scrollButtons="auto"
+            value={displayIndex}
+            variant="scrollable"
+          >
+            {filteredSections.map(({ id, menuItems, name }) => (
+              <Tab
+                key={id}
+                label={
+                  id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
+                    name
+                  ) : (
+                    <QuantityBadge
+                      badgeContent={getSectionQuantity(menuItems)}
+                      color="secondary"
+                    >
+                      {name}
+                    </QuantityBadge>
+                  )
+                }
+              />
+            ))}
+          </StyledTabs>
+        )}
       </HeaderBox>
       {!!excludedAllergens.length && (
-        <Typography color="textSecondary" variant="body2">
-          {tOrder("mode.storeSlug.tableNumber.allergenFilter.hint")}
-        </Typography>
+        <FilterStack>
+          <Typography color="textSecondary" variant="body2">
+            {tOrder("mode.storeSlug.tableNumber.allergenFilter.hint")}
+          </Typography>
+          <Button
+            onClick={clearExcludedAllergens}
+            size="small"
+            variant="outlined"
+          >
+            {tOrder("mode.storeSlug.tableNumber.allergenFilter.clear")}
+          </Button>
+        </FilterStack>
       )}
       {!filteredSections.length && (
         <Typography align="center" color="textSecondary">
@@ -392,9 +432,18 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
             };
           }}
         >
-          <SectionTypography color="primary" variant="subtitle1">
-            {name}
-          </SectionTypography>
+          {id === UNCONFIRMED_ALLERGENS ? (
+            <Alert severity="warning">
+              <AlertTitle>{name}</AlertTitle>
+              {tOrder(
+                "mode.storeSlug.tableNumber.allergenFilter.unconfirmed.description",
+              )}
+            </Alert>
+          ) : (
+            <SectionTypography color="primary" variant="subtitle1">
+              {name}
+            </SectionTypography>
+          )}
           {id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
             <FeaturedSlider
               frequentItems={id === FREQUENT ? frequentItemsById : undefined}

@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
+import OrderAllergenFilter from "@/components/OrderAllergenFilter";
+
 import { Clear, Search } from "@mui/icons-material";
 import { IconButton, InputAdornment, TextField } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -58,7 +60,6 @@ const OrderSearch = () => {
             <InputAdornment position="end">
               <StyledIconButton
                 aria-label={tOrder("mode.storeSlug.tableNumber.search.clear")}
-                edge="end"
                 onClick={handleClick}
                 onMouseDown={handleMouseDown}
                 onMouseUp={handleMouseUp}
@@ -67,6 +68,7 @@ const OrderSearch = () => {
               >
                 <Clear fontSize="small" />
               </StyledIconButton>
+              <OrderAllergenFilter />
             </InputAdornment>
           ),
         },
