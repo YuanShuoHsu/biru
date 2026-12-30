@@ -11,13 +11,12 @@ import FormCard, {
   StyledStackedListItem,
 } from "@/components/FormCard";
 
-import { useLogout } from "@/hooks/useLogout";
 import { useSession } from "@/hooks/useSession";
 
 import { authClient } from "@/lib/auth-client";
 
-import { Logout, Warning } from "@mui/icons-material";
-import { Button, DialogContentText, Divider, Typography } from "@mui/material";
+import { Warning } from "@mui/icons-material";
+import { Button, DialogContentText, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -37,8 +36,6 @@ const Danger = () => {
 
   const session = useSession();
   const { setDialog } = useDialogStore((state) => state);
-
-  const { handleLogoutDialog } = useLogout();
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -92,27 +89,6 @@ const Danger = () => {
         }
       />
       <StyledCardContent>
-        <StyledStackedListItem
-          disablePadding
-          secondaryAction={
-            <Button
-              color="error"
-              onClick={handleLogoutDialog}
-              size="small"
-              startIcon={<Logout />}
-              variant="outlined"
-            >
-              {tAuth("signOut.label")}
-            </Button>
-          }
-        >
-          <StyledListItemText
-            primary={tAuth("signOut.label")}
-            secondary={tAuth("settings.danger.signOutSubtitle")}
-            slotProps={{ secondary: { variant: "caption" } }}
-          />
-        </StyledStackedListItem>
-        <Divider flexItem />
         <StyledStackedListItem
           disablePadding
           secondaryAction={

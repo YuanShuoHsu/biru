@@ -148,7 +148,12 @@ const ProviderRow = ({ id, Icon, label }: Provider) => {
         secondary={
           isLine
             ? tAuth("lineVerification.subtitle")
-            : tAuth("settings.linkedAccounts.subtitle", { provider: label })
+            : tAuth(
+                linkedAccount
+                  ? "settings.linkedAccounts.linkedSubtitle"
+                  : "settings.linkedAccounts.subtitle",
+                { provider: label },
+              )
         }
         slotProps={{ secondary: { variant: "caption" } }}
       />
