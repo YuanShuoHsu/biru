@@ -24,7 +24,7 @@ const ChipSkeleton = styled(Skeleton)(({ theme }) => ({
 
 const ButtonSkeleton = styled(Skeleton)(({ theme }) => ({
   width: theme.spacing(14),
-  height: theme.spacing(4.5),
+  height: theme.spacing(4),
 }));
 
 const ColumnSkeleton = styled(Skeleton)(({ theme }) => ({

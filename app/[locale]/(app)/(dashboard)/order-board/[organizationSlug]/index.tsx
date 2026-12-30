@@ -242,7 +242,9 @@ const OrderBoard = ({
         {isSupported && (
           <Button
             onClick={toggleFullscreen}
+            size="small"
             startIcon={isFullscreen ? <FullscreenExit /> : <Fullscreen />}
+            variant="outlined"
           >
             {tOrder(
               isFullscreen ? "board.fullscreen.exit" : "board.fullscreen.enter",
