@@ -7,8 +7,6 @@
     "calling": "叫號中",
     "empty": "尚未叫號",
     "disabledWithQueue": "已停止取號，已取號的顧客請留意叫號。",
-    "rejoin": "過號 30 分鐘內：請用取號的手機再掃一次候位 QR code，或在點餐平板按「{label}」，號碼不變，等候再次叫號。",
-    "rejoinExpired": "超過 30 分鐘或再次過號：請重新取號。",
     "specialDay": {
       "closed": "本日公休",
       "hours": "本日為特殊營業時間"
@@ -73,7 +71,6 @@
       "waiting": "請保持此頁面開啟，叫號時會即時更新。",
       "seated": "請掃描桌上的 QR code 點餐。",
       "noShow": "此號碼牌已過號，請重新取號。",
-      "rejoin": "您的號碼已過號。請在報到期限前回到店內，用這支手機再掃一次候位 QR code，號碼不變，等候再次叫號。超過期限或再次過號，請重新取號。",
       "cancelled": "此號碼牌已取消。",
       "expired": "此號碼牌已逾時失效。"
     },
@@ -101,6 +98,11 @@
     "menu": "先看菜單"
   },
   "rejoin": {
+    "title": "過號了嗎？",
+    "keep": "30 分鐘內：保留原號碼",
+    "keepOnBoard": "回到店內掃候位 QR code，或在點餐平板按「{label}」。",
+    "keepOnTicket": "回到店內，用這支手機掃候位 QR code。",
+    "retake": "超過 30 分鐘：重新取號",
     "success": "{ticketNumber} 已報到並重新排隊，前方 {count} 組。"
   },
   "tableSeat": {

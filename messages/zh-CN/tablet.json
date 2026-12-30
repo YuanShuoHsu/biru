@@ -32,7 +32,7 @@
   },
   "home": {
     "back": "上一步",
-    "rejoin": "过号 30 分钟内回来，可沿用原号码",
+    "rejoin": "30 分钟内回来，保留原号码",
     "tableNumber": "请选择桌卡上的号码",
     "title": "欢迎光临，请选择服务",
     "waitlist": {
@@ -58,7 +58,7 @@
   },
   "rejoin": {
     "confirm": "确定要报到 <bold>{ticketNumber}</bold>（{details}）吗？",
-    "description": "请点选您的号码，报到后号码不变。过号超过 30 分钟或再次过号，号码不会列在这里，请重新取号。",
+    "description": "请点选您的号码。找不到号码时，请重新取号。",
     "label": "过号报到",
     "number": "{ticketNumber}・{details}",
     "unavailable": "{ticketNumber} 已无法报到，请重新取号。"
@@ -68,7 +68,7 @@
     "board": "请记下号码，留意叫号看板与店员叫号。",
     "details": "{partySize}・{time} 取号・电话尾号 {phoneSuffix}",
     "done": "完成",
-    "rejoin": "过号 30 分钟内回来，请在这台平板按“{label}”，号码不变；超过 30 分钟请重新取号。",
+    "rejoin": "过号了吗？30 分钟内回来按“{label}”，保留原号码。",
     "rejoinedTitle": "报到完成",
     "seat": "叫到号码后，请回到这台平板按“{mode}”，点选您的号码入座。",
     "title": "取号完成"

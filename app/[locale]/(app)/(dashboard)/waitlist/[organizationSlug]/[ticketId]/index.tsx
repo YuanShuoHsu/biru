@@ -11,6 +11,7 @@ import { joinMenuRoom, menuSocket } from "@/app/socket";
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
 import StatTile from "@/components/StatTile";
+import WaitlistRejoinGuide from "@/components/WaitlistRejoinGuide";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
@@ -433,12 +434,16 @@ const WaitlistTicket = ({
               </Step>
             ))}
           </Stepper>
-          {ticket.status !== "called" && (
-            <Typography align="center" color="textSecondary" variant="body2">
-              {tWaitlist(
-                `ticket.message.${ticket.rejoinUntil ? "rejoin" : ticket.status}`,
-              )}
-            </Typography>
+          {ticket.rejoinUntil ? (
+            <WaitlistRejoinGuide
+              description={tWaitlist("rejoin.keepOnTicket")}
+            />
+          ) : (
+            ticket.status !== "called" && (
+              <Typography align="center" color="textSecondary" variant="body2">
+                {tWaitlist(`ticket.message.${ticket.status}`)}
+              </Typography>
+            )
           )}
           {isActive ? (
             <>

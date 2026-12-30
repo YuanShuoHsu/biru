@@ -309,7 +309,7 @@ test("queues a skipped ticket again once its guest comes back and scans the QR c
 
   await skip();
   await expect(statusChip(page, "noShow")).toBeVisible(LIVE_UPDATE);
-  await expect(page.getByText(ticket.message.rejoin).visible()).toBeVisible();
+  await expect(page.getByText(rejoin.keepOnTicket).visible()).toBeVisible();
   await expect(statTile(page, ticket.stats.deadline)).toContainText(
     /\d{1,2}:\d{2}/,
   );
