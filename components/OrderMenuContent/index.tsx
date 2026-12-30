@@ -14,7 +14,6 @@ import ResponsiveGrid from "./ResponsiveGrid";
 
 import OrderAllergenFilter from "@/components/OrderAllergenFilter";
 import OrderSearch from "@/components/OrderSearch";
-import SharedCartActions from "@/components/SharedCartActions";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
 
 import {
@@ -338,7 +337,6 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     <>
       {/* hook.js:608 Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element */}
       <MenuCard />
-      <SharedCartActions />
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />

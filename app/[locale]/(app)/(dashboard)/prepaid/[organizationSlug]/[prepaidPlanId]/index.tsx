@@ -28,6 +28,7 @@ import { CreditCard } from "@mui/icons-material";
 import { Button, Card, Divider, Link, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import type { CheckoutDefaults } from "@/types/checkoutDefaults";
 import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
 import type { CreateOrderResponse } from "@/types/orders";
 import type {
@@ -65,11 +66,16 @@ const BulletList = styled("ul")(({ theme }) => ({
 }));
 
 interface PrepaidPurchaseProps {
+  lastInvoice: CheckoutDefaults["invoice"] | undefined;
   organizationSlug: string;
   plan: PrepaidPlan;
 }
 
-const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
+const PrepaidPurchase = ({
+  lastInvoice,
+  organizationSlug,
+  plan,
+}: PrepaidPurchaseProps) => {
   const session = useSession();
 
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
@@ -103,7 +109,11 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
   const prepaidPurchaseFormSchema = usePrepaidPurchaseFormSchema();
 
   const form = useForm<CustomerInvoiceFormValues>({
-    defaultValues: getCustomerInvoiceDefaults(session?.user, locale),
+    defaultValues: getCustomerInvoiceDefaults(
+      session?.user,
+      locale,
+      lastInvoice,
+    ),
     resolver: zodResolver(prepaidPurchaseFormSchema),
   });
   const {

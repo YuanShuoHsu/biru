@@ -68,13 +68,12 @@ const OrderBoardPage = async ({ params }: OrderBoardPageProps) => {
   if (itemsError) return <ErrorAlert />;
 
   return (
-    <>
+    <OrderBoard items={items} organization={organization}>
       <OrderPrepEstimateChip
         initialEstimate={prepEstimate}
         organizationSlug={organization.slug}
       />
-      <OrderBoard items={items} organization={organization} />
-    </>
+    </OrderBoard>
   );
 };
 

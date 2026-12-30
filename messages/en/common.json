@@ -43,7 +43,7 @@
   "middleDot": " · ",
   "multiply": "×",
   "notFound": {
-    "description": "The page you are looking for could not be found.",
+    "description": "The address may be wrong, or the page may have been removed.",
     "home": "Back to home",
     "title": "Page not found"
   },

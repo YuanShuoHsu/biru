@@ -13,6 +13,7 @@ import {
   createOrderInvoiceDtoTypeValues,
 } from "@/types/api";
 import type { Session } from "@/types/auth";
+import type { CheckoutDefaults } from "@/types/checkoutDefaults";
 import type { CreateOrderDto } from "@/types/orders";
 
 import { formatFullName } from "@/utils/auth";
@@ -227,6 +228,7 @@ export type CustomerInvoiceFormValues = {
 export const getCustomerInvoiceDefaults = (
   user: Session["user"] | undefined,
   locale: Locale,
+  lastInvoice?: CheckoutDefaults["invoice"],
 ): CustomerInvoiceFormValues => {
   const { countryCode, telephone } = getPhoneDefaults(
     user?.phoneNumber,
@@ -243,13 +245,14 @@ export const getCustomerInvoiceDefaults = (
       telephone: telephone ?? "",
     },
     invoice: {
-      carrierType: "",
+      carrierType: "none",
       carrierNum: "",
       customerAddr: "",
       customerIdentifier: "",
       customerName: "",
       donateCode: "",
-      type: null,
+      type: "personal",
+      ...lastInvoice,
     },
   };
 };

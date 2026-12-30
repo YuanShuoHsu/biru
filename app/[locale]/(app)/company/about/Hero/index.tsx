@@ -52,8 +52,8 @@ const Hero = ({ storePhotos }: HeroProps) => {
       value: tCompanyAboutHero("stats.founded.value"),
     },
     {
-      label: tCompanyAboutHero("stats.ingredients.label"),
-      value: tCompanyAboutHero("stats.ingredients.value"),
+      label: tCompanyAboutHero("stats.ordering.label"),
+      value: tCompanyAboutHero("stats.ordering.value"),
     },
     {
       label: tCompanyAboutHero("stats.hours.label"),

@@ -12,6 +12,7 @@ import { query } from "@/constants/query";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
+import { getCheckoutDefaults } from "@/utils/checkoutDefaults";
 import { settle } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
@@ -69,7 +70,15 @@ const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
   const plan = plans.find(({ id }) => id === prepaidPlanId);
   if (!plan) return notFound();
 
-  return <PrepaidPurchase organizationSlug={organization.slug} plan={plan} />;
+  const checkoutDefaults = await getCheckoutDefaults();
+
+  return (
+    <PrepaidPurchase
+      lastInvoice={checkoutDefaults?.invoice}
+      organizationSlug={organization.slug}
+      plan={plan}
+    />
+  );
 };
 
 export default PrepaidPurchasePage;

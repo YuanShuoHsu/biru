@@ -58,7 +58,7 @@ test("upgrades a main to a set and keeps its choices", async ({ page }) => {
   await page.goto(MENU_PATH);
 
   const drinkDialog = await openMenuItem(page, drink.name);
-  await expect(drinkDialog.getByText("TWD 90", { exact: true })).toBeVisible();
+  await expect(drinkDialog.getByText("$90", { exact: true })).toBeVisible();
   await expect(drinkDialog.getByText(comboUpgrade.label)).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(drinkDialog).toBeHidden();
@@ -71,7 +71,7 @@ test("upgrades a main to a set and keeps its choices", async ({ page }) => {
   await mainDialog.getByRole("button", { name: common.increase }).click();
   await mainDialog
     .getByRole("list", { name: comboUpgrade.label })
-    .getByRole("button", { name: new RegExp(`^${combo.name}.*\\+TWD 60$`) })
+    .getByRole("button", { name: new RegExp(`^${combo.name}.*\\+\\$60$`) })
     .click();
 
   const comboDialog = page.getByRole("dialog", { name: combo.name });
@@ -87,13 +87,13 @@ test("upgrades a main to a set and keeps its choices", async ({ page }) => {
   await comboDialog
     .getByRole("radio", { name: new RegExp(`^${drink.name}`) })
     .check();
-  await expect(comboDialog.getByText("TWD 520", { exact: true })).toBeVisible();
+  await expect(comboDialog.getByText("$520", { exact: true })).toBeVisible();
   await addToCart(page, combo.name);
 
   await page.goto(`${MENU_PATH}/cart`);
   await expect(
     page.getByRole("region", {
-      name: new RegExp(`^${common.subtotal}.*\\D520$`),
+      name: new RegExp(`^${common.total}.*\\D520$`),
     }),
   ).toContainText("Extra bacon");
 });
@@ -130,7 +130,7 @@ const addSpicyMain = async (page: Page, name: string) => {
 
 const cartRegion = (page: Page, amount: number) =>
   page.getByRole("region", {
-    name: new RegExp(`^${common.subtotal}.*\\D${amount}$`),
+    name: new RegExp(`^${common.total}.*\\D${amount}$`),
   });
 
 const addSingles = async (page: Page) => {
@@ -147,7 +147,7 @@ const comboSuggestionAlert = (page: Page, name: string) =>
   page.getByRole("alert").filter({
     hasText: comboSuggestion.saving
       .replace("{name}", name)
-      .replace("{amount}", "TWD 21"),
+      .replace("{amount}", "$21"),
   });
 
 test("turns single items in the cart into a cheaper set", async ({ page }) => {
@@ -161,7 +161,7 @@ test("turns single items in the cart into a cheaper set", async ({ page }) => {
 
   await suggestion.getByRole("button", { name: comboSuggestion.apply }).click();
   await expect(
-    page.getByRole("region", { name: new RegExp(`^${common.subtotal}`) }),
+    page.getByRole("region", { name: new RegExp(`^${common.total}`) }),
   ).toContainText(combo.name);
   await expect(cartRegion(page, 229)).toContainText("Spicy");
   await expect(suggestion).toBeHidden();
@@ -174,8 +174,8 @@ test("suggests the cheaper set again at checkout", async ({ page }) => {
 
   await suggestion.getByRole("button", { name: comboSuggestion.apply }).click();
   await expect(
-    page.getByRole("button", { name: new RegExp(`^${common.subtotal}`) }),
-  ).toContainText("TWD 229");
+    page.getByRole("button", { name: new RegExp(`^${common.total}`) }),
+  ).toContainText("$229");
   await expect(suggestion).toBeHidden();
 });
 
@@ -190,7 +190,7 @@ test("upgrades a main that is already in the cart", async ({ page }) => {
     .filter({
       hasText: comboSuggestion.upgrade
         .replace("{name}", main.name)
-        .replace("{price}", "TWD 69"),
+        .replace("{price}", "$69"),
     })
     .getByRole("button", { name: comboUpgrade.label })
     .click();

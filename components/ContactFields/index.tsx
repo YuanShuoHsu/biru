@@ -21,12 +21,14 @@ const StyledGrid = styled(Grid)({
 interface ContactFieldsProps {
   eitherContactAccepted: boolean;
   emailRequired: boolean;
+  hideName?: boolean;
   telephoneRequired: boolean;
 }
 
 const ContactFields = ({
   eitherContactAccepted,
   emailRequired,
+  hideName = false,
   telephoneRequired,
 }: ContactFieldsProps) => {
   const tablet = useTablet();
@@ -51,16 +53,18 @@ const ContactFields = ({
 
   return (
     <>
-      <TextField
-        autoComplete={tablet ? "off" : "name"}
-        error={!!errors.customer?.name}
-        fullWidth
-        helperText={errors.customer?.name?.message}
-        label={tOrder("checkout.customer.name.label")}
-        placeholder={tOrder("checkout.customer.name.placeholder")}
-        required
-        {...register("customer.name")}
-      />
+      {!hideName && (
+        <TextField
+          autoComplete={tablet ? "off" : "name"}
+          error={!!errors.customer?.name}
+          fullWidth
+          helperText={errors.customer?.name?.message}
+          label={tOrder("checkout.customer.name.label")}
+          placeholder={tOrder("checkout.customer.name.placeholder")}
+          required
+          {...register("customer.name")}
+        />
+      )}
       <StyledGrid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6 }}>
           <CountryAutocomplete

@@ -42,12 +42,15 @@ test("calls staff from the table and follows the call until it is done", async (
   );
 
   const card = page.getByRole("region", { name: title });
-  const cleaning = card.getByRole("button", { name: type.cleaning });
-  await clickUntilVisible(cleaning, card.getByText(status.pending));
+  const callButton = card.getByRole("button", { name: title });
+  const cleaning = page.getByRole("menuitem", { name: type.cleaning });
+  const assistance = page.getByRole("menuitem", { name: type.assistance });
+  await clickUntilVisible(callButton, cleaning);
+  await cleaning.click();
+  await expect(card.getByText(status.pending)).toBeVisible();
+  await clickUntilVisible(callButton, assistance);
   await expect(cleaning).toBeHidden();
-  await expect(
-    card.getByRole("button", { name: type.assistance }),
-  ).toBeVisible();
+  await page.keyboard.press("Escape");
 
   const callsUrl = `${storeUrl}/service-calls`;
   const listed = await store.request.get(callsUrl);
@@ -60,5 +63,6 @@ test("calls staff from the table and follows the call until it is done", async (
 
   const completed = await store.request.post(`${callsUrl}/${id}/complete`);
   expect(completed.ok(), await completed.text()).toBe(true);
-  await expect(cleaning).toBeVisible(LIVE_UPDATE);
+  await expect(card.getByText(status.accepted)).toBeHidden(LIVE_UPDATE);
+  await clickUntilVisible(callButton, cleaning);
 });

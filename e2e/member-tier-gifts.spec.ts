@@ -120,7 +120,7 @@ test("gives a free drink for reaching a tier, which still charges the options", 
     ]);
     await placeOrder(page, COUNTER_PATH);
     await expect(infoRow(page, complete.cashDue.amount).last()).toContainText(
-      `TWD ${EXTRA_PRICE}`,
+      `$${EXTRA_PRICE}`,
     );
   });
 });

@@ -17,6 +17,7 @@ import type { OrderReceiptResponse } from "@/types/orders";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { isOnlinePaymentDue } from "@/utils/orders";
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
@@ -66,6 +67,7 @@ const OrderCancellation = ({
   if (!cancellableUntil || !isOpen) return null;
 
   const total = Number(order.total);
+  const isUnpaid = isOnlinePaymentDue(order);
 
   const handleConfirm = async () => {
     try {
@@ -89,11 +91,13 @@ const OrderCancellation = ({
     setDialog({
       cancelText: tOrder("complete.cancel.keep"),
       confirmText: tOrder("complete.cancel.label"),
-      contentText: total
-        ? tOrder("complete.cancel.contentText.refund", {
-            amount: formatMoney(total, order.items[0]?.priceCurrency),
-          })
-        : tOrder("complete.cancel.contentText.free"),
+      contentText: isUnpaid
+        ? tOrder("complete.cancel.contentText.unpaid")
+        : total
+          ? tOrder("complete.cancel.contentText.refund", {
+              amount: formatMoney(total, order.items[0]?.priceCurrency),
+            })
+          : tOrder("complete.cancel.contentText.free"),
       onConfirm: handleConfirm,
       open: true,
       title: tOrder("complete.cancel.label"),
@@ -104,13 +108,15 @@ const OrderCancellation = ({
       <Button color="error" onClick={handleClick} variant="outlined">
         {tOrder("complete.cancel.label")}
       </Button>
-      <Typography align="center" color="textSecondary" variant="caption">
-        {tOrder("complete.cancel.until", {
-          time: format.dateTime(new Date(cancellableUntil), "dateTime", {
-            timeZone: STORE_TIMEZONE,
-          }),
-        })}
-      </Typography>
+      {!isUnpaid && (
+        <Typography align="center" color="textSecondary" variant="caption">
+          {tOrder("complete.cancel.until", {
+            time: format.dateTime(new Date(cancellableUntil), "dateTime", {
+              timeZone: STORE_TIMEZONE,
+            }),
+          })}
+        </Typography>
+      )}
     </StyledStack>
   );
 };

@@ -22,6 +22,7 @@ import {
   scanOrderQr,
 } from "./fixtures";
 
+const [paymentDueTitle] = order.complete.pending.title.split("{amount}");
 const ECPAY_AIO_CHECKOUT_URL = `${ECPAY_STAGE_URL}Cashier/AioCheckOut/V5`;
 const LATTE_WITH_OAT_MILK_TOTAL = "135";
 
@@ -65,7 +66,10 @@ const fillCheckout = async (
   const telephone = page.getByRole("textbox", {
     name: checkout.customer.telephone.label,
   });
-  await expect(telephone).toBeEditable();
+  // React 接手前填的內容會被清掉，等購物車載入、按鈕可按才填
+  await expect(
+    page.getByRole("button", { name: checkout.placeOrder }),
+  ).toBeEnabled();
   await page
     .getByRole("textbox", { name: checkout.customer.name.label })
     .fill("E2E");
@@ -174,6 +178,9 @@ const returnFromEcpay = async (
     { action: orderResultUrl, fields: form },
   );
 };
+
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
 test.describe("with the embedded ECPay form", () => {
   // https://playwright.dev/docs/network#missing-network-events-and-service-workers
@@ -414,7 +421,7 @@ test("opens the unpaid order when the browser restores the checkout on going bac
 
   await page.waitForURL(/\/complete\?.*orderId=/);
   await expect(
-    page.getByRole("heading", { name: order.complete.pending.title }),
+    page.getByRole("heading", { name: paymentDueTitle }),
   ).toBeVisible();
 });
 
@@ -477,7 +484,7 @@ test("keeps the order unpaid when the signature is wrong", async ({ page }) => {
 
   await page.goto(returnUrl);
   await expect(
-    page.getByRole("heading", { name: order.complete.pending.title }),
+    page.getByRole("heading", { name: paymentDueTitle }),
   ).toBeVisible();
 });
 
@@ -496,7 +503,7 @@ test("keeps the order unpaid and takes the payment for refund when the paid amou
 
   await page.goto(returnUrl);
   await expect(
-    page.getByRole("heading", { name: order.complete.pending.title }),
+    page.getByRole("heading", { name: paymentDueTitle }),
   ).toBeVisible();
   await expect(
     page

@@ -65,7 +65,6 @@ test("tells the customer what is missing or malformed before ordering", async ({
     validation.name.required,
     validation.telephone.invalid,
     validation.email.invalid,
-    validation.invoiceType.notSelected,
     validation.payment.notSelected,
   ])
     await expect(page.getByText(message, { exact: true })).toBeVisible();
@@ -79,14 +78,10 @@ test("says that an invoice needs only a phone number or an email", async ({
   const hint = page.getByText(checkout.customer.eitherContactAccepted, {
     exact: true,
   });
-  const personalInvoice = page.getByRole("radio", { name: invoice.personal });
-  await expect(personalInvoice).toBeEnabled();
-  await expect(hint).toBeHidden();
-
-  await expect(async () => {
-    await personalInvoice.check();
-    await expect(hint).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await expect(
+    page.getByRole("radio", { name: invoice.personal }),
+  ).toBeChecked();
+  await expect(hint).toBeVisible();
 });
 
 test("keeps a mobile barcode that exists on the order's invoice", async ({

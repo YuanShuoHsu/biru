@@ -66,6 +66,10 @@ const StartStack = styled(Stack)(({ theme }) => ({
 const EndStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(0.5),
+
+  [theme.breakpoints.down("sm")]: {
+    gap: 0,
+  },
 }));
 
 const HideAppBar = () => {
