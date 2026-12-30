@@ -36,6 +36,10 @@ import { useTablet } from "@/providers/tablet-provider";
 import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
 
+const StyledButton = styled(Button)({
+  width: "fit-content",
+});
+
 const StyledStack = styled(Stack)(({ theme }) => ({
   flexBasis: "100%",
   flexWrap: "wrap",
@@ -98,7 +102,7 @@ const SharedCartActions = () => {
 
     return (
       <>
-        <Button
+        <StyledButton
           aria-haspopup="menu"
           onClick={(event) => setAnchorEl(event.currentTarget)}
           size="small"
@@ -106,7 +110,7 @@ const SharedCartActions = () => {
           variant="outlined"
         >
           {tOrder("sharedCart.label")}
-        </Button>
+        </StyledButton>
         <Menu
           anchorEl={anchorEl}
           onClose={() => setAnchorEl(null)}
@@ -197,6 +201,7 @@ const SharedCartActions = () => {
                 title: tOrder("sharedCart.share.title"),
               })
             }
+            size="small"
             startIcon={<Share />}
             variant="outlined"
           >
@@ -209,6 +214,7 @@ const SharedCartActions = () => {
                 nickname: sharedCart.me.nickname,
               })
             }
+            size="small"
             startIcon={<Edit />}
             variant="outlined"
           >
@@ -216,6 +222,7 @@ const SharedCartActions = () => {
           </Button>
           <Button
             onClick={handleLeave}
+            size="small"
             startIcon={<Logout />}
             variant="outlined"
           >
