@@ -321,7 +321,7 @@ const ActionAreaCard = ({
                 {getPriceLabel(promoInfo.price)}
               </WrapTypography>
             )}
-            {promoInfo?.name && (
+            {promoInfo && (
               <Typography color="error" variant="caption">
                 {promoInfo.name}
               </Typography>

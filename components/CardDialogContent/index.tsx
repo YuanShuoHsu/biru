@@ -790,8 +790,7 @@ const CardDialogContent = ({
       : `${adjustment > 0 ? "+" : "-"}${formatMoney(Math.abs(adjustment), priceCurrency)}`;
 
   const hasPriceNotes =
-    !!promoInfo?.name ||
-    !!promoInfo?.validThrough ||
+    !!promoInfo ||
     otherPromotions.length > 0 ||
     isDailyLimited ||
     showStockLeft ||
@@ -1415,7 +1414,7 @@ const CardDialogContent = ({
         hasPriceNotes && <Divider flexItem />}
       {hasPriceNotes && (
         <Stack>
-          {promoInfo?.name && (
+          {promoInfo && (
             <Typography color="error" variant="caption">
               {[
                 promoInfo.name,
