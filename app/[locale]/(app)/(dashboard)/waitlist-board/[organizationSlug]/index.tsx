@@ -80,6 +80,13 @@ const CurrentTypography = styled(BoldTypography)(({ theme }) => ({
 }));
 
 const PreviousStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  gap: theme.spacing(0.5),
+  padding: theme.spacing(2),
+  textAlign: "center",
+}));
+
+const PreviousNumbersStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   justifyContent: "center",
   columnGap: theme.spacing(2),
@@ -191,7 +198,7 @@ const WaitlistBoard = ({
                     {current ? (
                       <>
                         <Typography color="textSecondary" variant="subtitle1">
-                          {tWaitlist("board.calling")}
+                          {tWaitlist("groups.current")}
                         </Typography>
                         <CurrentTypography color="success" variant="h1">
                           {current}
@@ -202,20 +209,24 @@ const WaitlistBoard = ({
                         {tWaitlist("board.empty")}
                       </Typography>
                     )}
-                    {!!previous.length && (
-                      <PreviousStack direction="row">
-                        {previous.map((ticketNumber) => (
-                          <BoldTypography
-                            color="textSecondary"
-                            key={ticketNumber}
-                            variant="h4"
-                          >
-                            {ticketNumber}
-                          </BoldTypography>
-                        ))}
-                      </PreviousStack>
-                    )}
                   </CalledStack>
+                  {!!previous.length && (
+                    <>
+                      <Divider />
+                      <PreviousStack>
+                        <Typography color="textSecondary" variant="subtitle1">
+                          {tWaitlist("board.called")}
+                        </Typography>
+                        <PreviousNumbersStack direction="row">
+                          {previous.map((ticketNumber) => (
+                            <BoldTypography key={ticketNumber} variant="h4">
+                              {ticketNumber}
+                            </BoldTypography>
+                          ))}
+                        </PreviousNumbersStack>
+                      </PreviousStack>
+                    </>
+                  )}
                 </StyledCard>
               </Grid>
             );
