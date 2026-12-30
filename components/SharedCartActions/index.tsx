@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import SharedCartCodeChip from "@/components/SharedCartCodeChip";
 import SharedCartShare from "@/components/SharedCartShare";
 
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
@@ -36,15 +37,17 @@ import { useTablet } from "@/providers/tablet-provider";
 import { getErrorMessage } from "@/utils/errors";
 import { getHref } from "@/utils/href";
 
-const StyledButton = styled(Button)({
-  width: "fit-content",
-});
-
 const StyledStack = styled(Stack)(({ theme }) => ({
   flexBasis: "100%",
   flexWrap: "wrap",
   gap: theme.spacing(1),
 }));
+
+const ButtonStack = styled(StyledStack)({
+  "& > *": {
+    flexGrow: 1,
+  },
+});
 
 const SharedCartActions = () => {
   const { sharedCart } = useSharedCartContext();
@@ -102,7 +105,7 @@ const SharedCartActions = () => {
 
     return (
       <>
-        <StyledButton
+        <Button
           aria-haspopup="menu"
           onClick={(event) => setAnchorEl(event.currentTarget)}
           size="small"
@@ -110,7 +113,7 @@ const SharedCartActions = () => {
           variant="outlined"
         >
           {tOrder("sharedCart.label")}
-        </StyledButton>
+        </Button>
         <Menu
           anchorEl={anchorEl}
           onClose={() => setAnchorEl(null)}
@@ -189,8 +192,11 @@ const SharedCartActions = () => {
           })}
         </Alert>
       )}
+      {joinedSharedCart?.code && (
+        <SharedCartCodeChip code={joinedSharedCart.code} />
+      )}
       {joinedSharedCart && (
-        <StyledStack direction="row">
+        <ButtonStack direction="row">
           <Button
             onClick={() =>
               setDialog({
@@ -228,7 +234,7 @@ const SharedCartActions = () => {
           >
             {tOrder("sharedCart.leave.title")}
           </Button>
-        </StyledStack>
+        </ButtonStack>
       )}
     </StyledStack>
   );

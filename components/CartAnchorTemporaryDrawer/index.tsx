@@ -5,6 +5,7 @@ import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
 import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
+import SharedCartCodeChip from "@/components/SharedCartCodeChip";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 
@@ -29,8 +30,8 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useDrawerStore } from "@/providers/drawer-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
-import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
+import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { useToggleDrawer } from "@/utils/drawer";
@@ -41,6 +42,11 @@ const DrawerBox = styled(Box)({
 
 const SharedCartBox = styled(Box)(({ theme }) => ({
   padding: theme.spacing(2),
+}));
+
+const StyledToolbar = styled(Toolbar)(({ theme }) => ({
+  justifyContent: "space-between",
+  gap: theme.spacing(1),
 }));
 
 const stickyBaseStyles = (theme: Theme): CSSObject => ({
@@ -78,7 +84,6 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 const CartAnchorTemporaryDrawer = () => {
   const { isCartEmpty } = useCartStore((state) => state);
   const { formatAmount, isQuoted, total } = useCartQuote();
-  const hasInvalidItems = useCartHasInvalidItems();
   const joinedSharedCart = useJoinedSharedCart();
   const { drawer } = useDrawerStore((state) => state);
   const open = drawer.cart;
@@ -104,12 +109,18 @@ const CartAnchorTemporaryDrawer = () => {
   const cartHref = `${basePath}/cart${query}`;
   const checkoutHref = `${basePath}/checkout${query}`;
 
+  const { canCheckout, goToCheckout, isPending } =
+    useGoToCheckout(checkoutHref);
+
   const drawerList = (
     <DrawerBox role="presentation">
       <StickyHeader>
-        <Toolbar>
+        <StyledToolbar>
           <Typography variant="h6">{tOrder("cart.title")}</Typography>
-        </Toolbar>
+          {joinedSharedCart?.code && (
+            <SharedCartCodeChip code={joinedSharedCart.code} />
+          )}
+        </StyledToolbar>
       </StickyHeader>
       {joinedSharedCart ? (
         <SharedCartBox>
@@ -163,11 +174,15 @@ const CartAnchorTemporaryDrawer = () => {
         )}
         {!isCheckoutPage && (
           <Button
-            disabled={!!joinedSharedCart || isCartEmpty || hasInvalidItems}
+            disabled={!canCheckout}
             endIcon={<ShoppingCartCheckout />}
             fullWidth
-            href={checkoutHref}
-            onClick={handleClose}
+            href={joinedSharedCart ? undefined : checkoutHref}
+            loading={isPending}
+            loadingPosition="end"
+            onClick={
+              joinedSharedCart ? () => goToCheckout(handleClose) : handleClose
+            }
             variant="contained"
           >
             {tOrder("cart.next")}

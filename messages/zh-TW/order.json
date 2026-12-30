@@ -594,6 +594,8 @@
     "checkoutExpired": "結帳鎖定已失效，請回到購物車重新前往結帳",
     "checkoutLocked": "{nickname} 正在結帳，結帳完成或返回購物車前不能修改品項或前往結帳",
     "code": {
+      "copied": "已複製單號 {code}",
+      "copy": "複製單號",
       "current": "單號 {code}",
       "hint": "請向單內的人索取 4 碼單號",
       "label": "單號"

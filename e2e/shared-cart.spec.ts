@@ -7,6 +7,7 @@ import {
   test,
 } from "@playwright/test";
 
+import appBar from "../messages/zh-TW/appBar.json";
 import common from "../messages/zh-TW/common.json";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
@@ -75,8 +76,8 @@ const approve = (host: Page) =>
 // 收合的購物車抽屜也留在頁面上，內容和購物車頁一樣
 const shownText = (page: Page, text: string) => page.getByText(text).visible();
 
-const codeHeading = (page: Page, code: string) =>
-  page.getByRole("heading", {
+const codeChip = (page: Page, code: string) =>
+  page.getByRole("button", {
     name: sharedCart.code.current.replace("{code}", code),
   });
 
@@ -196,11 +197,7 @@ test("orders from the shared cart at the table the party moved to", async ({
 
   const moved = await enterDineIn(page, "dineInOther");
   await page.goto(`${DINE_IN_PATH}/cart${moved.search}`);
-  await expect(
-    page.getByRole("heading", {
-      name: sharedCart.code.current.replace("{code}", code),
-    }),
-  ).toBeVisible();
+  await expect(codeChip(page, code)).toBeVisible();
   await page.getByRole("button", { name: order.cart.next }).click();
   await page.waitForURL(
     ({ pathname }) => pathname === `${DINE_IN_PATH}/checkout`,
@@ -340,11 +337,11 @@ test("joins with the code, is turned down, then cancels and joins with the new c
   await reject.click();
   await expect(guest.getByText(sharedCart.notice.requestEnded)).toBeVisible();
   // 拒絕後單號換新，被拒絕的人不能再用舊單號
-  const heading = host.getByRole("heading", { name: /^單號 \d{4}$/ });
-  await expect(heading).not.toHaveText(
+  const chip = host.getByRole("button", { name: /^單號 \d{4}$/ });
+  await expect(chip).not.toHaveText(
     sharedCart.code.current.replace("{code}", code),
   );
-  const nextCode = ((await heading.textContent()) ?? "").slice(-4);
+  const nextCode = ((await chip.textContent()) ?? "").slice(-4);
   await expect(
     shownText(host, sharedCart.codeChanged.replace("{code}", nextCode)),
   ).toBeVisible();
@@ -364,7 +361,7 @@ test("joins with the code, is turned down, then cancels and joins with the new c
 
   await guest.getByRole("button", { name: sharedCart.cancelRequest }).click();
   await expect(reject).toBeHidden();
-  await expect(codeHeading(host, nextCode)).toBeVisible();
+  await expect(codeChip(host, nextCode)).toBeVisible();
 
   await join(nextCode);
   await approve(host);
@@ -406,6 +403,36 @@ test("everyone sees and changes the same items", async ({
   await expect(subtotalRegion(host, 100)).toBeVisible();
 
   await guest.context().close();
+});
+
+test("checks out the shared cart from the menu page and the cart drawer", async ({
+  page,
+}) => {
+  await page.goto(MENU_PATH);
+  await startSharedCart(page);
+  const next = page.getByRole("button", { name: order.cart.next });
+  await expect(next).toBeDisabled();
+  await addLatteWithOatMilk(page);
+
+  const telephone = page.getByRole("textbox", {
+    name: order.checkout.customer.telephone.label,
+  });
+  await next.click();
+  await page.waitForURL(`${MENU_PATH}/checkout`);
+  await expect(telephone).toBeEditable();
+
+  await page.goto(MENU_PATH);
+  const drawer = page.getByRole("dialog").filter({
+    has: page.getByRole("heading", { name: order.cart.title }),
+  });
+  await clickUntilVisible(
+    page.getByRole("button", { name: appBar.cart, exact: true }),
+    drawer,
+  );
+  await drawer.getByRole("button", { name: order.cart.next }).click();
+  await page.waitForURL(`${MENU_PATH}/checkout`);
+  await expect(drawer).toBeHidden();
+  await expect(telephone).toBeEditable();
 });
 
 test("only one person checks out at a time", async ({
@@ -514,6 +541,10 @@ test("changes the nickname and avatar, and shares the link", async ({
   });
   await page.goto(MENU_PATH);
   const code = await startSharedCart(page);
+  await codeChip(page, code).click();
+  await expect(
+    page.getByText(sharedCart.code.copied.replace("{code}", code)),
+  ).toBeVisible();
   await page.goto(`${MENU_PATH}/cart`);
 
   const profile = page.getByRole("dialog", { name: sharedCart.profile.title });
