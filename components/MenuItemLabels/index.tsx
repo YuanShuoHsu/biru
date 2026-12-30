@@ -63,18 +63,12 @@ const FactsAccordionDetails = styled(AccordionDetails)({
 });
 
 interface MenuItemLabelsProps {
-  hideNotice?: boolean;
   item: Pick<OrderMenuItem, "drinkFacts" | "ingredientOrigins">;
   labels: MenuLabels;
   title?: string;
 }
 
-const MenuItemLabels = ({
-  hideNotice = false,
-  item,
-  labels,
-  title,
-}: MenuItemLabelsProps) => {
+const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
   const format = useFormatter();
 
   const locale = useLocale();
@@ -186,17 +180,15 @@ const MenuItemLabels = ({
       <LabelsStack>
         {titleLabel}
         {drinkLabels}
-        {!hideNotice && (
-          <Typography color="textSecondary" variant="caption">
-            {tOrder("menuItem.labels.underivableIngredients")}
-          </Typography>
-        )}
+        <Typography color="warning" variant="body2">
+          {tOrder("menuItem.labels.underivableIngredients")}
+        </Typography>
       </LabelsStack>
     );
 
   if (!labels.derivable)
-    return hideNotice ? null : (
-      <Typography color="textSecondary" variant="caption">
+    return (
+      <Typography color="warning" variant="body2">
         {title
           ? `${title}${tCommon("colon")}${tOrder("menuItem.labels.underivable")}`
           : tOrder("menuItem.labels.underivable")}
@@ -211,6 +203,12 @@ const MenuItemLabels = ({
     vegetarianCategory,
   } = labels;
 
+  const allergenList = format.list(
+    allergens.map((allergen) =>
+      tOrder(`menuItem.labels.allergens.options.${allergen}`),
+    ),
+    "enumeration",
+  );
   const lines = [
     ...ANIMALS.flatMap((animal) => {
       const codes = animalOrigins[animal];
@@ -225,24 +223,14 @@ const MenuItemLabels = ({
           ),
         ]
       : []),
-    ...(allergens.length
+    ...(complete && allergens.length
       ? [
-          `${tOrder("menuItem.labels.allergens.label")}${tCommon("colon")}${format.list(
-            allergens.map((allergen) =>
-              tOrder(`menuItem.labels.allergens.options.${allergen}`),
-            ),
-            "enumeration",
-          )}`,
+          `${tOrder("menuItem.labels.allergens.label")}${tCommon("colon")}${allergenList}`,
         ]
       : []),
   ];
 
-  if (
-    (complete || hideNotice) &&
-    !hasDrinkLabels &&
-    !lines.length &&
-    !vegetarianCategory
-  )
+  if (complete && !hasDrinkLabels && !lines.length && !vegetarianCategory)
     return null;
 
   return (
@@ -264,9 +252,13 @@ const MenuItemLabels = ({
           variant="outlined"
         />
       )}
-      {!complete && !hideNotice && (
+      {!complete && (
         <Typography color="warning" variant="body2">
-          {tOrder("menuItem.labels.incomplete")}
+          {allergens.length
+            ? tOrder("menuItem.labels.incompleteKnown", {
+                allergens: allergenList,
+              })
+            : tOrder("menuItem.labels.incomplete")}
         </Typography>
       )}
     </LabelsStack>

@@ -14,7 +14,11 @@ import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
-import { CheckCircleOutlined, RestaurantMenu } from "@mui/icons-material";
+import {
+  CheckCircleOutlined,
+  RestaurantMenu,
+  WarningAmber,
+} from "@mui/icons-material";
 import {
   Badge,
   Box,
@@ -228,14 +232,12 @@ const ActionAreaCard = ({
     apiMode,
     isOutsideAvailableHours,
   );
-  const isAllergenFree =
-    !!excludedAllergens.length &&
-    getMenuItemAllergenStatus(
-      menuItem,
-      excludedAllergens,
-      apiMode,
-      isOutsideAvailableHours,
-    ) === "free";
+  const allergenStatus = getMenuItemAllergenStatus(
+    menuItem,
+    excludedAllergens,
+    apiMode,
+    isOutsideAvailableHours,
+  );
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,
@@ -327,11 +329,19 @@ const ActionAreaCard = ({
               menuItem={menuItem}
             />
           </TitleBox>
-          {isAllergenFree && (
+          {allergenStatus && (
             <AllergenBox>
-              <CheckCircleOutlined color="success" fontSize="small" />
+              {allergenStatus === "free" ? (
+                <CheckCircleOutlined color="success" fontSize="small" />
+              ) : (
+                <WarningAmber color="warning" fontSize="small" />
+              )}
               <AllergenTypography variant="caption">
-                {tOrder("mode.storeSlug.tableNumber.allergenFilter.free")}
+                {tOrder(
+                  allergenStatus === "free"
+                    ? "mode.storeSlug.tableNumber.allergenFilter.free"
+                    : "mode.storeSlug.tableNumber.allergenFilter.askStaff",
+                )}
               </AllergenTypography>
             </AllergenBox>
           )}

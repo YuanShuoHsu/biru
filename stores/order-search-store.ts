@@ -5,6 +5,7 @@ import type { Allergen } from "@/types/menus";
 type OrderSearchState = {
   excludedAllergens: Allergen[];
   orderSearchText: string;
+  showUnconfirmedItems: boolean;
 };
 
 type OrderSearchActions = {
@@ -12,6 +13,7 @@ type OrderSearchActions = {
   clearOrderSearchText: () => void;
   setExcludedAllergens: (allergens: Allergen[]) => void;
   setOrderSearchText: (text: string) => void;
+  setShowUnconfirmedItems: (show: boolean) => void;
 };
 
 export type OrderSearchStore = OrderSearchState & OrderSearchActions;
@@ -19,6 +21,7 @@ export type OrderSearchStore = OrderSearchState & OrderSearchActions;
 export const defaultInitState: OrderSearchState = {
   excludedAllergens: [],
   orderSearchText: "",
+  showUnconfirmedItems: false,
 };
 
 export const createOrderSearchStore = (
@@ -26,9 +29,12 @@ export const createOrderSearchStore = (
 ) => {
   return createStore<OrderSearchStore>()((set) => ({
     ...initState,
-    clearExcludedAllergens: () => set({ excludedAllergens: [] }),
+    clearExcludedAllergens: () =>
+      set({ excludedAllergens: [], showUnconfirmedItems: false }),
     clearOrderSearchText: () => set({ orderSearchText: "" }),
-    setExcludedAllergens: (allergens) => set({ excludedAllergens: allergens }),
+    setExcludedAllergens: (allergens) =>
+      set({ excludedAllergens: allergens, showUnconfirmedItems: false }),
     setOrderSearchText: (text) => set({ orderSearchText: text }),
+    setShowUnconfirmedItems: (show) => set({ showUnconfirmedItems: show }),
   }));
 };

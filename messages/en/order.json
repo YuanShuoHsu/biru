@@ -376,7 +376,8 @@
         "sugarMaxG": "Total sugar: up to {value} g (about {cubes, number, ::.#} sugar cubes)"
       },
       "geneticallyModified": "Contains GMO",
-      "incomplete": "Label information is incomplete: some ingredients are not labeled yet. Please ask our staff about allergens and vegetarian options.",
+      "incomplete": "Allergens have not been checked yet. Please ask our staff first.",
+      "incompleteKnown": "Known to contain: {allergens}. Other allergens have not been checked yet, so please ask our staff first.",
       "origins": {
         "beef": "Beef origin",
         "coffee": "Coffee origin",
@@ -498,11 +499,16 @@
     "storeSlug": {
       "tableNumber": {
         "allergenFilter": {
+          "askStaff": "Ask staff first",
           "clear": "Clear filter",
+          "contains": "Contains selected allergens",
           "free": "Free of selected allergens",
+          "hide": "Hide {count} unchecked",
           "label": "Exclude allergens",
-          "mayContain": "This item or its options may contain: {allergens}. Please ask our staff before ordering.",
-          "unconfirmed": "Items not marked “Free of” may contain your selected allergens. Please ask our staff first."
+          "noneFree": "No items are confirmed free of your selected allergens",
+          "notice": "Please tell our staff about any allergy first. Kitchen equipment may be shared.",
+          "show": "Show {count} unchecked",
+          "unconfirmedItem": "We can’t confirm whether this contains your selected allergens. Please ask our staff first."
         },
         "frequent": "Your usuals",
         "latest": "New arrivals",

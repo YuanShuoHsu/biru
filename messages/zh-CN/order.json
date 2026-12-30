@@ -376,7 +376,8 @@
         "sugarMaxG": "总糖量最高值 {value} 克（约 {cubes, number, ::.#} 颗方糖）"
       },
       "geneticallyModified": "含转基因",
-      "incomplete": "标示信息不完整：有食材还没填写标示，过敏原与素食请询问店员",
+      "incomplete": "过敏原还没核对，请先问店员。",
+      "incompleteKnown": "已知含：{allergens}。其他过敏原还没核对，请先问店员。",
       "origins": {
         "beef": "牛肉产地",
         "coffee": "咖啡原产地",
@@ -498,11 +499,16 @@
     "storeSlug": {
       "tableNumber": {
         "allergenFilter": {
+          "askStaff": "请先问店员",
           "clear": "清除筛选",
+          "contains": "含所选过敏原",
           "free": "不含所选过敏原",
+          "hide": "收起未核对的 {count} 项",
           "label": "排除过敏原",
-          "mayContain": "这个品项或它的定制、套餐选项可能含：{allergens}。点餐前请先问店员。",
-          "unconfirmed": "没标“不含”的品项可能含有所选过敏原，请先问店员。"
+          "noneFree": "目前没有确认不含所选过敏原的品项",
+          "notice": "有过敏请先告诉店员，厨房器具可能共用。",
+          "show": "显示未核对的 {count} 项",
+          "unconfirmedItem": "无法确认是否含所选过敏原，请先问店员。"
         },
         "frequent": "你常点的",
         "latest": "新品上架",

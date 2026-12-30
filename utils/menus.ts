@@ -1313,34 +1313,50 @@ export const getSelectedLabels = (
 
 type AllergenStatus = "contains" | "free" | "unconfirmed";
 
-const getLabelsAllergenStatus = (
-  { allergens, complete }: MenuLabels,
+export const getChoiceAllergenStatus = (
+  {
+    labels: { allergens, complete },
+    modifierGroups,
+  }: Pick<OrderMenuItem, "labels" | "modifierGroups">,
   excludedAllergens: readonly string[],
-): AllergenStatus => {
-  if (allergens.some((allergen) => excludedAllergens.includes(allergen)))
-    return "contains";
+): AllergenStatus | null => {
+  if (!excludedAllergens.length) return null;
 
-  return complete ? "free" : "unconfirmed";
+  const hasExcluded = (allergens: string[]) =>
+    allergens.some((allergen) => excludedAllergens.includes(allergen));
+
+  if (hasExcluded(allergens)) return "contains";
+
+  return complete &&
+    modifierGroups.every(({ modifiers }) =>
+      modifiers.every(
+        ({ labels }) => labels.complete && !hasExcluded(labels.allergens),
+      ),
+    )
+    ? "free"
+    : "unconfirmed";
 };
 
 export const getMenuItemAllergenStatus = (
-  { comboGroups, labels, modifierGroups }: OrderMenuItem,
+  item: OrderMenuItem,
   excludedAllergens: readonly string[],
   mode: ApiOrderMode,
   isOutsideAvailableHours: (
     availableHours: string | null | undefined,
   ) => boolean,
-): AllergenStatus => {
-  const statusOf = (labels: MenuLabels) =>
-    getLabelsAllergenStatus(labels, excludedAllergens);
+): AllergenStatus | null => {
+  const { comboGroups } = item;
+  const status = getChoiceAllergenStatus(item, excludedAllergens);
+  const statusOf = (choice: OrderMenuComboChoice) =>
+    getChoiceAllergenStatus(choice, excludedAllergens);
 
   if (
-    statusOf(labels) === "contains" ||
+    status &&
     hasUnsatisfiableComboGroup(
       comboGroups.map((group) => ({
         ...group,
         menuItems: group.menuItems.filter(
-          ({ labels }) => statusOf(labels) !== "contains",
+          (choice) => statusOf(choice) !== "contains",
         ),
       })),
       mode,
@@ -1349,15 +1365,10 @@ export const getMenuItemAllergenStatus = (
   )
     return "contains";
 
-  const comboChoices = comboGroups.flatMap(({ menuItems }) => menuItems);
-  const modifiers = [
-    ...modifierGroups,
-    ...comboChoices.flatMap(({ modifierGroups }) => modifierGroups),
-  ].flatMap(({ modifiers }) => modifiers);
-
-  return [{ labels }, ...comboChoices, ...modifiers].every(
-    ({ labels }) => statusOf(labels) === "free",
-  )
-    ? "free"
-    : "unconfirmed";
+  return status === "free" &&
+    !comboGroups.every(({ menuItems }) =>
+      menuItems.every((choice) => statusOf(choice) === "free"),
+    )
+    ? "unconfirmed"
+    : status;
 };
