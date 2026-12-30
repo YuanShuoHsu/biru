@@ -17,7 +17,7 @@ import { useNavChildren } from "@/hooks/useNavChildren";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { Home } from "@mui/icons-material";
-import { List, ListSubheader, Toolbar } from "@mui/material";
+import { List, ListSubheader } from "@mui/material";
 
 import type { NavGroup, NavItem } from "@/types/navItem";
 import type { RouteParams } from "@/types/routeParams";
@@ -76,14 +76,7 @@ const NestedList = () => {
   const navGroups = useNavGroups();
 
   return (
-    <List
-      aria-labelledby="nested-list-subheader"
-      subheader={
-        <ListSubheader component="div" disableSticky id="nested-list-subheader">
-          <Toolbar />
-        </ListSubheader>
-      }
-    >
+    <List>
       {navGroups.map(({ items, label }, groupIndex) => (
         <Fragment key={label || items[0]?.path || groupIndex}>
           {groupIndex > 0 && <DividerSlot level={0} />}
