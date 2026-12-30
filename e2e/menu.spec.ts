@@ -541,14 +541,40 @@ test("gives the text more room than the image in the list view", async ({
 }) => {
   const { name } = await createMenuItem(admin, { offer: { price: "100" } });
   await page.goto(MENU_PATH);
-  await page.getByRole("button", { name: menuPage.view.list }).click();
   const card = menuCard(page, name);
   const widthOf = async (selector: string) =>
     (await card.locator(selector).boundingBox())!.width;
 
   await expect(async () => {
+    await page.getByRole("button", { name: menuPage.view.list }).click();
     expect(await widthOf(".MuiCardContent-root")).toBeGreaterThan(
       await widthOf(".MuiCardActionArea-root > :first-child"),
     );
-  }).toPass({ timeout: 10_000 });
+  }).toPass();
+});
+
+test("moves the icons below the name only when they would squeeze it", async ({
+  page,
+}) => {
+  const [regular, spicy] = await Promise.all(
+    [
+      { servingTemperatures: ["Iced", "Hot"] },
+      { fixedSpiceLevel: "ExtraSpicy", servingTemperatures: ["Iced", "Hot"] },
+    ].map((fields) =>
+      createMenuItem(admin, { fields, offer: { price: "100" } }),
+    ),
+  );
+  await page.goto(MENU_PATH);
+  const isBelowName = async (name: string) => {
+    const card = menuCard(page, name);
+    const title = await card.getByText(name, { exact: true }).boundingBox();
+    const icon = await card
+      .getByRole("img", { name: menuItem.servingTemperatures.Hot })
+      .boundingBox();
+
+    return icon!.y >= title!.y + title!.height;
+  };
+
+  expect(await isBelowName(regular.name)).toBe(false);
+  expect(await isBelowName(spicy.name)).toBe(true);
 });
