@@ -19,15 +19,16 @@ interface SettingsProps {
 
 const Settings = ({ linkProviders, twoFactorRequired }: SettingsProps) => (
   <>
+    {twoFactorRequired && <TwoFactor required />}
     <Profile />
-    <Accounts />
-    <Organizations />
-    <TwoFactor required={twoFactorRequired} />
-    <Passkeys />
-    <LinkedAccounts linkProviders={linkProviders} />
-    <Password />
-    <Sessions />
     <Leaderboard />
+    <Accounts />
+    <Password />
+    <LinkedAccounts linkProviders={linkProviders} />
+    {!twoFactorRequired && <TwoFactor required={false} />}
+    <Passkeys />
+    <Sessions />
+    <Organizations />
     <Privacy />
     <Danger />
   </>

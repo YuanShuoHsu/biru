@@ -493,8 +493,7 @@
     },
     "pickup": {
       "label": "온라인 픽업",
-      "unavailable": "온라인 픽업 미제공",
-      "storePrompt": "어느 매장에서 수령하시겠어요?"
+      "unavailable": "온라인 픽업 미제공"
     },
     "storeSlug": {
       "tableNumber": {

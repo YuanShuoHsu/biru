@@ -120,6 +120,34 @@ test("shows a store's hours, phone and closures on the home page and takes order
   await store.remove();
 });
 
+test("picks the pickup store from the same field the menu shows", async ({
+  page,
+  playwright,
+}) => {
+  // 門市清單快取一分鐘，新開的門市要等它更新
+  test.slow();
+
+  const store = await createStore(playwright, { openingHours: ALWAYS_OPEN });
+  const field = page.getByRole("combobox", {
+    name: order.organizationSlug.select.label,
+  });
+  const option = page.getByRole("option", { name: store.name });
+
+  await expect(async () => {
+    await page.goto("/zh-TW/order/pickup");
+    await field.click({ timeout: 5_000 });
+    await expect(option).toBeVisible({ timeout: 2_000 });
+  }).toPass({ intervals: [5_000] });
+  await expect(option).toContainText("桃園市大園區測試路 1 號");
+  await expect(option).toContainText(home.stores.open);
+
+  await option.click();
+  await page.waitForURL(`/zh-TW/order/pickup/${store.slug}`);
+  await expect(field).toHaveText(store.name);
+
+  await store.remove();
+});
+
 test("opens the terms from the home page and goes back", async ({ page }) => {
   await page.goto("/zh-TW");
   await page.locator("footer").getByRole("link", { name: "服務條款" }).click();

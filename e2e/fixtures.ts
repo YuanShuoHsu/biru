@@ -132,12 +132,16 @@ export const fillCashCheckout = async (page: Page) => {
   await page.getByRole("radio", { name: checkout.payment.Cash }).check();
 };
 
-export const placeOrder = async (page: Page, menuPath: string) => {
+export const placeOrder = async (
+  page: Page,
+  menuPath: string,
+  slug = STORE.slug,
+) => {
   const [response] = await Promise.all([
     page.waitForResponse(
       (response) =>
         response.request().method() === "POST" &&
-        response.url() === `${API_URL}/api/organizations/${STORE.slug}/orders`,
+        response.url() === `${API_URL}/api/organizations/${slug}/orders`,
     ),
     page.getByRole("button", { name: order.checkout.placeOrder }).click(),
   ]);

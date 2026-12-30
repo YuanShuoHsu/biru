@@ -150,16 +150,20 @@ const Leaderboards = ({
   };
 
   const selects = [
-    {
-      label: tLeaderboards("filter.scope"),
-      name: "scope",
-      options: leaderboardScopeValues.map((value) => ({
-        label: tLeaderboards(`scope.${value}`),
-        value,
-      })),
-      value: filters.scope,
-    },
-    ...(filters.scope === "store"
+    ...(filters.board === "game"
+      ? []
+      : [
+          {
+            label: tLeaderboards("filter.scope"),
+            name: "scope",
+            options: leaderboardScopeValues.map((value) => ({
+              label: tLeaderboards(`scope.${value}`),
+              value,
+            })),
+            value: filters.scope,
+          },
+        ]),
+    ...(filters.board !== "game" && filters.scope === "store"
       ? [
           {
             label: tLeaderboards("filter.organizationSlug"),
@@ -321,9 +325,9 @@ const Leaderboards = ({
               }
             />
             <StyledCardContent>
-              {leaderboard.board === "game" && scope === "store" && (
+              {leaderboard.board === "game" && (
                 <Typography color="textSecondary" variant="body2">
-                  {tLeaderboards("gameStoreHint")}
+                  {tLeaderboards("gameHint")}
                 </Typography>
               )}
               <LeaderboardList leaderboard={leaderboard} />

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
 
+import CardButton from "../CardButton";
 import ChangePassword from "./ChangePassword";
 
 import ErrorAlert from "@/components/ErrorAlert";
@@ -15,7 +16,7 @@ import { useSession } from "@/hooks/useSession";
 import { authClient } from "@/lib/auth-client";
 
 import { Key, Mail } from "@mui/icons-material";
-import { Button, CardContent, Typography } from "@mui/material";
+import { CardContent, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -104,16 +105,16 @@ const Password = () => {
         {error ? (
           <ErrorAlert onRetry={() => mutate()} />
         ) : hasCredential ? (
-          <Button
+          <CardButton
             onClick={handleChangePasswordDialog}
             size="small"
             startIcon={<Key />}
             variant="outlined"
           >
             {tAuth("settings.password.changeLabel")}
-          </Button>
+          </CardButton>
         ) : (
-          <Button
+          <CardButton
             loading={loading}
             loadingPosition="start"
             onClick={handleSendResetLink}
@@ -122,7 +123,7 @@ const Password = () => {
             variant="outlined"
           >
             {tAuth("settings.password.sendResetLink")}
-          </Button>
+          </CardButton>
         )}
       </StyledCardContent>
     </FormCard>

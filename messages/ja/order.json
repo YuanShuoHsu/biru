@@ -493,8 +493,7 @@
     },
     "pickup": {
       "label": "オンライン受取",
-      "unavailable": "オンライン受取は対象外",
-      "storePrompt": "受取店舗を選んでください"
+      "unavailable": "オンライン受取は対象外"
     },
     "storeSlug": {
       "tableNumber": {

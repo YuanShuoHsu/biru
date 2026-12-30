@@ -18,6 +18,7 @@
     "running": "按空格键、上方向键或点一下画面跳跃"
   },
   "leaderboard": {
+    "mine": "我的本月名次",
     "view": "完整排行榜",
     "unavailable": "排行榜暂时无法使用",
     "notSubmitted": "这次的成绩没有送上排行榜",

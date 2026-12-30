@@ -493,8 +493,7 @@
     },
     "pickup": {
       "label": "線上自取",
-      "unavailable": "線上自取不供應",
-      "storePrompt": "請問要在哪一間門市取餐？"
+      "unavailable": "線上自取不供應"
     },
     "storeSlug": {
       "tableNumber": {

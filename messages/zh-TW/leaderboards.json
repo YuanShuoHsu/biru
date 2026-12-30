@@ -6,8 +6,8 @@
     "game": "小遊戲分數榜"
   },
   "scope": {
-    "brand": "全品牌",
-    "store": "門市"
+    "brand": "所有門市",
+    "store": "單一門市"
   },
   "filter": {
     "board": "榜單",
@@ -23,7 +23,7 @@
   "points": "{count, plural, other {# 分}}",
   "anonymous": "匿名會員",
   "empty": "這段期間還沒有人上榜",
-  "gameStoreHint": "門市的小遊戲分數榜只列出在該門市消費過的會員",
+  "gameHint": "小遊戲不分門市，不論在哪裡玩，分數都算在同一個榜",
   "mine": {
     "label": "我的名次",
     "signIn": "登入後可以看到自己的名次",

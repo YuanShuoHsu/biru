@@ -493,8 +493,7 @@
     },
     "pickup": {
       "label": "线上自取",
-      "unavailable": "线上自取不供应",
-      "storePrompt": "请问要在哪家门店取餐？"
+      "unavailable": "线上自取不供应"
     },
     "storeSlug": {
       "tableNumber": {

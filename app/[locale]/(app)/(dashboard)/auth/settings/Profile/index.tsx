@@ -8,8 +8,8 @@ import EditProfile from "./EditProfile";
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
-  StyledListItem,
   StyledListItemText,
+  StyledStackedListItem,
 } from "@/components/FormCard";
 
 import { useSession } from "@/hooks/useSession";
@@ -92,7 +92,7 @@ const Profile = () => {
         }
       />
       <StyledCardContent>
-        <StyledListItem
+        <StyledStackedListItem
           disablePadding
           secondaryAction={
             <ActionStack>
@@ -140,7 +140,7 @@ const Profile = () => {
             }
             slotProps={{ secondary: { component: "div" } }}
           />
-        </StyledListItem>
+        </StyledStackedListItem>
       </StyledCardContent>
     </FormCard>
   );
