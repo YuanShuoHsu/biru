@@ -7,6 +7,8 @@ import home from "../messages/zh-TW/home.json";
 import leaderboards from "../messages/zh-TW/leaderboards.json";
 import order from "../messages/zh-TW/order.json";
 
+import { orderBoardStatusValues } from "../types/api";
+
 import { registerMember } from "./accounts";
 import {
   COUNTER_PATH,
@@ -198,6 +200,23 @@ test("moves the customer's number across the order board without a reload", asyn
   await expect(mineIn("OrderProcessing")).toBeVisible({ timeout: 20_000 });
   await moveOrder(owner, orderId, "OrderPickupAvailable");
   await expect(mineIn("OrderPickupAvailable")).toBeVisible({ timeout: 20_000 });
+
+  await test.step("stacks the statuses in the same order as the admin board", async () => {
+    const boxes = await Promise.all(
+      orderBoardStatusValues.map((status) =>
+        page
+          .locator(".MuiCard-root")
+          .filter({
+            has: page.getByRole("heading", { name: board.status[status] }),
+          })
+          .boundingBox(),
+      ),
+    );
+    const tops = boxes.map((box) => box!.y);
+
+    expect(new Set(boxes.map((box) => box!.x)).size).toBe(1);
+    expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+  });
 
   await test.step("shows only the numbers in full screen", async () => {
     // iPhone 的 Safari 不支援全螢幕
