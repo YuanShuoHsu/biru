@@ -60,11 +60,12 @@ const StyledOrganizationSelect = styled(TextField)({
 });
 
 interface StoresProps {
+  isComingSoon: boolean;
   isFailed: boolean;
   organizations: OrganizationResponse[];
 }
 
-const Stores = ({ isFailed, organizations }: StoresProps) => {
+const Stores = ({ isComingSoon, isFailed, organizations }: StoresProps) => {
   // https://nextjs.org/docs/app/api-reference/functions/io#usage
   use(io());
   const now = dayjs(useNow({ updateInterval: 60_000 })).tz(STORE_TIMEZONE);
@@ -94,9 +95,11 @@ const Stores = ({ isFailed, organizations }: StoresProps) => {
             {tHomeStores("titleHighlight")}
           </GradientBox>
         </StyledTypography>
-        <Typography color="textSecondary" variant="body1">
-          {tHomeStores("description")}
-        </Typography>
+        {!isComingSoon && (
+          <Typography color="textSecondary" variant="body1">
+            {tHomeStores("description")}
+          </Typography>
+        )}
       </HeaderStack>
       {isFailed ? (
         <ErrorAlert />

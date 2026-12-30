@@ -13,6 +13,8 @@ import { styled } from "@mui/material/styles";
 
 import type { OrganizationResponse } from "@/types/organizations";
 
+import { SITE_NAME } from "@/utils/metadata";
+
 const StyledCardContent = styled(CardContent)(({ theme }) => ({
   display: "flex",
   flexDirection: "column",
@@ -22,7 +24,7 @@ const StyledCardContent = styled(CardContent)(({ theme }) => ({
 }));
 
 interface StoreOpeningNoticeProps {
-  organization: OrganizationResponse;
+  organization?: OrganizationResponse;
 }
 
 const StoreOpeningNotice = ({ organization }: StoreOpeningNoticeProps) => {
@@ -36,10 +38,10 @@ const StoreOpeningNotice = ({ organization }: StoreOpeningNoticeProps) => {
         <StyledCardContent>
           <Celebration color="primary" fontSize="large" />
           <Typography component="h1" variant="h6">
-            {organization.name}
+            {organization?.name ?? SITE_NAME}
           </Typography>
           <Typography color="primary" variant="h5">
-            {getOpeningLabel(organization)}
+            {getOpeningLabel(organization ?? { openingDate: null })}
           </Typography>
           <Typography color="textSecondary" variant="body2">
             {tStoreOpening("description")}
@@ -47,7 +49,9 @@ const StoreOpeningNotice = ({ organization }: StoreOpeningNoticeProps) => {
           <StoreOpeningSignUpButton />
         </StyledCardContent>
       </Card>
-      <LocationDetails organization={organization} showMap={false} />
+      {organization && (
+        <LocationDetails organization={organization} showMap={false} />
+      )}
     </>
   );
 };

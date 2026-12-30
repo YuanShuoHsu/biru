@@ -46,6 +46,7 @@
     "copyright": "Copyright © {year} {brand}."
   },
   "hero": {
+    "comingSoonDescription": "咖啡、意大利面和甜点，开业后来店里慢慢享用。",
     "description": "咖啡、意大利面和甜点，在线点好再来取餐，或到店里慢慢享用。",
     "orderBoard": "查看取餐号码",
     "pickup": "立即外带自取",
