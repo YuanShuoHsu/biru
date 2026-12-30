@@ -11,6 +11,7 @@ import { usePathname } from "@/i18n/navigation";
 
 import { ShoppingCart } from "@mui/icons-material";
 import {
+  Alert,
   Badge,
   Button,
   type ButtonProps,
@@ -29,9 +30,18 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   position: "sticky",
   bottom: theme.spacing(2),
   display: "flex",
-  gap: theme.spacing(2),
+  flexDirection: "column",
+  gap: theme.spacing(1),
   pointerEvents: "none",
   zIndex: theme.zIndex.appBar - 1,
+}));
+
+const StyledAlert = styled(Alert)({
+  pointerEvents: "auto",
+});
+
+const ButtonStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(2),
 }));
 
 const StyledButton = styled(Button)<ButtonProps>(({ theme, variant }) => ({
@@ -90,46 +100,55 @@ const OrderBottomBar = () => {
   return (
     <Fade in={!!joinedSharedCart || !isCartEmpty} unmountOnExit>
       <StyledContainer disableGutters maxWidth="sm">
-        <StyledButton href={cartHref} variant="outlined">
-          <StyledStack direction="row">
-            <Badge
-              badgeContent={
-                joinedSharedCart
-                  ? joinedSharedCart.items.reduce(
-                      (sum, { quantity }) => sum + quantity,
-                      0,
+        {!joinedSharedCart && hasInvalidItems && (
+          <StyledAlert severity="warning">
+            {tOrder("cart.hasInvalidItems")}
+          </StyledAlert>
+        )}
+        <ButtonStack direction="row">
+          <StyledButton href={cartHref} variant="outlined">
+            <StyledStack direction="row">
+              <Badge
+                badgeContent={
+                  joinedSharedCart
+                    ? joinedSharedCart.items.reduce(
+                        (sum, { quantity }) => sum + quantity,
+                        0,
+                      )
+                    : cartTotalQuantity
+                }
+                color="secondary"
+              >
+                <ShoppingCart />
+              </Badge>
+              <StyledTypography
+                color={
+                  joinedSharedCart || isQuoted ? undefined : "textDisabled"
+                }
+                variant="subtitle1"
+              >
+                {joinedSharedCart
+                  ? formatMoney(
+                      Number(joinedSharedCart.subtotal),
+                      joinedSharedCart.priceCurrency,
                     )
-                  : cartTotalQuantity
-              }
-              color="secondary"
-            >
-              <ShoppingCart />
-            </Badge>
-            <StyledTypography
-              color={joinedSharedCart || isQuoted ? undefined : "textDisabled"}
-              variant="subtitle1"
-            >
-              {joinedSharedCart
-                ? formatMoney(
-                    Number(joinedSharedCart.subtotal),
-                    joinedSharedCart.priceCurrency,
-                  )
-                : formatAmount(total)}
-            </StyledTypography>
-          </StyledStack>
-          <Chip
-            color="primary"
-            label={tOrder("cart.view")}
-            variant="outlined"
-          />
-        </StyledButton>
-        <StyledButton
-          disabled={!canCheckout}
-          href={canCheckout ? checkoutHref : undefined}
-          variant="contained"
-        >
-          <StyledChip label={tOrder("cart.next")} variant="outlined" />
-        </StyledButton>
+                  : formatAmount(total)}
+              </StyledTypography>
+            </StyledStack>
+            <Chip
+              color="primary"
+              label={tOrder("cart.view")}
+              variant="outlined"
+            />
+          </StyledButton>
+          <StyledButton
+            disabled={!canCheckout}
+            href={canCheckout ? checkoutHref : undefined}
+            variant="contained"
+          >
+            <StyledChip label={tOrder("cart.next")} variant="outlined" />
+          </StyledButton>
+        </ButtonStack>
       </StyledContainer>
     </Fade>
   );

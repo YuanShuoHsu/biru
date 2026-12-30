@@ -24,6 +24,7 @@
       "upgrade": "「{name}」はセットに変更できます（＋{price}）"
     },
     "expectedPoints": "ねこ缶 {points} 個獲得",
+    "hasInvalidItems": "現在ご注文いただけない商品、または数量の上限を超えた商品があります。カートで変更してください",
     "next": "レジへ進む",
     "quantityExceedsStock": "{label} 残り {stock} 個",
     "signInForPoints": "ログインでねこ缶 {points} 個獲得",
