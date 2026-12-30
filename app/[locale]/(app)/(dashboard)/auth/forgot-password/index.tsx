@@ -84,9 +84,15 @@ const AuthForgotPassword = ({ redirectTo }: AuthForgotPasswordProps) => {
           });
         },
         onSuccess: () => {
-          enqueueSnackbar(tAuth("forgotPassword.success"), {
-            variant: "success",
-          });
+          enqueueSnackbar(
+            <span>
+              {tAuth.rich("forgotPassword.success", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                email: data.email,
+              })}
+            </span>,
+            { variant: "success" },
+          );
           setEmail(data.email);
           startCountdown(getEmailCountdownKey("forgot-password", data.email));
         },

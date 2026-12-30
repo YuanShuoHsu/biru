@@ -51,9 +51,15 @@ const Danger = () => {
             enqueueSnackbar(message, { variant: "error" });
           },
           onSuccess: () => {
-            enqueueSnackbar(tAuth("settings.danger.success"), {
-              variant: "success",
-            });
+            enqueueSnackbar(
+              <span>
+                {tAuth.rich("settings.danger.success", {
+                  bold: (chunks) => <strong>{chunks}</strong>,
+                  email: session?.user.email || "",
+                })}
+              </span>,
+              { variant: "success" },
+            );
           },
         },
       });

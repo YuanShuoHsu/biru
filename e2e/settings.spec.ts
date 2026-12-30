@@ -109,7 +109,9 @@ test("changes the email after both mailboxes confirm", async ({ page }) => {
     settings.email.update,
   );
   expect(requested.ok()).toBe(true);
-  await expect(page.getByText(settings.email.success)).toBeVisible();
+  await expect(
+    page.getByText(accountMessage(settings.email.success, account.email)),
+  ).toBeVisible();
 
   await page.goto(await verifyLinkOf(email, account.email));
   await expect(

@@ -5,6 +5,7 @@ import dialogMessages from "../messages/zh-TW/dialog.json";
 
 import {
   SETTINGS_PATH,
+  accountMessage,
   expectRejected,
   expectSignedIn,
   newAccount,
@@ -114,7 +115,9 @@ test("resets a forgotten password from the emailed link", async ({ page }) => {
     { [auth.email.label]: account.email },
   );
   expect(requested.ok()).toBe(true);
-  await expect(page.getByText(auth.forgotPassword.success)).toBeVisible();
+  await expect(
+    page.getByText(accountMessage(auth.forgotPassword.success, account.email)),
+  ).toBeVisible();
 
   const link = await readMailLink(account.email, "reset-password");
   await page.goto(link);
@@ -192,8 +195,13 @@ test("changes the password and signs out the other devices", async ({
 });
 
 test("turns on two-step verification and uses each backup code once", async ({
+  browserName,
+  context,
   page,
 }) => {
+  if (browserName === "chromium")
+    await context.grantPermissions(["clipboard-write"]);
+
   const { backupCodes, enable } = auth.settings.twoFactor;
   const { backupCode } = auth.twoFactor;
   const account = await registerMember(page);
@@ -212,6 +220,8 @@ test("turns on two-step verification and uses each backup code once", async ({
     .getByRole("link", { name: enable.openInApp })
     .getAttribute("href");
   const secret = secretOf(String(totpURI));
+  await dialog.getByRole("button", { name: enable.copySecret }).click();
+  await expect(page.getByText(enable.copiedSecret)).toBeVisible();
   await dialog
     .getByRole("textbox", { name: auth.twoFactor.code.label })
     .fill(totpOf(secret));
@@ -312,7 +322,9 @@ test("deletes the account from the emailed link", async ({ page }) => {
     dialogMessages.confirm,
   );
   expect(requested.ok()).toBe(true);
-  await expect(page.getByText(danger.success)).toBeVisible();
+  await expect(
+    page.getByText(accountMessage(danger.success, account.email)),
+  ).toBeVisible();
 
   await page.goto(await readMailLink(account.email, "delete-account"));
   await expect(page.getByText(auth.deleteAccount.deleted.title)).toBeVisible();

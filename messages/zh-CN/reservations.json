@@ -78,7 +78,7 @@
     "storeClosed": "门店在这个时段不营业，这笔订位已取消，造成不便请见谅。"
   },
   "store": "门店信息",
-  "success": "订位完成，确认信已发送到您的邮箱",
+  "success": "订位完成，确认信已发送到 <bold>{email}</bold>",
   "suspended": "因为多次未到，线上订位暂停到 {date}。现场候位和点餐不受影响。",
   "table": {
     "checkIn": {

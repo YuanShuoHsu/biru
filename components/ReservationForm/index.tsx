@@ -221,9 +221,19 @@ const ReservationForm = ({
         },
       );
 
-      enqueueSnackbar(tReservations(reservation ? "edit.success" : "success"), {
-        variant: "success",
-      });
+      enqueueSnackbar(
+        reservation ? (
+          tReservations("edit.success")
+        ) : (
+          <span>
+            {tReservations.rich("success", {
+              bold: (chunks) => <strong>{chunks}</strong>,
+              email: session?.user.email || "",
+            })}
+          </span>
+        ),
+        { variant: "success" },
+      );
 
       await mutateCache(`${reservationsUrl}/${saved.id}`, saved, {
         revalidate: false,

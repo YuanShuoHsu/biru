@@ -16,11 +16,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { authClient } from "@/lib/auth-client";
 
+import { OpenInNew } from "@mui/icons-material";
 import {
+  Button,
   DialogContentText,
-  Link as MuiLink,
   Stack,
   TextField,
+  Typography,
+  useMediaQuery,
 } from "@mui/material";
 import { styled, useTheme } from "@mui/material/styles";
 
@@ -61,6 +64,7 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
   const { enqueueSnackbar } = useSnackbar();
 
   const theme = useTheme();
+  const isTouch = useMediaQuery("(pointer: coarse)", { noSsr: true });
 
   const tAuth = useTranslations("auth");
 
@@ -97,12 +101,38 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
     await refreshSession();
   });
 
+  const setupOnThisDevice = (
+    <>
+      <Button
+        fullWidth={isTouch}
+        href={totpURI}
+        size={isTouch ? "medium" : "small"}
+        startIcon={<OpenInNew />}
+        variant={isTouch ? "contained" : "outlined"}
+      >
+        {tAuth("settings.twoFactor.enable.openInApp")}
+      </Button>
+      <Typography align="center" color="textSecondary" variant="body2">
+        {tAuth("settings.twoFactor.enable.copyHint")}
+      </Typography>
+      <CopyButton
+        copiedMessage={tAuth("settings.twoFactor.enable.copiedSecret")}
+        label={tAuth("settings.twoFactor.enable.copySecret")}
+        text={secret}
+      />
+    </>
+  );
+
   return (
     <FormBox id={verifyTotpFormId} onSubmit={onSubmit}>
       <DialogContentText>
-        {tAuth("settings.twoFactor.enable.scanDescription")}
+        {tAuth("settings.twoFactor.enable.description")}
       </DialogContentText>
       <SetupStack>
+        {isTouch && setupOnThisDevice}
+        <Typography align="center" color="textSecondary" variant="body2">
+          {tAuth("settings.twoFactor.enable.scanHint")}
+        </Typography>
         {/* https://github.com/zpao/qrcode.react/tree/v4.2.0#qrcodesvg */}
         <QRCodeSVG
           bgColor={theme.palette.common.white}
@@ -112,13 +142,7 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
           title={tAuth("settings.twoFactor.enable.qrCodeTitle")}
           value={totpURI}
         />
-        <CopyButton
-          label={tAuth("settings.twoFactor.enable.copySecret")}
-          text={secret}
-        />
-        <MuiLink href={totpURI} underline="hover" variant="body2">
-          {tAuth("settings.twoFactor.enable.openInApp")}
-        </MuiLink>
+        {!isTouch && setupOnThisDevice}
       </SetupStack>
       <TextField
         autoComplete="one-time-code"

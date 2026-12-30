@@ -49,6 +49,7 @@ const BackupCodes = ({ backupCodes }: BackupCodesProps) => {
         ))}
       </CodeGrid>
       <CopyButton
+        copiedMessage={tAuth("settings.twoFactor.backupCodes.copied")}
         label={tAuth("settings.twoFactor.backupCodes.copy")}
         text={backupCodes.join("\n")}
       />
