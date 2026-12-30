@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 
@@ -14,7 +14,7 @@ import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
-import { RestaurantMenu, WarningAmber } from "@mui/icons-material";
+import { CheckCircleOutlined, RestaurantMenu } from "@mui/icons-material";
 import {
   Badge,
   Box,
@@ -213,7 +213,6 @@ const ActionAreaCard = ({
   const getAvailableHoursLabel = useAvailableHoursLabel();
   const isOutsideAvailableHours = useOutsideAvailableHours();
 
-  const format = useFormatter();
   const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
@@ -229,13 +228,14 @@ const ActionAreaCard = ({
     apiMode,
     isOutsideAvailableHours,
   );
-  const isAllergenUnconfirmed =
+  const isAllergenFree =
+    !!excludedAllergens.length &&
     getMenuItemAllergenStatus(
       menuItem,
       excludedAllergens,
       apiMode,
       isOutsideAvailableHours,
-    ) === "unconfirmed";
+    ) === "free";
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,
@@ -327,21 +327,11 @@ const ActionAreaCard = ({
               menuItem={menuItem}
             />
           </TitleBox>
-          {isAllergenUnconfirmed && (
+          {isAllergenFree && (
             <AllergenBox>
-              <WarningAmber color="warning" fontSize="small" />
+              <CheckCircleOutlined color="success" fontSize="small" />
               <AllergenTypography variant="caption">
-                {tOrder(
-                  "mode.storeSlug.tableNumber.allergenFilter.mayContain",
-                  {
-                    allergens: format.list(
-                      excludedAllergens.map((allergen) =>
-                        tOrder(`menuItem.labels.allergens.options.${allergen}`),
-                      ),
-                      { type: "disjunction" },
-                    ),
-                  },
-                )}
+                {tOrder("mode.storeSlug.tableNumber.allergenFilter.free")}
               </AllergenTypography>
             </AllergenBox>
           )}

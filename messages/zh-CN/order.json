@@ -499,11 +499,10 @@
       "tableNumber": {
         "allergenFilter": {
           "clear": "清除筛选",
-          "hidden": "已隐藏含{allergens}的品项",
-          "hint": "定制和套餐选项也可能含有，请看详情。",
+          "free": "不含所选过敏原",
           "label": "排除过敏原",
-          "mayContain": "可能含{allergens}",
-          "unconfirmed": "标有“可能含”的还没核对，请先问店员。"
+          "mayContain": "这个品项或它的定制、套餐选项可能含：{allergens}。点餐前请先问店员。",
+          "unconfirmed": "没标“不含”的品项可能含有所选过敏原，请先问店员。"
         },
         "frequent": "你常点的",
         "latest": "新品上架",

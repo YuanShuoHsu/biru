@@ -98,4 +98,10 @@ test("hides a set only when a group has nothing left without the allergen", asyn
 
   await expect(menuCard(page, milkOnly.name)).toBeHidden();
   await expect(menuCard(page, mixed.name)).toBeVisible();
+  await expect(menuCard(page, mixed.name)).not.toContainText(
+    allergenFilter.free,
+  );
+  await expect(menuCard(page, milkFree.name)).toContainText(
+    allergenFilter.free,
+  );
 });

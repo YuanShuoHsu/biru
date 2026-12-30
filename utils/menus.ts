@@ -1311,7 +1311,7 @@ export const getSelectedLabels = (
   );
 };
 
-type AllergenStatus = "clear" | "contains" | "unconfirmed";
+type AllergenStatus = "contains" | "free" | "unconfirmed";
 
 const getLabelsAllergenStatus = (
   { allergens, complete }: MenuLabels,
@@ -1320,36 +1320,44 @@ const getLabelsAllergenStatus = (
   if (allergens.some((allergen) => excludedAllergens.includes(allergen)))
     return "contains";
 
-  return complete ? "clear" : "unconfirmed";
+  return complete ? "free" : "unconfirmed";
 };
 
 export const getMenuItemAllergenStatus = (
-  { comboGroups, labels }: OrderMenuItem,
+  { comboGroups, labels, modifierGroups }: OrderMenuItem,
   excludedAllergens: readonly string[],
   mode: ApiOrderMode,
   isOutsideAvailableHours: (
     availableHours: string | null | undefined,
   ) => boolean,
 ): AllergenStatus => {
-  if (excludedAllergens.length === 0) return "clear";
+  const statusOf = (labels: MenuLabels) =>
+    getLabelsAllergenStatus(labels, excludedAllergens);
 
-  const status = getLabelsAllergenStatus(labels, excludedAllergens);
-  const canChooseFrom = (statuses: AllergenStatus[]) =>
-    !hasUnsatisfiableComboGroup(
+  if (
+    statusOf(labels) === "contains" ||
+    hasUnsatisfiableComboGroup(
       comboGroups.map((group) => ({
         ...group,
-        menuItems: group.menuItems.filter(({ labels }) =>
-          statuses.includes(getLabelsAllergenStatus(labels, excludedAllergens)),
+        menuItems: group.menuItems.filter(
+          ({ labels }) => statusOf(labels) !== "contains",
         ),
       })),
       mode,
       isOutsideAvailableHours,
-    );
-
-  if (status === "contains" || !canChooseFrom(["clear", "unconfirmed"]))
+    )
+  )
     return "contains";
 
-  return status === "clear" && canChooseFrom(["clear"])
-    ? "clear"
+  const comboChoices = comboGroups.flatMap(({ menuItems }) => menuItems);
+  const modifiers = [
+    ...modifierGroups,
+    ...comboChoices.flatMap(({ modifierGroups }) => modifierGroups),
+  ].flatMap(({ modifiers }) => modifiers);
+
+  return [{ labels }, ...comboChoices, ...modifiers].every(
+    ({ labels }) => statusOf(labels) === "free",
+  )
+    ? "free"
     : "unconfirmed";
 };

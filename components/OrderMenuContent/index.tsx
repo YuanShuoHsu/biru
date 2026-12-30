@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -27,8 +27,6 @@ import { FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 
 import {
-  Alert,
-  AlertTitle,
   Badge,
   Box,
   Button,
@@ -173,7 +171,6 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     threshold: SCROLL_TRIGGER_THRESHOLD,
   });
 
-  const format = useFormatter();
   const tOrder = useTranslations("order");
 
   const sections = menu?.sections || [];
@@ -226,6 +223,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     isMenuItemOrderable(item, API_ORDER_MODE[mode], isOutsideAvailableHours);
 
   const getAllergenStatus = (item: OrderMenuItem) =>
+    !!excludedAllergens.length &&
     getMenuItemAllergenStatus(
       item,
       excludedAllergens,
@@ -382,27 +380,10 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
           </StyledTabs>
         )}
       </HeaderBox>
-      {!!excludedAllergens.length && (
-        <Alert severity={hasUnconfirmedItems ? "warning" : "info"}>
-          <AlertTitle>
-            {tOrder("mode.storeSlug.tableNumber.allergenFilter.hidden", {
-              allergens: format.list(
-                excludedAllergens.map((allergen) =>
-                  tOrder(`menuItem.labels.allergens.options.${allergen}`),
-                ),
-                { type: "disjunction" },
-              ),
-            })}
-          </AlertTitle>
-          {hasUnconfirmedItems && (
-            <Typography variant="body2">
-              {tOrder("mode.storeSlug.tableNumber.allergenFilter.unconfirmed")}
-            </Typography>
-          )}
-          <Typography variant="body2">
-            {tOrder("mode.storeSlug.tableNumber.allergenFilter.hint")}
-          </Typography>
-        </Alert>
+      {hasUnconfirmedItems && (
+        <Typography color="textSecondary" variant="body2">
+          {tOrder("mode.storeSlug.tableNumber.allergenFilter.unconfirmed")}
+        </Typography>
       )}
       {!filteredSections.length && (
         <NoResultsStack>

@@ -63,12 +63,18 @@ const FactsAccordionDetails = styled(AccordionDetails)({
 });
 
 interface MenuItemLabelsProps {
+  hideNotice?: boolean;
   item: Pick<OrderMenuItem, "drinkFacts" | "ingredientOrigins">;
   labels: MenuLabels;
   title?: string;
 }
 
-const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
+const MenuItemLabels = ({
+  hideNotice = false,
+  item,
+  labels,
+  title,
+}: MenuItemLabelsProps) => {
   const format = useFormatter();
 
   const locale = useLocale();
@@ -180,14 +186,16 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
       <LabelsStack>
         {titleLabel}
         {drinkLabels}
-        <Typography color="textSecondary" variant="caption">
-          {tOrder("menuItem.labels.underivableIngredients")}
-        </Typography>
+        {!hideNotice && (
+          <Typography color="textSecondary" variant="caption">
+            {tOrder("menuItem.labels.underivableIngredients")}
+          </Typography>
+        )}
       </LabelsStack>
     );
 
   if (!labels.derivable)
-    return (
+    return hideNotice ? null : (
       <Typography color="textSecondary" variant="caption">
         {title
           ? `${title}${tCommon("colon")}${tOrder("menuItem.labels.underivable")}`
@@ -229,7 +237,12 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
       : []),
   ];
 
-  if (complete && !hasDrinkLabels && !lines.length && !vegetarianCategory)
+  if (
+    (complete || hideNotice) &&
+    !hasDrinkLabels &&
+    !lines.length &&
+    !vegetarianCategory
+  )
     return null;
 
   return (
@@ -251,7 +264,7 @@ const MenuItemLabels = ({ item, labels, title }: MenuItemLabelsProps) => {
           variant="outlined"
         />
       )}
-      {!complete && (
+      {!complete && !hideNotice && (
         <Typography color="warning" variant="body2">
           {tOrder("menuItem.labels.incomplete")}
         </Typography>

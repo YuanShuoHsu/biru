@@ -385,7 +385,7 @@ test("tells customers an item's labels aren't available yet", async ({
   ).toBeVisible();
 });
 
-test("marks items without labels when excluding an allergen", async ({
+test("warns about items without labels when excluding an allergen", async ({
   page,
 }) => {
   await page.goto(MENU_PATH);
@@ -404,17 +404,9 @@ test("marks items without labels when excluding an allergen", async ({
   await page.keyboard.press("Escape");
 
   await expect(
-    page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.hint),
-  ).toBeVisible();
-  await expect(
     page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.unconfirmed),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /^Latte/ }).last(),
-  ).toContainText(
-    order.mode.storeSlug.tableNumber.allergenFilter.mayContain.replace(
-      "{allergens}",
-      order.menuItem.labels.allergens.options.Egg,
-    ),
-  );
+  ).not.toContainText(order.mode.storeSlug.tableNumber.allergenFilter.free);
 });

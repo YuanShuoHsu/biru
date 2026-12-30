@@ -47,6 +47,7 @@ import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
+import { useOrderSearchStore } from "@/providers/order-search-store-provider";
 import { useTablet } from "@/providers/tablet-provider";
 
 import type { CartItem } from "@/stores/cart-store";
@@ -81,6 +82,7 @@ import {
   getItemKey,
   getItemModifiers,
   getLatestItems,
+  getMenuItemAllergenStatus,
   getMenuItemOptions,
   getModifiersCap,
   getModifierServings,
@@ -251,6 +253,10 @@ const CardDialogContent = ({
     updateCartItem,
   } = useCartStore((state) => state);
 
+  const excludedAllergens = useOrderSearchStore(
+    (state) => state.excludedAllergens,
+  );
+
   const { getModifierPurchasedToday, getPurchasedToday, isMember } =
     usePurchasedToday();
   const promoInfo = getActivePromo(offer, isMember);
@@ -274,6 +280,14 @@ const CardDialogContent = ({
   const getOpeningHoursText = useOpeningHoursText();
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const getServingTemperatureLabel = useServingTemperatureLabel();
+  const isAllergenUnconfirmed =
+    !!excludedAllergens.length &&
+    getMenuItemAllergenStatus(
+      menuItem,
+      excludedAllergens,
+      apiMode,
+      isOutsideAvailableHours,
+    ) === "unconfirmed";
   const itemAvailableHoursLabel = getAvailableHoursLabel(offer?.availableHours);
 
   const tCommon = useTranslations("common");
@@ -1292,7 +1306,20 @@ const CardDialogContent = ({
           ))}
         </DietStack>
       )}
+      {isAllergenUnconfirmed && (
+        <Typography color="warning" variant="body2">
+          {tOrder("mode.storeSlug.tableNumber.allergenFilter.mayContain", {
+            allergens: format.list(
+              excludedAllergens.map((allergen) =>
+                tOrder(`menuItem.labels.allergens.options.${allergen}`),
+              ),
+              "enumeration",
+            ),
+          })}
+        </Typography>
+      )}
       <MenuItemLabels
+        hideNotice={isAllergenUnconfirmed}
         item={menuItem}
         labels={getSelectedLabels(menuItem, choices)}
         title={comboGroups.length > 0 ? name : undefined}

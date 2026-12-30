@@ -499,11 +499,10 @@
       "tableNumber": {
         "allergenFilter": {
           "clear": "필터 지우기",
-          "hidden": "{allergens} 함유 상품을 숨겼습니다",
-          "hint": "옵션과 세트 구성에도 들어 있을 수 있으니 상세에서 확인하세요.",
+          "free": "선택한 성분 미함유",
           "label": "알레르기 유발 성분 제외",
-          "mayContain": "{allergens} 함유 가능",
-          "unconfirmed": "‘함유 가능’ 상품은 아직 확인 전입니다. 먼저 직원에게 문의하세요."
+          "mayContain": "이 상품이나 옵션, 세트 구성에 다음 성분이 들어 있을 수 있습니다: {allergens}. 주문 전에 직원에게 문의하세요.",
+          "unconfirmed": "‘미함유’ 표시가 없는 상품에는 선택한 성분이 들어 있을 수 있습니다. 먼저 직원에게 문의하세요."
         },
         "frequent": "자주 주문한 메뉴",
         "latest": "신상품",
