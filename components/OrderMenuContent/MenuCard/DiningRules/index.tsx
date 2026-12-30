@@ -5,8 +5,10 @@ const SectionsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
-const LinesStack = styled(Stack)(({ theme }) => ({
-  gap: theme.spacing(0.5),
+const LinesStack = styled(Stack, {
+  shouldForwardProp: (prop) => prop !== "dense",
+})<{ dense: boolean }>(({ dense, theme }) => ({
+  gap: dense ? 0 : theme.spacing(0.5),
 }));
 
 const HeadingTypography = styled(Typography)({
@@ -31,38 +33,38 @@ const LineTypography = styled(Typography, {
 });
 
 interface DiningRulesProps {
-  description: string;
+  dense?: boolean;
+  sections: string[];
 }
 
-const DiningRules = ({ description }: DiningRulesProps) => (
+const DiningRules = ({ dense = false, sections }: DiningRulesProps) => (
   <SectionsStack>
-    {description
-      .trim()
-      .split(/\n\s*\n/)
-      .map((section, sectionIndex) => (
-        <LinesStack key={sectionIndex}>
-          {section.split("\n").map((line, lineIndex) =>
-            /^【.+】\s*$/.test(line) ? (
-              <HeadingTypography
-                component="h3"
-                key={lineIndex}
-                variant="subtitle2"
-              >
-                {line}
-              </HeadingTypography>
-            ) : (
-              <LineTypography
-                bulleted={line.startsWith("・")}
-                color="textSecondary"
-                key={lineIndex}
-                variant="body2"
-              >
-                {line}
-              </LineTypography>
-            ),
-          )}
-        </LinesStack>
-      ))}
+    {sections.map((section, sectionIndex) => (
+      <LinesStack dense={dense} key={sectionIndex}>
+        {section.split("\n").map((line, lineIndex) =>
+          /^【.+】\s*$/.test(line) ? (
+            <HeadingTypography
+              component="h3"
+              key={lineIndex}
+              variant="subtitle2"
+            >
+              {line}
+            </HeadingTypography>
+          ) : (
+            <LineTypography
+              bulleted={line.startsWith("・")}
+              color={
+                dense && line.startsWith("・") ? "textPrimary" : "textSecondary"
+              }
+              key={lineIndex}
+              variant="body2"
+            >
+              {line}
+            </LineTypography>
+          ),
+        )}
+      </LinesStack>
+    ))}
   </SectionsStack>
 );
 

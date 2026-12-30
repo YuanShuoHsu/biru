@@ -2,13 +2,14 @@
 
 import { Article, RestaurantMenu } from "@mui/icons-material";
 import {
+  Box,
   Button,
   Card,
   CardContent,
   CardMedia,
   Typography,
 } from "@mui/material";
-import { type CSSObject, styled } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -42,23 +43,16 @@ const StyledCardContent = styled(CardContent)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const wrapStyle: CSSObject = {
-  overflowWrap: "anywhere",
-};
-
 const NameTypography = styled(Typography)({
-  ...wrapStyle,
+  overflowWrap: "anywhere",
   fontWeight: "bold",
 });
 
-const DescriptionTypography = styled(Typography)({
-  ...wrapStyle,
-  whiteSpace: "pre-line",
-  display: "-webkit-box",
-  WebkitLineClamp: 2,
-  WebkitBoxOrient: "vertical",
+const HighlightsBox = styled(Box)(({ theme }) => ({
+  ...theme.typography.body2,
+  maxHeight: "12lh",
   overflow: "hidden",
-});
+}));
 
 const ReadAllButton = styled(Button)({
   alignSelf: "flex-start",
@@ -71,7 +65,7 @@ const MenuCard = () => {
 
   const tOrder = useTranslations("order");
 
-  const observeDescription = useCallback((element: HTMLElement | null) => {
+  const observeHighlights = useCallback((element: HTMLElement | null) => {
     if (!element) return;
 
     const resizeObserver = new ResizeObserver(() =>
@@ -84,9 +78,11 @@ const MenuCard = () => {
 
   if (!menu?.imageUrl && !menu?.description) return null;
 
+  const sections = menu.description?.trim().split(/\n\s*\n/) ?? [];
+
   const handleReadAll = () =>
     setDialog({
-      content: <DiningRules description={menu.description ?? ""} />,
+      content: <DiningRules sections={sections} />,
       open: true,
       scroll: "paper",
       showConfirm: false,
@@ -101,15 +97,11 @@ const MenuCard = () => {
       <StyledCardContent>
         <NameTypography variant="subtitle1">{menu.name}</NameTypography>
         {menu.description && (
-          <DescriptionTypography
-            color="textSecondary"
-            ref={observeDescription}
-            variant="body2"
-          >
-            {menu.description}
-          </DescriptionTypography>
+          <HighlightsBox ref={observeHighlights}>
+            <DiningRules dense sections={sections.slice(0, 1)} />
+          </HighlightsBox>
         )}
-        {clamped && (
+        {(sections.length > 1 || clamped) && (
           <ReadAllButton
             aria-haspopup="dialog"
             onClick={handleReadAll}
