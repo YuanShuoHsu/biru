@@ -189,6 +189,9 @@ test.describe("as a member", () => {
 
     await page.goto("/zh-TW/auth/points/store");
     const { redeem } = auth.points;
+    await expect(
+      page.getByText(redeem.validity.replace("{days}", "90")),
+    ).toBeVisible();
     const confirm = page.getByRole("dialog", { name: redeem.label });
     await clickUntilVisible(
       couponCard(page, code).getByRole("button", { name: redeem.label }),

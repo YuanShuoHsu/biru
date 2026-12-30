@@ -70,7 +70,7 @@ interface TermsContent {
 const termsByLocale: Record<Locale, TermsContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 會員服務條款",
-    lastUpdated: "最近更新：2026/12/30",
+    lastUpdated: "最近更新：2026/12/31",
     intro:
       "本條款（「本條款」）適用於您使用 Biru Coffee 的網站、行動裝置介面與相關服務（合稱「本服務」）。當您建立帳號、登入、下單或以其他方式使用本服務，即表示您已閱讀、理解並同意受本條款拘束。",
     tocTitle: "本頁目錄",
@@ -165,7 +165,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "8. 貓罐頭",
         paragraphs: [
           "貓罐頭是 Biru Coffee 的會員點數。登入會員下單並完成付款後，可取得結帳頁面顯示數量的貓罐頭：每筆訂單依折扣後的金額分開計算，每滿 50 元得 1 個，不足 50 元的部分不累積，也不與其他訂單合併。未登入時下的訂單不累積貓罐頭。",
-          "貓罐頭可用於兌換優惠券，兌換時先扣除最早到期的貓罐頭；兌換後扣除的貓罐頭無法退還。預約訂單還可以自行取消時，該訂單給予的貓罐頭要等開始製作後才能兌換。貓罐頭不得兌換現金，也不得轉讓給他人。",
+          "貓罐頭可用於兌換優惠券，兌換時先扣除最早到期的貓罐頭；兌換後扣除的貓罐頭無法退還。換到的優惠券自兌換日起 90 天內有效，優惠券另有更早的期限時以較早者為準。預約訂單還可以自行取消時，該訂單給予的貓罐頭要等開始製作後才能兌換。貓罐頭不得兌換現金，也不得轉讓給他人。",
           "每批貓罐頭自取得之日起一年內有效，於取得日（以台灣時間計）次年同月同日的當天結束時到期；取得日為 2 月 29 日者，於次年 2 月 28 日結束時到期。到期未使用的貓罐頭自動失效。我們會在到期前 30 天內寄 email 提醒，未收到提醒不影響到期。",
           "訂單取消或退款時，我們會收回該訂單給予的貓罐頭（部分退款依退款比例收回）；若這些貓罐頭已經使用，將從您現有或之後取得的貓罐頭中扣回。刪除帳號時，未使用的貓罐頭一併刪除。",
         ],
@@ -248,7 +248,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
-    lastUpdated: "最近更新：2026/12/30",
+    lastUpdated: "最近更新：2026/12/31",
     intro:
       "本条款（“本条款”）适用于您使用 Biru Coffee 的网站、移动端界面与相关服务（合称“本服务”）。当您注册账号、登录、下单或以其他方式使用本服务，即表示您已阅读、理解并同意受本条款约束。",
     tocTitle: "本页目录",
@@ -343,7 +343,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "8. 猫罐头",
         paragraphs: [
           "猫罐头是 Biru Coffee 的会员积分。登录会员下单并完成支付后，可获得结算页显示数量的猫罐头：每笔订单按折扣后的金额分开计算，每满新台币 50 元得 1 个，不足 50 元的部分不累积，也不与其他订单合并。未登录时下的订单不累积猫罐头。",
-          "猫罐头可用于兑换优惠券，兑换时先扣除最早到期的猫罐头；兑换后扣除的猫罐头无法退还。预约订单还可以自行取消时，该订单给予的猫罐头要等开始制作后才能兑换。猫罐头不可兑换现金，也不可转让给他人。",
+          "猫罐头可用于兑换优惠券，兑换时先扣除最早到期的猫罐头；兑换后扣除的猫罐头无法退还。换到的优惠券自兑换日起 90 天内有效，优惠券另有更早的期限时以较早者为准。预约订单还可以自行取消时，该订单给予的猫罐头要等开始制作后才能兑换。猫罐头不可兑换现金，也不可转让给他人。",
           "每批猫罐头自获得之日起一年内有效，于获得日（以台湾时间计）次年同月同日当天结束时到期；获得日为 2 月 29 日的，于次年 2 月 28 日结束时到期。到期未使用的猫罐头自动失效。我们会在到期前 30 天内发送邮件提醒，未收到提醒不影响到期。",
           "订单取消或退款时，我们会收回该订单给予的猫罐头（部分退款按退款比例收回）；如这些猫罐头已经使用，将从您现有或之后获得的猫罐头中扣回。删除账号时，未使用的猫罐头一并删除。",
         ],
@@ -426,7 +426,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
-    lastUpdated: "Last updated: 2026/12/30",
+    lastUpdated: "Last updated: 2026/12/31",
     intro:
       "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
     tocTitle: "On this page",
@@ -521,7 +521,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "8. Cat Treats",
         paragraphs: [
           "Cat Treats are Biru Coffee’s member points. When you place an order while signed in as a member and complete payment, you earn the number of Cat Treats shown at checkout: 1 for every full NT$50 of the order after discounts. Each order is counted separately; any remainder under NT$50 earns nothing and is not combined with other orders. Orders placed without signing in do not earn Cat Treats.",
-          "You can redeem Cat Treats for coupons; the Cat Treats that expire soonest are used first, and Cat Treats spent on a redemption cannot be returned. While you can still cancel a scheduled order yourself, the Cat Treats it earned can only be redeemed once we start making it. Cat Treats cannot be exchanged for cash or transferred to anyone else.",
+          "You can redeem Cat Treats for coupons; the Cat Treats that expire soonest are used first, and Cat Treats spent on a redemption cannot be returned. A redeemed coupon is valid for 90 days from the day you redeem it, or until the coupon's own end date if that is earlier. While you can still cancel a scheduled order yourself, the Cat Treats it earned can only be redeemed once we start making it. Cat Treats cannot be exchanged for cash or transferred to anyone else.",
           "Each batch of Cat Treats is valid for one year: it expires at the end of the same month and day of the following year as the day it was earned (Taiwan time), or at the end of February 28 if it was earned on February 29. Cat Treats not used by then expire automatically. We email you a reminder within 30 days before they expire; not receiving a reminder does not change the expiry date.",
           "If an order is cancelled or refunded, we take back the Cat Treats it earned (in proportion to the amount for a partial refund). If you have already used them, the same number is deducted from your current or future Cat Treats. When you delete your Account, any unused Cat Treats are deleted with it.",
         ],
@@ -604,7 +604,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
-    lastUpdated: "最終更新日：2026/12/30",
+    lastUpdated: "最終更新日：2026/12/31",
     intro:
       "本利用規約（「本規約」）は、Biru Coffee のウェブサイト、モバイル画面および関連サービス（総称して「本サービス」）の利用に適用されます。アカウント作成、ログイン、注文、その他本サービスを利用することで、本規約に同意したものとみなされます。",
     tocTitle: "目次",
@@ -699,7 +699,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "8. ねこ缶",
         paragraphs: [
           "ねこ缶は Biru Coffee の会員ポイントです。会員としてログインして注文し、お支払いが完了すると、決済画面に表示された数のねこ缶を獲得できます。注文ごとに割引後の金額で計算し、50 台湾ドルにつき 1 個です。50 台湾ドルに満たない分は加算されず、他の注文とも合算しません。ログインせずに行った注文ではねこ缶は貯まりません。",
-          "ねこ缶はクーポンと交換でき、交換時は有効期限の早いものから使われます。交換に使ったねこ缶は返還できません。予約注文をご自身でキャンセルできる間は、その注文で獲得したねこ缶は調理が始まるまで交換に使えません。ねこ缶は現金と交換できず、他の方に譲渡することもできません。",
+          "ねこ缶はクーポンと交換でき、交換時は有効期限の早いものから使われます。交換に使ったねこ缶は返還できません。交換したクーポンは交換日から 90 日間有効で、クーポンにより早い期限がある場合はその期限が優先されます。予約注文をご自身でキャンセルできる間は、その注文で獲得したねこ缶は調理が始まるまで交換に使えません。ねこ缶は現金と交換できず、他の方に譲渡することもできません。",
           "ねこ缶は獲得ごとに有効期間 1 年で、獲得日（台湾時間）の翌年の同じ月日の終わりに失効します。2 月 29 日に獲得したものは翌年 2 月 28 日の終わりに失効します。期限までに使わなかったねこ缶は自動的に失効します。失効の 30 日前以内にメールでお知らせしますが、お知らせが届かなくても有効期限は変わりません。",
           "注文がキャンセルまたは返金された場合、その注文で付与したねこ缶を回収します（一部返金の場合は返金の割合に応じて回収します）。すでに使用済みの場合は、お持ちのねこ缶または今後獲得するねこ缶から差し引きます。アカウントを削除すると、未使用のねこ缶も削除されます。",
         ],
@@ -782,7 +782,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
-    lastUpdated: "최종 업데이트: 2026/12/30",
+    lastUpdated: "최종 업데이트: 2026/12/31",
     intro:
       "본 이용약관(“본 약관”)은 Biru Coffee 웹사이트, 모바일 인터페이스 및 관련 서비스(총칭 “본 서비스”) 이용에 적용됩니다. 계정 생성, 로그인, 주문 또는 기타 방식으로 본 서비스를 이용하는 경우 본 약관에 동의한 것으로 간주됩니다.",
     tocTitle: "목차",
@@ -877,7 +877,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
         heading: "8. 고양이 캔",
         paragraphs: [
           "고양이 캔은 Biru Coffee의 회원 포인트입니다. 회원으로 로그인하여 주문하고 결제를 완료하면 결제 화면에 표시된 수만큼 고양이 캔이 적립됩니다. 주문별로 할인 후 금액을 따로 계산해 50대만달러당 1개가 적립되며, 50대만달러 미만의 나머지는 적립되지 않고 다른 주문과 합산하지 않습니다. 로그인하지 않고 한 주문에는 고양이 캔이 적립되지 않습니다.",
-          "고양이 캔은 쿠폰으로 교환할 수 있으며, 교환 시 소멸일이 가장 빠른 고양이 캔부터 차감됩니다. 교환에 사용한 고양이 캔은 돌려받을 수 없습니다. 예약 주문을 직접 취소할 수 있는 동안에는 그 주문으로 받은 고양이 캔을 조리가 시작된 후에만 교환할 수 있습니다. 고양이 캔은 현금으로 바꾸거나 다른 사람에게 양도할 수 없습니다.",
+          "고양이 캔은 쿠폰으로 교환할 수 있으며, 교환 시 소멸일이 가장 빠른 고양이 캔부터 차감됩니다. 교환에 사용한 고양이 캔은 돌려받을 수 없습니다. 교환한 쿠폰은 교환일로부터 90일간 유효하며, 쿠폰에 더 이른 기한이 있으면 그 기한을 따릅니다. 예약 주문을 직접 취소할 수 있는 동안에는 그 주문으로 받은 고양이 캔을 조리가 시작된 후에만 교환할 수 있습니다. 고양이 캔은 현금으로 바꾸거나 다른 사람에게 양도할 수 없습니다.",
           "고양이 캔은 적립분마다 1년간 유효하며, 적립일(대만 시간) 다음 해의 같은 월·일이 끝날 때 소멸합니다. 2월 29일에 적립한 경우 다음 해 2월 28일이 끝날 때 소멸합니다. 기한까지 사용하지 않은 고양이 캔은 자동으로 소멸합니다. 소멸 전 30일 이내에 이메일로 안내해 드리며, 안내를 받지 못해도 소멸일은 바뀌지 않습니다.",
           "주문이 취소되거나 환불되면 해당 주문으로 적립된 고양이 캔을 회수합니다(부분 환불은 환불 비율에 따라 회수). 이미 사용한 경우에는 보유 중이거나 이후 적립되는 고양이 캔에서 차감합니다. 계정을 삭제하면 사용하지 않은 고양이 캔도 함께 삭제됩니다.",
         ],

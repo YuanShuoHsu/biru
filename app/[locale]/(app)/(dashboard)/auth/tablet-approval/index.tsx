@@ -237,6 +237,7 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
           coupons={approval.redeemableCoupons}
           onRedeem={handleRedeem}
           pointsBalance={approval.pointsBalance}
+          validDays={approval.redeemedCouponValidDays}
         />
         {approveError && (
           <Alert severity="error">{getErrorMessage(approveError)}</Alert>

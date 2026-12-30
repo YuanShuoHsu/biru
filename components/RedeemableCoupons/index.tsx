@@ -28,12 +28,14 @@ interface RedeemableCouponsProps {
   coupons: PointsCoupon[];
   onRedeem: (coupon: PointsCoupon) => Promise<void>;
   pointsBalance: number;
+  validDays: number;
 }
 
 const RedeemableCoupons = ({
   coupons,
   onRedeem,
   pointsBalance,
+  validDays,
 }: RedeemableCouponsProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
@@ -83,7 +85,14 @@ const RedeemableCoupons = ({
         })}
       </Typography>
       {!!coupons.length && (
-        <StyledList disablePadding>
+        <StyledList
+          disablePadding
+          subheader={
+            <Typography color="textSecondary" variant="body2">
+              {tAuth("points.redeem.validity", { days: validDays })}
+            </Typography>
+          }
+        >
           {coupons.map((coupon) => (
             <StyledOutlinedListItem
               key={coupon.id}

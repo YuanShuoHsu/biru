@@ -165,6 +165,7 @@ const TabletMember = ({
           coupons={benefits.redeemableCoupons}
           onRedeem={(coupon) => handleRedeem(memberGrant.id, coupon)}
           pointsBalance={benefits.pointsBalance}
+          validDays={benefits.redeemedCouponValidDays}
         />
       )}
     </StyledStack>
