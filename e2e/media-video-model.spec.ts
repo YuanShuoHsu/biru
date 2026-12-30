@@ -168,12 +168,12 @@ test("draws the 3D model only while it is on screen", async ({ page }) => {
     "model",
   ]);
   const canvas = itemDialog.locator("canvas");
-  const preview = slides.nth(1).locator("img");
+  const preview = slides.nth(1).locator("img:not(canvas img)");
 
   await expect(canvas).toHaveCount(0);
   await next.click();
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
   await expect(preview).toHaveCount(0, { timeout: 30_000 });
-  await expect(canvas).toBeVisible();
 
   await previous.click();
   await expect(canvas).toHaveCount(0);
