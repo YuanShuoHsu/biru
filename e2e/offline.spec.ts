@@ -7,6 +7,7 @@ import {
 } from "../constants/errors";
 import auth from "../messages/zh-TW/auth.json";
 
+import { accountMessage } from "./accounts";
 import { API_URL, clickUntilVisible, CUSTOMER_STATE } from "./fixtures";
 
 const networkError = networkErrorMessages["zh-TW"];
@@ -73,7 +74,7 @@ test.describe("signed in", () => {
       .fill("password1");
     await clickUntilVisible(
       page.getByRole("button", { name: auth.signIn.label, exact: true }),
-      page.getByText(auth.signIn.success.replace("{email}", email)).first(),
+      page.getByText(accountMessage(auth.signIn.success, email)).first(),
     );
     await page.waitForURL("/zh-TW");
 

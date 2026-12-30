@@ -52,12 +52,12 @@ const orderAtCounter = async (page: Page) => {
 
 const expectOrderTotal = (page: Page, total: number) =>
   expect(infoRow(page, order.complete.cashDue.amount).last()).toContainText(
-    `TWD ${total}`,
+    `$${total}`,
   );
 
 const cartWithSubtotal = (page: Page, subtotal: number) =>
   page.getByRole("region", {
-    name: new RegExp(`^${common.subtotal}.*\\D${subtotal}$`),
+    name: new RegExp(`^${common.total}.*\\D${subtotal}$`),
   });
 
 test("charges the sale price instead of the regular price", async ({
@@ -68,8 +68,8 @@ test("charges the sale price instead of the regular price", async ({
   });
   await openCounterMenu(page);
 
-  await expect(menuCard(page, name)).toContainText("TWD 100");
-  await expect(menuCard(page, name)).toContainText("TWD 80");
+  await expect(menuCard(page, name)).toContainText("$100");
+  await expect(menuCard(page, name)).toContainText("$80");
   await openMenuItem(page, name);
   await addToCart(page, name);
   await orderAtCounter(page);
@@ -91,7 +91,7 @@ test("charges the add-on price for an item added to another one", async ({
   await itemDialog
     .getByRole("checkbox", { name: new RegExp(`^${addOn.name}`) })
     .check();
-  await expect(itemDialog.getByText("TWD 130", { exact: true })).toBeVisible();
+  await expect(itemDialog.getByText("$130", { exact: true })).toBeVisible();
   await addToCart(page, name);
   await orderAtCounter(page);
 
@@ -226,6 +226,12 @@ test("shows the drink labels of each cup size", async ({ page }) => {
   ).toBeVisible();
 
   const itemDialog = await openMenuItem(page, name);
+  await expect(
+    itemDialog.getByText(labels.cupSizes["12oz"], { exact: true }),
+  ).toBeHidden();
+  await itemDialog
+    .getByRole("button", { name: labels.drinkFacts.label })
+    .click();
   for (const text of [
     labels.cupSizes["12oz"],
     labels.cupSizes["16oz"],
@@ -301,6 +307,8 @@ test("asks for the required choices and drops the ones that no longer apply", as
     menuItem.selectAtLeast.replace("{count}", "1"),
   ])
     await expect(itemDialog.getByText(message)).toBeVisible();
+  // 捲到第一個漏選的題目
+  await expect(itemDialog.getByRole("radio").first()).toBeFocused();
 
   const boba = itemDialog.getByRole("checkbox", { name: /^Boba/ });
   const pudding = itemDialog.getByRole("checkbox", { name: /^Pudding/ });
@@ -333,6 +341,52 @@ test("asks for the required choices and drops the ones that no longer apply", as
     "Pudding",
   ])
     await expect(cart).toContainText(choice);
+});
+
+test("picks the recommended choices so the item can be added right away", async ({
+  page,
+}) => {
+  const { servingTemperatureLevels, sweetnessLevels } = menuItem;
+  const { name } = await createMenuItem(admin, {
+    fields: {
+      recommendedServingTemperatureLevel: "LessIce",
+      recommendedSweetnessLevel: "NoSugar",
+      servingTemperatures: ["Hot", "Iced"],
+      sweetness: "Adjustable",
+    },
+    offer: { price: "100" },
+  });
+  await openCounterMenu(page);
+
+  const itemDialog = await openMenuItem(page, name);
+  for (const choice of [
+    servingTemperatureLevels.LessIce,
+    sweetnessLevels.NoSugar,
+  ])
+    await expect(
+      itemDialog.getByRole("radio", { name: new RegExp(`^${choice}`) }),
+    ).toBeChecked();
+  await addToCart(page, name);
+});
+
+test("lists sold out items after the ones that can be ordered", async ({
+  page,
+}) => {
+  const soldOut = await createMenuItem(admin, { offer: { price: "100" } });
+  const { name } = await createMenuItem(admin, {
+    catalogSectionId: soldOut.catalogSectionId,
+    offer: { price: "100" },
+  });
+  await admin.send("patch", `/offers/${soldOut.offerId}/availability`, {
+    availability: "SoldOut",
+  });
+  await openCounterMenu(page);
+
+  const cards = page
+    .locator(".MuiCard-root")
+    .filter({ hasText: new RegExp(`${soldOut.name}|${name}`) });
+  await expect(cards.last()).toContainText(soldOut.name);
+  await expect(menuCard(page, name)).toBeVisible();
 });
 
 test("edits and removes an item in the cart", async ({ page }) => {
@@ -473,4 +527,19 @@ test("scrolls the page with Page Down and Page Up while a carousel is on screen"
   const beforePageUp = await scrollToCarousel();
   await page.keyboard.press("PageUp");
   await expect.poll(scrollY).toBeLessThan(beforePageUp);
+});
+
+test("expands the dining rules to the full text", async ({ page }) => {
+  await openCounterMenu(page);
+
+  const expand = page.getByRole("button", { name: order.diningRules.expand });
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expand.click();
+
+  const collapse = page.getByRole("button", {
+    name: order.diningRules.collapse,
+  });
+  await expect(collapse).toHaveAttribute("aria-expanded", "true");
+  await collapse.click();
+  await expect(expand).toBeVisible();
 });

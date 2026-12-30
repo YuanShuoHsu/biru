@@ -91,7 +91,10 @@ const addCheapestItem = async (page: Page, menuPath: string) => {
   const items = page
     .getByRole("button")
     .filter({ has: page.getByRole("heading", { level: 6 }) });
-  await expect(items.first()).toBeVisible();
+  await expect(
+    items.first(),
+    "點餐頁沒有載入品項：先看 Vercel 專案 biru 的 Runtime Errors 有沒有逾時",
+  ).toBeVisible();
 
   const candidates = (await items.all()).map(async (item, index) => {
     const text = await item.innerText();
@@ -134,16 +137,24 @@ const fillCheckout = async (page: Page) => {
   const telephone = page.getByRole("textbox", {
     name: checkout.customer.telephone.label,
   });
-  await expect(telephone).toBeEditable();
+  // React 接手前填的內容會被清掉，等購物車載入、按鈕可按才填
+  await expect(
+    page.getByRole("button", { name: checkout.placeOrder }),
+  ).toBeEnabled();
   await page
     .getByRole("textbox", { name: checkout.customer.name.label })
     .fill(CUSTOMER.name);
   await telephone.fill(CUSTOMER.telephone);
-  await page
+  const year = page
     .getByRole("group", { name: checkout.pickupTime.label })
     .getByRole("spinbutton")
-    .first()
-    .click();
+    .first();
+  // 先等預設的最早時間帶進來再整個清掉，才不會邊打邊被改
+  await expect(year).toHaveText(/^\d{4}$/);
+  await year.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("ArrowLeft");
   await page.keyboard.type(pickupTimeDigits());
   await page.getByRole("radio", { name: checkout.invoice.personal }).check();
   await page
@@ -254,9 +265,10 @@ test("pays a guest pickup order with ECPay's test card and issues the invoice", 
 
     await expect(async () => {
       await page.reload();
-      await expect(page.getByText(INVOICE_NUMBER)).toBeVisible({
-        timeout: 5_000,
-      });
+      await expect(
+        page.getByText(INVOICE_NUMBER),
+        "已付款但沒有開出發票：在 Render 的 biru-api-stage 找 Failed to issue invoice；5070350 是綠界共用的測試特店沒有可用字軌，不是程式問題",
+      ).toBeVisible({ timeout: 5_000 });
     }).toPass({ intervals: [10_000], timeout: 3 * 60_000 });
   });
 });

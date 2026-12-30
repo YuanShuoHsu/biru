@@ -30,6 +30,8 @@ import {
   EventSeat,
   Gavel,
   GroupAdd,
+  Handshake,
+  History,
   HourglassTop,
   HelpOutlined,
   Info,
@@ -43,6 +45,7 @@ import {
   QrCode2,
   QrCodeScanner,
   ReceiptLong,
+  Redeem,
   Restaurant,
   Security,
   Settings,
@@ -51,6 +54,8 @@ import {
   Stars,
   Storefront,
   TabletAndroid,
+  Unsubscribe,
+  WorkspacePremium,
 } from "@mui/icons-material";
 import type { SvgIconProps } from "@mui/material";
 
@@ -221,6 +226,11 @@ const routes: Route[] = [
     segment: "leaderboards",
   },
   {
+    icon: Handshake,
+    label: "partnerResults.label",
+    segment: "partner-results",
+  },
+  {
     icon: SportsEsports,
     label: "game.label",
     segment: "game",
@@ -233,6 +243,13 @@ const routes: Route[] = [
         segment: "accept-invitation",
       },
       {
+        children: [
+          {
+            icon: Redeem,
+            label: "auth.coupons.partnerOffer.label",
+            segment: "claim",
+          },
+        ],
         icon: ConfirmationNumber,
         label: "auth.coupons.label",
         segment: "coupons",
@@ -253,6 +270,11 @@ const routes: Route[] = [
         segment: "member-barcode",
       },
       {
+        icon: WorkspacePremium,
+        label: "auth.memberTier.label",
+        segment: "member-tier",
+      },
+      {
         icon: ReceiptLong,
         label: "auth.orders.label",
         query: ["page", "pageSize"],
@@ -262,7 +284,7 @@ const routes: Route[] = [
         children: [
           { icon: Storefront, label: "auth.store.label", segment: "store" },
           {
-            icon: Stars,
+            icon: History,
             label: "auth.points.transactions.label",
             query: ["page", "pageSize"],
             segment: "transactions",
@@ -346,6 +368,11 @@ const routes: Route[] = [
     label: "company.label",
     segment: "company",
     to: null,
+  },
+  {
+    icon: Unsubscribe,
+    label: "unsubscribe.label",
+    segment: "unsubscribe",
   },
 ];
 

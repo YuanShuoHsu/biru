@@ -72,9 +72,12 @@ const OtherAccountItem = ({ token, user }: OtherAccountItemProps) => {
             await mutate(() => true);
 
             enqueueSnackbar(
-              tAuth("settings.accounts.setActive.success", {
-                email: user.email,
-              }),
+              <span>
+                {tAuth.rich("settings.accounts.setActive.success", {
+                  bold: (chunks) => <strong>{chunks}</strong>,
+                  email: user.email,
+                })}
+              </span>,
               { variant: "success" },
             );
           },
@@ -116,7 +119,12 @@ const OtherAccountItem = ({ token, user }: OtherAccountItemProps) => {
             await mutate(deviceSessionsKey);
 
             enqueueSnackbar(
-              tAuth("settings.accounts.revoke.success", { email: user.email }),
+              <span>
+                {tAuth.rich("settings.accounts.revoke.success", {
+                  bold: (chunks) => <strong>{chunks}</strong>,
+                  email: user.email,
+                })}
+              </span>,
               { variant: "success" },
             );
           },

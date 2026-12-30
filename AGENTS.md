@@ -26,9 +26,9 @@ pnpm codegen      # 從 NestJS OpenAPI spec 重新產生 types/api.ts（需要 b
 pnpm test:e2e     # Playwright 端對端測試（見下方）
 ```
 
-`pnpm test:e2e` 以手機尺寸（`Mobile Chrome`、`Mobile Safari`）對 :3000 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），後端與資料庫的準備同 biru-admin AGENTS.md「Commands」的 `pnpm test:e2e`（biru-api 的 `NEXT_URL` 設 `http://localhost:3000`）。影片與 3D 模型的測試要有真的檔案，用 `e2e/storage.mts` 當儲存空間（Playwright 啟動，:3003；biru-api 的 `S3_ENDPOINT`、`S3_PUBLIC_URL` 照 `.github/workflows/e2e.yml` 設），沒這樣設就略過。測試只依賴 `scripts/seed-e2e.ts` 建立的資料，介面文字從 `messages/zh-TW` 讀，不寫死；`e2e/global.setup.ts`（`setup` project，其他 project 都依賴它）先以會員登入存下 session，並以店主開一桌內用、取得櫃檯與該桌的點餐 QR code 網址，寫在 `playwright/.auth/`；失敗時用 `pnpm exec playwright show-report` 看報告與 trace。`.github/workflows/e2e.yml` 在每個可審的 PR 上做完上述步驟（草稿不跑，`e2e` 會是紅的，標成可審才跑）；biru-api 的 PR 也會呼叫它，只跑 `Mobile Chrome`。新增或改動點餐流程的頁面時，在 `e2e/` 補上對應的測試。`e2e/stage/` 不在上述範圍：它用 `playwright.stage.config.ts` 對已部署的 stage（`E2E_STAGE_URL`、`E2E_STAGE_STORE`）以綠界測試卡真的付款並確認發票（以 `VERCEL_AUTOMATION_BYPASS_SECRET` 通過 Vercel 的部署保護），由 `.github/workflows/e2e-stage.yml` 每天排程或手動觸發，不掛在 PR 上。
+`pnpm test:e2e` 以手機尺寸（`Mobile Chrome`、`Mobile Safari`）對 :3000 上的本 app 跑 `e2e/`（由 Playwright 的 `webServer` 啟動：本機用 `pnpm dev`，已在執行就沿用；CI 上在 `pnpm build` 後用 `pnpm start`），後端與資料庫的準備同 biru-admin AGENTS.md「Commands」的 `pnpm test:e2e`（biru-api 的 `NEXT_URL` 設 `http://localhost:3000`）。影片與 3D 模型的測試要有真的檔案，用 `e2e/storage.mts` 當儲存空間（Playwright 啟動，:3003；biru-api 的 `S3_ENDPOINT`、`S3_PUBLIC_URL` 照 `.github/workflows/e2e.yml` 設），沒這樣設就略過。測試只依賴 `scripts/seed-e2e.ts` 建立的資料，介面文字從 `messages/zh-TW` 讀，不寫死；`e2e/global.setup.ts`（`setup` project，其他 project 都依賴它）先以會員登入存下 session，並以店主開一桌內用、取得櫃檯與該桌的點餐 QR code 網址，寫在 `playwright/.auth/`；失敗時用 `pnpm exec playwright show-report` 看報告與 trace。`.github/workflows/e2e.yml` 在每個可審的 PR 上做完上述步驟（草稿不跑，標成可審才跑；biru-api 有同名分支的 PR 開著時也不跑，它合併後要重跑這個 workflow；這兩種情況 `e2e` 會停在等待，不能合併；只改 Markdown 的也不跑，`e2e` 直接通過），只跑 `Mobile Chrome`，push 到 `develop` 時才連 `Mobile Safari` 一起跑；biru-api 也會呼叫它，只跑 `Mobile Chrome`。新增或改動點餐流程的頁面時，在 `e2e/` 補上對應的測試。`e2e/stage/` 不在上述範圍：它用 `playwright.stage.config.ts` 對已部署的 stage（`E2E_STAGE_URL`、`E2E_STAGE_STORE`）以綠界測試卡真的付款並確認發票（以 `VERCEL_AUTOMATION_BYPASS_SECRET` 通過 Vercel 的部署保護），由 `.github/workflows/e2e-stage.yml` 每天排程或手動觸發，不掛在 PR 上。
 
-開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 或 `master` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions（`.github/workflows/ci.yml`）跑 `format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret。build 預先產生頁面時會呼叫 API（頁面裡 `"use cache"` 函式丟出的錯誤，即使被 `settle` 接住，prerender 仍會失敗），所以 CI 在 3001 起一個對所有請求都回 `[]` 的空 API；build 時新增要呼叫的端點若不接受空陣列，要一起調整這個 step。
+開 PR 前依序跑 `pnpm install --frozen-lockfile`、`pnpm format`、`pnpm lint`、`npx tsc --noEmit`、`pnpm build`。`tsc` 前先 `rm -rf .next/types .next/dev` 再 `npx next typegen`：別的分支或 dev server 留下的過期型別會讓 `tsc` 誤報。`pnpm format` 會格式化整個 repo，develop 上格式不符的檔案也會被改到：commit 前用 `git status` 確認，PR 範圍以外的檔案用 `git checkout -- <檔案>` 還原。每個開向 `develop` 的 PR，以及每次 push 到 `develop`，都會在 GitHub Actions（`.github/workflows/ci.yml`）跑 `format:check`、`lint`、`next typegen` + `tsc --noEmit` 與 `build`，不需要 secret；發佈 PR 不另外跑，沿用 `develop` 上同一個 commit 的結果。build 預先產生頁面時會呼叫 API（頁面裡 `"use cache"` 函式丟出的錯誤，即使被 `settle` 接住，prerender 仍會失敗），所以 CI 在 3001 起一個對所有請求都回 `[]` 的空 API；build 時新增要呼叫的端點若不接受空陣列，要一起調整這個 step。
 
 pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`、`pnpm lint` 與 `prettier --write`。不要用 `--no-verify` 跳過。
 
@@ -36,7 +36,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 連不到 `fonts.googleapis.com` 的環境（例如 sandbox）會讓 `next/font/google` build 失敗。把 `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` 指向一個 export `{ [url]: css }` 的 CommonJS 檔，`app/[locale]/layout.tsx` 的每個字型一筆：URL 照 `node_modules/next/dist/compiled/@next/font/dist/google/get-google-fonts-url.js` 組出來的寫（`https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&display=swap`，JP、KR、SC 同理），css 寫一個 `font-weight: 100 900` 的 `@font-face`，`src` 為 `url(<任一本機 .woff2 的絕對路徑>)`。只有 webpack build 會讀它（`next build --webpack`）；出現 `Missing mocked response for URL` 錯誤時，訊息會指出要補的 URL。
 
-`pnpm codegen` 會用執行中的 API 整份重寫 `types/api.ts`，所以執行中的 biru-api 分支沒有的型別也會被刪掉，例如還沒 merge 進該分支的後端 PR 的型別。commit 前只留你的後端改動產生的 hunk，其餘還原。
+biru-api merge 進 `develop` 後，它的 `.github/workflows/sync-api-types.yml` 會自動開 `sync-api-types` PR 同步 `types/api.ts`，檢查全過就自動合併，所以只同步型別時不用自己開 PR。前端程式也要改時（用到新欄位、補標籤），才在自己的 PR 帶上型別，分支名稱與 biru-api 的 PR 相同，自動同步會等它合併；`pnpm codegen` 會用執行中的 API 整份重寫檔案，commit 前只留你的後端改動產生的 hunk，其餘還原。
 
 從 `develop` 開分支，所有 PR 都開向 `develop`（GitHub 的預設分支）。絕不開向 `master`：只 merge 進 `master` 的 PR 永遠不會進到 `develop`，之後從 `develop` 開的分支會漏掉它，`master` merge 回來時也會衝突。因為 `develop` 是預設分支，PR 裡的 `Closes #n` 會在 PR merge 進 `develop` 時關閉 issue；只完成 issue 一部分的 PR 用 `Part of #n`。
 
@@ -49,6 +49,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 - `NEXT_PUBLIC_MAINTENANCE` – 維護模式旗標
 - `NEXT_PUBLIC_ADMIN_URL` – biru-admin 的 URL（接受組織邀請後的導向目標）
 - `S3_PUBLIC_URL` – 與 biru-api 相同的值（圖片 bucket 的公開 URL 前綴）；`next/image` 只載入這個前綴底下的遠端圖片，未設定則一律不允許。只在 `next.config.ts` 用，不加 `NEXT_PUBLIC_`
+- `CSP_ENFORCE` – 設 `true` 時內容安全政策（`next.config.ts`）會攔截違規，沒設只回報（Sentry 與瀏覽器 console）；build 時讀取，改了要重新部署。端對端測試在 CI 上以攔截模式跑。用到新的外部網域（程式、圖片、連線、iframe）時要加進政策
 - `CLIENT_IP_FORWARD_SECRET` – 與 biru-api 相同的值；只在伺服器端用，絕不加 `NEXT_PUBLIC_`。伺服器端的 API 呼叫會連同訪客 IP 一起送出它（`utils/clientIp.ts`），讓 API 依每位訪客限流，而不是依 Next 伺服器。每個沒有快取的伺服器端呼叫都要帶 `clientIpHeaders()`，better-auth 的 `authClient` 呼叫也一樣；`proxy.ts` 讀不到 `headers()`，改用 `forwardClientIpHeaders(request.headers)`；`"use cache"` 函式讀不到 request header，就不帶
 - `NEXT_PUBLIC_SENTRY_DSN` – Sentry 專案 DSN；有設定時才回報瀏覽器與伺服器錯誤（`instrumentation.ts`、`instrumentation-client.ts`）。`environment` 不另外設：SDK 在 Vercel 上取 `production`／`preview`，本機取 `NODE_ENV`
 - `SENTRY_ORG`、`SENTRY_PROJECT`、`SENTRY_AUTH_TOKEN` – 只在 build 時給 `next.config.ts` 的 `withSentryConfig` 上傳 source map；`SENTRY_AUTH_TOKEN` 是秘密，絕不加 `NEXT_PUBLIC_`。沒設 token 時 build 照常，只是不上傳
@@ -123,7 +124,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 - `lib/auth-client.ts` 設定 better-auth client 與自訂的使用者欄位
 - auth 狀態在伺服器端透過 `AuthStoreProvider` 的 `initialSession` 初始化
-- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,member-barcode,orders,points,prepaid-tickets,referral,settings}`，帶 `ref` 的推薦連結除外）的登入檢查
+- middleware 在 `proxy.ts`，以具名 export（`proxy` 函式 + `config`）提供；處理 i18n 路由、維護模式導向，以及會員帳號頁（`/auth/{coupons,delete-account,member-barcode,member-tier,orders,points,prepaid-tickets,referral,settings}`，帶 `ref` 的推薦連結除外）的登入檢查
 
 ### 主要工具位置（Key Utility Locations）
 
@@ -157,12 +158,12 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 鏡像 repo（後台）：`/Users/yuanshuohsu/Desktop/biru-admin`。完成任何檔案改動後，一定要同步到 biru-admin 才算完成。
 
-只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
+只有兩個 repo 都用到的檔案才鏡像：`types/api.ts` 由 biru-api 自動同步，不用鏡像；只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
 
 每個改到的檔案，讀兩邊的版本後決定：
 
 1. **Superset 檔案**（後台有額外內容，只移植改到的 hunk，絕不覆寫整個檔案）：
-   `messages/*/common.json`、`types/api.ts`
+   `messages/*/common.json`
 
 2. **其他所有鏡像檔案** — 若 biru-admin 有同路徑的檔案，判斷內容不同是因為它只是 biru 的舊版（可以直接 `cp`），還是有刻意的後台差異（只移植 hunk）。
 
@@ -198,7 +199,7 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 ## 實作方式（Implementation Approach）
 
-**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-api、biru-admin 的 `docs/` 與 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
+**預設：直接做，不要問（act, don't ask）。** 不明確之處（包括 issue 或文件裡指稱不明的東西），先用 `rg` 查 biru-docs（私人 repo：食譜、成本、設備等店務文件，內容不寫進公開 repo 的檔案、PR、issue 或留言）、biru-api 與 biru-admin 的 `docs/`，以及 biru-api、biru-admin、biru 的程式碼。查過之後，只有答案會改變資料模型、API 契約，或需要不可逆或對外的動作（共用資料庫的 migration、部署、push）時才問（從 issue 開始的工作在 issue 問），並照做不受影響的部分；其他的自己決定並繼續，然後在回覆列出所做的假設，讓開發者事後修正。這一條優先於下方引用準則的「If uncertain, ask」。
 
 依以下順序決定：
 

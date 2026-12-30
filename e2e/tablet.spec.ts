@@ -9,13 +9,14 @@ import {
   TABLET_IDLE_COUNTDOWN_MS,
   TABLET_IDLE_MS,
   TABLET_MANIFEST_PATH,
+  TABLET_PAYMENT_IDLE_MS,
 } from "../constants/tablet";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 import tablet from "../messages/zh-TW/tablet.json";
 import waitlist from "../messages/zh-TW/waitlist.json";
 
-import { mockEmbeddedPayment } from "./embeddedPayment";
+import { ECPAY_STAGE_URL, mockEmbeddedPayment } from "./embeddedPayment";
 import {
   API_URL,
   OWNER_STATE,
@@ -27,6 +28,7 @@ import {
   fillCustomer,
   pickCarrier,
 } from "./fixtures";
+import { readQrCode } from "./qrCodes";
 import {
   TABLETS_URL,
   TABLET_PATH,
@@ -34,7 +36,7 @@ import {
   pairTablet,
   showsPairingCode,
 } from "./tablets";
-import { takeWaitlistTicket, waitlistUrl } from "./waitlists";
+import { waitlistUrl } from "./waitlists";
 
 const modeButton = (page: Page, mode: "counter" | "dineIn") =>
   page.getByRole("button", { name: order.mode[mode].label });
@@ -49,6 +51,46 @@ test.beforeEach(async ({ baseURL, playwright }) => {
 });
 
 test.afterEach(() => owner.dispose());
+
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
+const takeNumber = async (page: Page, phone: string) => {
+  const { form } = waitlist;
+  await clickUntilVisible(
+    page.getByRole("combobox", { name: form.partySize.label }),
+    page.getByRole("listbox"),
+  );
+  await page
+    .getByRole("option", { name: form.partySize.value.replace("{count}", "2") })
+    .click();
+  await page
+    .getByRole("textbox", { name: order.checkout.customer.name.label })
+    .fill("E2E");
+  await page
+    .getByRole("textbox", { name: order.checkout.customer.telephone.label })
+    .fill(phone);
+  const taken = page.waitForResponse("**/waitlist/tickets");
+  await page.getByRole("button", { name: form.submit }).click();
+  const { id, ticketNumber } = (await (await taken).json()) as {
+    id: string;
+    ticketNumber: string;
+  };
+
+  await expect(
+    page.getByRole("heading", { name: tablet.ticket.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(ticketNumber, { exact: true }).visible(),
+  ).toBeVisible();
+
+  return { id, ticketNumber };
+};
+
+const numberButton = (page: Page, ticketNumber: string, phone: string) =>
+  page.getByRole("button", {
+    name: new RegExp(`^${ticketNumber}.*${phone.slice(-3)}$`),
+  });
 
 const openCheckout = async (page: Page) => {
   await page.goto(`${new URL(page.url()).pathname}/checkout`);
@@ -119,7 +161,7 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
   await page.waitForURL(({ pathname }) => pathname === menuPath);
   await addLatteWithOatMilk(page, menuPath);
   await expect(
-    page.getByRole("button", { name: order.sharedCart.create.title }),
+    page.getByRole("button", { name: order.sharedCart.label }),
   ).toBeHidden();
   await openCheckout(page);
 
@@ -177,6 +219,48 @@ test("takes a takeout order without a QR code, keeps the pickup number until don
   expect(nextCode).not.toBe(code);
 });
 
+test("stops new waitlist numbers on the tablet's home screen, but still lets skipped guests in", async ({
+  page,
+}, testInfo) => {
+  const noShowUrl = `${waitlistUrl(STORE.slug)}/tickets/no-show`;
+  await page.route(noShowUrl, (route) => route.fulfill({ json: [] }));
+  await page.route(waitlistUrl(STORE.slug), async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      json: { ...(await response.json()), cutoff: true },
+      response,
+    });
+  });
+  await pairTablet(page, owner, `E2E cutoff ${testInfo.project.name}`, "order");
+  await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+
+  const joinWaitlist = page.getByRole("button", {
+    name: tablet.home.waitlist.label,
+  });
+  await expect(page.getByText(waitlist.unavailable.cutoff)).toBeVisible();
+  await expect(joinWaitlist).toBeDisabled();
+  await expect(modeButton(page, "dineIn")).toBeEnabled();
+
+  await page.route(noShowUrl, (route) =>
+    route.fulfill({
+      json: [
+        {
+          createdAt: new Date().toISOString(),
+          id: "skipped",
+          partySize: 2,
+          phoneSuffix: "678",
+          ticketNumber: "A012",
+        },
+      ],
+    }),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: tablet.rejoin.label }),
+  ).toBeEnabled();
+  await expect(joinWaitlist).toBeDisabled();
+});
+
 test("picks a table on the tablet and clears everything after it is left idle", async ({
   page,
 }, testInfo) => {
@@ -216,29 +300,53 @@ test("picks a table on the tablet and clears everything after it is left idle", 
   await expect(homeTitle(page)).toBeVisible();
 });
 
-test("seats a guest who picks their called waitlist number on the order tablet", async ({
+test("takes a waitlist number on the order tablet, checks in again after being skipped, then seats the guest", async ({
   page,
 }, testInfo) => {
   const phone =
     testInfo.project.name === "Mobile Chrome" ? "0911000003" : "0911000004";
   const ticketsUrl = `${waitlistUrl(STORE.slug)}/tickets`;
-  const { id, ticketNumber } = await takeWaitlistTicket(
-    owner,
-    STORE.slug,
-    phone,
-  );
-  const called = await owner.patch(`${ticketsUrl}/${id}/transitions/called`);
-  expect(called.ok(), await called.text()).toBe(true);
 
   await pairTablet(page, owner, `E2E claim ${testInfo.project.name}`, "order");
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: tablet.home.waitlist.label }).click();
+  const { id, ticketNumber } = await takeNumber(page, phone);
+  await expect(
+    page.getByText(
+      tablet.ticket.seat.replace("{mode}", order.mode.dineIn.label),
+    ),
+  ).toBeVisible();
+  await page.getByRole("button", { name: tablet.ticket.done }).click();
+  await expect(homeTitle(page)).toBeVisible();
 
-  const { claim } = tablet;
-  const mine = page.getByRole("button", {
-    name: claim.number
-      .replace("{ticketNumber}", ticketNumber)
-      .replace("{phoneSuffix}", phone.slice(-3)),
-  });
+  const moveTo = async (status: "called" | "noShow") => {
+    const moved = await owner.patch(
+      `${ticketsUrl}/${id}/transitions/${status}`,
+    );
+    expect(moved.ok(), await moved.text()).toBe(true);
+  };
+  const { claim, rejoin } = tablet;
+  const mine = numberButton(page, ticketNumber, phone);
+
+  await moveTo("called");
+  await moveTo("noShow");
+  await page.reload();
+  await clickUntilVisible(
+    page.getByRole("button", { name: rejoin.label }),
+    mine,
+  );
+  await mine.click();
+  await page
+    .getByRole("dialog", { name: rejoin.label })
+    .getByRole("button", { exact: true, name: dialog.confirm })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: tablet.ticket.rejoinedTitle }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: tablet.ticket.done }).click();
+  await expect(homeTitle(page)).toBeVisible();
+
+  await moveTo("called");
   await clickUntilVisible(modeButton(page, "dineIn"), mine);
   await mine.click();
   const confirmation = page.getByRole("dialog", { name: claim.label });
@@ -273,35 +381,9 @@ test("takes a waitlist number on the waitlist tablet and checks in again after b
     { timeout: 15_000 },
   );
 
-  const { form } = waitlist;
   const phone =
     testInfo.project.name === "Mobile Chrome" ? "0911000001" : "0911000002";
-  await clickUntilVisible(
-    page.getByRole("combobox", { name: form.partySize.label }),
-    page.getByRole("listbox"),
-  );
-  await page
-    .getByRole("option", { name: form.partySize.value.replace("{count}", "2") })
-    .click();
-  await page
-    .getByRole("textbox", { name: order.checkout.customer.name.label })
-    .fill("E2E");
-  await page
-    .getByRole("textbox", { name: order.checkout.customer.telephone.label })
-    .fill(phone);
-  const taken = page.waitForResponse("**/waitlist/tickets");
-  await page.getByRole("button", { name: form.submit }).click();
-  const { id, ticketNumber } = (await (await taken).json()) as {
-    id: string;
-    ticketNumber: string;
-  };
-
-  await expect(
-    page.getByRole("heading", { name: tablet.ticket.title }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(ticketNumber, { exact: true }).visible(),
-  ).toBeVisible();
+  const { id, ticketNumber } = await takeNumber(page, phone);
   await page.getByRole("button", { name: tablet.ticket.done }).click();
   await expect(
     page.getByRole("textbox", { name: order.checkout.customer.name.label }),
@@ -314,11 +396,8 @@ test("takes a waitlist number on the waitlist tablet and checks in again after b
     expect(moved.ok(), await moved.text()).toBe(true);
   }
   const { rejoin } = tablet;
-  const skipped = page.getByRole("button", {
-    name: rejoin.number
-      .replace("{ticketNumber}", ticketNumber)
-      .replace("{phoneSuffix}", phone.slice(-3)),
-  });
+  const skipped = numberButton(page, ticketNumber, phone);
+  await page.reload();
   await clickUntilVisible(
     page.getByRole("button", { name: rejoin.label }),
     skipped,
@@ -403,4 +482,53 @@ test.describe("at a table", () => {
     await page.goto(`${TABLET_PATH}/order/counter/${STORE.slug}/cart`);
     await expect(page.getByText("Oat milk")).toHaveCount(0);
   });
+});
+
+test("hands a payment on ECPay's page to the guest's phone and returns home once the tablet is left idle", async ({
+  browser,
+  page,
+}, testInfo) => {
+  test.slow();
+
+  await pairTablet(
+    page,
+    owner,
+    `E2E phone payment ${testInfo.project.name}`,
+    "order",
+  );
+  await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+  const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
+  await addLatteWithOatMilk(page, menuPath);
+  await page.goto(`${menuPath}/checkout`);
+
+  const { invoice, payment, placeOrder } = order.checkout;
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.none);
+  await page.getByRole("radio", { name: payment.Jkopay }).check();
+  await page.clock.install();
+  await page.getByRole("button", { name: placeOrder }).click();
+  const { phonePayment } = tablet.complete;
+  const qrCode = page.getByRole("img", { name: phonePayment.qrCode });
+  await expect(qrCode).toBeVisible();
+  // 整頁跳到綠界的話，平板的閒置計時就停了
+  expect(new URL(page.url()).pathname).toContain(TABLET_PATH);
+
+  const phone = await browser.newPage();
+  await phone.route(`${ECPAY_STAGE_URL}**`, (route) =>
+    route.fulfill({ body: "", contentType: "text/html" }),
+  );
+  await phone.goto(
+    await readQrCode(await qrCode.screenshot({ animations: "disabled" })),
+  );
+  expect(new URL(phone.url()).pathname).not.toContain(TABLET_PATH);
+  await phone
+    .getByRole("button", { name: order.complete.pending.retry })
+    .click();
+  await phone.waitForURL(`${ECPAY_STAGE_URL}**`);
+  await phone.close();
+
+  await page.clock.runFor(TABLET_IDLE_MS + TABLET_IDLE_COUNTDOWN_MS + 2_000);
+  await expect(qrCode).toBeVisible();
+  await page.clock.runFor(TABLET_PAYMENT_IDLE_MS);
+  await expect(homeTitle(page)).toBeVisible();
 });

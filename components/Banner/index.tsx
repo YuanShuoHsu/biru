@@ -1,12 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { Autoplay, Mousewheel, Navigation } from "swiper/modules";
 
 import Carousel from "@/components/Carousel";
-
-import { Link } from "@/i18n/navigation";
+import ModelStage from "@/components/ModelStage";
+import SlideMedia from "@/components/SlideMedia";
 
 import { ViewCarousel } from "@mui/icons-material";
 import { Box } from "@mui/material";
@@ -38,12 +37,6 @@ const SlideBox = styled(Box)({
   alignItems: "center",
 });
 
-const StyledLink = styled(Link)({
-  display: "block",
-  width: "100%",
-  height: "100%",
-});
-
 const StyledViewCarousel = styled(ViewCarousel)(({ theme }) => ({
   fontSize: theme.spacing(8),
 }));
@@ -55,11 +48,13 @@ interface BannerProps {
 const Banner = ({ banners }: BannerProps) => {
   const t = useTranslations("home");
 
+  if (!banners.length) return null;
+
   const isSlideshow = banners.length > 1;
 
   return (
     <StyledBox>
-      {banners.length ? (
+      <ModelStage>
         <Carousel
           autoplay={
             isSlideshow && {
@@ -75,44 +70,31 @@ const Banner = ({ banners }: BannerProps) => {
           slidesPerView={1}
           spaceBetween={0}
         >
-          {banners.map(({ alt, id, imageUrl, url }, index) => {
-            const slide = (
+          {banners.map(
+            ({ alt, id, imageUrl, mediaType, mediaUrl, url }, index) => (
               <SlideBox key={id}>
                 {imageUrl ? (
-                  <Image
+                  <SlideMedia
                     alt={alt || t("banner.slide", { index: index + 1 })}
-                    fetchPriority={index === 0 ? "high" : undefined}
-                    fill
-                    loading={index === 0 ? "eager" : undefined}
+                    href={url}
+                    imageUrl={imageUrl}
+                    mediaType={mediaType}
+                    mediaUrl={mediaUrl}
+                    paced
                     sizes="(min-width: 1200px) 1200px, 100vw"
-                    src={imageUrl}
-                    style={{ objectFit: "cover" }}
+                    {...(index === 0 && {
+                      fetchPriority: "high",
+                      loading: "eager",
+                    })}
                   />
                 ) : (
                   <StyledViewCarousel color="disabled" />
                 )}
               </SlideBox>
-            );
-
-            if (!url) return slide;
-
-            return (
-              <StyledLink
-                href={url}
-                key={id}
-                {...(!url.startsWith("/") && {
-                  rel: "noopener noreferrer",
-                  target: "_blank",
-                })}
-              >
-                {slide}
-              </StyledLink>
-            );
-          })}
+            ),
+          )}
         </Carousel>
-      ) : (
-        <StyledViewCarousel color="disabled" />
-      )}
+      </ModelStage>
     </StyledBox>
   );
 };

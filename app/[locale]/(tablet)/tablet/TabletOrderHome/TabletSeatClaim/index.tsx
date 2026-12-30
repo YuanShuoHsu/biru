@@ -5,6 +5,8 @@ import { enqueueSnackbar } from "notistack";
 
 import { CenterStack } from "../styled";
 
+import { useTabletTicketDetails } from "@/hooks/useTabletTicketDetails";
+
 import {
   Avatar,
   Button,
@@ -55,6 +57,8 @@ const TabletSeatClaim = ({
 }: TabletSeatClaimProps) => {
   const { setDialog } = useDialogStore((state) => state);
 
+  const getDetails = useTabletTicketDetails();
+
   const tTablet = useTranslations("tablet");
   const tWaitlist = useTranslations("waitlist");
 
@@ -91,7 +95,7 @@ const TabletSeatClaim = ({
         <DialogContentText>
           {tTablet.rich("claim.confirm", {
             bold: (chunks) => <strong>{chunks}</strong>,
-            phoneSuffix: ticket.phoneSuffix,
+            details: getDetails(ticket),
             ticketNumber: ticket.ticketNumber,
           })}
         </DialogContentText>
@@ -111,7 +115,8 @@ const TabletSeatClaim = ({
       </Typography>
       <StyledStack>
         {tickets.map((ticket) => {
-          const { id, member, phoneSuffix, ticketNumber } = ticket;
+          const { id, member, ticketNumber } = ticket;
+          const details = getDetails(ticket);
 
           return (
             <TicketButton
@@ -129,11 +134,11 @@ const TabletSeatClaim = ({
             >
               {member
                 ? tTablet("claim.memberNumber", {
+                    details,
                     memberName: member.name,
-                    phoneSuffix,
                     ticketNumber,
                   })
-                : tTablet("claim.number", { phoneSuffix, ticketNumber })}
+                : tTablet("claim.number", { details, ticketNumber })}
             </TicketButton>
           );
         })}

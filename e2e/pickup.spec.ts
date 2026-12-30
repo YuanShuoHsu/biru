@@ -17,6 +17,9 @@ import {
   addLatteWithOatMilk,
   clickUntilVisible,
 } from "./fixtures";
+import { createMenuItem, newAdmin } from "./menuItems";
+
+const { S3_PUBLIC_URL } = process.env;
 
 test("lists the stores on the home page", async ({ page }) => {
   await page.goto("/zh-TW");
@@ -40,6 +43,35 @@ test("opens a store's pickup menu from the home page", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("shows signature items on the home page and opens the menu from them", async ({
+  page,
+  playwright,
+}) => {
+  test.skip(!S3_PUBLIC_URL, "needs the storage biru-api accepts images from");
+  test.slow();
+
+  const admin = await newAdmin(playwright);
+  await createMenuItem(admin, {
+    fields: { image: `${S3_PUBLIC_URL}/catalogItem/${"0".repeat(16)}.png` },
+    offer: { price: "100" },
+  });
+  await admin.dispose();
+
+  const section = page.locator("section").filter({
+    has: page.getByRole("link", { name: home.signatureItems.viewMenu }),
+  });
+  // 首頁的品項有快取，剛上架的要等快取更新
+  await expect(async () => {
+    await page.goto("/zh-TW");
+    await expect(section).toBeVisible({ timeout: 1_000 });
+  }).toPass({ intervals: [5_000], timeout: 150_000 });
+
+  const names = section.getByRole("heading", { level: 3 });
+  expect(await names.count()).toBeLessThanOrEqual(4);
+  await names.first().click();
+  await page.waitForURL(MENU_PATH);
+});
+
 test("adds a customized item to the cart", async ({ page }) => {
   await addLatteWithOatMilk(page);
 
@@ -48,7 +80,7 @@ test("adds a customized item to the cart", async ({ page }) => {
   await page.waitForURL(`${MENU_PATH}/cart`);
   await expect(
     page
-      .getByRole("region", { name: new RegExp(`^${common.subtotal}.*135$`) })
+      .getByRole("region", { name: new RegExp(`^${common.total}.*135$`) })
       .getByText("Oat milk"),
   ).toBeVisible();
 });
@@ -66,6 +98,22 @@ test("shows the checkout form without placing the order", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: order.checkout.placeOrder }),
   ).toBeVisible();
+  // 不用選就帶最早可取餐的時間，不能用的現金排在最後
+  await expect(
+    page
+      .getByRole("group", { name: order.checkout.pickupTime.label })
+      .getByRole("spinbutton")
+      .first(),
+  ).toHaveText(/^\d{4}$/);
+  await expect(
+    page.getByText(order.checkout.pickupTime.earliest),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("radiogroup", { name: order.checkout.paymentMethod })
+      .getByRole("radio")
+      .last(),
+  ).toHaveAccessibleName(new RegExp(`^${order.checkout.payment.Cash}`));
 });
 
 test("recalculates the cart when the quantity changes", async ({ page }) => {
@@ -73,7 +121,7 @@ test("recalculates the cart when the quantity changes", async ({ page }) => {
   await page.goto(`${MENU_PATH}/cart`);
 
   const cart = page.getByRole("region", {
-    name: new RegExp(`^${common.subtotal}.*270$`),
+    name: new RegExp(`^${common.total}.*270$`),
   });
   const increase = page.getByRole("button", { name: common.increase });
   await expect(cart).toBeHidden();
@@ -91,7 +139,7 @@ test("doesn't take the order while the cart can't be priced", async ({
 
   await expect(
     page.getByRole("button", {
-      name: new RegExp(`^${common.subtotal}.*–$`),
+      name: new RegExp(`^${common.total}.*–$`),
     }),
   ).toBeVisible();
   await expect(
@@ -257,7 +305,7 @@ test("refreshes the cart amount when the store updates its menu", async ({
   await page.goto(`${MENU_PATH}/cart`);
   await expect(
     page.getByRole("region", {
-      name: new RegExp(`^${common.subtotal}.*135$`),
+      name: new RegExp(`^${common.total}.*135$`),
     }),
   ).toBeVisible();
 
@@ -280,7 +328,7 @@ test("refreshes the cart amount when the store updates its menu", async ({
     expect(updated.ok()).toBe(true);
     await expect(
       page.getByRole("region", {
-        name: new RegExp(`^${common.subtotal}.*150$`),
+        name: new RegExp(`^${common.total}.*150$`),
       }),
     ).toBeVisible({ timeout: 2_000 });
   }).toPass();

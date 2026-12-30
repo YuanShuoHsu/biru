@@ -10,6 +10,8 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import useSWRImmutable from "swr/immutable";
 
+import { ECPAY_SDK_DEPENDENCIES, ECPAY_SDK_URLS } from "@/constants/ecpay";
+
 import { LocaleEnum } from "@/enums/Locale";
 
 import {
@@ -29,30 +31,12 @@ import type {
   CreateEmbeddedPaymentEcpayResponse,
   CreateEmbeddedTokenEcpayDto,
   CreateEmbeddedTokenEcpayResponse,
-  EmbeddedServerType,
+  GetApplePayResultData,
 } from "@/types/ecpay";
+import type { OrderReceiptResponse } from "@/types/orders";
 
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
-
-const SDK_DEPENDENCIES = [
-  {
-    integrity:
-      "sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2",
-    src: "https://code.jquery.com/jquery-3.5.1.min.js",
-  },
-  {
-    integrity:
-      "sha384-sgzMi6V7PVuBrH3D+OTG6gR4GjgQCsSSUYFcGoGCNr5ks7Sr3WrS+zNv5H33fTY5",
-    src: "https://cdn.jsdelivr.net/npm/node-forge@0.7.0/dist/forge.min.js",
-  },
-];
-
-const SDK_URLS: Record<EmbeddedServerType, string> = {
-  Prod: "https://ecpg.ecpay.com.tw/Scripts/sdk-1.0.0.js?t=20210121100116",
-  Stage:
-    "https://ecpg-stage.ecpay.com.tw/Scripts/sdk-1.0.0.js?t=20210121100116",
-};
 
 const QR_CODE_SIZE = 240;
 
@@ -73,12 +57,28 @@ const getPayToken = () =>
     });
   });
 
+const APPLE_PAY_CANCELLED = "Cancel";
+
+// Apple 要求在點擊當下叫出付款畫面，呼叫前不能先 await
+const payWithApplePay = () =>
+  new Promise<{
+    errMsg?: string | null;
+    result: Parameters<GetApplePayResultData>[0];
+  }>((resolve, reject) => {
+    window.getApplePayResultData = (result, errMsg) =>
+      resolve({ errMsg, result });
+    window.ECPay.getPayToken((_, errMsg) =>
+      reject(new Error(errMsg ?? undefined)),
+    );
+  });
+
 interface EmbeddedPaymentProps {
   accessToken: string | null;
   attemptId: string;
   onClose: () => void;
   onOrderChange: () => void;
   orderId: string;
+  paymentMethod: OrderReceiptResponse["paymentMethod"];
 }
 
 const EmbeddedPayment = ({
@@ -87,6 +87,7 @@ const EmbeddedPayment = ({
   onClose,
   onOrderChange,
   orderId,
+  paymentMethod,
 }: EmbeddedPaymentProps) => {
   const [isLoadFailed, setIsLoadFailed] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
@@ -136,7 +137,7 @@ const EmbeddedPayment = ({
   );
 
   const scripts = token
-    ? [...SDK_DEPENDENCIES, { src: SDK_URLS[token.serverType] }]
+    ? [...ECPAY_SDK_DEPENDENCIES, { src: ECPAY_SDK_URLS[token.serverType] }]
     : [];
   const isSdkLoaded = !!token && loadedCount === scripts.length;
 
@@ -181,6 +182,50 @@ const EmbeddedPayment = ({
       isActive = false;
     };
   }, [isSdkLoaded, locale, token]);
+
+  const handleApplePay = async () => {
+    // 不支援時 SDK 不會回呼，付款鈕會一直轉
+    if (!window.ApplePaySession) {
+      enqueueSnackbar(tOrder("complete.embeddedPayment.applePayUnsupported"), {
+        variant: "error",
+      });
+
+      return;
+    }
+
+    setIsPaying(true);
+
+    try {
+      const { errMsg, result } = await payWithApplePay();
+
+      if (!result && errMsg === APPLE_PAY_CANCELLED) {
+        setIsPaying(false);
+
+        return;
+      }
+
+      // 沒有結果時綠界可能已扣款，不能讓顧客馬上重付
+      if (!result || result.RtnCode === 1) setIsSubmitted(true);
+      else {
+        enqueueSnackbar(
+          result.RtnMsg || tOrder("complete.embeddedPayment.invalid"),
+          { variant: "error" },
+        );
+        onClose();
+      }
+    } catch (applePayError) {
+      enqueueSnackbar(
+        getErrorMessage(applePayError) ||
+          tOrder("complete.embeddedPayment.invalid"),
+        { variant: "error" },
+      );
+      setIsPaying(false);
+
+      return;
+    }
+
+    onOrderChange();
+  };
 
   const handlePay = async () => {
     if (!token) return;
@@ -315,7 +360,11 @@ const EmbeddedPayment = ({
         />
       ))}
       {isReady ? (
-        <Button loading={isPaying} onClick={handlePay} variant="contained">
+        <Button
+          loading={isPaying}
+          onClick={paymentMethod === "ApplePay" ? handleApplePay : handlePay}
+          variant="contained"
+        >
           {tOrder("complete.embeddedPayment.pay")}
         </Button>
       ) : (

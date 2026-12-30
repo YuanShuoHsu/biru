@@ -13,8 +13,8 @@ import WaitlistRejoin from "./WaitlistRejoin";
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
+import StatTile from "@/components/StatTile";
 import TextMaskCustom from "@/components/TextMaskCustom";
-import WaitlistStatTile from "@/components/WaitlistStatTile";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -24,6 +24,7 @@ import { useSession } from "@/hooks/useSession";
 import { useRouter } from "@/i18n/navigation";
 
 import {
+  AccessTime,
   Campaign,
   EventSeat,
   HourglassTop,
@@ -329,19 +330,28 @@ const Waitlist = ({
                       </Typography>
                     </PartySizeStack>
                   </GroupLabelStack>
-                  <WaitlistStatTile
+                  <StatTile
                     color="primary"
                     icon={Campaign}
                     label={tWaitlist("groups.current")}
                     value={group.currentTicketNumber || "—"}
                   />
-                  <WaitlistStatTile
+                  <StatTile
                     icon={HourglassTop}
                     label={tWaitlist("groups.waiting")}
                     value={tWaitlist("groups.waitingValue", {
                       count: group.waitingCount,
                     })}
                   />
+                  {group.estimatedWaitMinutes !== null && (
+                    <StatTile
+                      icon={AccessTime}
+                      label={tWaitlist("groups.estimate")}
+                      value={tWaitlist("groups.estimateValue", {
+                        minutes: group.estimatedWaitMinutes,
+                      })}
+                    />
+                  )}
                 </GroupRowStack>
               ))}
             </Stack>

@@ -10,8 +10,9 @@ import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
-import WaitlistStatTile from "@/components/WaitlistStatTile";
+import StatTile from "@/components/StatTile";
 
+import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 import { WAITLIST_STATUS_COLORS } from "@/constants/waitlist";
 
@@ -25,9 +26,10 @@ import {
   AccessTime,
   Campaign,
   CheckCircleOutlined,
-  Done,
   HelpOutlined,
+  Home,
   HourglassTop,
+  MenuBook,
   People,
   Replay,
   Share,
@@ -359,23 +361,32 @@ const WaitlistTicket = ({
           )}
           {ticket.status === "waiting" && (
             <TilesStack direction="row">
-              <WaitlistStatTile
+              <StatTile
                 icon={Campaign}
                 label={tWaitlist("ticket.stats.current")}
                 value={ticket.currentTicketNumber || "—"}
               />
-              <WaitlistStatTile
+              <StatTile
                 icon={HourglassTop}
                 label={tWaitlist("ticket.stats.ahead")}
                 value={tWaitlist("ticket.stats.aheadValue", {
                   count: ticket.aheadCount,
                 })}
               />
+              {ticket.estimatedWaitMinutes !== null && (
+                <StatTile
+                  icon={AccessTime}
+                  label={tWaitlist("groups.estimate")}
+                  value={tWaitlist("groups.estimateValue", {
+                    minutes: ticket.estimatedWaitMinutes,
+                  })}
+                />
+              )}
             </TilesStack>
           )}
           {ticket.rejoinUntil && (
             <TilesStack direction="row">
-              <WaitlistStatTile
+              <StatTile
                 icon={AccessTime}
                 label={tWaitlist("ticket.stats.deadline")}
                 value={format.dateTime(new Date(ticket.rejoinUntil), "time", {
@@ -386,14 +397,14 @@ const WaitlistTicket = ({
           )}
           {ticket.status === "called" && ticket.holdUntil && (
             <TilesStack direction="row">
-              <WaitlistStatTile
+              <StatTile
                 icon={AccessTime}
                 label={tWaitlist("ticket.stats.deadline")}
                 value={format.dateTime(new Date(ticket.holdUntil), "time", {
                   timeZone: STORE_TIMEZONE,
                 })}
               />
-              <WaitlistStatTile
+              <StatTile
                 icon={ticket.confirmedAt ? CheckCircleOutlined : HelpOutlined}
                 label={tWaitlist("ticket.stats.reply")}
                 value={tWaitlist(
@@ -444,10 +455,13 @@ const WaitlistTicket = ({
                 </Button>
               )}
               <Button
-                onClick={() => router.push(`/waitlist/${organization.slug}`)}
-                startIcon={<Done />}
+                href={`/order/${ORDER_MODE.Pickup}/${organization.slug}`}
+                startIcon={<MenuBook />}
                 variant="outlined"
               >
+                {tWaitlist("ticket.menu")}
+              </Button>
+              <Button href="/" startIcon={<Home />} variant="outlined">
                 {tWaitlist("ticket.done")}
               </Button>
               <Button

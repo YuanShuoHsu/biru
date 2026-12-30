@@ -5,12 +5,14 @@ import { notFound } from "next/navigation";
 import PrepaidPurchase from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import { query } from "@/constants/query";
 
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
+import { getCheckoutDefaults } from "@/utils/checkoutDefaults";
 import { settle } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
@@ -49,6 +51,8 @@ const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
     (slug) => `/prepaid/${slug}/${prepaidPlanId}`,
   );
   if (organization.closedAt) return notFound();
+  if (organization.comingSoon)
+    return <StoreOpeningNotice organization={organization} />;
 
   if (!(await getSession()))
     redirect({
@@ -66,7 +70,15 @@ const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
   const plan = plans.find(({ id }) => id === prepaidPlanId);
   if (!plan) return notFound();
 
-  return <PrepaidPurchase organizationSlug={organization.slug} plan={plan} />;
+  const checkoutDefaults = await getCheckoutDefaults();
+
+  return (
+    <PrepaidPurchase
+      lastInvoice={checkoutDefaults?.invoice}
+      organizationSlug={organization.slug}
+      plan={plan}
+    />
+  );
 };
 
 export default PrepaidPurchasePage;

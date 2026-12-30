@@ -103,6 +103,9 @@ const Invitation = ({
             {tAuth("referral.invitation.ineligible")}
           </Alert>
         )}
+        {mine?.canBind && mine.holdsNewCustomerOffer && (
+          <Alert severity="info">{tAuth("coupons.oneNewCustomerOffer")}</Alert>
+        )}
       </StyledCardContent>
       {!session ? (
         <StyledCardActions disableSpacing>

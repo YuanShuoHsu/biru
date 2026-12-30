@@ -35,11 +35,10 @@ const StyledContainer = styled(Container)(({ theme }) => ({
 }));
 
 const StyledButton = styled(Button)<ButtonProps>(({ theme, variant }) => ({
-  padding: theme.spacing(2),
+  padding: theme.spacing(2, 1.5),
   display: "flex",
-  flexWrap: "wrap",
   alignItems: "center",
-  gap: theme.spacing(2),
+  gap: theme.spacing(1),
   pointerEvents: "auto",
 
   "&.Mui-disabled": {
@@ -59,6 +58,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 
 const StyledTypography = styled(Typography)({
   fontWeight: "bold",
+  whiteSpace: "nowrap",
 });
 
 const StyledChip = styled(Chip)(({ theme }) => ({
@@ -69,7 +69,7 @@ const StyledChip = styled(Chip)(({ theme }) => ({
 const OrderBottomBar = () => {
   const { cartTotalQuantity, isCartEmpty } = useCartStore((state) => state);
 
-  const { formatAmount, isQuoted, subtotal } = useCartQuote();
+  const { formatAmount, isQuoted, total } = useCartQuote();
   const hasInvalidItems = useCartHasInvalidItems();
 
   const joinedSharedCart = useJoinedSharedCart();
@@ -114,7 +114,7 @@ const OrderBottomBar = () => {
                     Number(joinedSharedCart.subtotal),
                     joinedSharedCart.priceCurrency,
                   )
-                : formatAmount(subtotal)}
+                : formatAmount(total)}
             </StyledTypography>
           </StyledStack>
           <Chip

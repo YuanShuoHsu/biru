@@ -19,7 +19,7 @@ import {
 } from "./fixtures";
 import { type Admin, newAdmin } from "./menuItems";
 
-const { points } = auth;
+const { memberTier, points } = auth;
 const { checkout, mode } = order;
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -82,26 +82,24 @@ test("shows the points earned, the way to the next tier and what the member usua
     await page.goto("/zh-TW/auth/points/transactions");
     const visible = (text: string) =>
       page.getByText(text, { exact: true }).visible();
-    await expect(
-      visible(points.points.replace("{points}", String(balance))),
-    ).toBeVisible();
+    const row = (label: string) =>
+      page.getByRole("listitem").filter({ hasText: label }).visible();
+    await expect(row(points.balance)).toContainText(
+      points.points.replace("{points}", String(balance)),
+    );
     await expect(visible(points.type.earn)).toHaveCount(2);
+
+    // 已寄出的信件連到舊網址
+    await page.goto("/zh-TW/auth/points/tier");
+    await page.waitForURL("**/zh-TW/auth/member-tier");
     await expect(visible(tier.name)).toBeVisible();
     await expect(
-      visible(
-        points.tier.qualifyingPoints.replace(
-          "{points}",
-          String(tier.qualifyingPoints),
-        ),
-      ),
-    ).toBeVisible();
-    await expect(
-      visible(
-        points.tier.toNextTier
+      page.getByRole("progressbar", {
+        name: memberTier.toNextTier
           .replace("{points}", String(tier.pointsToNextTier))
           .replace("{tier}", tier.nextTierName),
-      ),
-    ).toBeVisible();
+      }),
+    ).toHaveAttribute("aria-valuenow", String(tier.qualifyingPoints));
   });
 
   await test.step("usual items with the last choices", async () => {
@@ -124,7 +122,7 @@ test("shows the points earned, the way to the next tier and what the member usua
     );
     await expect(latte.getByRole("radio", { name: /^Oat milk/ })).toBeChecked();
     await expect(
-      latte.getByText(`TWD ${LATTE_WITH_OAT_MILK_TOTAL}`).first(),
+      latte.getByText(`$${LATTE_WITH_OAT_MILK_TOTAL}`).first(),
     ).toBeVisible();
   });
 });
@@ -149,9 +147,9 @@ test("shows a coupon from the store, its limits and when it can be used", async 
     card.getByRole("button", { name: auth.coupons.notYetValid }),
   ).toBeDisabled();
   for (const text of [
-    "-TWD 20",
+    "-$20",
     auth.coupons.source.granted,
-    auth.coupons.minSubtotal.replace("{amount}", "TWD 200"),
+    auth.coupons.minSubtotal.replace("{amount}", "$200"),
     auth.coupons.validFrom.replace("{date}", ""),
   ])
     await expect(card).toContainText(text);

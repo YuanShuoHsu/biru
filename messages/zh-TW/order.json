@@ -2,6 +2,10 @@
   "board": {
     "count": "共 {count} 筆",
     "empty": "目前沒有訂單",
+    "fullscreen": {
+      "enter": "全螢幕顯示",
+      "exit": "離開全螢幕"
+    },
     "label": "取餐號碼",
     "link": "查看取餐號碼",
     "mine": "您的號碼",
@@ -39,13 +43,21 @@
   },
   "checkout": {
     "back": "返回購物車",
+    "busy": {
+      "description": "請留在這一頁，不用重新按下單。送出成功後會自動前往下一步，不會重複下單",
+      "failed": "目前訂單太多，還沒有等到結果。您填的內容都還在，再送出一次會接續同一筆，不會重複下單",
+      "remaining": "最多再等 {seconds} 秒",
+      "title": "目前訂單較多，正在自動為您送出"
+    },
     "coupon": {
       "available": "可用優惠券",
       "label": "優惠碼",
       "minSubtotal": "滿 {amount} 可用",
       "placeholder": "請輸入您的優惠碼",
       "validUntil": "有效期限至 {date}",
-      "wallet": "我的優惠券"
+      "wallet": "我的優惠券",
+      "unresolved": "優惠碼「{code}」不能使用，請更換或清除後再下單",
+      "clear": "清除優惠碼"
     },
     "customer": {
       "countryCode": {
@@ -98,7 +110,7 @@
       "Credit": "信用卡",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口支付",
-      "TWQR": "行動支付",
+      "TWQR": "行動支付（台灣 Pay／TWQR）",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店內平板無法使用",
         "cashUnavailableForMode": "線上自取不支援現金",
@@ -109,6 +121,7 @@
     },
     "paymentMethod": "付款方式",
     "pickupTime": {
+      "earliest": "已帶入目前最早可取餐的時間，可以自行更改",
       "label": "取餐時間"
     },
     "placeOrder": "下單",
@@ -118,9 +131,8 @@
       "max": "最多用 {count} 張",
       "ownCupCoupon": "有 {count} 杯的自備杯優惠這張單折不到，會改成優惠券存進您的帳號。"
     },
-    "repriced": "金額剛剛有變動，請確認新的金額後再下單",
     "tabletMember": {
-      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券並核准。QR code 5 分鐘內有效。",
+      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券或用點數兌換，再核准。QR code 5 分鐘內有效。",
       "approvalQrCode": "手機核准 QR code",
       "approveOnPhone": "用手機核准",
       "camera": "相機畫面",
@@ -140,7 +152,8 @@
     "cancel": {
       "contentText": {
         "free": "確定要取消這張訂單嗎？用掉的優惠券和預購券會退還。取消後無法恢復，需要餐點請重新下單。",
-        "refund": "確定要取消這張訂單嗎？{amount} 會全額退回您付款的卡片，入帳時間依發卡銀行的作業而定。取消後無法恢復，需要餐點請重新下單。"
+        "refund": "確定要取消這張訂單嗎？{amount} 會全額退回您付款的卡片，入帳時間依發卡銀行的作業而定。取消後無法恢復，需要餐點請重新下單。",
+        "unpaid": "確定要取消這張訂單嗎？這張訂單還沒付款，不會收取任何費用；用掉的優惠券會退還。取消後無法恢復，需要餐點請重新下單。"
       },
       "keep": "保留訂單",
       "label": "取消訂單",
@@ -155,6 +168,7 @@
     "copied": "已複製訂單編號",
     "copyFailed": "無法複製到剪貼簿",
     "embeddedPayment": {
+      "applePayUnsupported": "這台裝置或瀏覽器無法使用 Apple Pay，請用支援的裝置付款，或改選其他付款方式重新下單",
       "close": "關閉",
       "invalid": "請確認付款資料是否填寫正確",
       "loadFailed": "付款欄位載入失敗，請重新整理後再付款",
@@ -163,9 +177,7 @@
       "pay": "確認付款",
       "reload": "重新整理",
       "scan": "請在 10 分鐘內用支援 TWQR 的銀行或支付 App 掃描 QR code 付款，完成後本頁會自動更新",
-      "submitted": "付款已送出，正在等待付款結果，確認後本頁會自動更新，請勿重複付款。若久未更新，請重新整理頁面",
-      "subtitle": "訂單已建立，請依下方說明完成付款",
-      "title": "完成付款"
+      "submitted": "付款已送出，正在等待付款結果，確認後本頁會自動更新，請勿重複付款。若久未更新，請重新整理頁面"
     },
     "error": {
       "subtitle": "交易未完成，請重新結帳。若持續發生，請洽現場工作人員協助。",
@@ -247,9 +259,13 @@
       "title": "找不到訂單"
     },
     "pending": {
-      "retry": "重新付款",
-      "subtitle": "訂單已建立但尚未收到付款。若您已完成付款，稍候片刻本頁會自動更新；若尚未付款，請洽現場工作人員協助。",
-      "title": "尚未完成付款"
+      "retry": "前往付款",
+      "subtitle": "請在 {time} 前完成付款，逾時訂單會自動取消。付款後本頁會自動更新，不用重複付款。",
+      "title": "請付款 {amount}",
+      "changePayment": {
+        "label": "改付款方式",
+        "contentText": "會先取消這張還沒付款的訂單，再回到結帳頁重新選付款方式。購物車的餐點會保留。"
+      }
     },
     "returned": {
       "title": "訂單未成立",
@@ -288,6 +304,10 @@
       "subtitle": "請告訴店員取餐號碼，付款後才會開始製作。下單後 1 小時內未付款，訂單會自動取消。",
       "title": "請備妥現金至窗口付款"
     }
+  },
+  "diningRules": {
+    "collapse": "收合",
+    "expand": "看全文"
   },
   "label": "點餐",
   "menuItem": {
@@ -350,6 +370,7 @@
       "drinkFacts": {
         "caffeineMaxMg": "總咖啡因最高值 {value} 毫克",
         "caloriesMaxKcal": "總熱量最高值 {value} 大卡",
+        "label": "糖量、熱量和咖啡因",
         "sugarMaxG": "總糖量最高值 {value} 公克（約 {cubes, number, ::.#} 顆方糖）"
       },
       "geneticallyModified": "含基因改造",
@@ -452,6 +473,10 @@
           "label": "用餐人數",
           "placeholder": "請選擇您的用餐人數",
           "value": "{count} 位"
+        },
+        "prompt": {
+          "title": "請問幾位用餐？",
+          "description": "請選這桌實際的人數，選好就會顯示菜單。"
         }
       },
       "tableNumber": {
@@ -466,7 +491,8 @@
     },
     "pickup": {
       "label": "線上自取",
-      "unavailable": "線上自取不供應"
+      "unavailable": "線上自取不供應",
+      "storePrompt": "請問要在哪一間門市取餐？"
     },
     "storeSlug": {
       "tableNumber": {
@@ -479,7 +505,7 @@
         "search": {
           "clear": "清除搜尋",
           "noResults": "查無符合的品項",
-          "placeholder": "請輸入您的菜單名稱"
+          "placeholder": "搜尋餐點"
         },
         "sections": "菜單分類",
         "stepper": {
@@ -491,6 +517,9 @@
           },
           "complete": {
             "label": "完成"
+          },
+          "payment": {
+            "label": "付款"
           }
         },
         "topSold": "人氣商品",
@@ -509,7 +538,7 @@
     }
   },
   "ownCupNotice": "請把自備杯交給櫃檯，收到杯子才會製作這杯飲品",
-  "pickupPaymentNotice": "線上自取僅支援線上付款，不收現金",
+  "pickupPaymentNotice": "僅限線上付款",
   "prepaidUsed": "已用 {count} 張預購券",
   "prepEstimate": {
     "label": "目前出餐約需 {minutes} 分鐘"
@@ -519,6 +548,20 @@
     "notify": {
       "body": "請至取餐處取餐。",
       "title": "{orderNumber} 號餐點好了"
+    }
+  },
+  "serviceCall": {
+    "title": "呼叫店員",
+    "table": "會請店員到桌號 {tableNumber}",
+    "rescan": "請重新掃描桌上的 QR code，再呼叫店員。",
+    "emergency": "緊急時請直接找店員，或撥打 119。",
+    "type": {
+      "assistance": "需要協助",
+      "cleaning": "需要清潔"
+    },
+    "status": {
+      "pending": "已通知店員",
+      "accepted": "店員馬上過來"
     }
   },
   "sharedCart": {
@@ -603,10 +646,27 @@
       "qrCodeTitle": "共享點餐連結的 QR code",
       "qrRequired": "請朋友先掃描門市或桌上的點餐 QR code，再輸入這組單號加入",
       "title": "分享"
-    }
+    },
+    "label": "共享點餐"
   },
   "staffBenefitUsed": {
     "drink": "員工免費飲料，已抵 {amount}",
     "meal": "免費員工餐，已抵 {amount}"
+  },
+  "storeInfo": "門市資訊",
+  "storeStatus": {
+    "closed": "現在是休息時間",
+    "nextOpening": "下次營業：{time}。",
+    "pickup": "可以先點餐，再預約營業時間內取餐。",
+    "inStore": "可以先看菜單，營業時間才能下單。"
+  },
+  "qrInvalid": {
+    "title": "這個點餐連結已失效",
+    "description": "請重新掃描店內的 QR code，或找店員幫忙。",
+    "pickup": "改用線上自取"
+  },
+  "unpaidOrder": {
+    "title": "您有一張訂單還沒付款",
+    "description": "應付 {amount}，請在 {time} 前付款。現在再下單會變成另一張訂單。"
   }
 }

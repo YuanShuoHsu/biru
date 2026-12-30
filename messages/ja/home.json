@@ -46,49 +46,23 @@
     "copyright": "Copyright © {year} {brand}."
   },
   "hero": {
-    "description": "オンライン注文、店頭 QR 注文、順番待ち、ねこ缶。Biru Coffee でのひとときを、ひとつのプラットフォームで。",
+    "description": "コーヒー、パスタ、デザート。オンラインで注文して受け取るのも、お店でゆっくり過ごすのもおすすめです。",
     "orderBoard": "受け取り番号を見る",
     "pickup": "テイクアウトを注文",
     "subtitle": "Biru Coffee",
     "titleLine1": "あなたの一日を彩る",
     "titleLine2": "こだわりのコーヒー"
   },
-  "highlights": {
-    "description": "オンライン注文から店頭での受け取りまで、待ち時間と行列をあなたにお返しします。",
-    "items": {
-      "coupons": {
-        "description": "クーポンを受け取って管理し、会計時にワンタップで適用できます。",
-        "title": "クーポン"
-      },
-      "orderBoard": {
-        "description": "各店舗の受け取り番号と準備状況をリアルタイムで確認でき、出来上がりがすぐにわかります。",
-        "title": "受け取り番号ボード"
-      },
-      "pickup": {
-        "description": "オンラインで店舗と商品を選んで決済し、指定時間に店舗でそのまま受け取れます。",
-        "title": "テイクアウト"
-      },
-      "points": {
-        "description": "ログインすればお会計ごとにねこ缶が貯まり、クーポンと交換してお会計時に使えます。",
-        "title": "ねこ缶"
-      },
-      "qrOrder": {
-        "description": "店内飲食・カウンター・ドライブスルーは店舗の QR コードを読み取るだけで、並ばずに注文と決済ができます。",
-        "title": "店頭 QR 注文"
-      },
-      "waitlist": {
-        "description": "満席のときは QR コードで番号を取得。順番が来たらブラウザの通知またはメールでお知らせし、呼び出しボードでも進捗を確認できます。",
-        "title": "順番待ち"
-      }
-    },
-    "subtitle": "サービスの特長",
-    "titleHighlight": "もっと気軽に",
-    "titlePrefix": "ご来店を "
-  },
   "installPrompt": {
     "ios": "Biru Coffee をホーム画面に追加すると、アプリのようにすぐ開けます：<share></share> 共有をタップし、「ホーム画面に追加」<add></add> を選んでください。"
   },
   "label": "ホーム",
+  "signatureItems": {
+    "subtitle": "おすすめメニュー",
+    "titleHighlight": "何にしますか",
+    "titlePrefix": "今日は ",
+    "viewMenu": "メニューをすべて見る"
+  },
   "stores": {
     "closed": "営業時間外",
     "description": "各店舗の住所、営業時間、連絡先を確認して、そのままオンラインで注文を始められます。",

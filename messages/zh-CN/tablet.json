@@ -1,10 +1,10 @@
 {
   "claim": {
-    "confirm": "确定 <bold>{ticketNumber}</bold>（电话尾号 {phoneSuffix}）是您的号码，现在要入座吗？",
+    "confirm": "确定 <bold>{ticketNumber}</bold>（{details}）是您的号码，现在要入座吗？",
     "description": "请点选您的号码完成入座，再选择桌号点餐。",
     "label": "排队入座",
-    "memberNumber": "{ticketNumber}・电话尾号 {phoneSuffix}・{memberName}",
-    "number": "{ticketNumber}・电话尾号 {phoneSuffix}",
+    "memberNumber": "{ticketNumber}・{details}・{memberName}",
+    "number": "{ticketNumber}・{details}",
     "skip": "没有排队，直接点餐",
     "title": "您的排队号码叫到了吗？",
     "unavailable": "{ticketNumber} 目前不能入座，请联系店员。"
@@ -21,6 +21,10 @@
       "subtitle": "餐点准备中。",
       "title": "订单已成立"
     },
+    "phonePayment": {
+      "qrCode": "手机付款二维码",
+      "scan": "请用手机扫描二维码，在手机上完成付款，付款后本页会自动更新。"
+    },
     "staffCash": {
       "subtitle": "请告诉店员取餐号码，付款后才会开始制作。",
       "title": "请备好现金至柜台付款"
@@ -28,8 +32,13 @@
   },
   "home": {
     "back": "上一步",
+    "rejoin": "过号了？点这里重新排队",
     "tableNumber": "请选择桌卡上的号码",
-    "title": "欢迎点餐"
+    "title": "欢迎光临，请选择服务",
+    "waitlist": {
+      "description": "客满时请先取号",
+      "label": "排队取号"
+    }
   },
   "idle": {
     "continue": "继续",
@@ -48,18 +57,20 @@
     "title": "绑定这台平板"
   },
   "rejoin": {
-    "confirm": "确定要报到 <bold>{ticketNumber}</bold>（电话尾号 {phoneSuffix}）吗？",
+    "confirm": "确定要报到 <bold>{ticketNumber}</bold>（{details}）吗？",
     "description": "请点选您的号码。过号 30 分钟内可以报到，每张号码牌只能报到一次。",
-    "empty": "目前没有可以报到的号码。过号超过 30 分钟，或已经报到过，请重新取号。",
     "label": "过号报到",
-    "number": "{ticketNumber}・电话尾号 {phoneSuffix}",
+    "number": "{ticketNumber}・{details}",
     "unavailable": "{ticketNumber} 已无法报到，请重新取号。"
   },
   "restart": "重新开始",
   "ticket": {
     "board": "请记下号码，留意叫号看板与店员叫号。",
+    "details": "{partySize}・{time} 取号・电话尾号 {phoneSuffix}",
     "done": "完成",
+    "rejoin": "过号 30 分钟内回来，请在这台平板按“{label}”重新排队。",
     "rejoinedTitle": "报到完成",
+    "seat": "叫到号码后，请回到这台平板按“{mode}”，点选您的号码入座。",
     "title": "取号完成"
   },
   "title": "平板模式"

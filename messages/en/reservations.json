@@ -8,11 +8,9 @@
   },
   "closed": "This store isn't taking online reservations. You're welcome to join the waitlist at the store.",
   "details": {
-    "date": "Date",
     "heldUntil": "Your table is held until {time}. If you're running late, please call the store.",
     "partySize": "Party size",
-    "tables": "Table",
-    "time": "Time"
+    "tables": "Table"
   },
   "edit": {
     "label": "Change reservation",
@@ -31,6 +29,7 @@
       "placeholder": "For example: we need a high chair"
     },
     "partySize": {
+      "hint": "Up to {count, plural, one {# guest} other {# guests}} per reservation. For a larger group, ask another member in your party to book the same time, and add each other's names in the notes.",
       "label": "Party size",
       "placeholder": "Select your party size"
     },
@@ -56,10 +55,12 @@
   "partySize": "{count, plural, one {# guest} other {# guests}}",
   "reservation": "Reservation",
   "rules": {
+    "group": "Tables for 2 or more are reserved for 2 hours.",
     "hold": "We hold your table for up to 10 minutes if you're late.",
-    "modify": "You can make changes until 2 hours before. Cancelling within 1 hour counts as half a no-show, and not showing up counts as one.",
+    "modify": "You can make changes until 2 hours before.",
+    "noShow": "Cancelling within 1 hour counts as half a no-show, and not showing up counts as one.",
+    "solo": "Solo guests can stay as long as they like, though we may ask you to move if the seat is reserved.",
     "suspension": "Two no-shows within 12 months pause online reservations. The waitlist and ordering aren't affected.",
-    "stay": "Solo guests can stay as long as they like, though we may ask you to move if the seat is reserved. Tables for 2 or more are reserved for 2 hours.",
     "title": "Before you book"
   },
   "status": {
@@ -74,7 +75,7 @@
     "noShow": "This reservation was marked as a no-show. Please contact the store if this is wrong.",
     "overdue": "The hold time has passed. Please contact the store.",
     "seated": "Enjoy your meal.",
-    "storeClosed": "The store is closed that day, so this reservation was cancelled. We're sorry for the inconvenience."
+    "storeClosed": "The store is closed at that time, so this reservation was cancelled. We're sorry for the inconvenience."
   },
   "store": "Store information",
   "success": "You're booked. A confirmation is on its way to your email",
@@ -84,6 +85,7 @@
       "confirm": "This table is reserved for <bold>{name}</bold> at {time}, {count, plural, one {# guest} other {# guests}}. Is this you?",
       "decline": "This isn't my reservation",
       "guest": "a member",
+      "reopen": "This table is reserved for {time}. If the reservation is yours, please confirm your seats here. If not, ask the staff for another table.",
       "submit": "Take our seats",
       "success": "You're seated. Go ahead and order",
       "title": "This table is reserved"

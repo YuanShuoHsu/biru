@@ -9,6 +9,7 @@ import SoldOutOverlay from "@/components/SoldOutOverlay";
 import { API_ORDER_MODE } from "@/constants/orderMode";
 import { ViewDirections, ViewImageSizes } from "@/constants/view";
 
+import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
@@ -196,6 +197,8 @@ const ActionAreaCard = ({
   const getAvailableHoursLabel = useAvailableHoursLabel();
   const isOutsideAvailableHours = useOutsideAvailableHours();
 
+  const formatMoney = useFormatMoney();
+
   const tCommon = useTranslations("common");
   const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
@@ -234,7 +237,10 @@ const ActionAreaCard = ({
       ?.surcharge ?? menuItem.minComboSurcharge;
 
   const getPriceLabel = (value: number) => {
-    const label = `${priceCurrency} ${value + Number(comboSurcharge ?? 0)}`;
+    const label = formatMoney(
+      value + Number(comboSurcharge ?? 0),
+      priceCurrency,
+    );
 
     return hasVariableComboPrice(comboGroups, apiMode)
       ? tOrder("menuItem.priceFrom", { price: label })
@@ -258,6 +264,7 @@ const ActionAreaCard = ({
       ),
       formId: "add-to-cart-form",
       open: true,
+      scroll: "paper",
       title: name,
     });
   };

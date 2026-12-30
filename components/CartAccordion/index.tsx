@@ -139,7 +139,7 @@ const CartAccordion = ({
         summary={
           <>
             <LabelTypography component="span" variant="subtitle1">
-              {tCommon(isDiscounted ? "total" : "subtotal")}
+              {tCommon("total")}
             </LabelTypography>
             <StyledStack direction="row">
               {isDiscounted && (

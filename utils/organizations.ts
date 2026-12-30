@@ -26,6 +26,9 @@ export const getOrganizations = async () => {
   return fetcher<OrganizationResponse[]>("/api/organizations");
 };
 
+export const getOpenOrganizations = async () =>
+  (await getOrganizations()).filter(({ closedAt }) => !closedAt);
+
 export const getOrganizationTeam = async (
   slug: OrganizationResponse["slug"],
 ) => {

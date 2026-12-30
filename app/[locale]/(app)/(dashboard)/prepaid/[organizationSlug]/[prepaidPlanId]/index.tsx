@@ -12,11 +12,13 @@ import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 import InvoiceFields from "@/components/InvoiceFields";
 import PrepaidPlanSummary from "@/components/PrepaidPlanSummary";
+import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
 import { useSession } from "@/hooks/useSession";
 
@@ -26,6 +28,7 @@ import { CreditCard } from "@mui/icons-material";
 import { Button, Card, Divider, Link, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import type { CheckoutDefaults } from "@/types/checkoutDefaults";
 import type { CheckoutEcpayDto, CheckoutEcpayResponse } from "@/types/ecpay";
 import type { CreateOrderResponse } from "@/types/orders";
 import type {
@@ -33,6 +36,7 @@ import type {
   PrepaidPlan,
 } from "@/types/prepaidPlans";
 
+import { isServerBusy } from "@/utils/busyRetry";
 import {
   type CustomerInvoiceFormValues,
   getCustomerInvoiceDefaults,
@@ -50,6 +54,7 @@ const StyledTypography = styled(Typography)({
 });
 
 const BulletList = styled("ul")(({ theme }) => ({
+  listStyle: "disc",
   margin: 0,
   paddingLeft: theme.spacing(2.5),
   ...theme.typography.body2,
@@ -61,11 +66,16 @@ const BulletList = styled("ul")(({ theme }) => ({
 }));
 
 interface PrepaidPurchaseProps {
+  lastInvoice: CheckoutDefaults["invoice"] | undefined;
   organizationSlug: string;
   plan: PrepaidPlan;
 }
 
-const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
+const PrepaidPurchase = ({
+  lastInvoice,
+  organizationSlug,
+  plan,
+}: PrepaidPurchaseProps) => {
   const session = useSession();
 
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
@@ -84,6 +94,8 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
     return () => window.removeEventListener("pageshow", handlePageShow);
   }, []);
 
+  const { busyDeadline, startBusyRetry } = useBusyRetry();
+
   const locale = useLocale();
 
   const router = useRouter();
@@ -97,7 +109,11 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
   const prepaidPurchaseFormSchema = usePrepaidPurchaseFormSchema();
 
   const form = useForm<CustomerInvoiceFormValues>({
-    defaultValues: getCustomerInvoiceDefaults(session?.user, locale),
+    defaultValues: getCustomerInvoiceDefaults(
+      session?.user,
+      locale,
+      lastInvoice,
+    ),
     resolver: zodResolver(prepaidPurchaseFormSchema),
   });
   const {
@@ -123,23 +139,28 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
       return;
     }
 
+    const invoiceDto = toOrderInvoice(invoice, invoice.type);
     let completePath: string | null = null;
 
+    const retry = startBusyRetry();
+
     try {
-      const order = await sendRequest<
-        CreateOrderResponse,
-        CreatePrepaidPurchaseDto
-      >({ headers: { "Idempotency-Key": idempotencyKey } })(
-        `/api/organizations/${organizationSlug}/prepaid-plans/${plan.id}/orders`,
-        {
-          arg: {
-            customer: toOrderCustomer(customer),
-            invoice: toOrderInvoice(invoice, invoice.type),
-            giftQuantity: plan.giftQuantity,
-            paidQuantity: plan.paidQuantity,
-            unitPrice: plan.unitPrice,
+      const order = await retry((signal) =>
+        sendRequest<CreateOrderResponse, CreatePrepaidPurchaseDto>({
+          headers: { "Idempotency-Key": idempotencyKey },
+          signal,
+        })(
+          `/api/organizations/${organizationSlug}/prepaid-plans/${plan.id}/orders`,
+          {
+            arg: {
+              customer: toOrderCustomer(customer),
+              invoice: invoiceDto,
+              giftQuantity: plan.giftQuantity,
+              paidQuantity: plan.paidQuantity,
+              unitPrice: plan.unitPrice,
+            },
           },
-        },
+        ),
       );
 
       completePath = `/order/${ORDER_MODE.Pickup}/${organizationSlug}/complete?${new URLSearchParams(
@@ -162,9 +183,8 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
       }
 
       submitEcpayCheckout(
-        await sendRequest<CheckoutEcpayResponse, CheckoutEcpayDto>()(
-          "/api/ecpay",
-          {
+        await retry(() =>
+          sendRequest<CheckoutEcpayResponse, CheckoutEcpayDto>()("/api/ecpay", {
             arg: {
               accessToken: order.accessToken,
               Language: ecpayLanguages[locale],
@@ -172,11 +192,16 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
               returnUrl: `${process.env.NEXT_PUBLIC_NEXT_URL}/${locale}${completePath}`,
               TradeDesc: tOrder("checkout.tradeDesc"),
             },
-          },
+          }),
         ),
       );
     } catch (error) {
-      enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+      enqueueSnackbar(
+        !completePath && isServerBusy(error as FetchError)
+          ? tOrder("checkout.busy.failed")
+          : getErrorMessage(error),
+        { variant: "error" },
+      );
 
       const { info, status } = error as FetchError;
 
@@ -234,6 +259,9 @@ const PrepaidPurchase = ({ organizationSlug, plan }: PrepaidPurchaseProps) => {
             </Typography>
           </StyledCardContent>
         </Card>
+        {isSubmitting && busyDeadline && (
+          <SubmissionBusyAlert deadline={busyDeadline} />
+        )}
         <Button
           endIcon={<CreditCard />}
           fullWidth

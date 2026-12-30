@@ -2,11 +2,12 @@
 
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import useSWR from "swr";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
+import StatTile from "@/components/StatTile";
 
 import { RESERVATION_STATUS_COLORS } from "@/constants/reservations";
 
@@ -14,15 +15,16 @@ import { useReservationFormats } from "@/hooks/useReservationFormats";
 
 import { useRouter } from "@/i18n/navigation";
 
+import { CheckCircleOutlined, People, TableBar } from "@mui/icons-material";
 import {
   Alert,
+  type AlertProps,
   Button,
   Card,
   Chip,
   DialogContentText,
   Stack,
   Typography,
-  type TypographyProps,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -36,6 +38,15 @@ import { fetcher } from "@/utils/fetcher";
 
 const REFRESH_INTERVAL_MS = 60_000;
 
+const MESSAGE_SEVERITIES = {
+  booked: "info",
+  cancelled: "info",
+  noShow: "warning",
+  overdue: "warning",
+  seated: "success",
+  storeClosed: "warning",
+} as const satisfies Record<string, AlertProps["severity"]>;
+
 const StyledStack = styled(Stack)(({ theme }) => ({
   alignSelf: "center",
   gap: theme.spacing(2),
@@ -43,29 +54,27 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   width: "100%",
 }));
 
-const HeaderStack = styled(Stack)(({ theme }) => ({
+const CenterStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(1),
   textAlign: "center",
 }));
 
-const BoldTypography = styled(Typography)<TypographyProps>({
+const TilesStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(1),
+}));
+
+const MessageStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(0.5),
+}));
+
+const BoldTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-const DetailList = styled("dl")(({ theme }) => ({
-  display: "grid",
-  gridTemplateColumns: "auto 1fr",
-  columnGap: theme.spacing(2),
-  rowGap: theme.spacing(1),
-  margin: 0,
-
-  "& dd": {
-    margin: 0,
-    textAlign: "right",
-    overflowWrap: "anywhere",
-  },
-}));
+const NoteTypography = styled(Typography)({
+  overflowWrap: "anywhere",
+});
 
 interface ReservationProps {
   organization: OrganizationResponse;
@@ -123,13 +132,6 @@ const Reservation = ({
         ? "overdue"
         : status;
 
-  const details = [
-    ["date", formatDate(startAt)],
-    ["time", formatTime(startAt)],
-    ["partySize", tReservations("partySize", { count: partySize })],
-    ["tables", formatTables(tableNumbers)],
-  ] as const;
-
   const transition = async (action: "cancel" | "keep") => {
     try {
       const updated = await fetcher<ReservationResponse>(
@@ -180,67 +182,69 @@ const Reservation = ({
     <StyledStack>
       <Card variant="outlined">
         <StyledCardContent>
-          <HeaderStack>
+          <CenterStack>
             <Chip
               color={RESERVATION_STATUS_COLORS[status]}
               label={tReservations(`status.${status}`)}
             />
-            <BoldTypography variant="h5">{organization.name}</BoldTypography>
-          </HeaderStack>
-          <DetailList>
-            {details.map(([key, value]) => (
-              <Fragment key={key}>
-                <Typography
-                  color="textSecondary"
-                  component="dt"
-                  variant="body2"
-                >
-                  {tReservations(`details.${key}`)}
-                </Typography>
-                <BoldTypography component="dd" variant="body1">
-                  {value}
-                </BoldTypography>
-              </Fragment>
-            ))}
-            {note && (
-              <>
-                <Typography
-                  color="textSecondary"
-                  component="dt"
-                  variant="body2"
-                >
-                  {tReservations("form.note.label")}
-                </Typography>
-                <Typography component="dd" variant="body2">
-                  {note}
-                </Typography>
-              </>
+            <BoldTypography variant="h6">{organization.name}</BoldTypography>
+            <BoldTypography color="primary" variant="h2">
+              {formatTime(startAt)}
+            </BoldTypography>
+            <Typography variant="body1">{formatDate(startAt)}</Typography>
+            {booked && !overdue && keptAt && (
+              <Chip
+                color="success"
+                icon={<CheckCircleOutlined />}
+                label={tReservations("keep.done")}
+                variant="outlined"
+              />
             )}
-          </DetailList>
-          <Typography align="center" color="textSecondary" variant="body2">
-            {tReservations(`statusMessage.${message}`)}
-          </Typography>
-          {booked && !overdue && (
-            <Typography align="center" color="textSecondary" variant="body2">
-              {tReservations("details.heldUntil", {
-                time: formatTime(heldUntil),
-              })}
-            </Typography>
+          </CenterStack>
+          <TilesStack direction="row">
+            <StatTile
+              icon={People}
+              label={tReservations("details.partySize")}
+              value={tReservations("partySize", { count: partySize })}
+            />
+            <StatTile
+              icon={TableBar}
+              label={tReservations("details.tables")}
+              value={formatTables(tableNumbers)}
+            />
+          </TilesStack>
+          {note && (
+            <Stack>
+              <Typography color="textSecondary" variant="caption">
+                {tReservations("form.note.label")}
+              </Typography>
+              <NoteTypography variant="body2">{note}</NoteTypography>
+            </Stack>
           )}
-          {booked &&
-            !overdue &&
-            (keptAt ? (
-              <Alert severity="success">{tReservations("keep.done")}</Alert>
-            ) : (
-              <Button
-                loading={isKeeping}
-                onClick={handleKeep}
-                size="large"
-                variant="contained"
-              >
-                {tReservations("keep.label")}
-              </Button>
-            ))}
+          <Alert severity={MESSAGE_SEVERITIES[message]}>
+            <MessageStack>
+              <span>{tReservations(`statusMessage.${message}`)}</span>
+              {booked && !overdue && (
+                <span>
+                  {tReservations("details.heldUntil", {
+                    time: formatTime(heldUntil),
+                  })}
+                </span>
+              )}
+            </MessageStack>
+          </Alert>
+          {booked && !overdue && !keptAt && (
+            <Button
+              color="success"
+              loading={isKeeping}
+              onClick={handleKeep}
+              size="large"
+              startIcon={<CheckCircleOutlined />}
+              variant="contained"
+            >
+              {tReservations("keep.label")}
+            </Button>
+          )}
           {canModify ? (
             <Button
               href={`/reservations/${organization.slug}/${reservation.id}/edit`}

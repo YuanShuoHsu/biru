@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
 
@@ -77,6 +78,8 @@ const WaitlistPage = async ({ params }: WaitlistPageProps) => {
   );
 
   if (organization.closedAt || statusError?.status === 404) notFound();
+  if (organization.comingSoon)
+    return <StoreOpeningNotice organization={organization} />;
   if (statusError || (qrSessionError && qrSessionError.status !== 404))
     return <ErrorAlert />;
 
@@ -88,9 +91,7 @@ const WaitlistPage = async ({ params }: WaitlistPageProps) => {
   return (
     <Waitlist
       hasQrSession={
-        !!qrSession ||
-        (tablet?.purpose === "waitlist" &&
-          tablet.organizationSlug === organization.slug)
+        !!qrSession || tablet?.organizationSlug === organization.slug
       }
       organization={organization}
       status={status}

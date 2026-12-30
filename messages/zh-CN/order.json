@@ -2,6 +2,10 @@
   "board": {
     "count": "共 {count} 笔",
     "empty": "目前没有订单",
+    "fullscreen": {
+      "enter": "全屏显示",
+      "exit": "退出全屏"
+    },
     "label": "取餐号码",
     "link": "查看取餐号码",
     "mine": "您的号码",
@@ -39,13 +43,21 @@
   },
   "checkout": {
     "back": "返回购物车",
+    "busy": {
+      "description": "请留在这一页，不用重新按下单。提交成功后会自动前往下一步，不会重复下单",
+      "failed": "目前订单太多，还没有等到结果。您填写的内容都还在，再提交一次会接续同一笔，不会重复下单",
+      "remaining": "最多再等 {seconds} 秒",
+      "title": "目前订单较多，正在自动为您提交"
+    },
     "coupon": {
       "available": "可用优惠券",
       "label": "优惠码",
       "minSubtotal": "满 {amount} 可用",
       "placeholder": "请输入您的优惠码",
       "validUntil": "有效期至 {date}",
-      "wallet": "我的优惠券"
+      "wallet": "我的优惠券",
+      "unresolved": "优惠码“{code}”不能使用，请更换或清除后再下单",
+      "clear": "清除优惠码"
     },
     "customer": {
       "countryCode": {
@@ -98,7 +110,7 @@
       "Credit": "信用卡",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口支付",
-      "TWQR": "移动支付",
+      "TWQR": "移动支付（台湾 Pay／TWQR）",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内平板无法使用",
         "cashUnavailableForMode": "线上自取不支持现金",
@@ -109,6 +121,7 @@
     },
     "paymentMethod": "付款方式",
     "pickupTime": {
+      "earliest": "已填入目前最早可取餐的时间，可以自行更改",
       "label": "取餐时间"
     },
     "placeOrder": "下单",
@@ -118,9 +131,8 @@
       "max": "最多用 {count} 张",
       "ownCupCoupon": "有 {count} 杯的自带杯优惠这张单折不到，会改成优惠券存进您的账号。"
     },
-    "repriced": "金额刚刚有变动，请确认新的金额后再下单",
     "tabletMember": {
-      "approvalHint": "用手机扫描二维码，登录会员后选择优惠券并核准。二维码 5 分钟内有效。",
+      "approvalHint": "用手机扫描二维码，登录会员后选择优惠券或用积分兑换，再核准。二维码 5 分钟内有效。",
       "approvalQrCode": "手机核准二维码",
       "approveOnPhone": "用手机核准",
       "camera": "相机画面",
@@ -140,7 +152,8 @@
     "cancel": {
       "contentText": {
         "free": "确定要取消这张订单吗？用掉的优惠券和预购券会退还。取消后无法恢复，需要餐点请重新下单。",
-        "refund": "确定要取消这张订单吗？{amount} 会全额退回您付款的卡片，到账时间依发卡银行的处理而定。取消后无法恢复，需要餐点请重新下单。"
+        "refund": "确定要取消这张订单吗？{amount} 会全额退回您付款的卡片，到账时间依发卡银行的处理而定。取消后无法恢复，需要餐点请重新下单。",
+        "unpaid": "确定要取消这张订单吗？这张订单尚未付款，不会收取任何费用；用掉的优惠券会退还。取消后无法恢复，需要餐点请重新下单。"
       },
       "keep": "保留订单",
       "label": "取消订单",
@@ -155,6 +168,7 @@
     "copied": "已复制订单编号",
     "copyFailed": "无法复制到剪贴板",
     "embeddedPayment": {
+      "applePayUnsupported": "这台设备或浏览器无法使用 Apple Pay，请用支持的设备付款，或改选其他付款方式重新下单",
       "close": "关闭",
       "invalid": "请确认付款信息是否填写正确",
       "loadFailed": "付款表单加载失败，请刷新页面后再付款",
@@ -163,9 +177,7 @@
       "pay": "确认付款",
       "reload": "刷新页面",
       "scan": "请在 10 分钟内用支持 TWQR 的银行或支付 App 扫描 QR code 付款，完成后本页会自动更新",
-      "submitted": "付款已送出，正在等待付款结果，确认后本页会自动更新，请勿重复付款。若长时间未更新，请刷新页面",
-      "subtitle": "订单已创建，请按下方说明完成付款",
-      "title": "完成付款"
+      "submitted": "付款已送出，正在等待付款结果，确认后本页会自动更新，请勿重复付款。若长时间未更新，请刷新页面"
     },
     "error": {
       "subtitle": "交易未完成，请重新结账。若持续发生，请联系现场工作人员协助。",
@@ -247,9 +259,13 @@
       "title": "找不到订单"
     },
     "pending": {
-      "retry": "重新付款",
-      "subtitle": "订单已创建但尚未收到付款。若您已完成付款，稍候片刻本页会自动更新；若尚未付款，请联系现场工作人员协助。",
-      "title": "尚未完成付款"
+      "retry": "前往付款",
+      "subtitle": "请在 {time} 前完成付款，逾时订单会自动取消。付款后本页会自动更新，无需重复付款。",
+      "title": "请付款 {amount}",
+      "changePayment": {
+        "label": "更改付款方式",
+        "contentText": "会先取消这张尚未付款的订单，再回到结账页重新选择付款方式。购物车的餐点会保留。"
+      }
     },
     "returned": {
       "title": "订单未成立",
@@ -288,6 +304,10 @@
       "subtitle": "请告诉店员取餐号码，付款后才会开始制作。下单后 1 小时内未付款，订单会自动取消。",
       "title": "请备好现金至窗口付款"
     }
+  },
+  "diningRules": {
+    "collapse": "收起",
+    "expand": "看全文"
   },
   "label": "点餐",
   "menuItem": {
@@ -350,6 +370,7 @@
       "drinkFacts": {
         "caffeineMaxMg": "总咖啡因最高值 {value} 毫克",
         "caloriesMaxKcal": "总热量最高值 {value} 千卡",
+        "label": "糖量、热量和咖啡因",
         "sugarMaxG": "总糖量最高值 {value} 克（约 {cubes, number, ::.#} 颗方糖）"
       },
       "geneticallyModified": "含转基因",
@@ -452,6 +473,10 @@
           "label": "用餐人数",
           "placeholder": "请选择您的用餐人数",
           "value": "{count} 位"
+        },
+        "prompt": {
+          "title": "请问几位用餐？",
+          "description": "请选择这桌实际的人数，选好后会显示菜单。"
         }
       },
       "tableNumber": {
@@ -466,7 +491,8 @@
     },
     "pickup": {
       "label": "线上自取",
-      "unavailable": "线上自取不供应"
+      "unavailable": "线上自取不供应",
+      "storePrompt": "请问要在哪家门店取餐？"
     },
     "storeSlug": {
       "tableNumber": {
@@ -479,7 +505,7 @@
         "search": {
           "clear": "清除搜索",
           "noResults": "未找到符合的品项",
-          "placeholder": "请输入您的菜单名称"
+          "placeholder": "搜索餐点"
         },
         "sections": "菜单分类",
         "stepper": {
@@ -491,6 +517,9 @@
           },
           "complete": {
             "label": "完成"
+          },
+          "payment": {
+            "label": "付款"
           }
         },
         "topSold": "人气商品",
@@ -509,7 +538,7 @@
     }
   },
   "ownCupNotice": "请把自带杯交给柜台，收到杯子才会制作这杯饮品",
-  "pickupPaymentNotice": "线上自取仅支持线上付款，不收现金",
+  "pickupPaymentNotice": "仅限在线付款",
   "prepaidUsed": "已用 {count} 张预购券",
   "prepEstimate": {
     "label": "目前出餐约需 {minutes} 分钟"
@@ -519,6 +548,20 @@
     "notify": {
       "body": "请到取餐处取餐。",
       "title": "{orderNumber} 号餐点好了"
+    }
+  },
+  "serviceCall": {
+    "title": "呼叫店员",
+    "table": "会请店员到桌号 {tableNumber}",
+    "rescan": "请重新扫描桌上的二维码，再呼叫店员。",
+    "emergency": "紧急时请直接找店员，或拨打 119。",
+    "type": {
+      "assistance": "需要协助",
+      "cleaning": "需要清洁"
+    },
+    "status": {
+      "pending": "已通知店员",
+      "accepted": "店员马上过来"
     }
   },
   "sharedCart": {
@@ -603,10 +646,27 @@
       "qrCodeTitle": "共享点餐链接的 QR 码",
       "qrRequired": "请朋友先扫描门店或桌上的点餐 QR 码，再输入这组单号加入",
       "title": "分享"
-    }
+    },
+    "label": "共享点餐"
   },
   "staffBenefitUsed": {
     "drink": "员工免费饮料，已抵 {amount}",
     "meal": "免费员工餐，已抵 {amount}"
+  },
+  "storeInfo": "门店信息",
+  "storeStatus": {
+    "closed": "现在是休息时间",
+    "nextOpening": "下次营业：{time}。",
+    "pickup": "可以先点餐，再预约营业时间内取餐。",
+    "inStore": "可以先看菜单，营业时间才能下单。"
+  },
+  "qrInvalid": {
+    "title": "这个点餐链接已失效",
+    "description": "请重新扫描店内的 QR code，或找店员帮忙。",
+    "pickup": "改用在线自取"
+  },
+  "unpaidOrder": {
+    "title": "您有一张订单还没付款",
+    "description": "应付 {amount}，请在 {time} 前付款。现在再下单会变成另一张订单。"
   }
 }

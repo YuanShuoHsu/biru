@@ -85,14 +85,12 @@ const pickFromWallet = async (page: Page, code: string) => {
 };
 
 const expectDiscounted = async (page: Page, code: string) => {
-  await expect(
-    page.getByText(`-TWD ${DISCOUNT}`).visible().first(),
-  ).toBeVisible();
+  await expect(page.getByText(`-$${DISCOUNT}`).visible().first()).toBeVisible();
   await expect(
     page.getByText(new RegExp(code)).visible().first(),
   ).toBeVisible();
   await expect(infoRow(page, complete.cashDue.amount).last()).toContainText(
-    `TWD ${LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT}`,
+    `$${LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT}`,
   );
 };
 
@@ -136,9 +134,7 @@ test("completes an order that a coupon makes free, without an invoice", async ({
   await expect(
     page.getByRole("heading", { name: complete.success.title }),
   ).toBeVisible();
-  await expect(infoRow(page, complete.transaction.amount)).toContainText(
-    "TWD 0",
-  );
+  await expect(infoRow(page, complete.transaction.amount)).toContainText("$0");
   await expect(page.getByText(complete.invoice.title).visible()).toBeHidden();
 });
 
@@ -187,7 +183,11 @@ test.describe("as a member", () => {
     // 門市只能替在本店消費過的會員補點，先付一張訂單
     await startCounterCheckout(page);
     await fillCashCheckout(page);
-    const { id } = await placeOrder(page, COUNTER_PATH);
+    const { id, orderNo } = await placeOrder(page, COUNTER_PATH);
+    // 完成頁載入後才清空購物車，太早離開會多一杯
+    await expect(infoRow(page, complete.transaction.orderNo)).toContainText(
+      orderNo,
+    );
     await requestAs(
       playwright,
       OWNER_STATE,

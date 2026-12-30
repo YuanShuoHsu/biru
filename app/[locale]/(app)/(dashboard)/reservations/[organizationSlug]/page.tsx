@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
 
@@ -86,6 +87,8 @@ const ReservationsPage = async ({
   );
 
   if (organization.closedAt) notFound();
+  if (organization.comingSoon && !organization.openingDate)
+    return <StoreOpeningNotice organization={organization} />;
   if (datesError || mineError) return <ErrorAlert />;
 
   const partySize = Number(choice.partySize);

@@ -6,9 +6,15 @@ import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
 import { AddBoxOutlined, IosShare } from "@mui/icons-material";
-import { Alert, type AlertProps, Snackbar } from "@mui/material";
+import {
+  Alert,
+  type AlertProps,
+  Snackbar,
+  useScrollTrigger,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+const SHOW_AFTER_SCROLL_PX = 600;
 const DISMISSED_KEY = "installPromptDismissed";
 
 const listeners = new Set<() => void>();
@@ -66,11 +72,17 @@ const InstallPrompt = () => {
     getServerSnapshot,
   );
 
+  // https://mui.com/material-ui/react-app-bar/#usescrolltrigger-options-trigger
+  const hasScrolled = useScrollTrigger({
+    disableHysteresis: true,
+    threshold: SHOW_AFTER_SCROLL_PX,
+  });
+
   // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
     <Snackbar
       anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      open={visible}
+      open={visible && hasScrolled}
     >
       <StyledAlert onClose={dismiss} severity="info" variant="filled">
         {tHomeInstallPrompt.rich("ios", {

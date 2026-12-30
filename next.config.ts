@@ -4,6 +4,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { ECPAY_SDK_DEPENDENCIES, ECPAY_SDK_URLS } from "./constants/ecpay";
 import { API_ORDER_MODE, ORDER_MODE } from "./constants/orderMode";
 
 const ORDER_QR_MODES = [
@@ -11,6 +12,84 @@ const ORDER_QR_MODES = [
   { mode: ORDER_MODE.DineIn, tokenParam: "tableToken" },
   { mode: ORDER_MODE.DriveThru, tokenParam: "modeToken" },
 ];
+
+const originOf = (url?: string) => (url ? [new URL(url).origin] : []);
+
+const API_ORIGINS = originOf(process.env.NEXT_PUBLIC_NEST_URL);
+const STORAGE_ORIGINS = originOf(process.env.S3_PUBLIC_URL);
+const ECPAY_ORIGINS = Object.values(ECPAY_SDK_URLS).flatMap(originOf);
+
+// 套件在 web worker 裡從這個網址載入自己，升級套件時要一起改版本
+const IMAGE_COMPRESSION_WORKER_URL =
+  "https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js";
+
+// https://nextjs.org/docs/app/guides/content-security-policy#without-nonces
+// 綠界 SDK 會插入行內 script，不能改用 nonce
+const CONTENT_SECURITY_POLICY = {
+  "default-src": ["'self'"],
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    "'wasm-unsafe-eval'",
+    ...(process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : []),
+    IMAGE_COMPRESSION_WORKER_URL,
+    ...ECPAY_SDK_DEPENDENCIES.map(({ src }) => src),
+    ...ECPAY_ORIGINS,
+    "https://applepay.cdn-apple.com",
+  ],
+  "style-src": ["'self'", "'unsafe-inline'", ...ECPAY_ORIGINS],
+  "img-src": [
+    "'self'",
+    "blob:",
+    "data:",
+    ...STORAGE_ORIGINS,
+    "https://*.googleusercontent.com",
+    ...ECPAY_ORIGINS,
+  ],
+  "font-src": ["'self'", ...ECPAY_ORIGINS, "https://applepay.cdn-apple.com"],
+  "media-src": ["'self'", "blob:", ...STORAGE_ORIGINS],
+  "connect-src": [
+    "'self'",
+    "blob:",
+    "data:",
+    ...API_ORIGINS,
+    ...API_ORIGINS.map((origin) => origin.replace(/^http/, "ws")),
+    ...STORAGE_ORIGINS,
+    ...ECPAY_ORIGINS,
+    ...originOf(process.env.NEXT_PUBLIC_SENTRY_DSN),
+  ],
+  "frame-src": ["https://www.google.com", ...ECPAY_ORIGINS],
+  "worker-src": ["'self'", "blob:"],
+  // Chrome 連送出表單後的轉址也會檢查，綠界會再轉到各家支付的網域
+  "form-action": ["'self'", "https:"],
+};
+
+const ENFORCED_POLICY = {
+  "base-uri": ["'self'"],
+  "frame-ancestors": ["'none'"],
+  "object-src": ["'none'"],
+};
+
+const toPolicy = (directives: Record<string, string[]>) =>
+  Object.entries(directives)
+    .map(([name, sources]) => [name, ...sources].join(" "))
+    .join("; ");
+
+const CONTENT_SECURITY_POLICY_HEADERS =
+  process.env.CSP_ENFORCE === "true"
+    ? [
+        {
+          key: "Content-Security-Policy",
+          value: toPolicy({ ...CONTENT_SECURITY_POLICY, ...ENFORCED_POLICY }),
+        },
+      ]
+    : [
+        { key: "Content-Security-Policy", value: toPolicy(ENFORCED_POLICY) },
+        {
+          key: "Content-Security-Policy-Report-Only",
+          value: toPolicy(CONTENT_SECURITY_POLICY),
+        },
+      ];
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -41,6 +120,12 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value:
+              "camera=(self), geolocation=(), microphone=(), browsing-topics=()",
+          },
+          ...CONTENT_SECURITY_POLICY_HEADERS,
         ],
       },
       {
@@ -51,6 +136,15 @@ const nextConfig: NextConfig = {
             value: "default-src 'self'; script-src 'self'",
           },
         ],
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:locale/auth/points/tier",
+        destination: "/:locale/auth/member-tier",
+        permanent: true,
       },
     ];
   },
@@ -67,18 +161,11 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // 暫時的假資料記得刪掉
   // https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-      },
-      ...(process.env.S3_PUBLIC_URL
-        ? [new URL(`${process.env.S3_PUBLIC_URL.replace(/\/+$/, "")}/**`)]
-        : []),
-    ],
+    remotePatterns: process.env.S3_PUBLIC_URL
+      ? [new URL(`${process.env.S3_PUBLIC_URL.replace(/\/+$/, "")}/**`)]
+      : [],
   },
 };
 

@@ -6,6 +6,8 @@
 
 import { Fragment, useId } from "react";
 
+import CompactOption, { CompactOptionsStack } from "@/components/CompactOption";
+
 import {
   Chip,
   Divider,
@@ -59,6 +61,8 @@ interface ListRadioGroupOption {
 }
 
 interface ListRadioGroupProps {
+  // 選項排成並排的小按鈕，不顯示 icon 和 children
+  compact?: boolean;
   error?: FormHelperTextProps["error"];
   helperText?: FormHelperTextProps["children"];
   inputRef?: React.Ref<HTMLInputElement>;
@@ -70,6 +74,7 @@ interface ListRadioGroupProps {
 }
 
 const ListRadioGroup = ({
+  compact = false,
   error,
   helperText,
   inputRef,
@@ -84,6 +89,25 @@ const ListRadioGroup = ({
   const helperTextId = `${id}-helper-text`;
   const firstEnabledValue = options.find(({ disabled }) => !disabled)?.value;
 
+  const groupProps = {
+    "aria-describedby": helperText ? helperTextId : undefined,
+    "aria-labelledby": labelId,
+    onChange,
+    value,
+  };
+
+  const renderRadio = (optionValue: string) => (
+    <Radio
+      disableRipple={compact}
+      size="small"
+      slotProps={{
+        input: {
+          ref: optionValue === firstEnabledValue ? inputRef : undefined,
+        },
+      }}
+    />
+  );
+
   return (
     <StyledFormControl
       error={error}
@@ -94,69 +118,70 @@ const ListRadioGroup = ({
       <StyledFormLabel focused={false} id={labelId}>
         {label}
       </StyledFormLabel>
-      <Paper variant="outlined">
-        <RadioGroup
-          aria-describedby={helperText ? helperTextId : undefined}
-          aria-labelledby={labelId}
-          onChange={onChange}
-          value={value}
-        >
-          {options.map(
-            (
-              {
-                children,
-                disabled,
-                disabledReason,
-                icon,
-                label,
-                secondary,
-                value: optionValue,
-              },
-              index,
-            ) => (
-              <Fragment key={optionValue}>
-                {index !== 0 && <Divider />}
-                <StyledFormControlLabel
-                  control={
-                    <Radio
-                      size="small"
-                      slotProps={{
-                        input: {
-                          ref:
-                            optionValue === firstEnabledValue
-                              ? inputRef
-                              : undefined,
-                        },
-                      }}
-                    />
-                  }
-                  disabled={disabled}
-                  label={
-                    <OptionLabelStack direction="row">
-                      {icon}
-                      <Stack>
-                        <LabelTypography variant="body2">
-                          {label}
-                        </LabelTypography>
-                        {secondary && (
-                          <Typography color="textSecondary" variant="caption">
-                            {secondary}
-                          </Typography>
-                        )}
-                      </Stack>
-                      {disabled && disabledReason && (
-                        <Chip label={disabledReason} size="small" />
-                      )}
-                    </OptionLabelStack>
-                  }
-                  value={optionValue}
-                />
-                {children}
-              </Fragment>
-            ),
-          )}
+      {compact ? (
+        <RadioGroup {...groupProps}>
+          <CompactOptionsStack>
+            {options.map(({ value: optionValue, ...option }) => (
+              <CompactOption
+                control={renderRadio(optionValue)}
+                disabled={option.disabled}
+                disabledReason={option.disabledReason}
+                key={optionValue}
+                label={option.label}
+                secondary={option.secondary}
+                value={optionValue}
+              />
+            ))}
+          </CompactOptionsStack>
         </RadioGroup>
-      </Paper>
+      ) : (
+        <Paper variant="outlined">
+          <RadioGroup {...groupProps}>
+            {options.map(
+              (
+                {
+                  children,
+                  disabled,
+                  disabledReason,
+                  icon,
+                  label,
+                  secondary,
+                  value: optionValue,
+                },
+                index,
+              ) => (
+                <Fragment key={optionValue}>
+                  {index !== 0 && <Divider />}
+                  <StyledFormControlLabel
+                    control={renderRadio(optionValue)}
+                    disabled={disabled}
+                    label={
+                      <OptionLabelStack direction="row">
+                        {icon}
+                        <Stack>
+                          <LabelTypography variant="body2">
+                            {label}
+                          </LabelTypography>
+                          {secondary && (
+                            <Typography color="textSecondary" variant="caption">
+                              {secondary}
+                            </Typography>
+                          )}
+                        </Stack>
+                        {disabled && disabledReason && (
+                          <Chip label={disabledReason} size="small" />
+                        )}
+                      </OptionLabelStack>
+                    }
+                    value={optionValue}
+                  />
+                  {children}
+                </Fragment>
+              ),
+            )}
+          </RadioGroup>
+        </Paper>
+      )}
       {helperText && (
         <FormHelperText id={helperTextId}>{helperText}</FormHelperText>
       )}

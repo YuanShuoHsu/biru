@@ -65,6 +65,7 @@ const CustomizedDialogs = () => {
     onExited,
     open,
     resetDialog,
+    scroll,
     setDialog,
     showCancel,
     showConfirm,
@@ -128,7 +129,7 @@ const CustomizedDialogs = () => {
       fullWidth
       onClose={showCancel ? handleClose : undefined}
       open={open}
-      scroll="body"
+      scroll={scroll}
       slotProps={{ transition: { onExited: handleExited } }}
       slots={{ transition: Transition }}
     >
@@ -153,7 +154,7 @@ const CustomizedDialogs = () => {
             loadingPosition="end"
             onClick={handleClose}
           >
-            {cancelText || tDialog("cancel")}
+            {cancelText || tDialog(showConfirm ? "cancel" : "close")}
           </Button>
         )}
         {showConfirm && (

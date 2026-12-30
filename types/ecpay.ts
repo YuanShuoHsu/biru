@@ -52,8 +52,16 @@ export interface EcpaySdk {
   ) => void;
 }
 
+// https://developers.ecpay.com.tw/9018/
+export type GetApplePayResultData = (
+  resultData: { RtnCode: number; RtnMsg: string } | null,
+  errMsg?: string | null,
+) => void;
+
 declare global {
   interface Window {
+    ApplePaySession?: unknown;
     ECPay: EcpaySdk;
+    getApplePayResultData: GetApplePayResultData;
   }
 }

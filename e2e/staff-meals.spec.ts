@@ -17,7 +17,7 @@ const HOUR = 60 * 60 * 1000;
 
 const { cart, checkout, staffBenefitUsed } = order;
 
-const FREE_DRINK = cart.staffMeal.applied.replace("{amount}", "TWD 100");
+const FREE_DRINK = cart.staffMeal.applied.replace("{amount}", "$100");
 
 const jsonOf = async <T>(response: APIResponse) => {
   expect(response.ok(), await response.text()).toBe(true);
@@ -163,18 +163,18 @@ test("agrees to sign the meal roster, withdraws, then orders the free staff drin
       page.getByText(cart.staffMeal.mealSignatureRequired).visible(),
     ).toBeVisible();
     await expect(
-      page.getByText("TWD 85", { exact: true }).visible(),
+      page.getByText("$85", { exact: true }).visible(),
     ).toBeVisible();
 
     await clickUntilVisible(agree, withdraw);
     await expect(freeDrink.first()).toBeVisible();
     await expect(
-      page.getByText("TWD 0", { exact: true }).visible().first(),
+      page.getByText("$0", { exact: true }).visible().first(),
     ).toBeVisible();
 
     await clickUntilVisible(withdraw, agree);
     await expect(
-      page.getByText("TWD 85", { exact: true }).visible(),
+      page.getByText("$85", { exact: true }).visible(),
     ).toBeVisible();
     await clickUntilVisible(agree, withdraw);
   });
@@ -206,7 +206,7 @@ test("agrees to sign the meal roster, withdraws, then orders the free staff drin
   );
   await expect(
     page
-      .getByText(staffBenefitUsed.drink.replace("{amount}", "TWD 100"))
+      .getByText(staffBenefitUsed.drink.replace("{amount}", "$100"))
       .visible(),
   ).toBeVisible();
 

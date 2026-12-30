@@ -14,7 +14,6 @@ import ResponsiveGrid from "./ResponsiveGrid";
 
 import OrderAllergenFilter from "@/components/OrderAllergenFilter";
 import OrderSearch from "@/components/OrderSearch";
-import SharedCartActions from "@/components/SharedCartActions";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
 
 import {
@@ -52,6 +51,7 @@ import {
   getLatestItems,
   getTopSoldItems,
   isMenuItemExcludedByAllergens,
+  isMenuItemOrderable,
 } from "@/utils/menus";
 
 const TABS_HEIGHT = 48;
@@ -214,18 +214,23 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     ...sections,
   ];
 
+  const isOrderable = (item: OrderMenuItem) =>
+    isMenuItemOrderable(item, API_ORDER_MODE[mode], isOutsideAvailableHours);
+
   const filteredSections = combinedSections
     .map((section) => ({
       ...section,
-      menuItems: section.menuItems.filter(
-        (item) =>
-          !isMenuItemExcludedByAllergens(
-            item,
-            excludedAllergens,
-            API_ORDER_MODE[mode],
-            isOutsideAvailableHours,
-          ),
-      ),
+      menuItems: section.menuItems
+        .filter(
+          (item) =>
+            !isMenuItemExcludedByAllergens(
+              item,
+              excludedAllergens,
+              API_ORDER_MODE[mode],
+              isOutsideAvailableHours,
+            ),
+        )
+        .toSorted((a, b) => Number(isOrderable(b)) - Number(isOrderable(a))),
     }))
     .filter(({ menuItems }) => menuItems.length > 0)
     .map((section) =>
@@ -332,7 +337,6 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
     <>
       {/* hook.js:608 Skipping auto-scroll behavior due to `position: sticky` or `position: fixed` on element */}
       <MenuCard />
-      <SharedCartActions />
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />

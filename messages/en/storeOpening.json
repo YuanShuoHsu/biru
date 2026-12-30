@@ -1,0 +1,10 @@
+{
+  "comingSoon": "Coming soon",
+  "description": "You can order here once the store opens. Sign up and opt in to our emails to hear about the opening.",
+  "opensOn": "Opens {date}",
+  "signUp": "Sign up for opening news",
+  "trial": {
+    "description": "Only staff and in-store tablets can see this. Payments are really charged, an invoice is issued and stock is deducted, so refund the order in the admin when you finish testing. It earns no Cat Treats and does not count as member spending.",
+    "title": "Not open yet: trial order"
+  }
+}

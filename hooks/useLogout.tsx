@@ -50,15 +50,22 @@ export const useLogout = () => {
 
           await mutate((key) => !!data || key === deviceSessionsKey);
 
-          enqueueSnackbar(tAuth("signOut.success", { email }), {
-            variant: "success",
-          });
+          enqueueSnackbar(
+            <span>
+              {tAuth.rich("signOut.success", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                email,
+              })}
+            </span>,
+            { variant: "success" },
+          );
 
           if (
             !error &&
             !data &&
             [
               "/auth/coupons",
+              "/auth/member-tier",
               "/auth/orders",
               "/auth/points",
               "/auth/settings",

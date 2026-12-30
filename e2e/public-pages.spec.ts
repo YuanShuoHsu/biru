@@ -177,7 +177,7 @@ test("moves the customer's number across the order board without a reload", asyn
   baseURL,
   page,
   playwright,
-}) => {
+}, testInfo) => {
   test.slow();
 
   const { board } = order;
@@ -198,6 +198,24 @@ test("moves the customer's number across the order board without a reload", asyn
   await expect(mineIn("OrderProcessing")).toBeVisible({ timeout: 20_000 });
   await moveOrder(owner, orderId, "OrderPickupAvailable");
   await expect(mineIn("OrderPickupAvailable")).toBeVisible({ timeout: 20_000 });
+
+  await test.step("shows only the numbers in full screen", async () => {
+    // iPhone 的 Safari 不支援全螢幕
+    if (testInfo.project.name === "Mobile Safari") return;
+
+    const paymentDue = page.getByRole("heading", {
+      name: board.status.OrderPaymentDue,
+    });
+    await expect(paymentDue).toBeVisible();
+    await page.getByRole("button", { name: board.fullscreen.enter }).click();
+    await expect(paymentDue).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: board.status.OrderPickupAvailable }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: board.fullscreen.exit }).click();
+    await expect(paymentDue).toBeVisible();
+  });
+
   await moveOrder(owner, orderId, "OrderDelivered");
   await expect(page.getByText(board.mine).visible()).toBeHidden({
     timeout: 20_000,
@@ -206,7 +224,7 @@ test("moves the customer's number across the order board without a reload", asyn
   await owner.dispose();
 });
 
-test("ranks a member by spending after the order is picked up", async ({
+test("ranks a member by visit days and spending after the order is picked up", async ({
   baseURL,
   page,
   playwright,
@@ -233,19 +251,35 @@ test("ranks a member by spending after the order is picked up", async ({
   const mine = page
     .locator(".MuiCard-root")
     .filter({ hasText: leaderboards.mine.label });
-  const spending = mine
-    .getByRole("listitem")
-    .filter({ hasText: leaderboards.board.spending });
+  const myRank = mine.getByRole("listitem");
   await expect(async () => {
     await page.goto(
       `/zh-TW/leaderboards?${new URLSearchParams({ organizationSlug: STORE.slug, scope: "store" })}`,
     );
-    await expect(spending).toContainText("135", { timeout: 2_000 });
+    await expect(myRank).toContainText("1 天", { timeout: 2_000 });
   }).toPass({ intervals: [5_000] });
-  await expect(spending).toContainText(/第 \d+ 名/);
+  await expect(myRank).toContainText(/第 \d+ 名/);
+  // 沒有同意公開的會員只會顯示匿名
   await expect(
-    mine.getByRole("listitem").filter({ hasText: leaderboards.board.visits }),
-  ).toContainText("1 天");
+    page.getByText(leaderboards.anonymous).visible().first(),
+  ).toBeVisible();
+
+  await clickUntilVisible(
+    page.getByRole("tab", { name: leaderboards.board.spending }),
+    myRank.filter({ hasText: "135" }),
+  );
+
+  await page.getByRole("tab", { name: leaderboards.milestones.label }).click();
+  const milestones = page.getByRole("tabpanel", {
+    name: leaderboards.milestones.label,
+  });
+  await expect(milestones.getByText("第 1 位顧客")).toBeVisible();
+  await expect(mine).toBeHidden();
+  await expect(
+    page.getByRole("combobox", { name: leaderboards.filter.period }),
+  ).toBeHidden();
+
+  await page.goto("/zh-TW/auth/member-tier");
   await expect(
     page
       .locator(".MuiCard-root")
@@ -253,14 +287,4 @@ test("ranks a member by spending after the order is picked up", async ({
       .getByRole("listitem")
       .filter({ hasText: STORE.name }),
   ).toContainText(/第 [\d,]+ 位顧客/);
-  await expect(
-    page
-      .locator(".MuiCard-root")
-      .filter({ hasText: leaderboards.milestones.label })
-      .getByText("第 1 位顧客"),
-  ).toBeVisible();
-  // 沒有同意公開的會員只會顯示匿名
-  await expect(
-    page.getByText(leaderboards.anonymous).visible().first(),
-  ).toBeVisible();
 });

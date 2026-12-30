@@ -7,6 +7,7 @@
     "calling": "呼び出し中",
     "empty": "まだ呼び出しはありません",
     "disabledWithQueue": "新しい受付は終了しました。順番待ち番号をお持ちの方は呼び出しをお待ちください。",
+    "rejoin": "順番が過ぎても 30 分以内なら、順番待ちの QR コードをもう一度読み取るか、注文用タブレットの「{label}」から列に戻れます。番号の取り直しは不要です。",
     "specialDay": {
       "closed": "本日休業",
       "hours": "本日は特別営業時間です"
@@ -19,7 +20,9 @@
     "single": "{count} 名",
     "current": "現在の呼び出し",
     "waiting": "待ち",
-    "waitingValue": "{count} 組"
+    "waitingValue": "{count} 組",
+    "estimate": "待ち時間の目安",
+    "estimateValue": "約{minutes}分"
   },
   "unavailable": {
     "closed": "営業時間外のため、受付を停止しています。",
@@ -49,12 +52,12 @@
       "aheadValue": "{count} 組",
       "deadline": "受付期限",
       "reply": "ご回答",
-      "replied": "順番を確保済み",
+      "replied": "来店予定",
       "notReplied": "未回答"
     },
     "steps": {
       "taken": "受付",
-      "called": "呼び出し",
+      "called": "呼び出し待ち",
       "seated": "ご案内"
     },
     "status": {
@@ -83,17 +86,18 @@
       "success": "{ticketNumber} の順番待ちをキャンセルしました"
     },
     "confirm": {
-      "label": "順番を確保する",
-      "success": "{ticketNumber} の順番を確保しました"
+      "label": "伺います",
+      "success": "ご来店予定をお店に伝えました（{ticketNumber}）"
     },
     "share": {
       "label": "整理券を共有",
-      "copied": "整理券のリンクをコピーしました。同行者も開くと進捗の確認、順番の確保やキャンセルができます",
+      "copied": "整理券のリンクをコピーしました。お連れ様も順番の確認、来店の返信、キャンセルができます",
       "copyFailed": "クリップボードにコピーできませんでした"
     },
     "again": "番号を取り直す",
-    "done": "完了",
-    "store": "店舗情報"
+    "done": "ホームに戻る",
+    "store": "店舗情報",
+    "menu": "メニューを見る"
   },
   "rejoin": {
     "success": "{ticketNumber} の受付が完了し、列に戻りました。前の待ちは {count} 組です。"

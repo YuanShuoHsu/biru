@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import WaitlistStatTile from "@/components/WaitlistStatTile";
+import StatTile from "@/components/StatTile";
 
 import { usePublicWaitlistStatus } from "@/hooks/usePublicWaitlistStatus";
 
@@ -77,6 +77,7 @@ const WaitlistBoard = ({
   status: initialStatus,
 }: WaitlistBoardProps) => {
   const tCommon = useTranslations("common");
+  const tTablet = useTranslations("tablet");
   const tWaitlist = useTranslations("waitlist");
 
   const { status } = usePublicWaitlistStatus(organization, initialStatus);
@@ -178,7 +179,7 @@ const WaitlistBoard = ({
                   </CalledStack>
                   <Divider />
                   <CardContent>
-                    <WaitlistStatTile
+                    <StatTile
                       icon={HourglassTop}
                       label={tWaitlist("groups.waiting")}
                       value={tWaitlist("groups.waitingValue", {
@@ -191,6 +192,11 @@ const WaitlistBoard = ({
             );
           })}
         </StyledContainerGrid>
+      )}
+      {(status.enabled || hasQueue) && (
+        <Typography align="center" color="textSecondary" variant="h6">
+          {tWaitlist("board.rejoin", { label: tTablet("rejoin.label") })}
+        </Typography>
       )}
     </StyledStack>
   );

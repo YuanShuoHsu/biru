@@ -3,18 +3,24 @@ import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { StyledStack } from "./styled";
+import { ActionStack, StyledStack } from "./styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import JsonLd from "@/components/JsonLd";
-import LocationDetails from "@/components/LocationDetails";
 import OrderMenuContent from "@/components/OrderMenuContent";
+import OrderPartySizePrompt from "@/components/OrderPartySizePrompt";
 import OrderPartySizeTextField from "@/components/OrderPartySizeTextField";
-import OrderPickupPaymentSnackbar from "@/components/OrderPickupPaymentSnackbar";
-import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
+import OrderPickupPaymentChip from "@/components/OrderPickupPaymentChip";
+import OrderQrInvalidCard from "@/components/OrderQrInvalidCard";
+import OrderStoreStatus from "@/components/OrderStoreStatus";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
 import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import ReservationTableNotice from "@/components/ReservationTableNotice";
+import ServiceCallCard from "@/components/ServiceCallCard";
+import SharedCartActions from "@/components/SharedCartActions";
+import StoreInfoButton from "@/components/StoreInfoButton";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
+import UnpaidOrderAlert from "@/components/UnpaidOrderAlert";
 import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
@@ -35,6 +41,7 @@ import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
 import { getPrepaidPlans } from "@/utils/prepaidPlans";
 import { getSession } from "@/utils/session";
+import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 interface OrderModeOrganizationSlugPageProps {
   params: Promise<{
@@ -118,6 +125,8 @@ const OrderModeOrganizationSlugPage = async ({
     query,
   );
   if (organization.closedAt) return notFound();
+  if (organization.comingSoon && !(await canPlaceTrialOrder(organization.slug)))
+    return <StoreOpeningNotice organization={organization} />;
 
   const [
     { data: canOrder, error: accessError },
@@ -134,12 +143,14 @@ const OrderModeOrganizationSlugPage = async ({
     getPrepaidPlans(organization.slug).catch(() => []),
   ]);
   if (accessError) return <ErrorAlert />;
-  if (!canOrder) return notFound();
+  if (!canOrder)
+    return <OrderQrInvalidCard organizationSlug={organization.slug} />;
 
-  const prepEstimateChip = (
-    <OrderPrepEstimateChip
+  const storeStatus = (
+    <OrderStoreStatus
       initialEstimate={prepEstimate}
-      organizationSlug={organization.slug}
+      isPickup={mode === ORDER_MODE.Pickup}
+      organization={organization}
     />
   );
 
@@ -151,13 +162,19 @@ const OrderModeOrganizationSlugPage = async ({
     return (
       <>
         {mode === ORDER_MODE.Pickup && (
-          <>
-            <JsonLd data={buildCafeOrCoffeeShop(organization, locale)} />
-            <LocationDetails organization={organization} showMap={false} />
-            <OrderPickupPaymentSnackbar organizationSlug={organization.slug} />
-          </>
+          <JsonLd data={buildCafeOrCoffeeShop(organization, locale)} />
         )}
-        {prepEstimateChip}
+        <ActionStack direction="row">
+          {storeStatus}
+          {mode === ORDER_MODE.Pickup && (
+            <>
+              <OrderPickupPaymentChip />
+              <StoreInfoButton organization={organization} />
+            </>
+          )}
+          <SharedCartActions />
+        </ActionStack>
+        <UnpaidOrderAlert organizationSlug={organization.slug} />
         {prepaidPlansCard}
         <OrderMenuContent frequentItems={frequentItems} />
       </>
@@ -172,10 +189,11 @@ const OrderModeOrganizationSlugPage = async ({
       <>
         <WaitlistTableSeat organizationSlug={organization.slug} />
         <ReservationTableNotice organizationSlug={organization.slug} />
-        <StyledStack direction="row">
+        <ActionStack direction="row">
           <OrderTableNumberChip tableNumber={tableNumber} />
-          <OrderPartySizeTextField />
-        </StyledStack>
+          <ServiceCallCard organizationSlug={organization.slug} />
+        </ActionStack>
+        <OrderPartySizePrompt />
       </>
     );
   }
@@ -194,8 +212,13 @@ const OrderModeOrganizationSlugPage = async ({
       <StyledStack direction="row">
         <OrderTableNumberChip tableNumber={tableNumber} />
         <OrderPartySizeTextField partySize={partySize} />
-        {prepEstimateChip}
       </StyledStack>
+      <ActionStack direction="row">
+        {storeStatus}
+        <ServiceCallCard organizationSlug={organization.slug} />
+        <SharedCartActions />
+      </ActionStack>
+      <UnpaidOrderAlert organizationSlug={organization.slug} />
       {prepaidPlansCard}
       <OrderMenuContent frequentItems={frequentItems} />
     </>

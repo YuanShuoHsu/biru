@@ -9,13 +9,16 @@ import useSWR from "swr";
 import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import EmbeddedPayment from "./EmbeddedPayment";
+import PhonePayment from "./PhonePayment";
 import Review from "./Review";
 import TabletOrderNumber from "./TabletOrderNumber";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
 import OrderCancellation from "@/components/OrderCancellation";
+import OrderStepper from "@/components/OrderStepper";
 import ReturnedPayments from "@/components/ReturnedPayments";
+import ServiceCallCard from "@/components/ServiceCallCard";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { INVOICE_STATUS_COLORS } from "@/constants/orders";
@@ -26,11 +29,13 @@ import { useOrderItemName } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useOrderPath } from "@/hooks/useOrderPath";
 import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
+import { useSettleLastOrder } from "@/hooks/useSettleLastOrder";
 import { useSocketConnection } from "@/hooks/useSocketConnection";
 
 import { useRouter } from "@/i18n/navigation";
 
 import { useCartStore } from "@/providers/cart-store-provider";
+import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useTablet, useTabletPaying } from "@/providers/tablet-provider";
 
 import {
@@ -71,6 +76,7 @@ import {
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, fetcher } from "@/utils/fetcher";
+import { getOrderProgress, isCashDue as isCashOrderDue } from "@/utils/orders";
 import { isTabletOrder } from "@/utils/tablet";
 
 const statusIconStyle: CSSObject = {
@@ -136,12 +142,6 @@ const STATUS_ICON = {
 
 const POLL_INTERVAL_MS = 15_000;
 
-const SUCCESS_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
-  "OrderDelivered",
-  "OrderPickupAvailable",
-  "OrderProcessing",
-];
-
 const UNREADY_ORDER_STATUSES: OrderReceiptResponse["orderStatus"][] = [
   "OrderPaymentDue",
   "OrderProcessing",
@@ -186,8 +186,9 @@ const OrderModeOrganizationSlugComplete = ({
 }: OrderModeOrganizationSlugCompleteProps) => {
   const [isPaying, setIsPaying] = useState(false);
 
-  const { cartKey, clearCart, lastOrderId, renewCheckoutKey, setLastOrderId } =
+  const { clearLastOrder, isCartEmpty, lastOrderId, renewCheckoutKey } =
     useCartStore((state) => state);
+  const { setDialog } = useDialogStore((state) => state);
 
   const formatMoney = useFormatMoney();
 
@@ -299,13 +300,12 @@ const OrderModeOrganizationSlugComplete = ({
   const tPrepaid = useTranslations("prepaid");
   const tTablet = useTranslations("tablet");
 
-  const isCashDue =
-    order?.paymentMethod === "Cash" && order.orderStatus === "OrderPaymentDue";
-  const isCancelling = !!order?.cancellationPending;
-  const isSuccess =
-    !!order &&
-    !isCancelling &&
-    SUCCESS_ORDER_STATUSES.includes(order.orderStatus);
+  const status: keyof typeof STATUS_ICON = order
+    ? getOrderProgress(order)
+    : "notFound";
+  const isCashDue = !!order && isCashOrderDue(order);
+  const isPaymentDue = status === "pending" && !isCashDue;
+  const isSuccess = status === "success";
   const isPlaced = isCashDue || isSuccess;
   const isPaid = !!order && order.orderStatus !== "OrderPaymentDue";
   const orderNo = order ? order.confirmationNumber || order.orderNumber : "";
@@ -357,21 +357,14 @@ const OrderModeOrganizationSlugComplete = ({
     }
   };
 
-  const status: keyof typeof STATUS_ICON = !order
-    ? "notFound"
-    : isCancelling
-      ? "cancelling"
-      : isSuccess
-        ? "success"
-        : order.orderStatus === "OrderPaymentDue"
-          ? "pending"
-          : "error";
   const StatusIcon = STATUS_ICON[status];
   const isEmbeddedPaymentOpen =
     status === "pending" &&
     order?.paymentIntegration === "embedded" &&
     !!paymentAttemptId;
-  useTabletPaying(isEmbeddedPaymentOpen);
+  const isPhonePayment =
+    !!tablet && status === "pending" && order?.paymentIntegration === "aio";
+  useTabletPaying(isEmbeddedPaymentOpen || isPhonePayment);
 
   // 預約的單還沒到開始製作的時間
   const isScheduled =
@@ -379,42 +372,58 @@ const OrderModeOrganizationSlugComplete = ({
     !!order.fireAt &&
     !order.firedAt;
 
-  const statusText = isEmbeddedPaymentOpen
-    ? "embeddedPayment"
-    : isCashDue
-      ? order.cashCollector === "staff"
-        ? order.mode === "driveThru"
-          ? "windowCashDue"
-          : "staffCashDue"
-        : "cashDue"
-      : order?.orderStatus === "OrderReturned"
-        ? "refunded"
-        : status === "error" && order?.returnedPayments.length
-          ? "returned"
-          : order?.orderStatus === "OrderCancelled"
-            ? "cancelled"
-            : status === "success" && isScheduled
-              ? "scheduled"
-              : status;
+  const statusText = isCashDue
+    ? order.cashCollector === "staff"
+      ? order.mode === "driveThru"
+        ? "windowCashDue"
+        : "staffCashDue"
+      : "cashDue"
+    : order?.orderStatus === "OrderReturned"
+      ? "refunded"
+      : status === "error" && order?.returnedPayments.length
+        ? "returned"
+        : order?.orderStatus === "OrderCancelled"
+          ? "cancelled"
+          : status === "success" && isScheduled
+            ? "scheduled"
+            : status;
 
-  useEffect(() => {
-    if (!cartKey || !order || order.id !== lastOrderId) return;
+  const canChangePayment =
+    isPaymentDue && !isPrepaidPurchase && order?.id === lastOrderId;
 
-    if (isPlaced) clearCart();
-    else if (status === "error") renewCheckoutKey();
-    else return;
+  useSettleLastOrder(order);
 
-    setLastOrderId(null);
-  }, [
-    cartKey,
-    clearCart,
-    isPlaced,
-    lastOrderId,
-    order,
-    renewCheckoutKey,
-    setLastOrderId,
-    status,
-  ]);
+  const handleChangePayment = () => {
+    if (!order) return;
+
+    setDialog({
+      cancelText: tOrder("complete.cancel.keep"),
+      confirmText: tOrder("complete.pending.changePayment.label"),
+      contentText: tOrder("complete.pending.changePayment.contentText"),
+      onConfirm: async () => {
+        try {
+          const receipt = await fetcher<OrderReceiptResponse>(
+            `/api/organizations/${organizationSlug}/orders/${order.id}/cancellation${accessToken ? `?${new URLSearchParams({ accessToken })}` : ""}`,
+            { method: "POST" },
+          );
+          if (receipt.orderStatus !== "OrderCancelled") {
+            await mutate(receipt, { revalidate: false });
+
+            return;
+          }
+
+          renewCheckoutKey();
+          clearLastOrder();
+          router.push(`${orderPath}/checkout${menuQuery}`);
+        } catch (error) {
+          enqueueSnackbar(getErrorMessage(error), { variant: "error" });
+          await mutate();
+        }
+      },
+      open: true,
+      title: tOrder("complete.pending.changePayment.label"),
+    });
+  };
 
   const notificationPermission = useSyncExternalStore(
     subscribeNotificationPermission,
@@ -478,17 +487,26 @@ const OrderModeOrganizationSlugComplete = ({
           <BoldTypography align="center" gutterBottom variant="h5">
             {isPrepaidPurchase && isSuccess
               ? tPrepaid("complete.title")
-              : tOrder(`complete.${statusText}.title`)}
+              : tOrder(`complete.${statusText}.title`, {
+                  amount: formatMoney(totalAmount, currency),
+                })}
           </BoldTypography>
           <Typography align="center" color="textSecondary" variant="body2">
             {isPrepaidPurchase && isSuccess
               ? tPrepaid("complete.subtitle")
-              : tOrder(`complete.${statusText}.subtitle`)}
+              : tOrder(`complete.${statusText}.subtitle`, {
+                  time: order?.paymentDeadline
+                    ? format.dateTime(
+                        new Date(order.paymentDeadline),
+                        "dateTime",
+                        { timeZone: STORE_TIMEZONE },
+                      )
+                    : "",
+                })}
           </Typography>
         </Stack>
-        {status === "pending" &&
+        {isPaymentDue &&
           order &&
-          order.paymentMethod !== "Cash" &&
           (isEmbeddedPaymentOpen ? (
             <EmbeddedPayment
               accessToken={accessToken}
@@ -497,7 +515,10 @@ const OrderModeOrganizationSlugComplete = ({
               onClose={() => setPaymentAttemptId(null)}
               onOrderChange={() => mutate()}
               orderId={order.id}
+              paymentMethod={order.paymentMethod}
             />
+          ) : isPhonePayment ? (
+            <PhonePayment accessToken={accessToken} orderId={order.id} />
           ) : (
             <Button
               loading={isPaying}
@@ -507,6 +528,11 @@ const OrderModeOrganizationSlugComplete = ({
               {tOrder("complete.pending.retry")}
             </Button>
           ))}
+        {canChangePayment && !isCartEmpty && !tablet && (
+          <Button onClick={handleChangePayment} variant="outlined">
+            {tOrder("complete.pending.changePayment.label")}
+          </Button>
+        )}
         {isPrepaidPurchase && isSuccess && (
           <Button href="/auth/prepaid-tickets" variant="contained">
             {tPrepaid("tickets.label")}
@@ -522,16 +548,22 @@ const OrderModeOrganizationSlugComplete = ({
     </Card>
   );
 
+  const stepper = <OrderStepper isPaymentDue={isPaymentDue} />;
+
   if (tablet) {
     if (!isCurrentTabletOrder)
       return (
-        <Button fullWidth onClick={tablet.restart} variant="contained">
-          {tTablet("complete.home")}
-        </Button>
+        <>
+          {stepper}
+          <Button fullWidth onClick={tablet.restart} variant="contained">
+            {tTablet("complete.home")}
+          </Button>
+        </>
       );
 
     return (
       <>
+        {stepper}
         {order && isPlaced ? <TabletOrderNumber order={order} /> : statusCard}
         {(isPlaced || status !== "pending") && (
           <Button
@@ -549,10 +581,14 @@ const OrderModeOrganizationSlugComplete = ({
 
   return (
     <>
+      {stepper}
       {statusCard}
-      {order && isPlaced && (
+      {order?.mode === "dineIn" && !isPrepaidPurchase && (
+        <ServiceCallCard organizationSlug={organization.slug} />
+      )}
+      {order && (isPlaced || isPaymentDue) && (
         <>
-          {!isPrepaidPurchase && (
+          {isPlaced && !isPrepaidPurchase && (
             <Card variant="outlined">
               <StyledCardContent>
                 <Stack>

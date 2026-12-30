@@ -2,6 +2,7 @@
   "name": "biru",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -10,7 +11,7 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "prepare": "husky",
-    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values -o types/api.ts",
+    "codegen": "openapi-typescript http://localhost:3001/api-json --enum-values --alphabetize -o types/api.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

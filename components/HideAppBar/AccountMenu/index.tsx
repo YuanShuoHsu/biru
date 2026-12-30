@@ -181,9 +181,15 @@ const AccountMenu = () => {
           router.refresh();
           await mutate(() => true);
 
-          enqueueSnackbar(tAuth("switchSession.success", { email }), {
-            variant: "success",
-          });
+          enqueueSnackbar(
+            <span>
+              {tAuth.rich("switchSession.success", {
+                bold: (chunks) => <strong>{chunks}</strong>,
+                email,
+              })}
+            </span>,
+            { variant: "success" },
+          );
         },
       },
     });
@@ -265,6 +271,7 @@ const AccountMenu = () => {
         {session &&
           renderMenuItems(pathname, [
             navItem("/auth/member-barcode"),
+            navItem("/auth/member-tier"),
             navItem("/auth/orders"),
             navItem("/auth/coupons"),
             navItem("/auth/points"),

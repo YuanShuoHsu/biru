@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 import validation from "../messages/zh-TW/validation.json";
 
@@ -8,6 +9,7 @@ import {
   COUNTER_PATH,
   STORE,
   clickUntilVisible,
+  fillCashCheckout,
   fillCustomer,
   infoRow,
   pickCarrier,
@@ -63,7 +65,6 @@ test("tells the customer what is missing or malformed before ordering", async ({
     validation.name.required,
     validation.telephone.invalid,
     validation.email.invalid,
-    validation.invoiceType.notSelected,
     validation.payment.notSelected,
   ])
     await expect(page.getByText(message, { exact: true })).toBeVisible();
@@ -77,14 +78,10 @@ test("says that an invoice needs only a phone number or an email", async ({
   const hint = page.getByText(checkout.customer.eitherContactAccepted, {
     exact: true,
   });
-  const personalInvoice = page.getByRole("radio", { name: invoice.personal });
-  await expect(personalInvoice).toBeEnabled();
-  await expect(hint).toBeHidden();
-
-  await expect(async () => {
-    await personalInvoice.check();
-    await expect(hint).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await expect(
+    page.getByRole("radio", { name: invoice.personal }),
+  ).toBeChecked();
+  await expect(hint).toBeVisible();
 });
 
 test("keeps a mobile barcode that exists on the order's invoice", async ({
@@ -182,6 +179,26 @@ test("orders with a donated invoice", async ({ page }) => {
 
   await expect(infoRow(page, invoice.title)).toContainText(invoice.donate);
   await expect(infoRow(page, invoice.donateCode.label)).toContainText("919");
+});
+
+test("empties the cart even when the customer leaves before the order opens", async ({
+  context,
+  page,
+}) => {
+  await startCounterCheckout(page);
+  await fillCashCheckout(page);
+  await page.route(/\/complete\?/, () => {});
+  await Promise.all([
+    page.waitForRequest(/\/complete\?.*orderId=/),
+    page.getByRole("button", { name: checkout.placeOrder }).click(),
+  ]);
+
+  const newPage = await context.newPage();
+  await page.close();
+  await newPage.goto(`${COUNTER_PATH}/cart`);
+  await expect(
+    newPage.getByText(common.empty, { exact: true }).visible().first(),
+  ).toBeVisible();
 });
 
 test("copies the order number", async ({ browserName, context, page }) => {

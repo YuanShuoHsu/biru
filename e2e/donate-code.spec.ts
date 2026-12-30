@@ -52,17 +52,17 @@ test("leaves the country unchanged when going back with Shift+Tab", async ({
   });
   await expect(country).toHaveValue(/\(TW\)/);
   await expect(async () => {
-    await country.fill("Japan");
+    await country.fill("日本");
     await expect(page.getByRole("option")).toHaveCount(1, { timeout: 1_000 });
   }).toPass();
   await country.press("Shift+Tab");
   await expect(country).not.toBeFocused();
   await expect(country).toHaveValue(/\(TW\)/);
 
-  await country.fill("Japan");
+  await country.fill("日本");
   await country.press("Tab");
-  await expect(country).toHaveValue(/^Japan \(JP\)/);
+  await expect(country).toHaveValue(/^日本 \(JP\)/);
   await country.press("Tab");
   await expect(country).not.toBeFocused();
-  await expect(country).toHaveValue(/^Japan \(JP\)/);
+  await expect(country).toHaveValue(/^日本 \(JP\)/);
 });

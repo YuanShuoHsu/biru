@@ -242,6 +242,25 @@ export const getMinutesUntilClose = (
     enough,
   );
 
+export const getNextOpening = (
+  value: string,
+  at: Dayjs,
+  specialHours: SpecialHours[],
+  maxDays: number,
+): Dayjs | null => {
+  const minute = minuteOfDay(at);
+
+  for (let offset = 0; offset <= maxDays; offset++) {
+    const date = at.startOf("day").add(offset, "day");
+    const starts = getOpenIntervals(value, specialHours, date)
+      .map(([start]) => start)
+      .filter((start) => offset > 0 || start > minute);
+    if (starts.length) return date.add(Math.min(...starts), "minute");
+  }
+
+  return null;
+};
+
 interface OpeningHoursDisplayConfig {
   formatDay: (day: Day) => string;
   formatNextDayTime: (time: string) => string;

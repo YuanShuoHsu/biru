@@ -1,32 +1,33 @@
 "use client";
 
-import { RestaurantMenu } from "@mui/icons-material";
-import { Card, CardContent, CardMedia, Typography } from "@mui/material";
+import { ExpandLess, ExpandMore, RestaurantMenu } from "@mui/icons-material";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+} from "@mui/material";
 import { type CSSObject, styled } from "@mui/material/styles";
+import { useTranslations } from "next-intl";
+import { useCallback, useId, useState } from "react";
 
 import { useMenuStore } from "@/providers/menu-store-provider";
 
-const StyledCard = styled(Card)(({ theme }) => ({
+const StyledCard = styled(Card)({
   display: "flex",
-  flexDirection: "column",
-
-  [theme.breakpoints.up("sm")]: {
-    flexDirection: "row",
-  },
-}));
+});
 
 const StyledCardMedia = styled(CardMedia)(({ theme }) => ({
-  width: "100%",
+  width: theme.spacing(12),
   backgroundColor: theme.vars.palette.action.hover,
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  aspectRatio: "16/9",
   flexShrink: 0,
 
   [theme.breakpoints.up("sm")]: {
     width: theme.spacing(25),
-    aspectRatio: "auto",
   },
 }));
 
@@ -47,13 +48,49 @@ const NameTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-const WrapTypography = styled(Typography)({
+const DescriptionTypography = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== "expanded",
+})<{ expanded: boolean }>({
   ...wrapStyle,
   whiteSpace: "pre-line",
+
+  variants: [
+    {
+      props: { expanded: false },
+      style: {
+        display: "-webkit-box",
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: "vertical",
+        overflow: "hidden",
+      },
+    },
+  ],
+});
+
+const ToggleButton = styled(Button)({
+  alignSelf: "flex-start",
 });
 
 const MenuCard = () => {
   const { menu } = useMenuStore((state) => state);
+  const [expanded, setExpanded] = useState(false);
+  const [clamped, setClamped] = useState(false);
+  const descriptionId = useId();
+
+  const tOrder = useTranslations("order");
+
+  const observeDescription = useCallback((element: HTMLElement | null) => {
+    if (!element) return;
+
+    const resizeObserver = new ResizeObserver(() =>
+      setClamped(element.scrollHeight > element.clientHeight),
+    );
+    resizeObserver.observe(element);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  if (!menu?.imageUrl && !menu?.description) return null;
 
   return (
     <StyledCard variant="outlined">
@@ -65,9 +102,26 @@ const MenuCard = () => {
       <StyledCardContent>
         <NameTypography variant="subtitle1">{menu?.name}</NameTypography>
         {menu?.description && (
-          <WrapTypography color="textSecondary" variant="body2">
+          <DescriptionTypography
+            color="textSecondary"
+            expanded={expanded}
+            id={descriptionId}
+            ref={observeDescription}
+            variant="body2"
+          >
             {menu.description}
-          </WrapTypography>
+          </DescriptionTypography>
+        )}
+        {(expanded || clamped) && (
+          <ToggleButton
+            aria-controls={descriptionId}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+            size="small"
+            startIcon={expanded ? <ExpandLess /> : <ExpandMore />}
+          >
+            {tOrder(expanded ? "diningRules.collapse" : "diningRules.expand")}
+          </ToggleButton>
         )}
       </StyledCardContent>
     </StyledCard>

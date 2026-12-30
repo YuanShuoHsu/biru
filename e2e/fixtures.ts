@@ -65,10 +65,15 @@ export const fillCustomer = async (page: Page) => {
   const telephone = page.getByRole("textbox", {
     name: checkout.customer.telephone.label,
   });
-  await expect(telephone).toBeEditable();
-  await page
-    .getByRole("textbox", { name: checkout.customer.name.label })
-    .fill("E2E");
+  // React 接手前填的內容會被清掉，等購物車載入、按鈕可按才填
+  await expect(
+    page.getByRole("button", { name: checkout.placeOrder }),
+  ).toBeEnabled();
+  // 內用以桌號辨識，不問姓名
+  if (!page.url().includes("/dine-in/"))
+    await page
+      .getByRole("textbox", { name: checkout.customer.name.label })
+      .fill("E2E");
   await telephone.fill("0912345678");
 };
 
@@ -107,11 +112,16 @@ const pickupTimeDigits = () => {
 };
 
 export const pickTomorrow = async (page: Page) => {
-  await page
+  const year = page
     .getByRole("group", { name: order.checkout.pickupTime.label })
     .getByRole("spinbutton")
-    .first()
-    .click();
+    .first();
+  // 先等預設的最早時間帶進來再整個清掉，才不會邊打邊被改
+  await expect(year).toHaveText(/^\d{4}$/);
+  await year.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("ArrowLeft");
   await page.keyboard.type(pickupTimeDigits());
 };
 
@@ -187,12 +197,9 @@ export const enterDineIn = async (
   const tableNumber = new URL(page.url()).searchParams.get("tableNumber") ?? "";
 
   const { partySize } = order.mode.dineIn;
-  await clickUntilVisible(
-    page.getByRole("combobox", { name: partySize.select.label }),
-    page.getByRole("listbox"),
-  );
   await page
-    .getByRole("option", {
+    .getByRole("link", {
+      exact: true,
       name: partySize.select.value.replace("{count}", PARTY_SIZE),
     })
     .click();
