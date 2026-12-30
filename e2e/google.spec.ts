@@ -143,6 +143,10 @@ test("creates a password for a member who signed up with Google, who can then un
   await page.waitForURL(/\/zh-TW\/auth\/sign-in\?/);
   expect((await submitSignIn(page, renewed)).ok()).toBe(true);
   await page.waitForURL(/\/zh-TW\/auth\/settings$/);
+  // 網址會比畫面先換好，等畫面出來再換頁，不然 iPhone 會互相打斷
+  await expect(
+    page.getByRole("button", { name: linkedAccounts.unlink, exact: true }),
+  ).toBeVisible();
 
   expect((await unlinkGoogle(page)).ok()).toBe(true);
   await expect(

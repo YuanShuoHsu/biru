@@ -8,8 +8,9 @@ import {
 import auth from "../messages/zh-TW/auth.json";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
+import tablet from "../messages/zh-TW/tablet.json";
 
-import { registerMember } from "./accounts";
+import { newAccount, registerMember } from "./accounts";
 import {
   API_URL,
   COUNTER_PATH,
@@ -419,6 +420,59 @@ test("charges the member price on a store tablet after scanning the barcode", as
     `${API_URL}/api/organizations/${STORE.slug}/orders/${id}`,
   );
   expect(Number(((await placed.json()) as { total: string }).total)).toBe(80);
+
+  await owner.delete(`${TABLETS_URL}/${tabletId}`);
+});
+
+test("gives a member the points for the email they type on a store tablet, without telling whose email it is", async ({
+  page,
+}, testInfo) => {
+  test.slow();
+
+  const { id: tabletId } = await pairTablet(
+    page,
+    owner,
+    `E2E email ${testInfo.project.name}`,
+    "order",
+  );
+  await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
+
+  const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
+  const orderWithEmail = async (email: string) => {
+    await addLatteWithOatMilk(page, menuPath);
+    await page.goto(`${menuPath}/checkout`);
+    await fillCashCheckout(page);
+    const { customer } = checkout;
+    await page
+      .getByRole("textbox", { name: customer.telephone.label })
+      .fill("");
+    await page.getByRole("textbox", { name: customer.email.label }).fill(email);
+    const { id } = await placeOrder(page, menuPath);
+
+    const receipt = page
+      .locator(".MuiCard-root")
+      .filter({ hasText: order.complete.pickupNumber })
+      .visible();
+    await expect(receipt).toBeVisible();
+    // 取餐號碼每張不同，其餘文字要一樣
+    const shown = (await receipt.innerText()).replace(/\S*\d\S*/g, "#");
+    await page.getByRole("button", { name: tablet.complete.done }).click();
+    await expect(homeTitle(page)).toBeVisible();
+
+    return { id, shown };
+  };
+
+  const asMember = await orderWithEmail(process.env.E2E_CUSTOMER_EMAIL ?? "");
+  const asStranger = await orderWithEmail(newAccount().email);
+  expect(asMember.shown).toBe(asStranger.shown);
+
+  const orders = await member.get(`${API_URL}/api/users/me/orders?limit=100`);
+  const { data } = (await orders.json()) as {
+    data: { expectedPoints: number; id: string }[];
+  };
+  const mine = data.find(({ id }) => id === asMember.id);
+  expect(mine?.expectedPoints).toBeGreaterThan(0);
+  expect(data.map(({ id }) => id)).not.toContain(asStranger.id);
 
   await owner.delete(`${TABLETS_URL}/${tabletId}`);
 });
