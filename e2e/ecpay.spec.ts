@@ -179,6 +179,9 @@ const returnFromEcpay = async (
   );
 };
 
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 test.describe("with the embedded ECPay form", () => {
   // https://playwright.dev/docs/network#missing-network-events-and-service-workers
   test.use({ serviceWorkers: "block" });

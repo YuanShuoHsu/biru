@@ -182,7 +182,7 @@ jobs:
       - run: pnpm build
         env:
           SKIP_TYPE_CHECK: "true"
-      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ inputs.api-ref && '--project="Mobile Chrome"' || '' }}
+      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ (inputs.api-ref || github.event_name == 'pull_request') && '--project="Mobile Chrome"' || '' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

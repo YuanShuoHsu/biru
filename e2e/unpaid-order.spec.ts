@@ -35,6 +35,9 @@ const placeUnpaidOrder = async (page: Page) => {
   await placeOrder(page, MENU_PATH);
 };
 
+// https://playwright.dev/docs/api/class-page#page-unroute-all
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 test("shows what is due and offers to pay again from the menu", async ({
   page,
 }) => {
