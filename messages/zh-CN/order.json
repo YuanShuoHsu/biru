@@ -108,9 +108,11 @@
       "ApplePay": "Apple Pay",
       "Cash": "现金",
       "Credit": "信用卡",
+      "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口支付",
       "TWQR": "移动支付（台湾 Pay／TWQR）",
+      "UberEats": "Uber Eats",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内平板无法使用",
         "cashUnavailableForMode": "线上自取不支持现金",

@@ -108,9 +108,11 @@
       "ApplePay": "Apple Pay",
       "Cash": "현금",
       "Credit": "신용카드",
+      "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
       "TWQR": "모바일 결제(타이완 페이/TWQR)",
+      "UberEats": "Uber Eats",
       "unavailableReason": {
         "cardUnavailableOnTablet": "매장 태블릿에서는 이용할 수 없습니다",
         "cashUnavailableForMode": "온라인 픽업은 이용할 수 없습니다",

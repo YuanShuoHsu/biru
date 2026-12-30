@@ -1,12 +1,16 @@
 import { useTranslations } from "next-intl";
 
 import GradientBox from "@/components/GradientBox";
+import StoreOpeningSignUpButton from "@/components/StoreOpeningSignUpButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
+
+import { useStoreOpeningLabel } from "@/hooks/useStoreOpeningLabel";
 
 import { LocalMall, ReceiptLong } from "@mui/icons-material";
 import {
   Button,
+  Chip,
   Container,
   type ContainerProps,
   Stack,
@@ -14,6 +18,8 @@ import {
   type TypographyProps,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
+
+import type { OrganizationResponse } from "@/types/organizations";
 
 const StyledContainer = styled(Container)<ContainerProps>(({ theme }) => ({
   padding: theme.spacing(5, 2),
@@ -42,8 +48,20 @@ const ActionStack = styled(Stack)(({ theme }) => ({
   },
 }));
 
-const Hero = () => {
+interface HeroProps {
+  isComingSoon: boolean;
+  organizations: OrganizationResponse[];
+}
+
+const Hero = ({ isComingSoon, organizations }: HeroProps) => {
+  const getOpeningLabel = useStoreOpeningLabel();
+
   const tHomeHero = useTranslations("home.hero");
+  const tStoreOpening = useTranslations("storeOpening");
+
+  const [firstOpeningDate = null] = organizations
+    .flatMap(({ openingDate }) => openingDate ?? [])
+    .toSorted();
 
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
@@ -51,31 +69,46 @@ const Hero = () => {
         <StyledTypography color="primary" variant="body2">
           {tHomeHero("subtitle")}
         </StyledTypography>
+        {isComingSoon && (
+          <Chip
+            color="info"
+            label={getOpeningLabel({ openingDate: firstOpeningDate })}
+          />
+        )}
         <StyledTypography align="center" component="h1" variant="h5">
           {tHomeHero("titleLine1")}
           <br />
           <GradientBox component="span">{tHomeHero("titleLine2")}</GradientBox>
         </StyledTypography>
         <Typography align="center" color="textSecondary" variant="body1">
-          {tHomeHero("description")}
+          {tHomeHero(isComingSoon ? "comingSoonDescription" : "description")}
         </Typography>
+        {isComingSoon && (
+          <Typography align="center" color="textSecondary" variant="body2">
+            {tStoreOpening("description")}
+          </Typography>
+        )}
       </CenteredStack>
-      <ActionStack direction={{ xs: "column", sm: "row" }}>
-        <Button
-          href={`/order/${ORDER_MODE.Pickup}`}
-          startIcon={<LocalMall />}
-          variant="contained"
-        >
-          {tHomeHero("pickup")}
-        </Button>
-        <Button
-          href="/order-board"
-          startIcon={<ReceiptLong />}
-          variant="outlined"
-        >
-          {tHomeHero("orderBoard")}
-        </Button>
-      </ActionStack>
+      {isComingSoon ? (
+        <StoreOpeningSignUpButton />
+      ) : (
+        <ActionStack direction={{ xs: "column", sm: "row" }}>
+          <Button
+            href={`/order/${ORDER_MODE.Pickup}`}
+            startIcon={<LocalMall />}
+            variant="contained"
+          >
+            {tHomeHero("pickup")}
+          </Button>
+          <Button
+            href="/order-board"
+            startIcon={<ReceiptLong />}
+            variant="outlined"
+          >
+            {tHomeHero("orderBoard")}
+          </Button>
+        </ActionStack>
+      )}
     </StyledContainer>
   );
 };

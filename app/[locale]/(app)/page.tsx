@@ -53,6 +53,7 @@ const HomePage = async ({ params }: HomePageProps) => {
       <JsonLd data={buildOrganization(locale)} />
       <Home
         banners={banners}
+        isComingSoon={!error && !menuOrganization}
         isStoresFailed={!!error}
         menuHref={`/order/${ORDER_MODE.Pickup}/${menuOrganization?.slug}`}
         organizations={organizations}

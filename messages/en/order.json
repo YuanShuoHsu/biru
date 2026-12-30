@@ -108,9 +108,11 @@
       "ApplePay": "Apple Pay",
       "Cash": "Cash",
       "Credit": "Credit Card",
+      "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
       "TWQR": "Mobile payment (Taiwan Pay / TWQR)",
+      "UberEats": "Uber Eats",
       "unavailableReason": {
         "cardUnavailableOnTablet": "Not available on the store tablet",
         "cashUnavailableForMode": "Not available for online pickup",

@@ -22,6 +22,7 @@ import type { SignatureItem } from "@/utils/signatureItems";
 
 interface HomeProps {
   banners: BannerType[];
+  isComingSoon: boolean;
   isStoresFailed: boolean;
   menuHref: string;
   organizations: OrganizationResponse[];
@@ -30,6 +31,7 @@ interface HomeProps {
 
 const Home = ({
   banners,
+  isComingSoon,
   isStoresFailed,
   menuHref,
   organizations,
@@ -38,7 +40,7 @@ const Home = ({
   <>
     <Banner banners={banners} />
     <InstallPrompt />
-    <Hero />
+    <Hero isComingSoon={isComingSoon} organizations={organizations} />
     <Divider />
     {signatureItems.length > 0 && (
       <>
@@ -48,7 +50,11 @@ const Home = ({
     )}
     {(isStoresFailed || organizations.length > 0) && (
       <Suspense>
-        <Stores isFailed={isStoresFailed} organizations={organizations} />
+        <Stores
+          isComingSoon={isComingSoon}
+          isFailed={isStoresFailed}
+          organizations={organizations}
+        />
         <Divider />
       </Suspense>
     )}
