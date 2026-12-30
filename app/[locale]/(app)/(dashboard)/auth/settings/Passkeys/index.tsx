@@ -5,6 +5,7 @@ import { useSnackbar } from "notistack";
 import { useState } from "react";
 import useSWR from "swr";
 
+import CardButton from "../CardButton";
 import PasskeyItem from "./PasskeyItem";
 
 import ErrorAlert from "@/components/ErrorAlert";
@@ -16,7 +17,7 @@ import FormCard, {
 import { authClient } from "@/lib/auth-client";
 
 import { Add, Fingerprint } from "@mui/icons-material";
-import { Button, Stack, Typography } from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useSession } from "@/hooks/useSession";
@@ -148,7 +149,7 @@ const Passkeys = () => {
           {passkeys.map((passkey) => (
             <PasskeyItem key={passkey.id} passkey={passkey} />
           ))}
-          <Button
+          <CardButton
             loading={adding}
             loadingPosition="start"
             onClick={handleAdd}
@@ -157,7 +158,7 @@ const Passkeys = () => {
             variant="outlined"
           >
             {tAuth("settings.passkeys.add")}
-          </Button>
+          </CardButton>
         </StyledStack>
       </StyledCardContent>
     </FormCard>

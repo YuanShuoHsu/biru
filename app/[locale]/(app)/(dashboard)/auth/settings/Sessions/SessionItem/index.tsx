@@ -14,7 +14,7 @@ import type { Session } from "@/types/auth";
 import { formatUserAgent } from "@/utils/auth";
 
 const StyledAvatar = styled(Avatar)(({ theme }) => ({
-  backgroundColor: theme.vars.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.selected,
   color: theme.vars.palette.text.secondary,
 }));
 
