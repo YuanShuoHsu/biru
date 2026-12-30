@@ -309,7 +309,6 @@
     }
   },
   "diningRules": {
-    "collapse": "Show less",
     "expand": "Read all"
   },
   "label": "Order",
@@ -499,8 +498,13 @@
     "storeSlug": {
       "tableNumber": {
         "allergenFilter": {
-          "hint": "Items with the selected allergens, and items with missing or incomplete label information, are hidden. Options you add, and the choices in a set meal, may contain other allergens, so please check the item details.",
-          "label": "Exclude allergens"
+          "clear": "Clear filter",
+          "hint": "Items with the selected allergens are hidden. Options and set items may contain other allergens, so please check the item details.",
+          "label": "Exclude allergens",
+          "unconfirmed": {
+            "description": "These items may contain the allergens you selected. Please ask our staff before ordering.",
+            "label": "Allergens not confirmed"
+          }
         },
         "frequent": "Your usuals",
         "latest": "New arrivals",
