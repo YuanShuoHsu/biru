@@ -14910,6 +14910,13 @@ export interface components {
       /** @description 還沒綁定時為 null */
       externalStoreId: string | null;
       isEnabled: boolean;
+      /**
+       * Format: date-time
+       * @description 上次成功送出菜單或售完狀態的時間；還沒送過時為 null
+       */
+      menuSyncedAt: string | null;
+      /** @description 最近一次同步失敗的原因，會自動重試；沒有失敗時為 null */
+      menuSyncError: string | null;
       platform: components["schemas"]["DeliveryPlatform"];
     };
     DineInTableTokenResponseDto: {
@@ -23271,7 +23278,7 @@ export interface components {
     UpdateDeliveryPlatformStoreDto: {
       /** @description 平台給這間門市的編號 */
       externalStoreId: string;
-      /** @description 開啟後才會接這個平台的訂單 */
+      /** @description 開啟後才會接這個平台的訂單，並把菜單、售完與營業時間同步過去 */
       isEnabled: boolean;
     };
     UpdateDiningRulesDto: {
