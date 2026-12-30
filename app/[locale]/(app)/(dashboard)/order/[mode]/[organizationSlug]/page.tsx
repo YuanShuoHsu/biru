@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { ActionStack, StyledStack } from "./styled";
 
@@ -20,6 +21,7 @@ import ServiceCallCard from "@/components/ServiceCallCard";
 import SharedCartActions from "@/components/SharedCartActions";
 import StoreInfoButton from "@/components/StoreInfoButton";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
+import TierRetentionAlert from "@/components/TierRetentionAlert";
 import UnpaidOrderAlert from "@/components/UnpaidOrderAlert";
 import WaitlistTableSeat from "@/components/WaitlistTableSeat";
 
@@ -175,6 +177,9 @@ const OrderModeOrganizationSlugPage = async ({
           <SharedCartActions />
         </ActionStack>
         <UnpaidOrderAlert organizationSlug={organization.slug} />
+        <Suspense>
+          <TierRetentionAlert />
+        </Suspense>
         {prepaidPlansCard}
         <OrderMenuContent frequentItems={frequentItems} />
       </>
@@ -219,6 +224,9 @@ const OrderModeOrganizationSlugPage = async ({
         <SharedCartActions />
       </ActionStack>
       <UnpaidOrderAlert organizationSlug={organization.slug} />
+      <Suspense>
+        <TierRetentionAlert />
+      </Suspense>
       {prepaidPlansCard}
       <OrderMenuContent frequentItems={frequentItems} />
     </>

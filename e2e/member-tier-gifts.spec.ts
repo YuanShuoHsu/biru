@@ -31,8 +31,11 @@ const DRINK_PRICE = 3_000;
 const EXTRA_PRICE = 20;
 
 interface MyMemberTier {
-  gifts: { name: string; requiredPoints: number }[];
+  gifts: { name: string; retentionPoints: number }[];
   name: string;
+  nextTierName: string;
+  pointsToRetain: number;
+  qualifyingPoints: number;
 }
 
 let admin: Admin;
@@ -84,16 +87,34 @@ test("gives a free drink for reaching a tier, which still charges the options", 
   await moveOrder(owner, id, "OrderProcessing");
   await owner.dispose();
 
-  await test.step("the tier page lists the gift of every tier", async () => {
+  await test.step("the tier page shows both progress bars and the gift of every tier", async () => {
     const response = await page.request.get(
       `${API_URL}/api/users/me/member-tier?lang=zh-TW`,
     );
-    const { gifts, name } = (await response.json()) as MyMemberTier;
+    const { gifts, name, nextTierName, pointsToRetain, qualifyingPoints } =
+      (await response.json()) as MyMemberTier;
     expect(name).toBe(gifts[0].name);
+    // 升級當天的消費只算升級，保級從隔天重新累積
+    expect(pointsToRetain).toBe(gifts[0].retentionPoints);
 
     await page.goto("/zh-TW/auth/member-tier");
-    const list = page.getByRole("list", { name: memberTier.guide.label });
-    await expect(list.getByRole("listitem")).toContainText(
+    await expect(
+      page
+        .getByRole("list", { name: memberTier.ladder })
+        .getByRole("listitem")
+        .and(page.locator("[aria-current=step]")),
+    ).toContainText(name);
+    const { retain, upgrade } = memberTier.progress;
+    for (const [label, value] of [
+      [retain.label.replace("{tier}", name), 0],
+      [upgrade.label.replace("{tier}", nextTierName), qualifyingPoints],
+    ] as const)
+      await expect(
+        page.getByRole("progressbar", { name: label }),
+      ).toHaveAttribute("aria-valuenow", String(value));
+
+    const table = page.getByRole("table", { name: memberTier.rules.label });
+    await expect(table.getByRole("rowheader")).toHaveText(
       gifts.map(({ name }) => name),
     );
   });
