@@ -5,6 +5,7 @@
 import { useFormatter } from "next-intl";
 import { useId } from "react";
 
+import { CardGiftcard } from "@mui/icons-material";
 import { LinearProgress, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -36,23 +37,36 @@ const StyledLinearProgress = styled(LinearProgress)(({ theme }) => ({
   },
 }));
 
-const PeriodStack = styled(Stack)(({ theme }) => ({
+const LabelStack = styled(Stack)(({ theme }) => ({
   flexDirection: "row",
   justifyContent: "space-between",
   gap: theme.spacing(1),
 }));
 
+const GiftStack = styled(Stack)(({ theme }) => ({
+  flexDirection: "row",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
 interface TierProgressProps {
+  description: string;
+  gift: string | null;
   label: string;
   max: number;
-  period: string | null;
   value: number;
 }
 
-const TierProgress = ({ label, max, period, value }: TierProgressProps) => {
+const TierProgress = ({
+  description,
+  gift,
+  label,
+  max,
+  value,
+}: TierProgressProps) => {
   const format = useFormatter();
 
-  const labelId = useId();
+  const id = useId();
 
   const valueText = [value, max]
     .map((points) => format.number(points))
@@ -60,25 +74,30 @@ const TierProgress = ({ label, max, period, value }: TierProgressProps) => {
 
   return (
     <StyledStack>
-      <LabelTypography id={labelId} variant="body1">
-        {label}
-      </LabelTypography>
+      <LabelStack>
+        <LabelTypography id={`${id}-label`} variant="body1">
+          {label}
+        </LabelTypography>
+        <LabelTypography color="primary" noWrap variant="body1">
+          {valueText}
+        </LabelTypography>
+      </LabelStack>
       <StyledLinearProgress
-        aria-labelledby={labelId}
-        aria-valuetext={period ? valueText : label}
+        aria-describedby={`${id}-description`}
+        aria-labelledby={`${id}-label`}
+        aria-valuetext={valueText}
         max={max}
         value={value}
         variant="determinate"
       />
-      {period && (
-        <PeriodStack>
-          <Typography color="textSecondary" variant="body2">
-            {period}
-          </Typography>
-          <Typography color="textSecondary" variant="body2">
-            {valueText}
-          </Typography>
-        </PeriodStack>
+      <Typography id={`${id}-description`} variant="body2">
+        {description}
+      </Typography>
+      {gift && (
+        <GiftStack>
+          <CardGiftcard color="primary" fontSize="small" />
+          <Typography variant="body2">{gift}</Typography>
+        </GiftStack>
       )}
     </StyledStack>
   );

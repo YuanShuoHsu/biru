@@ -282,6 +282,72 @@ test("switches between two accounts on one device and signs one out", async ({
   expect((await sessionUser(page))?.email).toBe(second.email);
 });
 
+test("signs in with a passkey, renames it and deletes it", async ({
+  browserName,
+  context,
+  page,
+}) => {
+  test.skip(browserName !== "chromium", "只有 Chromium 有虛擬驗證器");
+
+  // https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/
+  const devTools = await context.newCDPSession(page);
+  await devTools.send("WebAuthn.enable");
+  await devTools.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      protocol: "ctap2",
+      transport: "internal",
+    },
+  });
+
+  const account = await registerMember(page);
+  const { passkeys } = settings;
+  const name = "E2E 手機";
+  const signInWithPasskey = async () => {
+    await signOut(page);
+    await page.goto("/zh-TW/auth/sign-in");
+
+    return submitAuth(
+      page,
+      "passkey/verify-authentication",
+      auth.signIn.passkey,
+    );
+  };
+
+  await page.goto(SETTINGS_PATH);
+  const added = await submitAuth(
+    page,
+    "passkey/verify-registration",
+    passkeys.add,
+  );
+  expect(added.ok()).toBe(true);
+  await expect(page.getByText(passkeys.addSuccess)).toBeVisible();
+
+  const renaming = await openSettingsDialog(page, passkeys.rename.label);
+  await renaming
+    .getByRole("textbox", { name: passkeys.rename.nameLabel })
+    .fill(name);
+  await renaming
+    .getByRole("button", { name: dialogMessages.confirm, exact: true })
+    .click();
+  await expect(page.getByText(passkeys.rename.success)).toBeVisible();
+
+  expect((await signInWithPasskey()).ok()).toBe(true);
+  await expectSignedIn(page, account);
+
+  await openSettingsDialog(page, passkeys.delete.label);
+  await expect(
+    page.getByRole("dialog", { name: passkeys.delete.label }),
+  ).toContainText(name);
+  await confirmDialog(page, passkeys.delete.label);
+  await expect(page.getByText(passkeys.delete.success)).toBeVisible();
+  await expect(page.getByText(name)).toHaveCount(0);
+
+  await expectRejected(page, await signInWithPasskey());
+});
+
 test("shows a masked name on the leaderboard only after agreeing", async ({
   page,
 }) => {

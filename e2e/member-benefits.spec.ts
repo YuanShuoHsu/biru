@@ -92,14 +92,23 @@ test("shows the points earned, the way to the next tier and what the member usua
     // 已寄出的信件連到舊網址
     await page.goto("/zh-TW/auth/points/tier");
     await page.waitForURL("**/zh-TW/auth/member-tier");
-    await expect(visible(tier.name)).toBeVisible();
+    await expect(visible(tier.name).first()).toBeVisible();
     await expect(
       page.getByRole("progressbar", {
-        name: memberTier.toNextTier
-          .replace("{points}", String(tier.pointsToNextTier))
-          .replace("{tier}", tier.nextTierName),
+        name: memberTier.progress.upgrade.label.replace(
+          "{tier}",
+          tier.nextTierName,
+        ),
       }),
     ).toHaveAttribute("aria-valuenow", String(tier.qualifyingPoints));
+    await expect(
+      visible(
+        memberTier.progress.upgrade.description.replace(
+          "{points}",
+          String(tier.pointsToNextTier),
+        ),
+      ),
+    ).toBeVisible();
   });
 
   await test.step("usual items with the last choices", async () => {

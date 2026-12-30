@@ -309,7 +309,6 @@
     }
   },
   "diningRules": {
-    "collapse": "收合",
     "expand": "看全文"
   },
   "label": "點餐",
@@ -355,14 +354,14 @@
           "Crustacean": "甲殼類",
           "Mango": "芒果",
           "Peanut": "花生",
-          "Milk": "牛奶羊奶",
+          "Milk": "牛奶、羊奶",
           "Egg": "蛋",
           "TreeNut": "堅果類",
           "Sesame": "芝麻",
           "Gluten": "含麩質之穀物（含燕麥）",
           "Soybean": "大豆",
           "Fish": "魚類",
-          "Sulfite": "亞硫酸鹽"
+          "Sulfite": "亞硫酸鹽類"
         }
       },
       "comboUnselected": "標示不含還沒選的套餐品項，選好後會顯示各品項的過敏原與產地",
@@ -499,8 +498,13 @@
     "storeSlug": {
       "tableNumber": {
         "allergenFilter": {
-          "hint": "已隱藏含所選過敏原的品項，以及標示資料不完整的品項。加點的客製選項與套餐可選的品項可能另含過敏原，請在品項詳情確認。",
-          "label": "排除過敏原"
+          "clear": "清除篩選",
+          "hint": "已隱藏含所選過敏原的品項。客製選項與套餐內容可能另含過敏原，請看品項詳情。",
+          "label": "排除過敏原",
+          "unconfirmed": {
+            "description": "以下品項可能含有所選的過敏原，點餐前請先詢問店員。",
+            "label": "過敏原未確認"
+          }
         },
         "frequent": "你常點的",
         "latest": "新品上架",

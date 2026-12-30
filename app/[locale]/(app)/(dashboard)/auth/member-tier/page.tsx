@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 
 import CustomerSerials from "./CustomerSerials";
 import MemberTier from "./MemberTier";
-import TierGuide from "./TierGuide";
+import TierRules from "./TierRules";
+import TierUsage from "./TierUsage";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
@@ -56,12 +57,15 @@ const AuthMemberTierPage = async () => {
       {memberTierError ? (
         <ErrorAlert />
       ) : (
-        <>
-          <MemberTier memberTier={memberTier} />
-          <TierGuide memberTier={memberTier} />
-        </>
+        <MemberTier memberTier={memberTier} />
       )}
       {serialsError ? <ErrorAlert /> : <CustomerSerials serials={serials} />}
+      {!memberTierError && (
+        <>
+          <TierRules memberTier={memberTier} />
+          <TierUsage memberTier={memberTier} />
+        </>
+      )}
     </>
   );
 };

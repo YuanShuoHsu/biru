@@ -12227,9 +12227,11 @@ export interface components {
       outputTax: number;
       /** @description 手續費率：期間內有手續費資料的訂單的手續費 ÷ 含稅營業額（現金訂單計 0）；沒有資料時為 null，損益平衡不計手續費 */
       paymentFeeRate: number | null;
-      /** @description 當月金流手續費：綠界回報的交易服務金額（手續費＋處理費）合計，現金為 0 */
+      /** @description 當月金流手續費與外送平台抽成：綠界回報的交易服務金額（手續費＋處理費），加上外送平台訂單扣掉退款後的抽成；現金為 0 */
       paymentFees: number;
       personnel: components["schemas"]["BreakEvenPersonnelDto"];
+      /** @description paymentFees 之中外送平台的抽成 */
+      platformFees: number;
       /** @description 稅前淨利：未稅淨營業額 − 銷貨成本 − 未稅手續費 − 固定成本（皆扣除可扣抵進項稅） */
       preTaxProfit: number;
       /**
@@ -12260,7 +12262,7 @@ export interface components {
       targetRevenue: number | null;
       /** @description 篩選後、分頁前的品項數 */
       total: number;
-      /** @description 當月經綠界付款、但沒有手續費資料而未計入手續費的訂單數 */
+      /** @description 當月經綠界或外送平台付款、但沒有手續費（抽成）資料而未計入手續費的訂單數 */
       unknownFeeOrders: number;
       /** @description 當月有銷售但算不出成本、未計入銷貨成本的品項數 */
       unpricedItems: number;
@@ -13060,7 +13062,7 @@ export interface components {
       | "applicableOrganizationIds"
       | "distribution";
     /**
-     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員升級禮（這兩種由系統建立，不能自訂）、partner 合作對象的合作碼（在合作對象底下建立）
+     * @description 自動發放觸發：signup 註冊禮／birthday 生日月／spend 單筆滿額／ownCup 用預購券時自備杯、memberTier 會員等級禮（這兩種由系統建立，不能自訂）、partner 合作對象的合作碼（在合作對象底下建立）
      * @enum {string}
      */
     CouponIssueTrigger:
@@ -14907,6 +14909,8 @@ export interface components {
     /** @enum {string} */
     DeliveryPlatform: "UberEats" | "Foodpanda";
     DeliveryPlatformStoreDto: {
+      /** @description 平台抽成占訂單金額的百分比（含稅）；還沒填時為 null */
+      commissionRate: number | null;
       /** @description 還沒綁定時為 null */
       externalStoreId: string | null;
       isEnabled: boolean;
@@ -16832,10 +16836,19 @@ export interface components {
     };
     /** @enum {string} */
     MemberTier: "starter" | "bronze" | "silver" | "gold";
+    /**
+     * @description 等級禮：discount 折價券／freeDrink 免費飲品券
+     * @enum {string}
+     */
+    MemberTierGift: "discount" | "freeDrink";
     MemberTierGiftDto: {
       name: string;
+      /** @description 第一次之後，到期續期或降級後升回這一級時送的禮；null = 不送 */
+      renewalGift: components["schemas"]["MemberTierGift"] | null;
       /** @description 升到這一級要在 12 個月內賺到的點數 */
       requiredPoints: number;
+      /** @description 保住這一級要從取得等級的隔天到到期日賺到的點數 */
+      retentionPoints: number;
       tier: components["schemas"]["MemberTier"];
     };
     /** @enum {string} */
@@ -17132,6 +17145,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       expiresAt: string | null;
+      /** @description 換來這張券的預約訂單還能自行取消，要等開始製作後才能用；沒有這種訂單時為 false */
+      heldByOrder: boolean;
       id: string;
       /** @description 沒用過的新客優惠現在不能用的原因：firstPurchaseCompleted 已完成首次消費／newCustomerOfferUsed 另一張訂單已使用新客優惠；null = 不受限。訂單取消或全額退款後會恢復 */
       newCustomerRefusal: components["schemas"]["NewCustomerRefusal"] | null;
@@ -17157,18 +17172,28 @@ export interface components {
       value: number;
     };
     MyMemberTierDto: {
+      /** @description 每筆訂單每滿多少元得 1 點 */
+      amountPerPoint: number;
+      /** @description 等級到期前 30 天內還沒達到保級條件時，約再消費多少元能保級；其他時候為 null */
+      amountToRetain: number | null;
       /** Format: date-time */
       expiresAt: string | null;
-      /** @description 升到這些等級各送一張免費飲品券，同一等級 12 個月內最多送一次 */
+      /** @description 第一次升到這些等級各送一張免費飲品券；同一等級的禮 12 個月內最多送一次 */
       gifts: components["schemas"]["MemberTierGiftDto"][];
-      /** @description 升級禮從升級日起幾天內有效 */
+      /** @description 等級禮從發放日起幾天內有效 */
       giftValidDays: number;
       name: string;
       nextTier: components["schemas"]["MemberTier"] | null;
+      /** @description 現在升到下一級會送的禮；null = 不送，或 12 個月內已送過該級的禮 */
+      nextTierGift: components["schemas"]["MemberTierGift"] | null;
       nextTierName: string | null;
       pointsToNextTier: number | null;
       pointsToRetain: number | null;
       qualifyingPoints: number;
+      /** @description 折價券折抵多少元 */
+      renewalDiscount: number;
+      /** @description 起始等級的名稱 */
+      starterName: string;
       tier: components["schemas"]["MemberTier"];
     };
     MyOrganizationListItemDto: {
@@ -23276,6 +23301,8 @@ export interface components {
       milestoneRewards: components["schemas"]["MilestoneRewardInputDto"][];
     };
     UpdateDeliveryPlatformStoreDto: {
+      /** @description 平台抽成占訂單金額的百分比（含稅，0 ≤ value ≤ 100）；null 是清掉，沒給就不變 */
+      commissionRate?: number | null;
       /** @description 平台給這間門市的編號 */
       externalStoreId: string;
       /** @description 開啟後才會接這個平台的訂單，並把菜單、售完與營業時間同步過去 */
@@ -49396,6 +49423,9 @@ export const memberResponseDtoRoleValues: ReadonlyArray<
 export const memberTierValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MemberTier"]
 > = ["starter", "bronze", "silver", "gold"];
+export const memberTierGiftValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["MemberTierGift"]
+> = ["discount", "freeDrink"];
 export const menuEngineeringCategoryValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MenuEngineeringCategory"]
 > = ["star", "plowhorse", "puzzle", "dog"];
