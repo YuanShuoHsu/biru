@@ -25,7 +25,12 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "setup", testMatch: /.*\.setup\.ts/ },
+    { name: "setup", teardown: "teardown", testMatch: /.*\.setup\.ts/ },
+    {
+      name: "teardown",
+      testMatch: /.*\.teardown\.ts/,
+      use: { ...devices["Pixel 7"] },
+    },
     {
       name: "Mobile Chrome",
       use: { ...devices["Pixel 7"] },

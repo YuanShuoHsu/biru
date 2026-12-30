@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import OrderStoreCards from "@/components/OrderStoreCards";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
@@ -43,6 +44,7 @@ const OrderModePage = async ({ params }: OrderModePageProps) => {
 
   const { data: organizations, error } = await settle(getOpenOrganizations());
   if (error) return <ErrorAlert />;
+  if (!organizations.length) return <StoreOpeningNotice />;
   if (organizations.length === 1)
     redirect({ href: `/order/${mode}/${organizations[0].slug}`, locale });
 
