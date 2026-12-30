@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 
@@ -14,7 +14,7 @@ import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
-import { RestaurantMenu } from "@mui/icons-material";
+import { RestaurantMenu, WarningAmber } from "@mui/icons-material";
 import {
   Badge,
   Box,
@@ -29,6 +29,7 @@ import { type CSSObject, styled } from "@mui/material/styles";
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
+import { useOrderSearchStore } from "@/providers/order-search-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 import { useTablet } from "@/providers/tablet-provider";
 import { useViewStore } from "@/providers/view-store-provider";
@@ -41,6 +42,7 @@ import type { ViewDirection } from "@/types/view";
 import {
   getActivePromo,
   getMemberPrice,
+  getMenuItemAllergenStatus,
   getOfferPurchaseLimit,
   hasVariableComboPrice,
   isMenuItemOrderable,
@@ -139,6 +141,17 @@ const ClampTypography = styled(Typography)({
   overflow: "hidden",
 });
 
+const AllergenBox = styled(Box)(({ theme }) => ({
+  display: "flex",
+  alignItems: "flex-start",
+  gap: theme.spacing(0.5),
+}));
+
+const AllergenTypography = styled(Typography)({
+  ...wrapStyle,
+  fontWeight: "bold",
+});
+
 const OriginalPriceTypography = styled(Typography, {
   shouldForwardProp: (prop) => prop !== "isPromo",
 })<{ isPromo: boolean }>(({ isPromo }) => ({
@@ -187,6 +200,9 @@ const ActionAreaCard = ({
     : personalCartItemQuantity;
   const { setDialog } = useDialogStore((state) => state);
   const { menu } = useMenuStore((state) => state);
+  const excludedAllergens = useOrderSearchStore(
+    (state) => state.excludedAllergens,
+  );
   const { getPurchasedToday, isMember } = usePurchasedToday();
   const promoInfo = getActivePromo(offer, isMember);
   const tablet = useTablet();
@@ -197,6 +213,7 @@ const ActionAreaCard = ({
   const getAvailableHoursLabel = useAvailableHoursLabel();
   const isOutsideAvailableHours = useOutsideAvailableHours();
 
+  const format = useFormatter();
   const formatMoney = useFormatMoney();
 
   const tCommon = useTranslations("common");
@@ -212,6 +229,13 @@ const ActionAreaCard = ({
     apiMode,
     isOutsideAvailableHours,
   );
+  const isAllergenUnconfirmed =
+    getMenuItemAllergenStatus(
+      menuItem,
+      excludedAllergens,
+      apiMode,
+      isOutsideAvailableHours,
+    ) === "unconfirmed";
   const showStockLeft = !isItemOutOfStock && isStockLeftShown(offer);
   const purchaseLimit = getOfferPurchaseLimit(
     offer,
@@ -303,6 +327,24 @@ const ActionAreaCard = ({
               menuItem={menuItem}
             />
           </TitleBox>
+          {isAllergenUnconfirmed && (
+            <AllergenBox>
+              <WarningAmber color="warning" fontSize="small" />
+              <AllergenTypography variant="caption">
+                {tOrder(
+                  "mode.storeSlug.tableNumber.allergenFilter.mayContain",
+                  {
+                    allergens: format.list(
+                      excludedAllergens.map((allergen) =>
+                        tOrder(`menuItem.labels.allergens.options.${allergen}`),
+                      ),
+                      { type: "disjunction" },
+                    ),
+                  },
+                )}
+              </AllergenTypography>
+            </AllergenBox>
+          )}
           {description && (
             <ClampTypography color="textSecondary" variant="body2">
               {description}
