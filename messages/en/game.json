@@ -18,6 +18,7 @@
     "running": "Press Space or the up arrow, or tap the screen, to jump"
   },
   "leaderboard": {
+    "mine": "My Rank This Month",
     "view": "Full Leaderboards",
     "unavailable": "The leaderboard is temporarily unavailable",
     "notSubmitted": "This score wasn't added to the leaderboard",

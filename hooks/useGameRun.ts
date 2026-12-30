@@ -1,10 +1,7 @@
 import { useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 
-import {
-  GAME_LEADERBOARD_URL,
-  MY_LEADERBOARDS_URL,
-} from "@/components/Game/constants";
+import { MY_LEADERBOARDS_URL } from "@/components/Game/constants";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
 
@@ -59,7 +56,6 @@ export const useGameRun = () => {
         { arg: { score } },
       );
 
-      void mutate(GAME_LEADERBOARD_URL);
       void mutate([MY_LEADERBOARDS_URL, started.userId]);
     } catch {
       if (run === runRef.current) setHasFailed(true);

@@ -15,7 +15,7 @@ test("puts a signed-in member's mini game score on the leaderboard", async ({
   await page.goto("/zh-TW/game");
   await expect(
     page
-      .getByText(`${leaderboards.mine.label}・${leaderboards.mine.unranked}`)
+      .getByText(`${game.leaderboard.mine}・${leaderboards.mine.unranked}`)
       .visible(),
   ).toBeVisible();
 
@@ -27,7 +27,9 @@ test("puts a signed-in member's mini game score on the leaderboard", async ({
   await expect(
     page
       .getByText(
-        new RegExp(`^${leaderboards.mine.label}・第 \\d+ 名・\\d+ 分$`),
+        new RegExp(
+          `^${game.leaderboard.mine}・第 \\d+ 名・\\d+ 分・共 \\d+ 人上榜$`,
+        ),
       )
       .visible(),
   ).toBeVisible();
@@ -42,4 +44,12 @@ test("puts a signed-in member's mini game score on the leaderboard", async ({
       .filter({ hasText: leaderboards.mine.label })
       .getByRole("listitem"),
   ).toContainText(/第 \d+ 名/);
+  await expect(page.getByText(leaderboards.gameHint).visible()).toBeVisible();
+
+  const scope = page.getByRole("combobox", {
+    name: leaderboards.filter.scope,
+  });
+  await expect(scope).toBeHidden();
+  await page.getByRole("tab", { name: leaderboards.board.visits }).click();
+  await expect(scope).toBeVisible();
 });

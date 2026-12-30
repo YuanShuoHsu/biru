@@ -7,7 +7,7 @@
   },
   "scope": {
     "brand": "All Stores",
-    "store": "Store"
+    "store": "Single Store"
   },
   "filter": {
     "board": "Board",
@@ -23,7 +23,7 @@
   "points": "{count, plural, one {# point} other {# points}}",
   "anonymous": "Anonymous Member",
   "empty": "No one is on the board for this period yet",
-  "gameStoreHint": "A store's mini game board only lists members who have purchased at that store",
+  "gameHint": "The mini game isn't tied to a store. Wherever you play, your score goes on the same leaderboard",
   "mine": {
     "label": "My Rank",
     "signIn": "Sign in to see your own rank",
