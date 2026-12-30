@@ -36,7 +36,7 @@ pre-commit hook（Husky + lint-staged）會對 staged 的檔案跑 `pnpm format`
 
 連不到 `fonts.googleapis.com` 的環境（例如 sandbox）會讓 `next/font/google` build 失敗。把 `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` 指向一個 export `{ [url]: css }` 的 CommonJS 檔，`app/[locale]/layout.tsx` 的每個字型一筆：URL 照 `node_modules/next/dist/compiled/@next/font/dist/google/get-google-fonts-url.js` 組出來的寫（`https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&display=swap`，JP、KR、SC 同理），css 寫一個 `font-weight: 100 900` 的 `@font-face`，`src` 為 `url(<任一本機 .woff2 的絕對路徑>)`。只有 webpack build 會讀它（`next build --webpack`）；出現 `Missing mocked response for URL` 錯誤時，訊息會指出要補的 URL。
 
-`pnpm codegen` 會用執行中的 API 整份重寫 `types/api.ts`，所以執行中的 biru-api 分支沒有的型別也會被刪掉，例如還沒 merge 進該分支的後端 PR 的型別。commit 前只留你的後端改動產生的 hunk，其餘還原。
+biru-api merge 進 `develop` 後，它的 `.github/workflows/sync-api-types.yml` 會自動開 `sync-api-types` PR 同步 `types/api.ts`，檢查全過就自動合併，所以只同步型別時不用自己開 PR。前端程式也要改時（用到新欄位、補標籤），才在自己的 PR 帶上型別，分支名稱與 biru-api 的 PR 相同，自動同步會等它合併；`pnpm codegen` 會用執行中的 API 整份重寫檔案，commit 前只留你的後端改動產生的 hunk，其餘還原。
 
 從 `develop` 開分支，所有 PR 都開向 `develop`（GitHub 的預設分支）。絕不開向 `master`：只 merge 進 `master` 的 PR 永遠不會進到 `develop`，之後從 `develop` 開的分支會漏掉它，`master` merge 回來時也會衝突。因為 `develop` 是預設分支，PR 裡的 `Closes #n` 會在 PR merge 進 `develop` 時關閉 issue；只完成 issue 一部分的 PR 用 `Part of #n`。
 
@@ -158,12 +158,12 @@ Zustand 採用 **vanilla store + Context provider** 模式以支援 SSR：
 
 鏡像 repo（後台）：`/Users/yuanshuohsu/Desktop/biru-admin`。完成任何檔案改動後，一定要同步到 biru-admin 才算完成。
 
-只有兩個 repo 都用到的檔案才鏡像：只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
+只有兩個 repo 都用到的檔案才鏡像：`types/api.ts` 由 biru-api 自動同步，不用鏡像；只有一邊用到的檔案不在另一邊建立，也不取另一邊已有的路徑（否則會被當成鏡像檔同步）；改到的檔案在鏡像沒有對應副本時不用同步，除非這次任務讓鏡像也要用到它。
 
 每個改到的檔案，讀兩邊的版本後決定：
 
 1. **Superset 檔案**（後台有額外內容，只移植改到的 hunk，絕不覆寫整個檔案）：
-   `messages/*/common.json`、`types/api.ts`
+   `messages/*/common.json`
 
 2. **其他所有鏡像檔案** — 若 biru-admin 有同路徑的檔案，判斷內容不同是因為它只是 biru 的舊版（可以直接 `cp`），還是有刻意的後台差異（只移植 hunk）。
 
