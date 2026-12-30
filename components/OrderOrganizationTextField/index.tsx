@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
+import OrganizationOption from "@/components/OrganizationOption";
+
 import { ORDER_MODE } from "@/constants/orderMode";
 
 import { useRouter } from "@/i18n/navigation";
@@ -89,9 +91,9 @@ const OrderOrganizationTextField = ({
             <MenuItem disabled key="" value="">
               <em>{tOrder("organizationSlug.select.placeholder")}</em>
             </MenuItem>,
-            ...organizations.map(({ id, slug, name }) => (
-              <MenuItem key={id} value={slug}>
-                {name}
+            ...organizations.map((organization) => (
+              <MenuItem key={organization.id} value={organization.slug}>
+                <OrganizationOption organization={organization} />
               </MenuItem>
             )),
           ]}

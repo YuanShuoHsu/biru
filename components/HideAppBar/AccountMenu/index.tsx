@@ -75,12 +75,20 @@ const StyledMenu = styled(Menu)(({ theme }) => ({
     marginTop: theme.spacing(7),
   },
 
+  "& .MuiMenu-paper": {
+    scrollPaddingTop: theme.spacing(13),
+  },
+
   "& .MuiDivider-root": {
     marginBlock: theme.spacing(1),
   },
 }));
 
 const StyledListSubheader = styled(ListSubheader)(({ theme }) => ({
+  zIndex: 2,
+  height: theme.spacing(7),
+  marginBottom: theme.spacing(1),
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
   backgroundImage: "var(--Paper-overlay)",
   display: "flex",
   alignItems: "center",
@@ -88,6 +96,10 @@ const StyledListSubheader = styled(ListSubheader)(({ theme }) => ({
   [`& .${listItemIconClasses.root}`]: {
     minWidth: theme.spacing(4.5),
   },
+}));
+
+const StyledGroupSubheader = styled(ListSubheader)(({ theme }) => ({
+  top: theme.spacing(7),
 }));
 
 const StyledListAvatar = styled(StyledAvatar)(({ theme }) => ({
@@ -258,15 +270,17 @@ const AccountMenu = () => {
             <ListItemText
               primary={displayName}
               secondary={session.user.email}
-              slotProps={{ secondary: { variant: "caption" } }}
+              slotProps={{
+                primary: { noWrap: true },
+                secondary: { noWrap: true, variant: "caption" },
+              }}
             />
           </StyledListSubheader>
         )}
-        {session && <Divider />}
         {session && (
-          <ListSubheader color="primary">
+          <StyledGroupSubheader color="primary">
             {tAuth("accountMenu.group.member")}
-          </ListSubheader>
+          </StyledGroupSubheader>
         )}
         {session &&
           renderMenuItems(pathname, [
@@ -280,17 +294,17 @@ const AccountMenu = () => {
           ])}
         {session && <Divider />}
         {session && (
-          <ListSubheader color="primary">
+          <StyledGroupSubheader color="primary">
             {tAuth("accountMenu.group.account")}
-          </ListSubheader>
+          </StyledGroupSubheader>
         )}
         {session &&
           renderMenuItems(pathname, [navItem("/auth/settings"), logoutItem])}
         {session && <Divider />}
         {session && (
-          <ListSubheader color="primary">
+          <StyledGroupSubheader color="primary">
             {tAuth("accountMenu.group.otherAccounts")}
-          </ListSubheader>
+          </StyledGroupSubheader>
         )}
         {session &&
           otherSessions.map(({ session: { token }, user }) => {

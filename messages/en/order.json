@@ -24,6 +24,7 @@
       "upgrade": "Make “{name}” a set, {price} more"
     },
     "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
+    "hasInvalidItems": "Some items are unavailable or exceed the quantity limit. Please adjust your cart.",
     "next": "Proceed to checkout",
     "quantityExceedsStock": "{label} {stock} left",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
@@ -492,8 +493,7 @@
     },
     "pickup": {
       "label": "Online pickup",
-      "unavailable": "Unavailable for online pickup",
-      "storePrompt": "Which store will you pick up from?"
+      "unavailable": "Unavailable for online pickup"
     },
     "storeSlug": {
       "tableNumber": {

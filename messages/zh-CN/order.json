@@ -24,6 +24,7 @@
       "upgrade": "“{name}”可升级套餐，加 {price}"
     },
     "expectedPoints": "可得 {points} 个猫罐头",
+    "hasInvalidItems": "部分品项无法供应或超量，请到购物车调整",
     "next": "前往结账",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
     "signInForPoints": "登录可得 {points} 个猫罐头",
@@ -492,8 +493,7 @@
     },
     "pickup": {
       "label": "线上自取",
-      "unavailable": "线上自取不供应",
-      "storePrompt": "请问要在哪家门店取餐？"
+      "unavailable": "线上自取不供应"
     },
     "storeSlug": {
       "tableNumber": {

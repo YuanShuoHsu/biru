@@ -7,6 +7,8 @@ import home from "../messages/zh-TW/home.json";
 import leaderboards from "../messages/zh-TW/leaderboards.json";
 import order from "../messages/zh-TW/order.json";
 
+import { orderBoardStatusValues } from "../types/api";
+
 import { registerMember } from "./accounts";
 import {
   COUNTER_PATH,
@@ -120,6 +122,34 @@ test("shows a store's hours, phone and closures on the home page and takes order
   await store.remove();
 });
 
+test("picks the pickup store from the same field the menu shows", async ({
+  page,
+  playwright,
+}) => {
+  // 門市清單快取一分鐘，新開的門市要等它更新
+  test.slow();
+
+  const store = await createStore(playwright, { openingHours: ALWAYS_OPEN });
+  const field = page.getByRole("combobox", {
+    name: order.organizationSlug.select.label,
+  });
+  const option = page.getByRole("option", { name: store.name });
+
+  await expect(async () => {
+    await page.goto("/zh-TW/order/pickup");
+    await field.click({ timeout: 5_000 });
+    await expect(option).toBeVisible({ timeout: 2_000 });
+  }).toPass({ intervals: [5_000] });
+  await expect(option).toContainText("桃園市大園區測試路 1 號");
+  await expect(option).toContainText(home.stores.open);
+
+  await option.click();
+  await page.waitForURL(`/zh-TW/order/pickup/${store.slug}`);
+  await expect(field).toHaveText(store.name);
+
+  await store.remove();
+});
+
 test("opens the terms from the home page and goes back", async ({ page }) => {
   await page.goto("/zh-TW");
   await page.locator("footer").getByRole("link", { name: "服務條款" }).click();
@@ -198,6 +228,23 @@ test("moves the customer's number across the order board without a reload", asyn
   await expect(mineIn("OrderProcessing")).toBeVisible({ timeout: 20_000 });
   await moveOrder(owner, orderId, "OrderPickupAvailable");
   await expect(mineIn("OrderPickupAvailable")).toBeVisible({ timeout: 20_000 });
+
+  await test.step("stacks the statuses in the same order as the admin board", async () => {
+    const boxes = await Promise.all(
+      orderBoardStatusValues.map((status) =>
+        page
+          .locator(".MuiCard-root")
+          .filter({
+            has: page.getByRole("heading", { name: board.status[status] }),
+          })
+          .boundingBox(),
+      ),
+    );
+    const tops = boxes.map((box) => box!.y);
+
+    expect(new Set(boxes.map((box) => box!.x)).size).toBe(1);
+    expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+  });
 
   await test.step("shows only the numbers in full screen", async () => {
     // iPhone 的 Safari 不支援全螢幕
