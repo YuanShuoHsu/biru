@@ -24,6 +24,7 @@
       "upgrade": "「{name}」可升級套餐，加 {price}"
     },
     "expectedPoints": "可得 {points} 個貓罐頭",
+    "hasInvalidItems": "部分品項無法供應或超量，請到購物車調整",
     "next": "前往結帳",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
     "signInForPoints": "登入可得 {points} 個貓罐頭",
@@ -493,8 +494,7 @@
     },
     "pickup": {
       "label": "線上自取",
-      "unavailable": "線上自取不供應",
-      "storePrompt": "請問要在哪一間門市取餐？"
+      "unavailable": "線上自取不供應"
     },
     "storeSlug": {
       "tableNumber": {

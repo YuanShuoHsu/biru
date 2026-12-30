@@ -19,7 +19,6 @@ import { useWakeLock } from "@/hooks/useWakeLock";
 
 import { Fullscreen, FullscreenExit } from "@mui/icons-material";
 import {
-  Box,
   Button,
   Card,
   CardHeader,
@@ -36,10 +35,18 @@ import {
 } from "@mui/material";
 import { keyframes, styled, type Theme } from "@mui/material/styles";
 
+import { orderBoardStatusValues } from "@/types/api";
 import type { OrderBoardItem, OrderStatus } from "@/types/orders";
 import type { OrganizationResponse } from "@/types/organizations";
 
 import { coalesce } from "@/utils/coalesce";
+
+import {
+  COLUMN_SIZES,
+  StyledBoardBox,
+  StyledContainerGrid,
+  StyledHeaderStack,
+} from "./styled";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -48,51 +55,13 @@ const PREPARATION_STATUSES = [
   "OrderPickupAvailable",
 ] satisfies OrderStatus[];
 
-const BOARD_STATUSES = [
-  ...PREPARATION_STATUSES,
-  "OrderPaymentDue",
-] satisfies OrderStatus[];
-
 const readyFlash = keyframes({
   "50%": { backgroundColor: "var(--ready-flash-color)" },
 });
 
-const StyledBoardBox = styled(Box)(({ theme }) => ({
-  flex: 1,
-  minHeight: 0,
-  display: "flex",
-  flexDirection: "column",
-  gap: theme.spacing(2),
-
-  "&:fullscreen": {
-    padding: theme.spacing(3),
-    backgroundColor: theme.vars.palette.background.default,
-  },
-}));
-
-const StyledHeaderStack = styled(Stack)(({ theme }) => ({
-  flexWrap: "wrap",
-  justifyContent: "flex-end",
-  alignItems: "center",
-  gap: theme.spacing(1),
-}));
-
 const StyledStoreTypography = styled(Typography)({
   marginInlineEnd: "auto",
 });
-
-const StyledContainerGrid = styled(Grid)(({ theme }) => ({
-  flex: 1,
-  minHeight: 0,
-
-  ":fullscreen > &": {
-    flexWrap: "nowrap",
-  },
-
-  [theme.breakpoints.up("md")]: {
-    flexWrap: "nowrap",
-  },
-}));
 
 const StyledColumnGrid = styled(Grid)({
   alignSelf: "stretch",
@@ -273,7 +242,9 @@ const OrderBoard = ({
         {isSupported && (
           <Button
             onClick={toggleFullscreen}
+            size="small"
             startIcon={isFullscreen ? <FullscreenExit /> : <Fullscreen />}
+            variant="outlined"
           >
             {tOrder(
               isFullscreen ? "board.fullscreen.exit" : "board.fullscreen.enter",
@@ -282,7 +253,7 @@ const OrderBoard = ({
         )}
       </StyledHeaderStack>
       <StyledContainerGrid container spacing={2}>
-        {(isFullscreen ? PREPARATION_STATUSES : BOARD_STATUSES).map(
+        {(isFullscreen ? PREPARATION_STATUSES : orderBoardStatusValues).map(
           (status) => {
             const columnItems = items.filter(
               (item) => item.orderStatus === status,
@@ -292,11 +263,7 @@ const OrderBoard = ({
             return (
               <StyledColumnGrid
                 key={status}
-                size={
-                  isFullscreen
-                    ? 6
-                    : { xs: status === "OrderPaymentDue" ? 12 : 6, md: 4 }
-                }
+                size={isFullscreen ? 6 : COLUMN_SIZES[status]}
               >
                 <StyledCard color={STATUS_COLORS[status]} variant="outlined">
                   <StyledCardHeader

@@ -55,7 +55,7 @@
   "partySize": "{count, plural, one {# guest} other {# guests}}",
   "reservation": "Reservation",
   "rules": {
-    "group": "Tables for 2 or more are reserved for 2 hours.",
+    "group": "Parties of 2 or more have a 2-hour limit when the store is full.",
     "hold": "We hold your table for up to 10 minutes if you're late.",
     "modify": "You can make changes until 2 hours before.",
     "noShow": "Cancelling within 1 hour counts as half a no-show, and not showing up counts as one.",

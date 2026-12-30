@@ -267,10 +267,13 @@ test("offers to remove an item the store just took off the menu", async ({
           },
         ],
         subtotal: "0.00",
+        total: "0.00",
       },
       status: 201,
     }),
   );
+  await page.goto(MENU_PATH);
+  await expect(page.getByText(order.cart.hasInvalidItems)).toBeVisible();
   await page.goto(`${MENU_PATH}/cart`);
 
   await expect(

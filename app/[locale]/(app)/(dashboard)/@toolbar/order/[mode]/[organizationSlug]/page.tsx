@@ -2,7 +2,7 @@ import ErrorAlert from "@/components/ErrorAlert";
 import OrderOrganizationTextField from "@/components/OrderOrganizationTextField";
 
 import { settle } from "@/utils/fetcher";
-import { getOrganizations } from "@/utils/organizations";
+import { getOpenOrganizations } from "@/utils/organizations";
 
 interface ToolbarOrderModeOrganizationSlugPageProps {
   params: Promise<{ mode: string; organizationSlug: string }>;
@@ -13,7 +13,7 @@ const ToolbarOrderModeOrganizationSlugPage = async ({
 }: ToolbarOrderModeOrganizationSlugPageProps) => {
   const { mode, organizationSlug } = await params;
 
-  const { data: organizations, error } = await settle(getOrganizations());
+  const { data: organizations, error } = await settle(getOpenOrganizations());
   if (error) return <ErrorAlert />;
 
   return (
