@@ -499,12 +499,11 @@
       "tableNumber": {
         "allergenFilter": {
           "clear": "Clear filter",
-          "hint": "Items with the selected allergens are hidden. Options and set items may contain other allergens, so please check the item details.",
+          "hidden": "Hidden: items with {allergens}",
+          "hint": "Options and set items may also contain them. See item details.",
           "label": "Exclude allergens",
-          "unconfirmed": {
-            "description": "These items may contain the allergens you selected. Please ask our staff before ordering.",
-            "label": "Allergens not confirmed"
-          }
+          "mayContain": "May contain: {allergens}",
+          "unconfirmed": "Items marked “May contain” are not checked yet. Please ask our staff first."
         },
         "frequent": "Your usuals",
         "latest": "New arrivals",
