@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-import { FilterList } from "@mui/icons-material";
+import { FilterList, FilterListOff } from "@mui/icons-material";
 import {
   Badge,
   Checkbox,
   IconButton,
+  ListItemIcon,
   ListItemText,
   ListSubheader,
   Menu,
@@ -41,6 +42,11 @@ const OrderAllergenFilter = () => {
       ),
     );
 
+  const handleClear = () => {
+    clearExcludedAllergens();
+    setAnchorEl(null);
+  };
+
   return (
     <>
       <Tooltip title={label}>
@@ -65,6 +71,19 @@ const OrderAllergenFilter = () => {
         open={!!anchorEl}
       >
         <ListSubheader>{label}</ListSubheader>
+        <MenuItem
+          dense
+          disabled={!excludedAllergens.length}
+          divider
+          onClick={handleClear}
+        >
+          <ListItemIcon>
+            <FilterListOff fontSize="small" />
+          </ListItemIcon>
+          <ListItemText
+            primary={tOrder("mode.storeSlug.tableNumber.allergenFilter.clear")}
+          />
+        </MenuItem>
         {allergenValues.map((allergen) => (
           <MenuItem dense key={allergen} onClick={() => handleToggle(allergen)}>
             <Checkbox

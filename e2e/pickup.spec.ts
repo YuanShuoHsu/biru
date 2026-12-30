@@ -381,7 +381,7 @@ test("tells customers an item's labels aren't available yet", async ({
   ).toBeVisible();
 });
 
-test("sets items without labels apart when excluding an allergen", async ({
+test("marks items without labels when excluding an allergen", async ({
   page,
 }) => {
   await page.goto(MENU_PATH);
@@ -403,9 +403,14 @@ test("sets items without labels apart when excluding an allergen", async ({
     page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.hint),
   ).toBeVisible();
   await expect(
-    page.getByText(
-      order.mode.storeSlug.tableNumber.allergenFilter.unconfirmed.description,
-    ),
+    page.getByText(order.mode.storeSlug.tableNumber.allergenFilter.unconfirmed),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Latte/ })).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: /^Latte/ }).last(),
+  ).toContainText(
+    order.mode.storeSlug.tableNumber.allergenFilter.mayContain.replace(
+      "{allergens}",
+      order.menuItem.labels.allergens.options.Egg,
+    ),
+  );
 });
