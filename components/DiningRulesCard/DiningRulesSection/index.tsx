@@ -30,17 +30,17 @@ const LineTypography = styled(Typography, {
   ],
 });
 
-interface DiningRulesProps {
+interface DiningRulesSectionProps {
   dense?: boolean;
   linesRef?: React.Ref<HTMLDivElement>;
   section: string;
 }
 
-const DiningRules = ({
+const DiningRulesSection = ({
   dense = false,
   linesRef,
   section,
-}: DiningRulesProps) => (
+}: DiningRulesSectionProps) => (
   <LinesStack dense={dense} ref={linesRef}>
     {section.split("\n").map((line, index) =>
       /^【.+】\s*$/.test(line) ? (
@@ -63,4 +63,4 @@ const DiningRules = ({
   </LinesStack>
 );
 
-export default DiningRules;
+export default DiningRulesSection;
