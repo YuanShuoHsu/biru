@@ -493,8 +493,7 @@
     },
     "pickup": {
       "label": "Online pickup",
-      "unavailable": "Unavailable for online pickup",
-      "storePrompt": "Which store will you pick up from?"
+      "unavailable": "Unavailable for online pickup"
     },
     "storeSlug": {
       "tableNumber": {
