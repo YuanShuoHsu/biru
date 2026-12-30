@@ -168,11 +168,13 @@ const Store = ({ points }: StoreProps) => {
             })}
           </Typography>
         ))}
-        {coupons.length === 0 && (
-          <Typography color="textSecondary" variant="body2">
-            {tAuth("points.redeemableEmpty")}
-          </Typography>
-        )}
+        <Typography color="textSecondary" variant="body2">
+          {coupons.length === 0
+            ? tAuth("points.redeemableEmpty")
+            : tAuth("points.redeem.validity", {
+                days: points.redeemedCouponValidDays,
+              })}
+        </Typography>
         {coupons.map((coupon) => (
           <Card key={coupon.id} variant="outlined">
             <StyledCardHeader
