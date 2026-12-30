@@ -152,8 +152,9 @@ test("treats a guest to a free order with a one-use voucher", async ({
   const { token } = (await counterToken.json()) as { token: string };
   const payment = page.getByRole("radio", { name: checkout.payment.Cash });
   const startCheckout = async () => {
+    // 櫃檯 QR code 印的網址
     await page.goto(
-      `${storeUrl}/order-qr?${new URLSearchParams({ mode: "counter", modeToken: token })}`,
+      `/order/counter/${store.slug}?${new URLSearchParams({ modeToken: token })}`,
     );
     await page.waitForURL(({ pathname }) => pathname === counterPath);
     await openMenuItem(page, itemName);
