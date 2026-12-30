@@ -23,8 +23,13 @@ test("keeps the brand in place while the navigation menu opens and scrolls", asy
   await expect.poll(() => drawerBrand.boundingBox()).toEqual(brandBox);
 
   const homeLink = drawer.getByRole("link", { name: home.label, exact: true });
-  await homeLink.hover();
-  await page.mouse.wheel(0, 1000);
+  // Mobile Safari 沒有滾輪，捲到最後一個連結
+  // https://playwright.dev/docs/api/class-mouse#mouse-wheel
+  await drawer
+    .getByRole("link")
+    .filter({ visible: true })
+    .last()
+    .scrollIntoViewIfNeeded();
   await expect(homeLink).not.toBeInViewport();
   expect(await drawerBrand.boundingBox()).toEqual(brandBox);
 
