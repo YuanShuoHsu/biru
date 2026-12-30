@@ -4,7 +4,7 @@ export const ViewGridSizes = {
 } as const;
 
 export const ViewImageSizes = {
-  list: "200px",
+  list: "104px",
   module:
     "(min-width: 1200px) 190px, (min-width: 900px) 25vw, (min-width: 600px) 33vw, 50vw",
 } as const;

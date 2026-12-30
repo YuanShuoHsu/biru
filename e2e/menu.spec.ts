@@ -535,3 +535,20 @@ test("opens the full dining rules without moving the menu", async ({
   await expect(dialog).toBeHidden();
   await expect(readAll).toBeFocused();
 });
+
+test("gives the text more room than the image in the list view", async ({
+  page,
+}) => {
+  const { name } = await createMenuItem(admin, { offer: { price: "100" } });
+  await page.goto(MENU_PATH);
+  await page.getByRole("button", { name: menuPage.view.list }).click();
+  const card = menuCard(page, name);
+  const widthOf = async (selector: string) =>
+    (await card.locator(selector).boundingBox())!.width;
+
+  await expect(async () => {
+    expect(await widthOf(".MuiCardContent-root")).toBeGreaterThan(
+      await widthOf(".MuiCardActionArea-root > :first-child"),
+    );
+  }).toPass({ timeout: 10_000 });
+});

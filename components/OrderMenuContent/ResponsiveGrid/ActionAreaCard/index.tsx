@@ -85,6 +85,7 @@ const StyledCardActionArea = styled(CardActionArea, {
     height: "100%",
     display: "flex",
     flexDirection: viewDirection,
+    alignItems: viewDirection === "column" ? "stretch" : "flex-start",
     pointerEvents: inStock ? "auto" : "none",
     cursor: inStock ? "pointer" : "default",
   }),
@@ -101,7 +102,13 @@ const ImageBox = styled(Box, {
   overflow: "hidden",
   ...(viewDirection === "column"
     ? { width: "100%", aspectRatio: "16/9" }
-    : { width: theme.spacing(25), height: "100%" }),
+    : {
+        flexShrink: 0,
+        width: theme.spacing(13),
+        aspectRatio: "1/1",
+        margin: theme.spacing(2, 2, 2, 0),
+        borderRadius: theme.shape.borderRadius,
+      }),
 }));
 
 const StyledRestaurantMenu = styled(RestaurantMenu)(({ theme }) => ({
@@ -119,6 +126,7 @@ const StyledCardContent = styled(CardContent)(({ theme }) => ({
 
 const TitleBox = styled(Box)(({ theme }) => ({
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
   justifyContent: "space-between",
   gap: theme.spacing(1),
