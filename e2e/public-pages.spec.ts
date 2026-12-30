@@ -306,6 +306,15 @@ test("ranks a member by visit days and spending after the order is picked up", a
     await expect(myRank).toContainText("1 天", { timeout: 2_000 });
   }).toPass({ intervals: [5_000] });
   await expect(myRank).toContainText(/第 \d+ 名/);
+
+  await page
+    .getByRole("combobox", { name: leaderboards.filter.organizationSlug })
+    .click();
+  await expect(
+    page.getByRole("option", { name: /重慶南路一段 122 號/ }),
+  ).toContainText(home.stores.open);
+  await page.keyboard.press("Escape");
+
   // 沒有同意公開的會員只會顯示匿名
   await expect(
     page.getByText(leaderboards.anonymous).visible().first(),
