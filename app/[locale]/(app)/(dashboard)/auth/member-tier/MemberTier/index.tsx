@@ -2,24 +2,18 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 
+import TierLadder from "./TierLadder";
 import TierProgress from "./TierProgress";
 
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
-  StyledListItem,
 } from "@/components/FormCard";
 
+import { useFormatMoney } from "@/hooks/useFormatMoney";
+
 import { WorkspacePremium } from "@mui/icons-material";
-import {
-  Avatar,
-  Chip,
-  List,
-  ListItemAvatar,
-  ListItemText,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Avatar, Divider, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type { MyMemberTier } from "@/types/points";
@@ -34,29 +28,13 @@ const StyledAvatar = styled(Avatar)(({ theme }) => ({
   backgroundColor: theme.vars.palette.primary.main,
 }));
 
-const StyledListItemAvatar = styled(ListItemAvatar)(({ theme }) => ({
-  marginRight: theme.spacing(1),
-}));
-
-const StyledListItemText = styled(ListItemText)({
-  "& .MuiListItemText-primary": {
-    fontWeight: "bold",
-  },
-});
-
-const NameStack = styled(Stack)(({ theme }) => ({
-  flexDirection: "row",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: theme.spacing(1),
-}));
-
 interface MemberTierProps {
   memberTier: MyMemberTier;
 }
 
 const MemberTier = ({ memberTier }: MemberTierProps) => {
   const format = useFormatter();
+  const formatMoney = useFormatMoney();
 
   const tAuth = useTranslations("auth");
 
@@ -64,98 +42,87 @@ const MemberTier = ({ memberTier }: MemberTierProps) => {
     expiresAt,
     gifts,
     name,
+    nextTierGift,
     nextTierName,
     pointsToNextTier,
     pointsToRetain,
     qualifyingPoints,
+    renewalDiscount,
     tier,
   } = memberTier;
 
-  const retention =
-    pointsToRetain === null
-      ? null
-      : pointsToRetain === 0
-        ? tAuth("memberTier.retained")
-        : tAuth("memberTier.toRetain", {
-            count: pointsToRetain,
-            points: format.number(pointsToRetain),
-          });
-
-  const retentionPoints =
-    gifts.find((gift) => gift.tier === tier)?.requiredPoints ?? 0;
+  const amount = formatMoney(renewalDiscount, "TWD");
+  const currentGift = gifts.find((gift) => gift.tier === tier);
+  const expiryDate = expiresAt && format.dateTime(new Date(expiresAt), "date");
 
   return (
     <FormCard>
       <StyledCardHeader
+        avatar={
+          <StyledAvatar>
+            <WorkspacePremium fontSize="large" />
+          </StyledAvatar>
+        }
+        subheader={tAuth("memberTier.current")}
         title={
-          <StyledTypography color="primary" variant="h6">
-            {tAuth("memberTier.current")}
+          <StyledTypography color="primary" variant="h5">
+            {name}
           </StyledTypography>
         }
       />
       <StyledCardContent>
-        <List disablePadding>
-          <StyledListItem disableGutters disablePadding>
-            <StyledListItemAvatar>
-              <StyledAvatar>
-                <WorkspacePremium fontSize="large" />
-              </StyledAvatar>
-            </StyledListItemAvatar>
-            <StyledListItemText
-              primary={
-                <NameStack>
-                  {name}
-                  {!nextTierName && (
-                    <Chip
-                      color="primary"
-                      label={tAuth("memberTier.highest")}
-                      size="small"
-                      variant="outlined"
-                    />
-                  )}
-                </NameStack>
-              }
-              secondary={
-                expiresAt &&
-                tAuth("points.validUntil", {
-                  date: format.dateTime(new Date(expiresAt), "date"),
-                })
-              }
-              slotProps={{
-                primary: { color: "primary", component: "div", variant: "h5" },
-              }}
-            />
-          </StyledListItem>
-        </List>
-        {nextTierName && pointsToNextTier !== null ? (
+        <TierLadder memberTier={memberTier} />
+        {currentGift && expiryDate && pointsToRetain !== null && (
           <>
+            <Divider flexItem />
             <TierProgress
-              label={tAuth("memberTier.toNextTier", {
+              description={
+                pointsToRetain === 0
+                  ? tAuth("memberTier.progress.retain.done", {
+                      date: expiryDate,
+                    })
+                  : tAuth("memberTier.progress.retain.description", {
+                      count: pointsToRetain,
+                      date: expiryDate,
+                      points: format.number(pointsToRetain),
+                    })
+              }
+              gift={
+                currentGift.renewalGift &&
+                tAuth(
+                  `memberTier.progress.retain.gift.${currentGift.renewalGift}`,
+                  { amount },
+                )
+              }
+              label={tAuth("memberTier.progress.retain.label", {
+                tier: name,
+              })}
+              max={currentGift.retentionPoints}
+              value={currentGift.retentionPoints - pointsToRetain}
+            />
+          </>
+        )}
+        {nextTierName && pointsToNextTier !== null && (
+          <>
+            <Divider flexItem />
+            <TierProgress
+              description={tAuth("memberTier.progress.upgrade.description", {
                 count: pointsToNextTier,
                 points: format.number(pointsToNextTier),
+              })}
+              gift={
+                nextTierGift &&
+                tAuth(`memberTier.progress.upgrade.gift.${nextTierGift}`, {
+                  amount,
+                })
+              }
+              label={tAuth("memberTier.progress.upgrade.label", {
                 tier: nextTierName,
               })}
               max={qualifyingPoints + pointsToNextTier}
-              period={tAuth("memberTier.period.qualifying")}
               value={qualifyingPoints}
             />
-            {retention && (
-              <Typography color="textSecondary" variant="body2">
-                {retention}
-              </Typography>
-            )}
           </>
-        ) : (
-          retention && (
-            <TierProgress
-              label={retention}
-              max={retentionPoints}
-              period={
-                pointsToRetain ? tAuth("memberTier.period.retention") : null
-              }
-              value={retentionPoints - (pointsToRetain ?? 0)}
-            />
-          )
         )}
       </StyledCardContent>
     </FormCard>

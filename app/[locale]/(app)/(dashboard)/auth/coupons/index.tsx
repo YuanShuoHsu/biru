@@ -181,16 +181,19 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                         </StyledTypography>
                         {"coupon" in item ? (
                           item.applicableOrganizationsClosed ||
+                          item.heldByOrder ||
                           item.newCustomerRefusal ||
                           upcomingFrom ? (
                             <Button disabled size="small" variant="outlined">
                               {item.applicableOrganizationsClosed
                                 ? tAuth("coupons.storesClosed")
-                                : item.newCustomerRefusal
-                                  ? tAuth(
-                                      `coupons.newCustomerRefusal.${item.newCustomerRefusal}`,
-                                    )
-                                  : tAuth("coupons.notYetValid")}
+                                : item.heldByOrder
+                                  ? tAuth("coupons.heldByOrder")
+                                  : item.newCustomerRefusal
+                                    ? tAuth(
+                                        `coupons.newCustomerRefusal.${item.newCustomerRefusal}`,
+                                      )
+                                    : tAuth("coupons.notYetValid")}
                             </Button>
                           ) : (
                             <Button
