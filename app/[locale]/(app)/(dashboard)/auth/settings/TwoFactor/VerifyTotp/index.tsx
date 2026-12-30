@@ -17,14 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { authClient } from "@/lib/auth-client";
 
 import { OpenInNew } from "@mui/icons-material";
-import {
-  Button,
-  DialogContentText,
-  Stack,
-  TextField,
-  Typography,
-  useMediaQuery,
-} from "@mui/material";
+import { Button, DialogContentText, Stack, TextField } from "@mui/material";
 import { styled, useTheme } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -36,6 +29,12 @@ const QR_CODE_SIZE = 192;
 const SetupStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(1.5),
+}));
+
+const ActionStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  justifyContent: "center",
+  gap: theme.spacing(1),
 }));
 
 export const verifyTotpFormId = "verify-totp-form";
@@ -64,7 +63,6 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
   const { enqueueSnackbar } = useSnackbar();
 
   const theme = useTheme();
-  const isTouch = useMediaQuery("(pointer: coarse)", { noSsr: true });
 
   const tAuth = useTranslations("auth");
 
@@ -101,38 +99,12 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
     await refreshSession();
   });
 
-  const setupOnThisDevice = (
-    <>
-      <Button
-        fullWidth={isTouch}
-        href={totpURI}
-        size={isTouch ? "medium" : "small"}
-        startIcon={<OpenInNew />}
-        variant={isTouch ? "contained" : "outlined"}
-      >
-        {tAuth("settings.twoFactor.enable.openInApp")}
-      </Button>
-      <Typography align="center" color="textSecondary" variant="body2">
-        {tAuth("settings.twoFactor.enable.copyHint")}
-      </Typography>
-      <CopyButton
-        copiedMessage={tAuth("settings.twoFactor.enable.copiedSecret")}
-        label={tAuth("settings.twoFactor.enable.copySecret")}
-        text={secret}
-      />
-    </>
-  );
-
   return (
     <FormBox id={verifyTotpFormId} onSubmit={onSubmit}>
       <DialogContentText>
-        {tAuth("settings.twoFactor.enable.description")}
+        {tAuth("settings.twoFactor.enable.scanDescription")}
       </DialogContentText>
       <SetupStack>
-        {isTouch && setupOnThisDevice}
-        <Typography align="center" color="textSecondary" variant="body2">
-          {tAuth("settings.twoFactor.enable.scanHint")}
-        </Typography>
         {/* https://github.com/zpao/qrcode.react/tree/v4.2.0#qrcodesvg */}
         <QRCodeSVG
           bgColor={theme.palette.common.white}
@@ -142,7 +114,21 @@ const VerifyTotp = ({ backupCodes, totpURI }: VerifyTotpProps) => {
           title={tAuth("settings.twoFactor.enable.qrCodeTitle")}
           value={totpURI}
         />
-        {!isTouch && setupOnThisDevice}
+        <ActionStack direction="row">
+          <Button
+            href={totpURI}
+            size="small"
+            startIcon={<OpenInNew />}
+            variant="outlined"
+          >
+            {tAuth("settings.twoFactor.enable.openInApp")}
+          </Button>
+          <CopyButton
+            copiedMessage={tAuth("settings.twoFactor.enable.copiedSecret")}
+            label={tAuth("settings.twoFactor.enable.copySecret")}
+            text={secret}
+          />
+        </ActionStack>
       </SetupStack>
       <TextField
         autoComplete="one-time-code"
