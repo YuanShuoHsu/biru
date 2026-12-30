@@ -4,10 +4,7 @@
   "board": {
     "label": "호출 보드",
     "title": "{organizationName} 호출 보드",
-    "calling": "호출 중",
-    "empty": "아직 호출된 번호가 없습니다",
     "disabledWithQueue": "새 대기 접수를 마감했습니다. 이미 대기 번호를 받으신 분은 호출을 확인해 주세요.",
-    "rejoin": "순서가 지나도 30분 이내에 돌아오시면 대기 QR 코드를 다시 스캔하거나 주문 태블릿에서 ‘{label}’을 눌러 주세요. 번호를 새로 받지 않아도 됩니다.",
     "specialDay": {
       "closed": "오늘 휴무",
       "hours": "오늘은 특별 영업시간입니다"
@@ -22,7 +19,7 @@
     "waiting": "대기",
     "waitingValue": "{count}팀",
     "estimate": "예상 대기",
-    "estimateValue": "약 {minutes}분"
+    "estimateValue": "{minutes}분"
   },
   "unavailable": {
     "closed": "지금은 영업시간이 아니라 대기 등록을 받지 않습니다.",
@@ -72,7 +69,6 @@
       "waiting": "이 페이지를 열어 두세요. 호출되면 바로 업데이트됩니다.",
       "seated": "테이블의 QR 코드를 스캔해 주문해 주세요.",
       "noShow": "순서가 지났습니다. 번호를 다시 받아 주세요.",
-      "rejoin": "순서가 지났습니다. 도착 기한까지 매장으로 돌아와 대기 QR 코드를 다시 스캔하시면 번호를 새로 받지 않고 다시 대기할 수 있습니다. 번호표 한 장당 한 번만 가능합니다.",
       "cancelled": "이 번호표는 취소되었습니다.",
       "expired": "이 번호표는 시간이 지나 만료되었습니다."
     },
@@ -100,6 +96,11 @@
     "menu": "메뉴 먼저 보기"
   },
   "rejoin": {
+    "title": "순서가 지났나요?",
+    "keep": "30분 이내: 기존 번호 유지",
+    "keepOnBoard": "매장에서 대기 QR 코드를 스캔하거나 주문 태블릿에서 ‘{label}’을 눌러 주세요.",
+    "keepOnTicket": "매장에서 이 휴대폰으로 대기 QR 코드를 스캔해 주세요.",
+    "retake": "30분 초과: 번호 새로 받기",
     "success": "{ticketNumber} 도착이 확인되어 다시 대기 중입니다. 앞에 {count}팀이 있습니다."
   },
   "tableSeat": {

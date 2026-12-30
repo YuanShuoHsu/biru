@@ -4,10 +4,7 @@
   "board": {
     "label": "叫号看板",
     "title": "{organizationName} 叫号看板",
-    "calling": "叫号中",
-    "empty": "尚未叫号",
     "disabledWithQueue": "已停止取号，已取号的顾客请留意叫号。",
-    "rejoin": "过号 30 分钟内回来，请再扫一次排队二维码，或在点餐平板按“{label}”，不用重新取号。",
     "specialDay": {
       "closed": "本日休息",
       "hours": "本日为特殊营业时间"
@@ -22,7 +19,7 @@
     "waiting": "等候",
     "waitingValue": "{count} 组",
     "estimate": "预计等候",
-    "estimateValue": "约 {minutes} 分"
+    "estimateValue": "{minutes} 分"
   },
   "unavailable": {
     "closed": "当前非营业时间，暂不开放取号。",
@@ -72,7 +69,6 @@
       "waiting": "请保持此页面打开，叫号时会实时更新。",
       "seated": "请扫描桌上的二维码点餐。",
       "noShow": "此号码牌已过号，请重新取号。",
-      "rejoin": "您的号码已过号。请在报到期限前回到店内，再扫描一次排队二维码报到，不用重新取号。每张号码牌只能这样报到一次。",
       "cancelled": "此号码牌已取消。",
       "expired": "此号码牌已超时失效。"
     },
@@ -100,6 +96,11 @@
     "menu": "先看菜单"
   },
   "rejoin": {
+    "title": "过号了吗？",
+    "keep": "30 分钟内：保留原号码",
+    "keepOnBoard": "回到店内扫排队二维码，或在点餐平板按“{label}”。",
+    "keepOnTicket": "回到店内，用这部手机扫排队二维码。",
+    "retake": "超过 30 分钟：重新取号",
     "success": "{ticketNumber} 已报到并重新排队，前方 {count} 组。"
   },
   "tableSeat": {

@@ -1,27 +1,36 @@
 import type { ElementType } from "react";
 
-import {
-  Stack,
-  type SvgIconProps,
-  Typography,
-  type TypographyProps,
-} from "@mui/material";
+import { Stack, type SvgIconProps, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-const StyledStack = styled(Stack)(({ theme }) => ({
+interface HighlightedProps {
+  highlighted?: boolean;
+}
+
+const StyledStack = styled(Stack, {
+  shouldForwardProp: (prop) => prop !== "highlighted",
+})<HighlightedProps>(({ highlighted, theme }) => ({
   alignItems: "center",
-  backgroundColor: theme.vars.palette.action.hover,
+  backgroundColor: highlighted
+    ? theme.vars.palette.primary.main
+    : theme.vars.palette.action.hover,
   borderRadius: theme.shape.borderRadius,
+  color: highlighted
+    ? theme.vars.palette.primary.contrastText
+    : theme.vars.palette.text.primary,
   flex: 1,
   gap: theme.spacing(0.5),
+  justifyContent: "center",
   minWidth: 0,
   padding: theme.spacing(1.5, 1),
   textAlign: "center",
 }));
 
-const LabelStack = styled(Stack)(({ theme }) => ({
+const LabelStack = styled(Stack, {
+  shouldForwardProp: (prop) => prop !== "highlighted",
+})<HighlightedProps>(({ highlighted, theme }) => ({
   alignItems: "center",
-  color: theme.vars.palette.text.secondary,
+  color: highlighted ? "inherit" : theme.vars.palette.text.secondary,
   gap: theme.spacing(0.5),
 }));
 
@@ -30,21 +39,19 @@ const ValueTypography = styled(Typography)({
   lineHeight: 1.2,
 });
 
-interface StatTileProps extends Pick<TypographyProps, "color"> {
+interface StatTileProps extends HighlightedProps {
   icon: ElementType<SvgIconProps>;
   label: string;
   value: string;
 }
 
-const StatTile = ({ color, icon: Icon, label, value }: StatTileProps) => (
-  <StyledStack>
-    <LabelStack direction="row">
+const StatTile = ({ highlighted, icon: Icon, label, value }: StatTileProps) => (
+  <StyledStack highlighted={highlighted}>
+    <LabelStack direction="row" highlighted={highlighted}>
       <Icon fontSize="inherit" />
       <Typography variant="caption">{label}</Typography>
     </LabelStack>
-    <ValueTypography color={color} variant="h5">
-      {value}
-    </ValueTypography>
+    <ValueTypography variant="h5">{value}</ValueTypography>
   </StyledStack>
 );
 

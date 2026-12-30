@@ -32,7 +32,7 @@
   },
   "home": {
     "back": "Back",
-    "rejoin": "Missed your turn? Tap here to rejoin",
+    "rejoin": "Back within 30 minutes? Keep your number",
     "tableNumber": "Choose the number on your table card",
     "title": "Welcome! What would you like to do?",
     "waitlist": {
@@ -58,7 +58,7 @@
   },
   "rejoin": {
     "confirm": "Rejoin the waitlist with <bold>{ticketNumber}</bold> ({details})?",
-    "description": "Select your number to rejoin the waitlist. You can rejoin within 30 minutes of being skipped, once per ticket.",
+    "description": "Select your number. If it isn't listed, please get a new one.",
     "label": "My number was skipped",
     "number": "{ticketNumber} · {details}",
     "unavailable": "{ticketNumber} can no longer rejoin. Please get a new number."
@@ -68,7 +68,7 @@
     "board": "Please remember your number and watch the waitlist board or listen for our staff.",
     "details": "{partySize} · joined at {time} · phone ending in {phoneSuffix}",
     "done": "Done",
-    "rejoin": "If your number is skipped, come back within 30 minutes and tap “{label}” on this tablet to rejoin.",
+    "rejoin": "Missed your turn? Come back within 30 minutes and tap “{label}” to keep your number.",
     "rejoinedTitle": "You're back on the waitlist",
     "seat": "When your number is called, come back to this tablet, tap “{mode}” and pick your number to be seated.",
     "title": "You're on the waitlist"

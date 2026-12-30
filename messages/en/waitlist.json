@@ -4,10 +4,7 @@
   "board": {
     "label": "Waitlist board",
     "title": "{organizationName} waitlist board",
-    "calling": "Now calling",
-    "empty": "No numbers called yet",
     "disabledWithQueue": "No new tickets are being taken. If you already have a ticket, please watch for your number.",
-    "rejoin": "Skipped? Come back within 30 minutes and scan the waitlist QR code again, or tap “{label}” on the ordering tablet. No new number needed.",
     "specialDay": {
       "closed": "Closed today",
       "hours": "Special opening hours today"
@@ -22,7 +19,7 @@
     "waiting": "Waiting",
     "waitingValue": "{count, plural, one {# party} other {# parties}}",
     "estimate": "Est. wait",
-    "estimateValue": "~{minutes} min"
+    "estimateValue": "{minutes} min"
   },
   "unavailable": {
     "closed": "We're closed right now, so the waitlist isn't open.",
@@ -72,7 +69,6 @@
       "waiting": "Please keep this page open. It updates as soon as your number is called.",
       "seated": "Scan the QR code on your table to order.",
       "noShow": "Your number was skipped. Please get a new number.",
-      "rejoin": "Your number was skipped. Come back to the store before the check-in time and scan the waitlist QR code again to rejoin, with no need for a new number. Each ticket can rejoin once.",
       "cancelled": "This ticket has been cancelled.",
       "expired": "This ticket has expired."
     },
@@ -100,6 +96,11 @@
     "menu": "Browse the menu"
   },
   "rejoin": {
+    "title": "Missed your turn?",
+    "keep": "Within 30 minutes: keep your number",
+    "keepOnBoard": "Scan the waitlist QR code in store, or tap “{label}” on the ordering tablet.",
+    "keepOnTicket": "Scan the waitlist QR code in store with this phone.",
+    "retake": "After 30 minutes: get a new number",
     "success": "{ticketNumber} is back on the waitlist with {count, plural, one {# party} other {# parties}} ahead."
   },
   "tableSeat": {
