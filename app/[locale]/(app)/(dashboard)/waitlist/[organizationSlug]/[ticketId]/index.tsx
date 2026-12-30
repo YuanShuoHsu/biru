@@ -381,7 +381,6 @@ const WaitlistTicket = ({
           {ticket.status === "waiting" && (
             <TilesStack direction="row">
               <StatTile
-                color="primary"
                 icon={HourglassTop}
                 label={tWaitlist("ticket.stats.ahead")}
                 value={tWaitlist("ticket.stats.aheadValue", {

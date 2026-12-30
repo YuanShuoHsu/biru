@@ -412,7 +412,9 @@ test("shows the called numbers and waiting parties on the board", async ({
   await expect(group("A")).toContainText(waiting(0));
 
   await moveTicket(store.request, store.slug, second.id, "seated");
-  await expect(current("A")).toContainText("A001", LIVE_UPDATE);
+  await moveTicket(store.request, store.slug, first.id, "seated");
+  await expect(group("A")).not.toContainText("A001", LIVE_UPDATE);
+  await expect(current("A")).toContainText("A002");
   await expect(current("B")).toContainText("—");
 });
 

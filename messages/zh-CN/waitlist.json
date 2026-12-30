@@ -4,7 +4,6 @@
   "board": {
     "label": "叫号看板",
     "title": "{organizationName} 叫号看板",
-    "called": "已叫号，请尽快报到：<bold>{ticketNumbers}</bold>",
     "disabledWithQueue": "已停止取号，已取号的顾客请留意叫号。",
     "specialDay": {
       "closed": "本日休息",
@@ -20,7 +19,8 @@
     "waiting": "等候",
     "waitingValue": "{count} 组",
     "estimate": "预计等候",
-    "estimateValue": "{minutes} 分"
+    "estimateValue": "{minutes} 分",
+    "called": "已叫号，请尽快报到：<bold>{ticketNumbers}</bold>"
   },
   "unavailable": {
     "closed": "当前非营业时间，暂不开放取号。",

@@ -41,7 +41,6 @@ const GroupsCardContent = styled(CardContent)(({ theme }) => ({
     display: "flex",
     flex: 1,
     flexDirection: "column",
-    padding: theme.spacing(3),
   },
 }));
 
@@ -114,7 +113,7 @@ const WaitlistBoard = ({
       {(status.enabled || hasQueue) && (
         <StyledCard variant="outlined">
           <GroupsCardContent>
-            <WaitlistGroups board groups={status.groups} />
+            <WaitlistGroups groups={status.groups} />
           </GroupsCardContent>
         </StyledCard>
       )}

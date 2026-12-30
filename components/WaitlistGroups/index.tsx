@@ -15,71 +15,40 @@ import { styled } from "@mui/material/styles";
 
 import type { WaitlistStatusResponse } from "@/types/waitlist";
 
-interface BoardProps {
-  board?: boolean;
-}
+const ContainerStack = styled(Stack)({
+  containerType: "inline-size",
+  flex: 1,
+});
 
-const StyledStack = styled(Stack, {
-  shouldForwardProp: (prop) => prop !== "board",
-})<BoardProps>(({ board, theme }) => ({
+// https://mui.com/material-ui/customization/container-queries/
+const StyledStack = styled(Stack)(({ theme }) => ({
+  flex: 1,
   gap: theme.spacing(1.5),
 
-  ...(board && {
-    [theme.breakpoints.up("md")]: {
-      flex: 1,
-      gap: theme.spacing(3),
+  [theme.containerQueries.up("md")]: {
+    "& .MuiTypography-caption, & .MuiTypography-body2": {
+      fontSize: theme.typography.h6.fontSize,
+      lineHeight: theme.typography.h5.lineHeight,
     },
-  }),
+
+    "& .MuiTypography-h5": {
+      fontSize: "3.75rem",
+    },
+
+    "& .MuiTypography-h6": {
+      fontSize: theme.typography.h4.fontSize,
+    },
+  },
 }));
 
-const GroupStack = styled(Stack, {
-  shouldForwardProp: (prop) => prop !== "board",
-})<BoardProps>(({ board, theme }) => ({
+const GroupStack = styled(Stack)(({ theme }) => ({
+  flex: 1,
   gap: theme.spacing(1),
-
-  [theme.breakpoints.up("sm")]: {
-    alignItems: "center",
-    flexDirection: "row",
-  },
-
-  ...(board && {
-    [theme.breakpoints.up("md")]: {
-      alignItems: "stretch",
-      flex: 1,
-      flexDirection: "row",
-      gap: theme.spacing(3),
-    },
-  }),
 }));
 
-const GroupLabelStack = styled(Stack, {
-  shouldForwardProp: (prop) => prop !== "board",
-})<BoardProps>(({ board, theme }) => ({
-  flexShrink: 0,
-  justifyContent: "center",
-  width: theme.spacing(9),
-
-  [theme.breakpoints.down("sm")]: {
-    alignItems: "center",
-    columnGap: theme.spacing(1),
-    flexDirection: "row",
-    justifyContent: "flex-start",
-    width: "100%",
-  },
-
-  ...(board && {
-    [theme.breakpoints.up("md")]: {
-      width: theme.spacing(18),
-
-      "& .MuiTypography-h6": {
-        fontSize: theme.typography.h3.fontSize,
-      },
-
-      "& .MuiTypography-caption": {
-        fontSize: theme.typography.h5.fontSize,
-      },
-    },
-  }),
+const GroupLabelStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  gap: theme.spacing(1),
 }));
 
 const PartySizeStack = styled(Stack)(({ theme }) => ({
@@ -88,127 +57,101 @@ const PartySizeStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(0.5),
 }));
 
-const ContentStack = styled(Stack)(({ theme }) => ({
+const TilesStack = styled(Stack)(({ theme }) => ({
   flex: 1,
   gap: theme.spacing(1),
-  minWidth: 0,
 }));
 
-const TilesStack = styled(Stack, {
-  shouldForwardProp: (prop) => prop !== "board",
-})<BoardProps>(({ board, theme }) => ({
-  gap: theme.spacing(1),
-
-  ...(board && {
-    [theme.breakpoints.up("md")]: {
-      flex: 1,
-      gap: theme.spacing(2),
-    },
-  }),
-}));
-
-const CalledTypography = styled(Typography, {
-  shouldForwardProp: (prop) => prop !== "board",
-})<BoardProps>(({ board, theme }) => ({
+const CalledTypography = styled(Typography)(({ theme }) => ({
   color: theme.vars.palette.text.secondary,
   textAlign: "right",
 
   "& strong": {
     color: theme.vars.palette.text.primary,
   },
-
-  ...(board && {
-    [theme.breakpoints.up("md")]: {
-      fontSize: theme.typography.h5.fontSize,
-    },
-  }),
 }));
 
 const BoldTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-interface WaitlistGroupsProps extends BoardProps {
+interface WaitlistGroupsProps {
   groups: WaitlistStatusResponse["groups"];
 }
 
-const WaitlistGroups = ({ board, groups }: WaitlistGroupsProps) => {
+const WaitlistGroups = ({ groups }: WaitlistGroupsProps) => {
   const tCommon = useTranslations("common");
   const tWaitlist = useTranslations("waitlist");
 
-  const hasEstimate = groups.some(
-    ({ estimatedWaitMinutes }) => estimatedWaitMinutes !== null,
-  );
-
   return (
-    <StyledStack board={board} divider={<Divider flexItem />}>
-      {groups.map((group) => {
-        const [current, ...previous] = group.calledTicketNumbers;
+    <ContainerStack>
+      <StyledStack divider={<Divider flexItem />}>
+        {groups.map((group) => {
+          const otherCalledTicketNumbers = group.calledTicketNumbers.filter(
+            (ticketNumber) => ticketNumber !== group.currentTicketNumber,
+          );
 
-        return (
-          <GroupStack board={board} key={group.prefix}>
-            <GroupLabelStack board={board}>
-              <BoldTypography variant="h6">
-                {tWaitlist("groups.group", { prefix: group.prefix })}
-              </BoldTypography>
-              <PartySizeStack direction="row">
-                <People fontSize="inherit" />
-                <Typography variant="caption">
-                  {group.minPartySize === group.maxPartySize
-                    ? tWaitlist("groups.single", { count: group.minPartySize })
-                    : tWaitlist("groups.range", {
-                        max: group.maxPartySize,
-                        min: group.minPartySize,
-                      })}
-                </Typography>
-              </PartySizeStack>
-            </GroupLabelStack>
-            <ContentStack>
-              <TilesStack board={board} direction="row">
+          return (
+            <GroupStack key={group.prefix}>
+              <GroupLabelStack direction="row">
+                <BoldTypography variant="h6">
+                  {tWaitlist("groups.group", { prefix: group.prefix })}
+                </BoldTypography>
+                <PartySizeStack direction="row">
+                  <People fontSize="inherit" />
+                  <Typography variant="caption">
+                    {group.minPartySize === group.maxPartySize
+                      ? tWaitlist("groups.single", {
+                          count: group.minPartySize,
+                        })
+                      : tWaitlist("groups.range", {
+                          max: group.maxPartySize,
+                          min: group.minPartySize,
+                        })}
+                  </Typography>
+                </PartySizeStack>
+              </GroupLabelStack>
+              <TilesStack direction="row">
                 <StatTile
-                  color={board ? undefined : "primary"}
                   icon={HourglassTop}
                   label={tWaitlist("groups.waiting")}
-                  size={board ? "large" : undefined}
                   value={tWaitlist("groups.waitingValue", {
                     count: group.waitingCount,
                   })}
                 />
-                {hasEstimate && (
-                  <StatTile
-                    icon={AccessTime}
-                    label={tWaitlist("groups.estimate")}
-                    size={board ? "large" : undefined}
-                    value={
-                      group.estimatedWaitMinutes === null
-                        ? "—"
-                        : tWaitlist("groups.estimateValue", {
-                            minutes: group.estimatedWaitMinutes,
-                          })
-                    }
-                  />
-                )}
                 <StatTile
-                  color={board && current ? "success" : undefined}
+                  icon={AccessTime}
+                  label={tWaitlist("groups.estimate")}
+                  value={
+                    group.estimatedWaitMinutes === null
+                      ? "—"
+                      : tWaitlist("groups.estimateValue", {
+                          minutes: group.estimatedWaitMinutes,
+                        })
+                  }
+                />
+                <StatTile
+                  highlighted={!!group.currentTicketNumber}
                   icon={Campaign}
                   label={tWaitlist("groups.current")}
-                  size={board ? "xlarge" : undefined}
-                  value={(board ? current : group.currentTicketNumber) || "—"}
+                  value={group.currentTicketNumber || "—"}
                 />
               </TilesStack>
-              {board && !!previous.length && (
-                <CalledTypography board={board} variant="body2">
-                  {tWaitlist.rich("board.called", {
+              {!!otherCalledTicketNumbers.length && (
+                <CalledTypography variant="body2">
+                  {tWaitlist.rich("groups.called", {
                     bold: (chunks) => <strong>{chunks}</strong>,
-                    ticketNumbers: previous.join(tCommon("delimiter")),
+                    ticketNumbers: otherCalledTicketNumbers.join(
+                      tCommon("delimiter"),
+                    ),
                   })}
                 </CalledTypography>
               )}
-            </ContentStack>
-          </GroupStack>
-        );
-      })}
-    </StyledStack>
+            </GroupStack>
+          );
+        })}
+      </StyledStack>
+    </ContainerStack>
   );
 };
 
