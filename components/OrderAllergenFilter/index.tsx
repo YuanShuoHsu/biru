@@ -46,7 +46,9 @@ const OrderAllergenFilter = () => {
       <Tooltip title={label}>
         <IconButton
           aria-label={label}
+          edge="end"
           onClick={(event) => setAnchorEl(event.currentTarget)}
+          size="small"
         >
           <Badge badgeContent={excludedAllergens.length} color="secondary">
             <FilterList />

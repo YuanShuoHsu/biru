@@ -12,7 +12,6 @@ import MenuCard from "./MenuCard";
 import OrderBottomBar from "./OrderBottomBar";
 import ResponsiveGrid from "./ResponsiveGrid";
 
-import OrderAllergenFilter from "@/components/OrderAllergenFilter";
 import OrderSearch from "@/components/OrderSearch";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
 
@@ -371,7 +370,6 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
       <HeaderBox ref={headerRef} trigger={trigger}>
         <ControlsBox>
           <OrderSearch />
-          <OrderAllergenFilter />
           <ViewToggleButtons />
         </ControlsBox>
         {!!filteredSections.length && (
