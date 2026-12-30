@@ -4,8 +4,7 @@
   "board": {
     "label": "呼び出しボード",
     "title": "{organizationName} 呼び出しボード",
-    "called": "お呼び出し済み・お早めに受付へ",
-    "empty": "まだ呼び出しはありません",
+    "called": "お呼び出し済み・お早めに受付へ：<bold>{ticketNumbers}</bold>",
     "disabledWithQueue": "新しい受付は終了しました。順番待ち番号をお持ちの方は呼び出しをお待ちください。",
     "specialDay": {
       "closed": "本日休業",

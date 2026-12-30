@@ -13,8 +13,8 @@ import WaitlistRejoin from "./WaitlistRejoin";
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
-import StatTile from "@/components/StatTile";
 import TextMaskCustom from "@/components/TextMaskCustom";
+import WaitlistGroups from "@/components/WaitlistGroups";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -23,19 +23,11 @@ import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
 
-import {
-  AccessTime,
-  Campaign,
-  EventSeat,
-  HourglassTop,
-  People,
-  QrCodeScanner,
-} from "@mui/icons-material";
+import { EventSeat, QrCodeScanner } from "@mui/icons-material";
 import {
   Alert,
   Button,
   Card,
-  Divider,
   Grid,
   MenuItem,
   Stack,
@@ -80,30 +72,6 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 const BoldTypography = styled(Typography)({
   fontWeight: "bold",
 });
-
-const GroupRowStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  flexWrap: "wrap",
-  gap: theme.spacing(1),
-}));
-
-const GroupLabelStack = styled(Stack)(({ theme }) => ({
-  flexShrink: 0,
-  width: theme.spacing(9),
-
-  [theme.breakpoints.down("sm")]: {
-    alignItems: "center",
-    columnGap: theme.spacing(1),
-    flexDirection: "row",
-    width: "100%",
-  },
-}));
-
-const PartySizeStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  color: theme.vars.palette.text.secondary,
-  gap: theme.spacing(0.5),
-}));
 
 interface WaitlistProps {
   hasQrSession: boolean;
@@ -309,52 +277,7 @@ const Waitlist = ({
             <BoldTypography color="textSecondary" variant="subtitle2">
               {tWaitlist("groups.title")}
             </BoldTypography>
-            <Stack divider={<Divider flexItem />} spacing={1.5}>
-              {status.groups.map((group) => (
-                <GroupRowStack direction="row" key={group.prefix}>
-                  <GroupLabelStack>
-                    <BoldTypography variant="h6">
-                      {tWaitlist("groups.group", { prefix: group.prefix })}
-                    </BoldTypography>
-                    <PartySizeStack direction="row">
-                      <People fontSize="inherit" />
-                      <Typography variant="caption">
-                        {group.minPartySize === group.maxPartySize
-                          ? tWaitlist("groups.single", {
-                              count: group.minPartySize,
-                            })
-                          : tWaitlist("groups.range", {
-                              max: group.maxPartySize,
-                              min: group.minPartySize,
-                            })}
-                      </Typography>
-                    </PartySizeStack>
-                  </GroupLabelStack>
-                  <StatTile
-                    color="primary"
-                    icon={HourglassTop}
-                    label={tWaitlist("groups.waiting")}
-                    value={tWaitlist("groups.waitingValue", {
-                      count: group.waitingCount,
-                    })}
-                  />
-                  {group.estimatedWaitMinutes !== null && (
-                    <StatTile
-                      icon={AccessTime}
-                      label={tWaitlist("groups.estimate")}
-                      value={tWaitlist("groups.estimateValue", {
-                        minutes: group.estimatedWaitMinutes,
-                      })}
-                    />
-                  )}
-                  <StatTile
-                    icon={Campaign}
-                    label={tWaitlist("groups.current")}
-                    value={group.currentTicketNumber || "—"}
-                  />
-                </GroupRowStack>
-              ))}
-            </Stack>
+            <WaitlistGroups groups={status.groups} />
           </StyledCardContent>
         </Card>
       )}

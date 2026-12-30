@@ -21,7 +21,7 @@ import {
 } from "./stores";
 import { takeWaitlistTicket, waitlistQrPath, waitlistUrl } from "./waitlists";
 
-const { board, form, groups, rejoin, ticket, unavailable } = waitlist;
+const { form, groups, rejoin, ticket, unavailable } = waitlist;
 
 const ALWAYS_OPEN = "Mo-Su 00:00-00:00";
 // 沒連上即時更新時每 15 秒輪詢一次
@@ -381,11 +381,14 @@ test("shows the called numbers and waiting parties on the board", async ({
   await register(store.request, store.slug, 4);
 
   const group = (prefix: string) =>
-    page.locator(".MuiCard-root").filter({
-      has: page.getByRole("heading", {
+    page
+      .getByRole("heading", {
         name: groups.group.replace("{prefix}", prefix),
-      }),
-    });
+      })
+      .visible()
+      .locator("../..");
+  const current = (prefix: string) =>
+    group(prefix).getByText(groups.current, { exact: true }).locator("../..");
   const waiting = (count: number) =>
     groups.waitingValue.replace("{count}", String(count));
 
@@ -395,7 +398,7 @@ test("shows the called numbers and waiting parties on the board", async ({
     ["B", 1],
     ["C", 0],
   ] as const) {
-    await expect(group(prefix)).toContainText(board.empty);
+    await expect(current(prefix)).toContainText("—");
     await expect(group(prefix)).toContainText(waiting(count));
   }
 
@@ -404,19 +407,13 @@ test("shows the called numbers and waiting parties on the board", async ({
   await expect(group("A")).toContainText(waiting(1));
 
   await moveTicket(store.request, store.slug, second.id, "called");
-  await expect(group("A").locator(".MuiTypography-h1")).toHaveText(
-    "A002",
-    LIVE_UPDATE,
-  );
+  await expect(current("A")).toContainText("A002", LIVE_UPDATE);
   await expect(group("A")).toContainText("A001");
   await expect(group("A")).toContainText(waiting(0));
 
   await moveTicket(store.request, store.slug, second.id, "seated");
-  await expect(group("A").locator(".MuiTypography-h1")).toHaveText(
-    "A001",
-    LIVE_UPDATE,
-  );
-  await expect(group("B")).toContainText(board.empty);
+  await expect(current("A")).toContainText("A001", LIVE_UPDATE);
+  await expect(current("B")).toContainText("—");
 });
 
 const HOUR_MS = 60 * 60 * 1000;

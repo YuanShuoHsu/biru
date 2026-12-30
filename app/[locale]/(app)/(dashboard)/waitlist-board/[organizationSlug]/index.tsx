@@ -2,19 +2,16 @@
 
 import { useTranslations } from "next-intl";
 
+import WaitlistGroups from "@/components/WaitlistGroups";
 import WaitlistRejoinGuide from "@/components/WaitlistRejoinGuide";
 
 import { usePublicWaitlistStatus } from "@/hooks/usePublicWaitlistStatus";
 
-import { AccessTime, HourglassTop } from "@mui/icons-material";
 import {
   Alert,
   AlertTitle,
   Card,
   CardContent,
-  CardHeader,
-  Divider,
-  Grid,
   Stack,
   Typography,
 } from "@mui/material";
@@ -31,70 +28,21 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
-const StyledContainerGrid = styled(Grid)(({ theme }) => ({
-  [theme.breakpoints.up("sm")]: {
+const StyledCard = styled(Card)(({ theme }) => ({
+  [theme.breakpoints.up("md")]: {
+    display: "flex",
     flex: 1,
+    flexDirection: "column",
   },
 }));
 
-const StyledCard = styled(Card)({
-  display: "flex",
-  flexDirection: "column",
-  height: "100%",
-});
-
-const StyledCardHeader = styled(CardHeader<"div", object, "h2">)(
-  ({ theme }) => ({
-    backgroundColor: `rgba(${theme.vars.palette.primary.mainChannel} / 0.12)`,
-
-    "& .MuiCardHeader-action": {
-      alignSelf: "center",
-      margin: 0,
-    },
-  }),
-);
-
-const QueueStack = styled(Stack)(({ theme }) => ({
-  alignItems: "flex-end",
-  gap: theme.spacing(0.5),
-}));
-
-const QueueRowStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  gap: theme.spacing(0.5),
-}));
-
-const CalledStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  flex: 1,
-  gap: theme.spacing(1),
-  justifyContent: "center",
-  padding: theme.spacing(3, 2),
-  textAlign: "center",
-}));
-
-const BoldTypography = styled(Typography)({
-  fontWeight: "bold",
-  lineHeight: 1.1,
-});
-
-const CurrentTypography = styled(BoldTypography)(({ theme }) => ({
-  [theme.breakpoints.up("lg")]: {
-    fontSize: "8rem",
+const GroupsCardContent = styled(CardContent)(({ theme }) => ({
+  [theme.breakpoints.up("md")]: {
+    display: "flex",
+    flex: 1,
+    flexDirection: "column",
+    padding: theme.spacing(3),
   },
-}));
-
-const PreviousStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  gap: theme.spacing(0.5),
-  padding: theme.spacing(2),
-  textAlign: "center",
-}));
-
-const PreviousNumbersStack = styled(Stack)(({ theme }) => ({
-  flexWrap: "wrap",
-  justifyContent: "center",
-  columnGap: theme.spacing(2),
 }));
 
 const GuideCardContent = styled(CardContent)(({ theme }) => ({
@@ -164,94 +112,11 @@ const WaitlistBoard = ({
         )
       )}
       {(status.enabled || hasQueue) && (
-        <StyledContainerGrid container spacing={2}>
-          {status.groups.map((group) => {
-            const [current, ...previous] = group.calledTicketNumbers;
-
-            return (
-              <Grid key={group.prefix} size={{ xs: 12, sm: 6, lg: "grow" }}>
-                <StyledCard variant="outlined">
-                  <StyledCardHeader
-                    action={
-                      <QueueStack>
-                        <QueueRowStack direction="row">
-                          <HourglassTop color="action" fontSize="small" />
-                          <Typography color="textSecondary" variant="body1">
-                            {tWaitlist("groups.waiting")}
-                          </Typography>
-                          <BoldTypography variant="h5">
-                            {tWaitlist("groups.waitingValue", {
-                              count: group.waitingCount,
-                            })}
-                          </BoldTypography>
-                        </QueueRowStack>
-                        {group.estimatedWaitMinutes !== null && (
-                          <QueueRowStack direction="row">
-                            <AccessTime color="action" fontSize="small" />
-                            <Typography color="textSecondary" variant="body1">
-                              {tWaitlist("groups.estimate")}
-                            </Typography>
-                            <BoldTypography variant="h6">
-                              {tWaitlist("groups.estimateValue", {
-                                minutes: group.estimatedWaitMinutes,
-                              })}
-                            </BoldTypography>
-                          </QueueRowStack>
-                        )}
-                      </QueueStack>
-                    }
-                    slotProps={{ title: { component: "h2", variant: "h5" } }}
-                    subheader={
-                      group.minPartySize === group.maxPartySize
-                        ? tWaitlist("groups.single", {
-                            count: group.minPartySize,
-                          })
-                        : tWaitlist("groups.range", {
-                            max: group.maxPartySize,
-                            min: group.minPartySize,
-                          })
-                    }
-                    title={tWaitlist("groups.group", { prefix: group.prefix })}
-                  />
-                  <Divider />
-                  <CalledStack>
-                    {current ? (
-                      <>
-                        <Typography color="textSecondary" variant="subtitle1">
-                          {tWaitlist("groups.current")}
-                        </Typography>
-                        <CurrentTypography color="success" variant="h1">
-                          {current}
-                        </CurrentTypography>
-                      </>
-                    ) : (
-                      <Typography color="textSecondary" variant="h5">
-                        {tWaitlist("board.empty")}
-                      </Typography>
-                    )}
-                  </CalledStack>
-                  {!!previous.length && (
-                    <>
-                      <Divider />
-                      <PreviousStack>
-                        <Typography color="textSecondary" variant="subtitle1">
-                          {tWaitlist("board.called")}
-                        </Typography>
-                        <PreviousNumbersStack direction="row">
-                          {previous.map((ticketNumber) => (
-                            <BoldTypography key={ticketNumber} variant="h4">
-                              {ticketNumber}
-                            </BoldTypography>
-                          ))}
-                        </PreviousNumbersStack>
-                      </PreviousStack>
-                    </>
-                  )}
-                </StyledCard>
-              </Grid>
-            );
-          })}
-        </StyledContainerGrid>
+        <StyledCard variant="outlined">
+          <GroupsCardContent>
+            <WaitlistGroups board groups={status.groups} />
+          </GroupsCardContent>
+        </StyledCard>
       )}
       {(status.enabled || hasQueue) && (
         <Card variant="outlined">

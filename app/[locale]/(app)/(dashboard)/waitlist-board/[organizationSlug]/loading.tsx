@@ -1,24 +1,24 @@
 "use client";
 
-import { Grid, Skeleton, Stack } from "@mui/material";
+import { Skeleton, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
-
-const GROUP_COUNT = 3;
 
 const StyledStack = styled(Stack)(({ theme }) => ({
   flex: 1,
   gap: theme.spacing(2),
 }));
 
-const StyledContainerGrid = styled(Grid)(({ theme }) => ({
-  [theme.breakpoints.up("sm")]: {
-    flex: 1,
-  },
-}));
+const GroupsSkeleton = styled(Skeleton)(({ theme }) => ({
+  height: theme.spacing(59),
 
-const GroupSkeleton = styled(Skeleton)(({ theme }) => ({
-  height: "100%",
-  minHeight: theme.spacing(21),
+  [theme.breakpoints.up("sm")]: {
+    height: theme.spacing(44),
+  },
+
+  [theme.breakpoints.up("md")]: {
+    flex: 1,
+    minHeight: theme.spacing(70),
+  },
 }));
 
 const RejoinSkeleton = styled(Skeleton)(({ theme }) => ({
@@ -31,13 +31,7 @@ const RejoinSkeleton = styled(Skeleton)(({ theme }) => ({
 
 const WaitlistBoardLoading = () => (
   <StyledStack aria-busy>
-    <StyledContainerGrid container spacing={2}>
-      {Array.from({ length: GROUP_COUNT }, (_, index) => (
-        <Grid key={index} size={{ xs: 12, sm: 6, lg: "grow" }}>
-          <GroupSkeleton variant="rounded" />
-        </Grid>
-      ))}
-    </StyledContainerGrid>
+    <GroupsSkeleton variant="rounded" />
     <RejoinSkeleton variant="rounded" />
   </StyledStack>
 );

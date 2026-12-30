@@ -4,8 +4,7 @@
   "board": {
     "label": "叫号看板",
     "title": "{organizationName} 叫号看板",
-    "called": "已叫号，请尽快报到",
-    "empty": "尚未叫号",
+    "called": "已叫号，请尽快报到：<bold>{ticketNumbers}</bold>",
     "disabledWithQueue": "已停止取号，已取号的顾客请留意叫号。",
     "specialDay": {
       "closed": "本日休息",
