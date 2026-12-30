@@ -7,6 +7,7 @@ import home from "../messages/zh-TW/home.json";
 import leaderboards from "../messages/zh-TW/leaderboards.json";
 import order from "../messages/zh-TW/order.json";
 
+import { routing } from "../i18n/routing";
 import { orderBoardStatusValues } from "../types/api";
 
 import { registerMember } from "./accounts";
@@ -160,6 +161,36 @@ test("opens the terms from the home page and goes back", async ({ page }) => {
 
   await page.getByRole("link", { name: company.legal.back }).click();
   await page.waitForURL(({ pathname }) => pathname === "/zh-TW");
+});
+
+test("shows the whole privacy policy in every language", async ({ page }) => {
+  await page.goto("/zh-TW");
+  await page
+    .locator("footer")
+    .getByRole("link", { name: company.legal.privacy.label })
+    .click();
+  await expect(page).toHaveURL(/\/zh-TW\/company\/privacy/);
+  await expect(page.getByRole("heading", { level: 1 }).visible()).toHaveText(
+    /隱私權政策/,
+  );
+  const policy = page.locator("section").visible();
+  for (const topic of [
+    "連結 LINE 帳號時",
+    "訂位：姓名、電話、備註（選填）",
+    "線上購買預購券的訂單不計",
+  ])
+    await expect(policy).toContainText(topic);
+
+  for (const locale of routing.locales) {
+    await page.goto(`/${locale}/company/privacy`);
+    const sections = page.getByRole("heading", { level: 2, name: /^\d+\. / });
+    await expect(sections).toHaveCount(11);
+    // 目錄的每一項都連到同名的段落
+    for (const heading of await sections.all())
+      await expect(
+        page.getByRole("link", { name: await heading.innerText() }),
+      ).toHaveAttribute("href", `#${await heading.getAttribute("id")}`);
+  }
 });
 
 test("keeps the dark mode after a reload", async ({ page }) => {
