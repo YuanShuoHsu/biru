@@ -2,11 +2,13 @@
 
 import { Article, RestaurantMenu } from "@mui/icons-material";
 import {
-  Box,
+  Avatar,
   Button,
   Card,
+  CardActions,
   CardContent,
-  CardMedia,
+  CardHeader,
+  Stack,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -14,49 +16,41 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 import DiningRules from "./DiningRules";
+import DiningTags from "./DiningTags";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 
-const StyledCard = styled(Card)({
-  display: "flex",
-});
-
-const StyledCardMedia = styled(CardMedia)(({ theme }) => ({
-  width: theme.spacing(12),
+const MenuAvatar = styled(Avatar)(({ theme }) => ({
+  width: theme.spacing(7),
+  height: theme.spacing(7),
   backgroundColor: theme.vars.palette.action.hover,
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  flexShrink: 0,
+}));
 
-  [theme.breakpoints.up("sm")]: {
-    width: theme.spacing(25),
+const StyledCardHeader = styled(CardHeader)(({ theme }) => ({
+  "& .MuiCardHeader-content": {
+    display: "flex",
+    flexDirection: "column",
+    gap: theme.spacing(0.5),
   },
 }));
 
-const StyledCardContent = styled(CardContent)(({ theme }) => ({
-  flex: 1,
-  minWidth: 0,
-  display: "flex",
-  flexDirection: "column",
-  gap: theme.spacing(1),
-}));
-
 const NameTypography = styled(Typography)({
-  overflowWrap: "anywhere",
   fontWeight: "bold",
+  overflowWrap: "anywhere",
 });
 
-const HighlightsBox = styled(Box)(({ theme }) => ({
-  ...theme.typography.body2,
-  maxHeight: "12lh",
-  overflow: "hidden",
+const StyledCardContent = styled(CardContent)(({ theme }) => ({
+  paddingBlock: 0,
+
+  "&:last-child": {
+    paddingBottom: theme.spacing(2),
+  },
 }));
 
-const ReadAllButton = styled(Button)({
-  alignSelf: "flex-start",
-});
+const SectionsStack = styled(Stack)(({ theme }) => ({
+  gap: theme.spacing(2),
+}));
 
 const MenuCard = () => {
   const { setDialog } = useDialogStore((state) => state);
@@ -65,7 +59,7 @@ const MenuCard = () => {
 
   const tOrder = useTranslations("order");
 
-  const observeHighlights = useCallback((element: HTMLElement | null) => {
+  const observeLines = useCallback((element: HTMLElement | null) => {
     if (!element) return;
 
     const resizeObserver = new ResizeObserver(() =>
@@ -78,11 +72,24 @@ const MenuCard = () => {
 
   if (!menu?.imageUrl && !menu?.description) return null;
 
-  const sections = menu.description?.trim().split(/\n\s*\n/) ?? [];
+  const [intro = "", ...otherSections] =
+    menu.description?.trim().split(/\n\s*\n/) ?? [];
+  const [tagsLine = ""] =
+    /^#\S+([^\S\n]+#\S+)*[^\S\n]*(?=\n|$)/.exec(intro) ?? [];
+  const tags = tagsLine.match(/#\S+/g)?.map((tag) => tag.slice(1)) ?? [];
+  const highlights = intro.slice(tagsLine.length).trim();
 
   const handleReadAll = () =>
     setDialog({
-      content: <DiningRules sections={sections} />,
+      content: (
+        <SectionsStack>
+          {tags.length > 0 && <DiningTags tags={tags} />}
+          {highlights && <DiningRules section={highlights} />}
+          {otherSections.map((section, index) => (
+            <DiningRules key={index} section={section} />
+          ))}
+        </SectionsStack>
+      ),
       open: true,
       scroll: "paper",
       showConfirm: false,
@@ -90,29 +97,35 @@ const MenuCard = () => {
     });
 
   return (
-    <StyledCard variant="outlined">
-      <StyledCardMedia image={menu.imageUrl ?? undefined}>
-        {!menu.imageUrl && <RestaurantMenu color="disabled" fontSize="large" />}
-      </StyledCardMedia>
-      <StyledCardContent>
-        <NameTypography variant="subtitle1">{menu.name}</NameTypography>
-        {menu.description && (
-          <HighlightsBox ref={observeHighlights}>
-            <DiningRules dense sections={sections.slice(0, 1)} />
-          </HighlightsBox>
-        )}
-        {(sections.length > 1 || clamped) && (
-          <ReadAllButton
+    <Card variant="outlined">
+      <StyledCardHeader
+        avatar={
+          <MenuAvatar alt="" src={menu.imageUrl ?? undefined} variant="rounded">
+            <RestaurantMenu color="disabled" />
+          </MenuAvatar>
+        }
+        disableTypography
+        subheader={tags.length > 0 && <DiningTags tags={tags} />}
+        title={<NameTypography variant="subtitle1">{menu.name}</NameTypography>}
+      />
+      {highlights && (
+        <StyledCardContent>
+          <DiningRules dense linesRef={observeLines} section={highlights} />
+        </StyledCardContent>
+      )}
+      {(otherSections.length > 0 || clamped) && (
+        <CardActions>
+          <Button
             aria-haspopup="dialog"
             onClick={handleReadAll}
             size="small"
             startIcon={<Article />}
           >
             {tOrder("diningRules.expand")}
-          </ReadAllButton>
-        )}
-      </StyledCardContent>
-    </StyledCard>
+          </Button>
+        </CardActions>
+      )}
+    </Card>
   );
 };
 
