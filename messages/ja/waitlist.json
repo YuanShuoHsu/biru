@@ -19,8 +19,7 @@
     "waiting": "待ち",
     "waitingValue": "{count} 組",
     "estimate": "待ち時間の目安",
-    "estimateValue": "{minutes}分",
-    "called": "お呼び出し済み・お早めに受付へ：<bold>{ticketNumbers}</bold>"
+    "estimateValue": "{minutes}分"
   },
   "unavailable": {
     "closed": "営業時間外のため、受付を停止しています。",

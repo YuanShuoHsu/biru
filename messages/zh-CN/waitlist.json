@@ -19,8 +19,7 @@
     "waiting": "等候",
     "waitingValue": "{count} 组",
     "estimate": "预计等候",
-    "estimateValue": "{minutes} 分",
-    "called": "已叫号，请尽快报到：<bold>{ticketNumbers}</bold>"
+    "estimateValue": "{minutes} 分"
   },
   "unavailable": {
     "closed": "当前非营业时间，暂不开放取号。",

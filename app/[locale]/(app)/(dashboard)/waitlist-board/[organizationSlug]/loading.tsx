@@ -9,7 +9,7 @@ const StyledStack = styled(Stack)(({ theme }) => ({
 }));
 
 const GroupsSkeleton = styled(Skeleton)(({ theme }) => ({
-  height: theme.spacing(59),
+  height: theme.spacing(55),
 
   [theme.breakpoints.up("md")]: {
     flex: 1,

@@ -403,18 +403,12 @@ test("shows the called numbers and waiting parties on the board", async ({
   }
 
   await moveTicket(store.request, store.slug, first.id, "called");
-  await expect(group("A")).toContainText("A001", LIVE_UPDATE);
+  await expect(current("A")).toContainText("A001", LIVE_UPDATE);
   await expect(group("A")).toContainText(waiting(1));
 
   await moveTicket(store.request, store.slug, second.id, "called");
   await expect(current("A")).toContainText("A002", LIVE_UPDATE);
-  await expect(group("A")).toContainText("A001");
   await expect(group("A")).toContainText(waiting(0));
-
-  await moveTicket(store.request, store.slug, second.id, "seated");
-  await moveTicket(store.request, store.slug, first.id, "seated");
-  await expect(group("A")).not.toContainText("A001", LIVE_UPDATE);
-  await expect(current("A")).toContainText("A002");
   await expect(current("B")).toContainText("—");
 });
 

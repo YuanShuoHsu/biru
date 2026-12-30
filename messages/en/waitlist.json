@@ -19,8 +19,7 @@
     "waiting": "Waiting",
     "waitingValue": "{count, plural, one {# party} other {# parties}}",
     "estimate": "Est. wait",
-    "estimateValue": "{minutes} min",
-    "called": "Also called, please check in: <bold>{ticketNumbers}</bold>"
+    "estimateValue": "{minutes} min"
   },
   "unavailable": {
     "closed": "We're closed right now, so the waitlist isn't open.",
