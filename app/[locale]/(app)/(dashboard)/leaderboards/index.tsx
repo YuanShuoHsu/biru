@@ -13,6 +13,7 @@ import LeaderboardList, {
   RankListItem,
   RankTypography,
 } from "@/components/LeaderboardList";
+import OrganizationOption from "@/components/OrganizationOption";
 import PaginationActions, {
   StyledTablePagination,
 } from "@/components/PaginationActions";
@@ -80,6 +81,17 @@ const StyledAlert = styled(Alert)({
     flexShrink: 0,
   },
 });
+
+interface LeaderboardSelect {
+  label: string;
+  name: string;
+  options: {
+    label: string;
+    organization?: OrganizationResponse;
+    value: string;
+  }[];
+  value: string;
+}
 
 interface LeaderboardsProps {
   board: LeaderboardTab;
@@ -149,7 +161,7 @@ const Leaderboards = ({
     });
   };
 
-  const selects = [
+  const selects: LeaderboardSelect[] = [
     ...(filters.board === "game"
       ? []
       : [
@@ -168,9 +180,10 @@ const Leaderboards = ({
           {
             label: tLeaderboards("filter.organizationSlug"),
             name: "organizationSlug",
-            options: organizations.map(({ name, slug }) => ({
-              label: name,
-              value: slug,
+            options: organizations.map((organization) => ({
+              label: organization.name,
+              organization,
+              value: organization.slug,
             })),
             value: filters.organizationSlug,
           },
@@ -233,11 +246,21 @@ const Leaderboards = ({
             onChange={(event) => replaceQuery({ [name]: event.target.value })}
             select
             size="small"
+            slotProps={{
+              select: {
+                renderValue: () =>
+                  options.find((option) => option.value === value)?.label,
+              },
+            }}
             value={value}
           >
             {options.map((option) => (
               <MenuItem key={option.value} value={option.value}>
-                {option.label}
+                {option.organization ? (
+                  <OrganizationOption organization={option.organization} />
+                ) : (
+                  option.label
+                )}
               </MenuItem>
             ))}
           </StyledTextField>
