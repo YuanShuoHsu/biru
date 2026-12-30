@@ -53,6 +53,8 @@ const StyledButton = styled(Button)<ButtonProps>(({ theme, variant }) => ({
 
   "&.Mui-disabled": {
     pointerEvents: "auto",
+    backgroundColor: theme.vars.palette.background.paper,
+    backgroundImage: `linear-gradient(${theme.vars.palette.action.disabledBackground}, ${theme.vars.palette.action.disabledBackground})`,
   },
 
   ...(variant === "outlined" && {
@@ -74,6 +76,11 @@ const StyledTypography = styled(Typography)({
 const StyledChip = styled(Chip)(({ theme }) => ({
   borderColor: theme.vars.palette.background.paper,
   color: theme.vars.palette.background.paper,
+
+  ".Mui-disabled > &": {
+    borderColor: "currentColor",
+    color: theme.vars.palette.text.secondary,
+  },
 }));
 
 const OrderBottomBar = () => {
