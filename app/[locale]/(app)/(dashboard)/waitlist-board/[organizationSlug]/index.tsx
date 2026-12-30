@@ -6,7 +6,7 @@ import WaitlistRejoinGuide from "@/components/WaitlistRejoinGuide";
 
 import { usePublicWaitlistStatus } from "@/hooks/usePublicWaitlistStatus";
 
-import { HourglassTop } from "@mui/icons-material";
+import { AccessTime, HourglassTop } from "@mui/icons-material";
 import {
   Alert,
   AlertTitle,
@@ -54,7 +54,12 @@ const StyledCardHeader = styled(CardHeader<"div", object, "h2">)(
   }),
 );
 
-const WaitingStack = styled(Stack)(({ theme }) => ({
+const QueueStack = styled(Stack)(({ theme }) => ({
+  alignItems: "flex-end",
+  gap: theme.spacing(0.5),
+}));
+
+const QueueRowStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(0.5),
 }));
@@ -168,17 +173,32 @@ const WaitlistBoard = ({
                 <StyledCard variant="outlined">
                   <StyledCardHeader
                     action={
-                      <WaitingStack direction="row">
-                        <HourglassTop color="action" fontSize="small" />
-                        <Typography color="textSecondary" variant="body1">
-                          {tWaitlist("groups.waiting")}
-                        </Typography>
-                        <BoldTypography variant="h5">
-                          {tWaitlist("groups.waitingValue", {
-                            count: group.waitingCount,
-                          })}
-                        </BoldTypography>
-                      </WaitingStack>
+                      <QueueStack>
+                        <QueueRowStack direction="row">
+                          <HourglassTop color="action" fontSize="small" />
+                          <Typography color="textSecondary" variant="body1">
+                            {tWaitlist("groups.waiting")}
+                          </Typography>
+                          <BoldTypography variant="h5">
+                            {tWaitlist("groups.waitingValue", {
+                              count: group.waitingCount,
+                            })}
+                          </BoldTypography>
+                        </QueueRowStack>
+                        {group.estimatedWaitMinutes !== null && (
+                          <QueueRowStack direction="row">
+                            <AccessTime color="action" fontSize="small" />
+                            <Typography color="textSecondary" variant="body1">
+                              {tWaitlist("groups.estimate")}
+                            </Typography>
+                            <BoldTypography variant="h6">
+                              {tWaitlist("groups.estimateValue", {
+                                minutes: group.estimatedWaitMinutes,
+                              })}
+                            </BoldTypography>
+                          </QueueRowStack>
+                        )}
+                      </QueueStack>
                     }
                     slotProps={{ title: { component: "h2", variant: "h5" } }}
                     subheader={

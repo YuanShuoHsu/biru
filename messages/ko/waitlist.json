@@ -21,7 +21,7 @@
     "waiting": "대기",
     "waitingValue": "{count}팀",
     "estimate": "예상 대기",
-    "estimateValue": "약 {minutes}분"
+    "estimateValue": "{minutes}분"
   },
   "unavailable": {
     "closed": "지금은 영업시간이 아니라 대기 등록을 받지 않습니다.",

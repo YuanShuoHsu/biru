@@ -332,11 +332,6 @@ const Waitlist = ({
                   </GroupLabelStack>
                   <StatTile
                     color="primary"
-                    icon={Campaign}
-                    label={tWaitlist("groups.current")}
-                    value={group.currentTicketNumber || "—"}
-                  />
-                  <StatTile
                     icon={HourglassTop}
                     label={tWaitlist("groups.waiting")}
                     value={tWaitlist("groups.waitingValue", {
@@ -352,6 +347,11 @@ const Waitlist = ({
                       })}
                     />
                   )}
+                  <StatTile
+                    icon={Campaign}
+                    label={tWaitlist("groups.current")}
+                    value={group.currentTicketNumber || "—"}
+                  />
                 </GroupRowStack>
               ))}
             </Stack>

@@ -21,7 +21,7 @@
     "waiting": "等候",
     "waitingValue": "{count} 組",
     "estimate": "預估等候",
-    "estimateValue": "約 {minutes} 分"
+    "estimateValue": "{minutes} 分"
   },
   "unavailable": {
     "closed": "目前非營業時間，暫不開放取號。",

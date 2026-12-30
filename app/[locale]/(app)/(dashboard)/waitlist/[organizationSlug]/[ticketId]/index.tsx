@@ -350,6 +350,24 @@ const WaitlistTicket = ({
               </Typography>
             </PartySizeStack>
           </CenterStack>
+          <Stepper activeStep={activeStep} alternativeLabel>
+            {STEPS.map((step, index) => (
+              <Step key={step}>
+                <StepLabel
+                  error={index === errorStep}
+                  optional={
+                    index === errorStep && (
+                      <Typography color="error" variant="caption">
+                        {tWaitlist(`ticket.status.${ticket.status}`)}
+                      </Typography>
+                    )
+                  }
+                >
+                  {tWaitlist(`ticket.steps.${step}`)}
+                </StepLabel>
+              </Step>
+            ))}
+          </Stepper>
           {ticket.status === "waiting" && ticket.confirmedAt && (
             <CenterStack>
               <Chip
@@ -363,11 +381,7 @@ const WaitlistTicket = ({
           {ticket.status === "waiting" && (
             <TilesStack direction="row">
               <StatTile
-                icon={Campaign}
-                label={tWaitlist("ticket.stats.current")}
-                value={ticket.currentTicketNumber || "—"}
-              />
-              <StatTile
+                color="primary"
                 icon={HourglassTop}
                 label={tWaitlist("ticket.stats.ahead")}
                 value={tWaitlist("ticket.stats.aheadValue", {
@@ -383,6 +397,11 @@ const WaitlistTicket = ({
                   })}
                 />
               )}
+              <StatTile
+                icon={Campaign}
+                label={tWaitlist("ticket.stats.current")}
+                value={ticket.currentTicketNumber || "—"}
+              />
             </TilesStack>
           )}
           {ticket.rejoinUntil && (
@@ -416,34 +435,18 @@ const WaitlistTicket = ({
               />
             </TilesStack>
           )}
-          <Stepper activeStep={activeStep} alternativeLabel>
-            {STEPS.map((step, index) => (
-              <Step key={step}>
-                <StepLabel
-                  error={index === errorStep}
-                  optional={
-                    index === errorStep && (
-                      <Typography color="error" variant="caption">
-                        {tWaitlist(`ticket.status.${ticket.status}`)}
-                      </Typography>
-                    )
-                  }
-                >
-                  {tWaitlist(`ticket.steps.${step}`)}
-                </StepLabel>
-              </Step>
-            ))}
-          </Stepper>
           {ticket.rejoinUntil ? (
             <WaitlistRejoinGuide
               description={tWaitlist("rejoin.keepOnTicket")}
             />
           ) : (
-            ticket.status !== "called" && (
-              <Typography align="center" color="textSecondary" variant="body2">
-                {tWaitlist(`ticket.message.${ticket.status}`)}
-              </Typography>
-            )
+            <Typography align="center" color="textSecondary" variant="body2">
+              {tWaitlist(
+                ticket.status === "called"
+                  ? "ticket.notify.body"
+                  : `ticket.message.${ticket.status}`,
+              )}
+            </Typography>
           )}
           {isActive ? (
             <>
