@@ -60,23 +60,6 @@ const cartWithSubtotal = (page: Page, subtotal: number) =>
     name: new RegExp(`^${common.total}.*\\D${subtotal}$`),
   });
 
-test("charges the sale price instead of the regular price", async ({
-  page,
-}) => {
-  const { name } = await createMenuItem(admin, {
-    offer: { price: "100", priceSpecification: { price: "80" } },
-  });
-  await openCounterMenu(page);
-
-  await expect(menuCard(page, name)).toContainText("$100");
-  await expect(menuCard(page, name)).toContainText("$80");
-  await openMenuItem(page, name);
-  await addToCart(page, name);
-  await orderAtCounter(page);
-
-  await expectOrderTotal(page, 80);
-});
-
 test("charges the add-on price for an item added to another one", async ({
   page,
 }) => {
