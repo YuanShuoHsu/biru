@@ -40,6 +40,7 @@ const StyledCardContent = styled(CardContent)(({ theme }) => ({
 
 const StyledAvatar = styled(Avatar)(({ theme }) => ({
   backgroundColor: theme.vars.palette.action.selected,
+  color: theme.vars.palette.text.secondary,
 }));
 
 const Organizations = () => {
