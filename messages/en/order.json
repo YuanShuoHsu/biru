@@ -660,10 +660,9 @@
   },
   "storeInfo": "Store info",
   "storeStatus": {
-    "closed": "We're closed right now",
-    "nextOpening": "Next open: {time}.",
-    "pickup": "You can still order and pick a time during opening hours.",
-    "inStore": "You can browse the menu, but orders open during opening hours."
+    "closed": "Closed now. You can still browse the menu.",
+    "pickup": "Opens {time}. Order now and choose a pickup time.",
+    "inStore": "Closed now. Ordering opens {time}."
   },
   "qrInvalid": {
     "title": "This ordering link has expired",
