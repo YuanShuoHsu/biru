@@ -1,9 +1,10 @@
 // https://mui.com/material-ui/react-badge/#system-CustomizedBadges.tsx
 
-import { Badge, type BadgeProps } from "@mui/material";
+import CartBadge from "@/components/CartBadge";
+
 import { styled } from "@mui/material/styles";
 
-const StyledBadge = styled(Badge)<BadgeProps>(({ theme }) => ({
+const StyledBadge = styled(CartBadge)(({ theme }) => ({
   "& .MuiBadge-badge": {
     padding: "0 4px",
     right: -3,
@@ -16,14 +17,4 @@ const StyledBadge = styled(Badge)<BadgeProps>(({ theme }) => ({
   },
 }));
 
-interface CustomizedBadgesProps extends BadgeProps {
-  children: React.ReactNode;
-}
-
-const CustomizedBadges = ({ children, ...rest }: CustomizedBadgesProps) => (
-  <StyledBadge color="secondary" {...rest}>
-    {children}
-  </StyledBadge>
-);
-
-export default CustomizedBadges;
+export default StyledBadge;

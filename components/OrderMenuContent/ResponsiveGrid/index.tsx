@@ -14,6 +14,7 @@ const StyledGrid = styled(Grid)({
 });
 
 interface ResponsiveGridProps {
+  invalidIds: Set<string>;
   latestIds: Set<string>;
   menuItems: OrderMenuItem[];
   priority: boolean;
@@ -21,6 +22,7 @@ interface ResponsiveGridProps {
 }
 
 const ResponsiveGrid = ({
+  invalidIds,
   latestIds,
   menuItems,
   priority,
@@ -37,6 +39,7 @@ const ResponsiveGrid = ({
             isLatest={latestIds.has(menuItem.id)}
             isTopSold={topSoldIds.has(menuItem.id)}
             menuItem={menuItem}
+            needsAdjustment={invalidIds.has(menuItem.id)}
             priority={priority && index === 0}
           />
         </StyledGrid>

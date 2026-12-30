@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 
 import CardDialogContent from "@/components/CardDialogContent";
+import CartBadge from "@/components/CartBadge";
 import MenuItemIcons from "@/components/MenuItemIcons";
 import SoldOutOverlay from "@/components/SoldOutOverlay";
 
@@ -16,7 +17,6 @@ import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
 import { RestaurantMenu, WarningAmber } from "@mui/icons-material";
 import {
-  Badge,
   Box,
   Card,
   CardActionArea,
@@ -56,7 +56,7 @@ const StyledCard = styled(Card)({
   height: "100%",
 });
 
-const QuantityBadge = styled(Badge)(({ theme }) => ({
+const QuantityBadge = styled(CartBadge)(({ theme }) => ({
   position: "absolute",
   top: theme.spacing(1),
   right: theme.spacing(1),
@@ -167,6 +167,7 @@ interface ActionAreaCardProps {
   isLatest: boolean;
   isTopSold: boolean;
   menuItem: OrderMenuItem;
+  needsAdjustment: boolean;
   priority: boolean;
 }
 
@@ -175,6 +176,7 @@ const ActionAreaCard = ({
   isLatest,
   isTopSold,
   menuItem,
+  needsAdjustment,
   priority,
 }: ActionAreaCardProps) => {
   const { availableModes, comboGroups, description, imageUrl, name, offers } =
@@ -296,11 +298,15 @@ const ActionAreaCard = ({
   return (
     <StyledCard variant="outlined">
       <SoldOutOverlay active={!!soldOutLabel} message={soldOutLabel} />
-      <QuantityBadge badgeContent={cartItemQuantity} color="secondary" />
+      <QuantityBadge
+        badgeContent={cartItemQuantity}
+        needsAdjustment={needsAdjustment}
+      />
       <StyledCardActionArea
         disableRipple={isItemOutOfStock}
         inStock={!isItemOutOfStock}
         onClick={handleDialogClick}
+        title={needsAdjustment ? tOrder("cart.hasInvalidItems") : undefined}
         viewDirection={viewDirection}
       >
         <ImageBox viewDirection={viewDirection}>
