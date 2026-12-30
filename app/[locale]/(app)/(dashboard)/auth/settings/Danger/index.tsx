@@ -16,7 +16,7 @@ import { useSession } from "@/hooks/useSession";
 
 import { authClient } from "@/lib/auth-client";
 
-import { Logout } from "@mui/icons-material";
+import { Logout, Warning } from "@mui/icons-material";
 import { Button, DialogContentText, Divider, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -83,6 +83,7 @@ const Danger = () => {
   return (
     <StyledFormCard>
       <StyledCardHeader
+        avatar={<Warning color="error" />}
         subheader={tAuth("settings.danger.description")}
         title={
           <StyledTypography color="error" variant="h6">

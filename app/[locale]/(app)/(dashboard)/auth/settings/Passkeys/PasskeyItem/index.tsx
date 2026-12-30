@@ -7,7 +7,7 @@ import { useSWRConfig } from "swr";
 
 import {
   StyledListItemText,
-  StyledOutlinedListItem,
+  StyledOutlinedStackedListItem,
 } from "@/components/FormCard";
 
 import { authClient } from "@/lib/auth-client";
@@ -28,7 +28,7 @@ import { isPasskeysKey, type UserPasskey } from "..";
 import RenameForm, { renamePasskeyFormId } from "../RenameForm";
 
 const StyledAvatar = styled(Avatar)(({ theme }) => ({
-  backgroundColor: theme.vars.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.selected,
   color: theme.vars.palette.text.secondary,
 }));
 
@@ -129,7 +129,7 @@ const PasskeyItem = ({
     });
 
   return (
-    <StyledOutlinedListItem
+    <StyledOutlinedStackedListItem
       secondaryAction={
         <ActionsStack>
           <Button
@@ -166,7 +166,7 @@ const PasskeyItem = ({
         })}
         slotProps={{ secondary: { variant: "caption" } }}
       />
-    </StyledOutlinedListItem>
+    </StyledOutlinedStackedListItem>
   );
 };
 
