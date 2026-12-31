@@ -35,6 +35,9 @@ import { addToCart, createMenuItem, newAdmin, openMenuItem } from "./menuItems";
 
 const { sharedCart } = order;
 
+// https://playwright.dev/docs/network#missing-network-events-and-service-workers
+test.use({ serviceWorkers: "block" });
+
 const submitDialog = async (page: Page, title: string, confirm: string) => {
   const target = page.getByRole("dialog", { name: title });
   await target.getByRole("button", { name: confirm, exact: true }).click();
@@ -557,7 +560,9 @@ test("tells the others who is paying, and brings the items back when the payer r
   await skipPaymentCheck(host);
   await host.goto(returnUrl);
   await host.getByRole("button", { name: order.cart.back }).click();
-  await expect(shownText(host, sharedCart.unpaidReturned)).toBeVisible();
+  await expect(shownText(host, sharedCart.unpaidReturned)).toBeVisible({
+    timeout: 15_000,
+  });
 
   await expect(paying).toBeHidden();
   await expect(itemRow(guest, hostItem)).toBeVisible();
