@@ -1,9 +1,7 @@
 {
   "comingSoon": "오픈 예정",
-  "hours": "오픈 후 영업시간",
   "opensOn": "{date} 오픈",
   "otherStores": "다른 매장에서 주문하기",
-  "reservation": "오픈 후 좌석 예약",
   "reservationNotice": "오픈 30일 전부터 예약할 수 있습니다.",
   "signUp": "회원가입하고 오픈 소식 받기",
   "signUpHint": "회원가입 시 이메일 수신에 동의하면 오픈 소식을 보내 드립니다.",

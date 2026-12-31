@@ -1,9 +1,7 @@
 {
   "comingSoon": "即将开业",
-  "hours": "开业后的营业时间",
   "opensOn": "{date}开业",
   "otherStores": "到其他门店点餐",
-  "reservation": "预约开业后的座位",
   "reservationNotice": "开业前 30 天开始开放订位。",
   "signUp": "注册会员，接收开业消息",
   "signUpHint": "注册时勾选接收 Email，开业就会通知您。",

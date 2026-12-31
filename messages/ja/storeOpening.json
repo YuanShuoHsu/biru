@@ -1,9 +1,7 @@
 {
   "comingSoon": "近日オープン",
-  "hours": "オープン後の営業時間",
   "opensOn": "{date}オープン",
   "otherStores": "ほかの店舗で注文する",
-  "reservation": "オープン後の席を予約",
   "reservationNotice": "ご予約はオープンの 30 日前から受け付けます。",
   "signUp": "会員登録してお知らせを受け取る",
   "signUpHint": "会員登録時にメールの受信にチェックを入れると、オープンのお知らせをお送りします。",

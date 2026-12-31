@@ -89,7 +89,6 @@ const LocationDetails = ({
 
   const tCommon = useTranslations("common");
   const tReservations = useTranslations("reservations");
-  const tStoreOpening = useTranslations("storeOpening");
 
   const tablet = useTablet();
 
@@ -148,11 +147,6 @@ const LocationDetails = ({
         <InfoRowStack direction="row">
           <StyledAccessTime color="primary" fontSize="small" />
           <HoursStack>
-            {organization.comingSoon && (
-              <Typography color="textSecondary" variant="body2">
-                {tStoreOpening("hours")}
-              </Typography>
-            )}
             {formatOpeningHoursForDisplay(organization.openingHours, {
               formatDay: (day) => tCommon(`location.openingHours.${day}`),
               formatNextDayTime: (time) =>
@@ -187,9 +181,7 @@ const LocationDetails = ({
           <StyledEventSeat color="primary" fontSize="small" />
           <Typography variant="body2">
             <Link href={`/reservations/${organization.slug}`} underline="hover">
-              {organization.comingSoon
-                ? tStoreOpening("reservation")
-                : tReservations("label")}
+              {tReservations("label")}
             </Link>
           </Typography>
         </InfoRowStack>

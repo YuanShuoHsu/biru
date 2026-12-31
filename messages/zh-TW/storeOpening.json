@@ -1,9 +1,7 @@
 {
   "comingSoon": "即將開幕",
-  "hours": "開幕後的營業時間",
   "opensOn": "{date}開幕",
   "otherStores": "到其他門市點餐",
-  "reservation": "預約開幕後的座位",
   "reservationNotice": "開幕前 30 天開始開放訂位。",
   "signUp": "註冊會員，收開幕消息",
   "signUpHint": "註冊時勾選接收 Email，開幕就會通知您。",
