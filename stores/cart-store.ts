@@ -35,6 +35,7 @@ interface CartState {
   cartItemsMap: CartItemsMap;
   cartItemsList: CartItem[];
   cartTotalQuantity: number;
+  hasInvalidItems: boolean;
   isCartEmpty: boolean;
   checkoutKey: string | null;
   checkoutKeys: Record<string, string>;
@@ -63,6 +64,7 @@ interface CartActions {
     slug: Organization["slug"] | null,
   ) => void;
   clearLastOrder: () => void;
+  setHasInvalidItems: (hasInvalidItems: boolean) => void;
   setPlacedOrder: (
     orderId: string,
     orderPath: string,
@@ -94,6 +96,7 @@ const defaultInitState: CartState = {
   carts: {},
   cartKey: null,
   ...deriveCartState({}),
+  hasInvalidItems: false,
   checkoutKey: null,
   checkoutKeys: {},
   lastOrderId: null,
@@ -214,6 +217,7 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
             }));
           },
           clearLastOrder: () => set({ lastOrderId: null, lastOrderPath: null }),
+          setHasInvalidItems: (hasInvalidItems) => set({ hasInvalidItems }),
           // 完成頁會清空 lastOrderId 對應的購物車，送單後改過的購物車要留著
           setPlacedOrder: (orderId, orderPath, orderKey) =>
             set(({ checkoutKeys }) =>

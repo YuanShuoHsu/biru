@@ -12,20 +12,27 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useToggleDrawer } from "@/utils/drawer";
 
 const CartIconButton = () => {
-  const { cartTotalQuantity } = useCartStore((state) => state);
+  const { cartTotalQuantity, hasInvalidItems } = useCartStore((state) => state);
 
   const toggleDrawer = useToggleDrawer();
 
   const tAppBar = useTranslations("appBar");
+  const tOrder = useTranslations("order");
 
   return (
-    <Tooltip title={tAppBar("cart")}>
+    <Tooltip
+      describeChild={hasInvalidItems}
+      title={hasInvalidItems ? tOrder("cart.hasInvalidItems") : tAppBar("cart")}
+    >
       <IconButton
         aria-label={tAppBar("cart")}
         color="inherit"
         onClick={toggleDrawer("cart", true)}
       >
-        <CustomizedBadges badgeContent={cartTotalQuantity}>
+        <CustomizedBadges
+          badgeContent={cartTotalQuantity}
+          needsAdjustment={hasInvalidItems}
+        >
           <ShoppingCart />
         </CustomizedBadges>
       </IconButton>

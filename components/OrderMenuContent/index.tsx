@@ -12,6 +12,7 @@ import MenuCard from "./MenuCard";
 import OrderBottomBar from "./OrderBottomBar";
 import ResponsiveGrid from "./ResponsiveGrid";
 
+import CartBadge from "@/components/CartBadge";
 import OrderSearch from "@/components/OrderSearch";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
 
@@ -24,11 +25,11 @@ import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 import { FEATURED_MIN, FREQUENT, LATEST, TOP_SOLD } from "@/constants/tab";
 
+import useInvalidCartItems from "@/hooks/useInvalidCartItems";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 
 import {
   Alert,
-  Badge,
   Box,
   Button,
   Stack,
@@ -99,7 +100,7 @@ const StyledTabs = styled(Tabs)(({ theme }) => ({
   },
 }));
 
-const QuantityBadge = styled(Badge)(({ theme }) => ({
+const QuantityBadge = styled(CartBadge)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(0.5),
 
@@ -160,7 +161,14 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
   const isOutsideAvailableHours = useOutsideAvailableHours();
 
   const { cartItemsList } = useCartStore((state) => state);
-  const orderedItems = useJoinedSharedCart()?.items ?? cartItemsList;
+  const joinedSharedCart = useJoinedSharedCart();
+  const orderedItems = joinedSharedCart?.items ?? cartItemsList;
+  const invalidCartItems = useInvalidCartItems();
+  const invalidIds = new Set(
+    joinedSharedCart
+      ? []
+      : invalidCartItems.map(({ menuItemId }) => menuItemId),
+  );
 
   const { menu } = useMenuStore((state) => state);
 
@@ -380,23 +388,33 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
             value={displayIndex}
             variant="scrollable"
           >
-            {filteredSections.map(({ id, menuItems, name }) => (
-              <Tab
-                key={id}
-                label={
-                  id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
-                    name
-                  ) : (
-                    <QuantityBadge
-                      badgeContent={getSectionQuantity(menuItems)}
-                      color="secondary"
-                    >
-                      {name}
-                    </QuantityBadge>
-                  )
-                }
-              />
-            ))}
+            {filteredSections.map(({ id, menuItems, name }) => {
+              const isFeatured =
+                id === FREQUENT || id === TOP_SOLD || id === LATEST;
+              const needsAdjustment =
+                !isFeatured && menuItems.some(({ id }) => invalidIds.has(id));
+
+              return (
+                <Tab
+                  key={id}
+                  label={
+                    isFeatured ? (
+                      name
+                    ) : (
+                      <QuantityBadge
+                        badgeContent={getSectionQuantity(menuItems)}
+                        needsAdjustment={needsAdjustment}
+                      >
+                        {name}
+                      </QuantityBadge>
+                    )
+                  }
+                  title={
+                    needsAdjustment ? tOrder("cart.hasInvalidItems") : undefined
+                  }
+                />
+              );
+            })}
           </StyledTabs>
         )}
       </HeaderBox>
@@ -462,6 +480,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
           {id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
             <FeaturedSlider
               frequentItems={id === FREQUENT ? frequentItemsById : undefined}
+              invalidIds={invalidIds}
               latestIds={latestIds}
               menuItems={menuItems}
               priority={sectionIndex === 0}
@@ -469,6 +488,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
             />
           ) : (
             <ResponsiveGrid
+              invalidIds={invalidIds}
               latestIds={latestIds}
               menuItems={menuItems}
               priority={sectionIndex === 0}
