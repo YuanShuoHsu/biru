@@ -284,7 +284,7 @@
       "reason": {
         "amountMismatch": "The amount paid did not match the order total.",
         "cancelled": "The order had already been cancelled when the payment went through.",
-        "duplicate": "This order had already been paid, so this was a second payment. Your order is not affected."
+        "duplicate": "The items in this order had already been paid for, or were ordered again in the group order, so this was a second payment. Your other orders are not affected."
       }
     },
     "cancelled": {
