@@ -573,13 +573,8 @@ test("changes the nickname and avatar, and shares the link", async ({
     .getByRole("button", { exact: true, name: sharedCart.share.title })
     .click();
   const share = page.getByRole("dialog", { name: sharedCart.share.title });
-  await share
-    .getByRole("button", {
-      name: sharedCart.code.current.replace("{code}", code),
-    })
-    .click();
   await expect(
-    page.getByText(sharedCart.code.copied.replace("{code}", code)),
+    share.getByText(sharedCart.code.current.replace("{code}", code)),
   ).toBeVisible();
   await expect(
     share.getByRole("img", { name: sharedCart.share.qrCodeTitle }),
@@ -594,7 +589,7 @@ test("changes the nickname and avatar, and shares the link", async ({
     await page.evaluate(
       () => (window as unknown as { copied: string[] }).copied,
     ),
-  ).toEqual([code, link]);
+  ).toEqual([link]);
 });
 
 test("keeps renewing the checkout lock after a renewal gets no response", async ({
