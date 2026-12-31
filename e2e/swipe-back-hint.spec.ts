@@ -26,6 +26,9 @@ const IPHONE_USER_AGENT =
 const hintCard = (page: Page, title: string) =>
   page.getByRole("status").filter({ hasText: title });
 const swipeHint = (page: Page) => hintCard(page, appBar.swipeBack.title);
+// 手機 Safari 在忙碌的機器上載入菜單頁較慢
+const expectSwipeHint = (page: Page) =>
+  expect(swipeHint(page)).toBeVisible({ timeout: 15_000 });
 const closeHint = (page: Page, title: string) =>
   hintCard(page, title).getByRole("button", { name: dialog.close }).click();
 
@@ -69,15 +72,15 @@ test("keeps explaining the swipe across pages until the guest closes it", async 
   await page.goto(PLANS_PATH);
   await page.locator(`a[href*="${PLANS_PATH}/"]`).visible().first().click();
   await page.waitForURL("**/auth/sign-in?**");
-  await expect(swipeHint(page)).toBeVisible();
+  await expectSwipeHint(page);
 
   await page.goBack();
   await page.waitForURL(({ pathname }) => pathname === PLANS_PATH);
   await page.waitForTimeout(2_000);
-  await expect(swipeHint(page)).toBeVisible();
+  await expectSwipeHint(page);
 
   await page.goto(MENU_PATH);
-  await expect(swipeHint(page)).toBeVisible();
+  await expectSwipeHint(page);
 });
 
 test("keeps the cart bar and the item dialog clear of the swipe hint", async ({
@@ -86,7 +89,7 @@ test("keeps the cart bar and the item dialog clear of the swipe hint", async ({
   await openAsInstalled(page);
   await page.goto("/zh-TW/company/about");
   await page.goto(MENU_PATH);
-  await expect(swipeHint(page)).toBeVisible();
+  await expectSwipeHint(page);
   await addLatteWithOatMilk(page);
 
   const checkout = page.getByRole("link", { name: order.cart.next }).visible();
@@ -106,7 +109,7 @@ test("keeps the usual gap between the last card and the swipe hint", async ({
   await openAsInstalled(page);
   await page.goto("/zh-TW/company/about");
   await page.goto("/zh-TW/auth/sign-up");
-  await expect(swipeHint(page)).toBeVisible();
+  await expectSwipeHint(page);
 
   await expect(async () => {
     await page.evaluate(() => window.scrollTo(0, 100_000));
@@ -154,16 +157,18 @@ test("explains the swipe again to the next guest on a store tablet", async ({
   await page.getByRole("button", { name: tablet.restart }).click();
 
   await openMenu();
-  await expect(swipeHint(page)).toBeVisible();
+  await expectSwipeHint(page);
   expect((await owner.delete(`${TABLETS_URL}/${id}`)).ok()).toBe(true);
   await owner.dispose();
 });
 
 test("explains the swipe again after a guest has ordered", async ({ page }) => {
   await openAsInstalled(page);
-  await page.goto("/zh-TW/company/about");
+  // Safari 經伺服器轉址後，Navigation API 不列出先前的頁面，所以掃碼後要再換頁
   await scanOrderQr(page, "counter");
   await page.waitForURL(COUNTER_PATH);
+  await page.goto("/zh-TW/company/about");
+  await page.goto(COUNTER_PATH);
   await closeHint(page, appBar.swipeBack.title);
   await addLatteWithOatMilk(page, COUNTER_PATH);
   await page.goto(`${COUNTER_PATH}/checkout`);
@@ -174,7 +179,7 @@ test("explains the swipe again after a guest has ordered", async ({ page }) => {
   await expect(swipeHint(page)).toHaveCount(0);
 
   await page.goto(COUNTER_PATH);
-  await expect(swipeHint(page)).toBeVisible();
+  await expectSwipeHint(page);
 });
 
 test("remembers that the install prompt was closed", async ({ page }) => {
