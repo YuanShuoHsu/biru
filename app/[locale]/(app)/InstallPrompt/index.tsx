@@ -7,9 +7,10 @@ import { useSyncExternalStore } from "react";
 
 import HintCard, { HintInlineIcon } from "@/components/HintCard";
 import { AddToPhone } from "@/components/HintCard/icons";
+import HintSnackbar from "@/components/HintSnackbar";
 
 import { IosShare } from "@mui/icons-material";
-import { Snackbar, useScrollTrigger } from "@mui/material";
+import { useScrollTrigger } from "@mui/material";
 
 import { isIOS, isStandalone } from "@/utils/device";
 
@@ -60,10 +61,8 @@ const InstallPrompt = () => {
     threshold: SHOW_AFTER_SCROLL_PX,
   });
 
-  // https://mui.com/material-ui/react-snackbar/#use-with-alerts
   return (
-    <Snackbar
-      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+    <HintSnackbar
       open={visible && hasScrolled}
     >
       <HintCard
@@ -79,7 +78,7 @@ const InstallPrompt = () => {
           ),
         })}
       </HintCard>
-    </Snackbar>
+    </HintSnackbar>
   );
 };
 
