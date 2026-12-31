@@ -106,7 +106,16 @@ test.describe("as a member", () => {
     await expect(
       page
         .getByText(
-          prepaid.purchase.notice.refund.replace("{unitPrice}", "$120"),
+          prepaid.purchase.notice.refund.replaceAll("{unitPrice}", "$120"),
+        )
+        .visible(),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByText(
+          prepaid.purchase.notice.refundExample
+            .replace("{total}", "$600")
+            .replace("{refund}", "$480"),
         )
         .visible(),
     ).toBeVisible();
