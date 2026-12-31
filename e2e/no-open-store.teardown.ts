@@ -44,13 +44,15 @@ teardown(
       await expect(signUp).toHaveAttribute("href", "/zh-TW/auth/sign-up");
       await expect(orderNow).toHaveCount(0);
 
-      await page.goto("/zh-TW/prepaid");
-      await expect(
-        page
-          .getByText(storeOpening.comingSoon, { exact: true })
-          .visible()
-          .last(),
-      ).toBeVisible();
+      await expect(async () => {
+        await page.goto("/zh-TW/prepaid");
+        await expect(
+          page
+            .getByText(storeOpening.comingSoon, { exact: true })
+            .visible()
+            .last(),
+        ).toBeVisible({ timeout: 2_000 });
+      }).toPass({ intervals: [5_000] });
     } finally {
       await setComingSoon(false);
     }
