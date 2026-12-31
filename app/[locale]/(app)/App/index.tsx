@@ -5,11 +5,9 @@ import { Suspense } from "react";
 
 import CustomizedDialogs from "@/components/CustomizedDialogs";
 import HideAppBar from "@/components/HideAppBar";
-import HistoryNavigation from "@/components/HistoryNavigation";
 import ScrollTop from "@/components/ScrollTop";
+import SwipeBackHint from "@/components/SwipeBackHint";
 import TemporaryDrawer from "@/components/TemporaryDrawer";
-
-import { STANDALONE_MEDIA_QUERY } from "@/constants/displayMode";
 
 import { KeyboardArrowUp } from "@mui/icons-material";
 import { Box, Container, CssBaseline, Fab, Toolbar } from "@mui/material";
@@ -22,23 +20,21 @@ const StyledBox = styled(Box)(({ theme }) => ({
   backgroundColor: theme.vars.palette.background.default,
 }));
 
-const StyledContainer = styled(Container)(({ theme }) => ({
+const StyledContainer = styled(Container)({
   flex: 1,
   display: "flex",
   flexDirection: "column",
+});
 
-  [STANDALONE_MEDIA_QUERY]: {
-    "body:not(:has([data-history-buttons])) &": {
-      paddingBottom: theme.spacing(9),
-    },
-  },
-}));
+import { useAuthStore } from "@/providers/auth-store-provider";
 
 interface AppProps {
   children: React.ReactNode;
 }
 
 const App = ({ children }: AppProps) => {
+  const userId = useAuthStore((state) => state.session?.user.id);
+
   const tAppBar = useTranslations("appBar");
 
   return (
@@ -48,14 +44,14 @@ const App = ({ children }: AppProps) => {
       <TemporaryDrawer />
       <Toolbar id="back-to-top-anchor" />
       <StyledContainer disableGutters>{children}</StyledContainer>
-      <Suspense>
-        <HistoryNavigation />
-      </Suspense>
       <ScrollTop>
         <Fab aria-label={tAppBar("scrollToTop")} size="small">
           <KeyboardArrowUp />
         </Fab>
       </ScrollTop>
+      <Suspense>
+        <SwipeBackHint key={userId} userId={userId} />
+      </Suspense>
       <CustomizedDialogs />
     </StyledBox>
   );

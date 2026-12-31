@@ -5,14 +5,13 @@
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
-import { AddBoxOutlined, IosShare } from "@mui/icons-material";
-import {
-  Alert,
-  type AlertProps,
-  Snackbar,
-  useScrollTrigger,
-} from "@mui/material";
-import { styled } from "@mui/material/styles";
+import HintCard, { HintInlineIcon } from "@/components/HintCard";
+import { AddToPhone } from "@/components/HintCard/icons";
+
+import { IosShare } from "@mui/icons-material";
+import { Snackbar, useScrollTrigger } from "@mui/material";
+
+import { isIOS, isStandalone } from "@/utils/device";
 
 const SHOW_AFTER_SCROLL_PX = 600;
 const DISMISSED_KEY = "installPromptDismissed";
@@ -27,11 +26,6 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-// iPadOS 的 Safari 預設送出 Mac 的 user agent，只能靠觸控點數分辨
-const isIOS = () =>
-  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-
 const isDismissed = () => {
   try {
     return localStorage.getItem(DISMISSED_KEY) !== null;
@@ -40,10 +34,7 @@ const isDismissed = () => {
   }
 };
 
-const getSnapshot = () =>
-  isIOS() &&
-  !window.matchMedia("(display-mode: standalone)").matches &&
-  !isDismissed();
+const getSnapshot = () => isIOS() && !isStandalone() && !isDismissed();
 
 const getServerSnapshot = () => false;
 
@@ -53,15 +44,6 @@ const dismiss = () => {
   } catch {}
   listeners.forEach((listener) => listener());
 };
-
-const StyledAlert = styled(Alert)<AlertProps>({
-  width: "100%",
-});
-
-const InlineIcon = styled("span")({
-  display: "inline-flex",
-  verticalAlign: "text-bottom",
-});
 
 const InstallPrompt = () => {
   const tHomeInstallPrompt = useTranslations("home.installPrompt");
@@ -84,20 +66,19 @@ const InstallPrompt = () => {
       anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       open={visible && hasScrolled}
     >
-      <StyledAlert onClose={dismiss} severity="info" variant="filled">
-        {tHomeInstallPrompt.rich("ios", {
-          add: () => (
-            <InlineIcon>
-              <AddBoxOutlined fontSize="small" />
-            </InlineIcon>
-          ),
+      <HintCard
+        icon={<AddToPhone />}
+        onClose={dismiss}
+        title={tHomeInstallPrompt("title")}
+      >
+        {tHomeInstallPrompt.rich("description", {
           share: () => (
-            <InlineIcon>
+            <HintInlineIcon>
               <IosShare fontSize="small" />
-            </InlineIcon>
+            </HintInlineIcon>
           ),
         })}
-      </StyledAlert>
+      </HintCard>
     </Snackbar>
   );
 };

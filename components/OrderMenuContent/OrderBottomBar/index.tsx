@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
 import CartBadge from "@/components/CartBadge";
-import HistoryButtons from "@/components/HistoryNavigation/HistoryButtons";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
@@ -35,6 +34,10 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   bottom: theme.spacing(2),
   pointerEvents: "none",
   zIndex: theme.zIndex.appBar - 1,
+
+  "body:has([data-bottom-hint]) &": {
+    marginTop: theme.spacing(12),
+  },
 }));
 
 const BarPaper = styled(Paper)(({ theme }) => ({
@@ -89,8 +92,7 @@ const OrderBottomBar = () => {
   return (
     <Fade in={!!joinedSharedCart || !isCartEmpty} unmountOnExit>
       <StyledContainer disableGutters maxWidth="sm">
-        <BarPaper data-history-buttons elevation={4}>
-          <HistoryButtons />
+        <BarPaper data-bottom-bar elevation={4}>
           <Tooltip
             describeChild
             title={needsAdjustment ? tOrder("cart.hasInvalidItems") : ""}
