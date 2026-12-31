@@ -20,7 +20,6 @@ const AuthContainer = ({ children }: AuthContainerProps) => {
   const pathname = usePathname();
 
   const isAccountPage = [
-    "/auth/coupons",
     "/auth/member-tier",
     "/auth/orders",
     "/auth/points",

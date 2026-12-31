@@ -64,11 +64,11 @@ export const useLogout = () => {
             !error &&
             !data &&
             [
-              "/auth/coupons",
               "/auth/member-tier",
               "/auth/orders",
               "/auth/points",
               "/auth/settings",
+              "/vouchers",
             ].some((prefix) => pathname.startsWith(prefix))
           )
             router.replace("/auth/sign-in");

@@ -116,7 +116,7 @@ const MyReferralCard = ({ isInvited, referral }: MyReferralCardProps) => {
         action={
           !isInvited && (
             <ReferralCodeButton
-              onBind={() => router.push("/auth/coupons")}
+              onBind={() => router.push("/vouchers")}
               referral={referral}
             />
           )

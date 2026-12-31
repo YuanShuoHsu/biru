@@ -48,7 +48,7 @@ const ImageBox = styled(Box)(({ theme }) => ({
   position: "relative",
   width: "100%",
   height: "100%",
-  backgroundColor: theme.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.hover,
   borderRadius: theme.shape.borderRadius,
   display: "flex",
   alignItems: "center",

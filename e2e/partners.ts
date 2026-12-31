@@ -38,5 +38,4 @@ export const createPartner = async ({ send }: Admin, terms: object = {}) => {
   };
 };
 
-export const claimPath = (code: string) =>
-  `/zh-TW/auth/coupons/claim?code=${code}`;
+export const claimPath = (code: string) => `/zh-TW/vouchers/claim?code=${code}`;

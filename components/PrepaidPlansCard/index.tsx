@@ -22,11 +22,7 @@ const PlansCardHeader = styled(StyledCardHeader)(({ theme }) => ({
   },
 }));
 
-interface PrepaidPlansCardProps {
-  organizationSlug: string;
-}
-
-const PrepaidPlansCard = ({ organizationSlug }: PrepaidPlansCardProps) => {
+const PrepaidPlansCard = () => {
   const tablet = useTablet();
 
   const tPrepaid = useTranslations("prepaid");
@@ -37,11 +33,7 @@ const PrepaidPlansCard = ({ organizationSlug }: PrepaidPlansCardProps) => {
     <Card variant="outlined">
       <PlansCardHeader
         action={
-          <Button
-            href={`/prepaid/${organizationSlug}`}
-            size="small"
-            variant="outlined"
-          >
+          <Button href="/prepaid" size="small" variant="outlined">
             {tPrepaid("viewPlans")}
           </Button>
         }

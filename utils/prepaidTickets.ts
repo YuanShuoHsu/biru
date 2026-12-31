@@ -8,14 +8,21 @@ export const isTicketUsable = ({
   status,
 }: PrepaidTicket) => status === "unused" && !isRefunding && !isReserved;
 
-export const countUsableTickets = (purchases: MyPrepaidPurchase[]) => {
+export const countUsableTickets = (
+  purchases: MyPrepaidPurchase[],
+  organizationSlug: string,
+) => {
   const counts = new Map<string, number>();
 
-  for (const { catalogItem, tickets } of purchases)
+  for (const { catalogItem, redemptionStores, tickets } of purchases) {
+    if (!redemptionStores.some(({ slug }) => slug === organizationSlug))
+      continue;
+
     counts.set(
       catalogItem.id,
       (counts.get(catalogItem.id) ?? 0) + tickets.filter(isTicketUsable).length,
     );
+  }
 
   return counts;
 };

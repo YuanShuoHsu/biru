@@ -1,20 +1,23 @@
 {
   "choosePlan": "プランを選ぶ",
   "complete": {
+    "label": "購入完了",
     "subtitle": "券は通常、お支払い後5分以内に発行されます。その後のお会計で使用枚数を選べます。",
     "title": "決済が完了しました"
   },
-  "description": "まとめて購入すると、お支払い後に券が「マイ前売り券」に保存され、次回以降のご注文で使えます。全店舗で使え、有効期限はありません。",
-  "empty": "この店舗では現在、前売り券を販売していません",
+  "description": "まとめて購入すると、お支払い後に券が「マイ券」に保存され、次回以降のご注文で使えます。有効期限はありません。利用できる店舗は各プランに記載しています。",
+  "empty": "現在、販売中の前売り券はありません",
   "label": "前売り券",
   "plan": {
     "averagePrice": "1枚あたり平均 {amount}",
     "averagePriceAbout": "1枚あたり平均約 {amount}",
     "buy": "券を{count}枚購入する",
     "maxSetQuantity": "一度に購入できるのは{count}セットまでです",
+    "noRedemptionStores": "現在、利用できる店舗はありません",
     "quantity": "1セット{paid}枚",
     "quantityWithGift": "{paid}枚購入で{gift}枚プレゼント",
     "redeems": "1枚につき「{name}」1点と交換",
+    "redemptionStores": "利用できる店舗：{stores}",
     "setPrice": "1セット {amount}",
     "setQuantity": "セット数",
     "sets": "{set}、合計{total}枚",
@@ -33,17 +36,17 @@
     },
     "submit": "お支払いへ進む"
   },
+  "tabsLabel": "前売り券とねこ缶",
   "tickets": {
     "details": "券の明細",
     "empty": "前売り券はありません",
     "escrowExpiresOn": "代金の保管は {date} まで。その後も券は使えます",
-    "issueOverdue": "発行が遅れています。自動で再試行しますが、届かない場合は購入した店舗にご連絡ください",
+    "issueOverdue": "発行が遅れています。自動で再試行しますが、届かない場合は contact@birucoffee.com までご連絡ください",
     "issuing": "発行中です。通常5分以内に完了します",
-    "label": "マイ前売り券",
     "orderNumber": "注文番号 {orderNumber}",
     "owned": "券{count}枚あり",
-    "purchased": "{date} {organizationName} で購入",
-    "refund": "未使用の有料券は、購入価格の全額を手数料なしで返金します。複数セットをご購入の場合は、一部のセットだけの返金もできます。購入した店舗にお申し付けいただくか、各購入の明細にある注文番号を添えて <email>contact@birucoffee.com</email> までご連絡ください。",
+    "purchased": "{date} 購入",
+    "refund": "未使用の有料券は、購入価格の全額を手数料なしで返金します。複数セットをご購入の場合は、一部のセットだけの返金もできます。各購入の明細にある注文番号を添えて <email>contact@birucoffee.com</email> までご連絡ください。",
     "set": "{number}セット目",
     "status": {
       "invalid": "無効",
@@ -62,6 +65,5 @@
     "usable": "残り{count}枚",
     "use": "注文する"
   },
-  "title": "{organizationName}の前売り券",
   "viewPlans": "プランを見る"
 }

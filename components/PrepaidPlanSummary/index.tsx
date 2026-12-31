@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
+import { useRedemptionStoresLabel } from "@/hooks/useRedemptionStoresLabel";
 
 import { Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -22,7 +23,15 @@ interface PrepaidPlanSummaryProps {
 }
 
 const PrepaidPlanSummary = ({
-  plan: { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice },
+  plan: {
+    catalogItem,
+    currency,
+    giftQuantity,
+    name,
+    paidQuantity,
+    redemptionStores,
+    unitPrice,
+  },
   setQuantity,
 }: PrepaidPlanSummaryProps) => {
   const formatMoney = useFormatMoney();
@@ -37,6 +46,8 @@ const PrepaidPlanSummary = ({
     paidQuantity,
     setQuantity: 1,
   });
+
+  const redemptionStoresLabel = useRedemptionStoresLabel();
 
   const setPrice = Number(unitPrice) * paidQuantity;
   const average = setPrice / (paidQuantity + giftQuantity);
@@ -60,6 +71,9 @@ const PrepaidPlanSummary = ({
           {tPrepaid("plan.redeems", {
             name: localize(catalogItem.name, locale),
           })}
+        </Typography>
+        <Typography color="textSecondary" variant="body2">
+          {redemptionStoresLabel(redemptionStores)}
         </Typography>
       </Stack>
       <Stack>

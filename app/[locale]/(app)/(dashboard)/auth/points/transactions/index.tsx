@@ -24,6 +24,7 @@ import {
 } from "@mui/icons-material";
 import {
   Avatar,
+  Button,
   Card,
   CardHeader,
   Link,
@@ -115,6 +116,11 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
   return (
     <FormCard>
       <StyledCardHeader
+        action={
+          <Button href="/rewards" size="small" variant="outlined">
+            {tAuth("points.redeem.title")}
+          </Button>
+        }
         title={
           <StyledTypography color="primary" variant="h6">
             {tAuth("points.transactions.label")}
@@ -148,7 +154,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
         {points.expiringSoon.map((expiring) => (
           <StyledExpiringLink
             color="textSecondary"
-            href="/auth/points/store"
+            href="/rewards"
             key={expiring.expiresAt}
             underline="always"
             variant="body2"

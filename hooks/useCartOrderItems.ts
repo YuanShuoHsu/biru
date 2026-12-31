@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useMemo } from "react";
 
 import { usePrepaidPurchases } from "@/hooks/usePrepaidPurchases";
@@ -8,6 +9,8 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 
 import type { CartItem } from "@/stores/cart-store";
+
+import type { RouteParams } from "@/types/routeParams";
 
 import { findItemById, getItemKey } from "@/utils/menus";
 import { countUsableTickets } from "@/utils/prepaidTickets";
@@ -28,6 +31,8 @@ export const useCartOrderItems = () => {
   );
   const { menu } = useMenuStore((state) => state);
 
+  const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
+
   const {
     data: purchases,
     error: purchasesError,
@@ -35,7 +40,7 @@ export const useCartOrderItems = () => {
   } = usePrepaidPurchases(!isCartEmpty);
 
   const { orderItems, prepaidOptions } = useMemo(() => {
-    const left = countUsableTickets(purchases ?? []);
+    const left = countUsableTickets(purchases ?? [], organizationSlug);
 
     const lines = cartItemsList.map((item) => {
       const catalogItemId =
@@ -68,7 +73,7 @@ export const useCartOrderItems = () => {
         )
         .filter(({ max }) => max > 0),
     };
-  }, [cartItemsList, menu, prepaidQuantities, purchases]);
+  }, [cartItemsList, menu, organizationSlug, prepaidQuantities, purchases]);
 
   return {
     isPrepaidFailed: !!purchasesError && !purchases,

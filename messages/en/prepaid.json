@@ -1,20 +1,23 @@
 {
   "choosePlan": "Choose a plan",
   "complete": {
+    "label": "Purchase complete",
     "subtitle": "Vouchers are usually ready within 5 minutes of payment. After that, choose how many to use when you check out.",
     "title": "Payment successful"
   },
-  "description": "Buy several servings now. After you pay, the vouchers are saved to “My prepaid vouchers” to use when you order later. Valid at every store, with no expiry date.",
-  "empty": "This store is not selling prepaid vouchers right now",
+  "description": "Buy several servings now. After you pay, the vouchers are saved to “My vouchers” to use when you order later. There is no expiry date, and each plan lists the stores that accept it.",
+  "empty": "No prepaid vouchers are on sale right now",
   "label": "Prepaid vouchers",
   "plan": {
     "averagePrice": "{amount} each on average",
     "averagePriceAbout": "About {amount} each on average",
     "buy": "Buy {count, plural, one {# voucher} other {# vouchers}}",
     "maxSetQuantity": "You can buy up to {count, plural, one {# set} other {# sets}} at a time",
+    "noRedemptionStores": "No store accepts this voucher right now",
     "quantity": "{paid} per set",
     "quantityWithGift": "Buy {paid}, get {gift} free",
     "redeems": "Each voucher is good for one {name}",
+    "redemptionStores": "Valid at: {stores}",
     "setPrice": "{amount} per set",
     "setQuantity": "Number of sets",
     "sets": "{set}, {total} vouchers in total",
@@ -23,7 +26,7 @@
   "purchase": {
     "back": "Back to plans",
     "credit": "Credit card only. We issue the invoice once you pay.",
-    "label": "Buy vouchers",
+    "label": "Buy prepaid vouchers",
     "notice": {
       "escrow": "Your payment is held in custody at Bank SinoPac through ECPay for at least one year. After that, unused vouchers can still be used or refunded.",
       "refund": "Unused paid vouchers can be refunded in full at the price you paid ({unitPrice} each), with no fee. If you buy several sets, you can refund only some of them. Unused free vouchers from a refunded set become invalid.",
@@ -33,17 +36,17 @@
     },
     "submit": "Continue to payment"
   },
+  "tabsLabel": "Prepaid vouchers and Cat Treats",
   "tickets": {
     "details": "Voucher details",
     "empty": "No prepaid vouchers yet",
     "escrowExpiresOn": "Payment held in custody until {date}; vouchers stay valid after that",
-    "issueOverdue": "Delayed. We will keep trying; if your vouchers still do not arrive, contact the store you bought them from",
+    "issueOverdue": "Delayed. We will keep trying; if your vouchers still do not arrive, email contact@birucoffee.com",
     "issuing": "Being issued, usually within 5 minutes",
-    "label": "My prepaid vouchers",
     "orderNumber": "Order no. {orderNumber}",
     "owned": "{count, plural, one {# voucher} other {# vouchers}}",
-    "purchased": "Bought {date} at {organizationName}",
-    "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. If you bought several sets, you can refund only some of them. Ask the store you bought them from, or email <email>contact@birucoffee.com</email> with your order number, shown in the details of each purchase.",
+    "purchased": "Bought {date}",
+    "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. If you bought several sets, you can refund only some of them. Email <email>contact@birucoffee.com</email> with your order number, shown in the details of each purchase.",
     "set": "Set {number}",
     "status": {
       "invalid": "Invalid",
@@ -62,6 +65,5 @@
     "usable": "{count, plural, one {# voucher left} other {# vouchers left}}",
     "use": "Order now"
   },
-  "title": "Prepaid vouchers at {organizationName}",
   "viewPlans": "View plans"
 }
