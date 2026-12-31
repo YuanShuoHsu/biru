@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
+import BottomNavigationBar from "@/components/BottomNavigationBar";
 import CustomizedDialogs from "@/components/CustomizedDialogs";
 import HideAppBar from "@/components/HideAppBar";
 import ScrollTop from "@/components/ScrollTop";
@@ -51,6 +52,9 @@ const App = ({ children }: AppProps) => {
       </ScrollTop>
       <Suspense>
         <SwipeBackHint key={userId} userId={userId} />
+      </Suspense>
+      <Suspense>
+        <BottomNavigationBar />
       </Suspense>
       <CustomizedDialogs />
     </StyledBox>
