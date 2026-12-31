@@ -143,7 +143,7 @@ const ServiceCallCard = ({ organizationSlug }: ServiceCallCardProps) => {
           aria-haspopup="menu"
           loading={isCalling}
           onClick={(event) => setAnchorEl(event.currentTarget)}
-          size="small"
+          size="large"
           startIcon={<RoomService />}
           variant="outlined"
         >
