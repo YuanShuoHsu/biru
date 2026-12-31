@@ -65,7 +65,7 @@ import { type FetchError, sendRequest } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
 
-const NOTICES = ["use", "refund", "escrow"] as const;
+const NOTICES = ["use", "escrow", "refund"] as const;
 
 const StyledContainer = styled(Container)(({ theme }) => ({
   display: "flex",
@@ -319,6 +319,17 @@ const PrepaidPurchase = ({
                     })}
                   </li>
                 ))}
+                {paidQuantity > 1 && (
+                  <li>
+                    {tPrepaid("purchase.notice.refundExample", {
+                      refund: formatMoney(
+                        setPrice - Number(unitPrice),
+                        currency,
+                      ),
+                      total: formatMoney(setPrice, currency),
+                    })}
+                  </li>
+                )}
                 <li>
                   {tPrepaid.rich("purchase.notice.terms", {
                     terms: (chunks) => (

@@ -29,7 +29,8 @@
     "label": "購買寄杯與餐券",
     "notice": {
       "escrow": "您付的錢由綠界科技交付永豐商業銀行保管，保管期至少一年。保管期過後，沒用的券還是可以用或退。",
-      "refund": "沒用的付費券可以照售價（每張 {unitPrice}）全額退款，不收手續費。買多組時可以只退其中幾組，退券後，同一組還沒用的贈送券會失效。",
+      "refund": "沒用的付費券可以照售價（每張 {unitPrice}）全額退款，不收手續費。用過的券照每張 {unitPrice} 計算，同一組還沒用的贈送券會失效。買多組時可以只退其中幾組。",
+      "refundExample": "退款舉例：一組付 {total}，用了 1 張再退，會退 {refund}。",
       "terms": "完整規定在<terms>服務條款</terms>。",
       "title": "購買前請先看",
       "use": "點餐結帳時選要用幾張。券抵的是品項原本的價格，加價的客製和配料要另外付。"
@@ -46,7 +47,7 @@
     "orderNumber": "訂單編號 {orderNumber}",
     "owned": "有 {count} 張券",
     "purchased": "{date} 購買",
-    "refund": "沒用的付費券可以照售價全額退款，不收手續費，買多組時可以只退其中幾組。請寄信到 <email>contact@birucoffee.com</email>，附上訂單編號（在每筆的明細裡）。",
+    "refund": "沒用的付費券可以照售價全額退款，不收手續費。用過的券照每張售價計算，同一組沒用的贈送券會失效。買多組時可以只退其中幾組。請寄信到 <email>contact@birucoffee.com</email>，附上訂單編號（在每筆的明細裡）。",
     "set": "第 {number} 組",
     "status": {
       "invalid": "已失效",
