@@ -68,6 +68,9 @@ const OrderCancellation = ({
 
   const total = Number(order.total);
   const isUnpaid = isOnlinePaymentDue(order);
+  const label = tOrder("complete.cancel.label");
+
+  if (isUnpaid && order.isSharedCart) return null;
 
   const handleConfirm = async () => {
     try {
@@ -90,7 +93,7 @@ const OrderCancellation = ({
   const handleClick = () =>
     setDialog({
       cancelText: tOrder("complete.cancel.keep"),
-      confirmText: tOrder("complete.cancel.label"),
+      confirmText: label,
       contentText: isUnpaid
         ? tOrder("complete.cancel.contentText.unpaid")
         : total
@@ -100,13 +103,13 @@ const OrderCancellation = ({
           : tOrder("complete.cancel.contentText.free"),
       onConfirm: handleConfirm,
       open: true,
-      title: tOrder("complete.cancel.label"),
+      title: label,
     });
 
   return (
     <StyledStack>
       <Button color="error" onClick={handleClick} variant="outlined">
-        {tOrder("complete.cancel.label")}
+        {label}
       </Button>
       {!isUnpaid && (
         <Typography align="center" color="textSecondary" variant="caption">

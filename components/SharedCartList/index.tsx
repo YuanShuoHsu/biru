@@ -9,6 +9,7 @@ import SharedCartRequestRow from "./SharedCartRequestRow";
 import CartTotal from "@/components/CartTotal";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 import SharedCartAvatar from "@/components/SharedCartAvatar";
+import SharedCartPaymentAlert from "@/components/SharedCartPaymentAlert";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
@@ -104,6 +105,7 @@ const SharedCartList = ({
           {tOrder("sharedCart.codeChanged", { code: code ?? "" })}
         </Alert>
       )}
+      {compact && <SharedCartPaymentAlert sharedCart={sharedCart} />}
       {isLocked && (
         <Alert severity="warning">
           {tOrder("sharedCart.checkoutLocked", {

@@ -284,7 +284,7 @@
       "reason": {
         "amountMismatch": "付款金额与订单金额不符。",
         "cancelled": "付款完成时订单已取消。",
-        "duplicate": "这张订单先前已付款成功，这笔是重复付款，订单不受影响。"
+        "duplicate": "这张订单的餐点先前已付款，或已在共享点餐重新下单，这笔是重复付款，其他订单不受影响。"
       }
     },
     "cancelled": {
@@ -658,7 +658,11 @@
       "qrRequired": "请朋友先扫描门店或桌上的点餐 QR 码，再输入这组单号加入",
       "title": "分享"
     },
-    "label": "共享点餐"
+    "label": "共享点餐",
+    "paying": "{nickname} 正在付款。确定没付成功后，餐点会自动回到这里，不用重新点。",
+    "payingUnknown": "有人正在付款。确定没付成功后，餐点会自动回到这里，不用重新点。",
+    "confirmingPayment": "正在确认刚才的付款。确定没付成功后，餐点会自动回到这里，不用重新点。",
+    "unpaidReturned": "这笔还没付款，餐点已放回共享点餐"
   },
   "staffBenefitUsed": {
     "drink": "员工免费饮料，已抵 {amount}",

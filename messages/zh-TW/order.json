@@ -284,7 +284,7 @@
       "reason": {
         "amountMismatch": "付款金額與訂單金額不符。",
         "cancelled": "付款完成時訂單已取消。",
-        "duplicate": "這張訂單先前已付款成功，這筆是重複付款，訂單不受影響。"
+        "duplicate": "這張訂單的餐點先前已付款，或已在共享點餐重新下單，這筆是重複付款，其他訂單不受影響。"
       }
     },
     "cancelled": {
@@ -658,7 +658,11 @@
       "qrRequired": "請朋友先掃描門市或桌上的點餐 QR code，再輸入這組單號加入",
       "title": "分享"
     },
-    "label": "共享點餐"
+    "label": "共享點餐",
+    "paying": "{nickname} 正在付款。確定沒付成功後，餐點會自動回到這裡，不用重新點。",
+    "payingUnknown": "有人正在付款。確定沒付成功後，餐點會自動回到這裡，不用重新點。",
+    "confirmingPayment": "正在確認剛才的付款。確定沒付成功後，餐點會自動回到這裡，不用重新點。",
+    "unpaidReturned": "這筆還沒付款，餐點已放回共享點餐"
   },
   "staffBenefitUsed": {
     "drink": "員工免費飲料，已抵 {amount}",
