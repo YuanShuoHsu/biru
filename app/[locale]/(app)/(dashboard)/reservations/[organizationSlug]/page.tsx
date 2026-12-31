@@ -97,7 +97,7 @@ const ReservationsPage = async ({
   if (organization.comingSoon && !dates.dates.length)
     return (
       <>
-        {dates.maxPartySize && (
+        {dates.maxPartySize > 0 && (
           <Alert severity="info">{tStoreOpening("reservationNotice")}</Alert>
         )}
         <StoreOpeningNotice
