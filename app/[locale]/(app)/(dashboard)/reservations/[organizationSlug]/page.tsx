@@ -8,6 +8,8 @@ import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
 
+import { Alert } from "@mui/material";
+
 import type {
   MyReservationsResponse,
   ReservationDatesResponse,
@@ -49,12 +51,14 @@ const ReservationsPage = async ({
   params,
   searchParams,
 }: ReservationsPageProps) => {
-  const [{ organizationSlug }, choice, session, ipHeaders] = await Promise.all([
-    params,
-    searchParams,
-    getSession(),
-    clientIpHeaders(),
-  ]);
+  const [{ organizationSlug }, choice, session, ipHeaders, tStoreOpening] =
+    await Promise.all([
+      params,
+      searchParams,
+      getSession(),
+      clientIpHeaders(),
+      getTranslations("storeOpening"),
+    ]);
 
   const [
     { data: organization, error },
@@ -90,6 +94,18 @@ const ReservationsPage = async ({
   if (organization.comingSoon && !organization.openingDate)
     return <StoreOpeningNotice organization={organization} />;
   if (datesError || mineError) return <ErrorAlert />;
+  if (organization.comingSoon && !dates.dates.length)
+    return (
+      <>
+        {dates.maxPartySize > 0 && (
+          <Alert severity="info">{tStoreOpening("reservationNotice")}</Alert>
+        )}
+        <StoreOpeningNotice
+          organization={organization}
+          showReservation={false}
+        />
+      </>
+    );
 
   const partySize = Number(choice.partySize);
 

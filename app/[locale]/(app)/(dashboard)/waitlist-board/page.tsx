@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import OrganizationEntry from "@/components/OrganizationEntry";
+
 import type { Locale } from "@/i18n/routing";
 
 interface WaitlistBoardPageProps {
@@ -16,8 +18,10 @@ export const generateMetadata = async ({
   return { title: tWaitlist("board.label") };
 };
 
-const WaitlistBoardPage = () => {
-  return null;
+const WaitlistBoardPage = async ({ params }: WaitlistBoardPageProps) => {
+  const { locale } = await params;
+
+  return <OrganizationEntry locale={locale} pathname="/waitlist-board" />;
 };
 
 export default WaitlistBoardPage;

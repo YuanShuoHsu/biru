@@ -76,6 +76,28 @@ test("explains a Google sign-in left open too long, then still opens the page as
   await page.waitForURL(/\/zh-TW\/auth\/orders$/);
 });
 
+test("carries the email updates choice into a Google sign-up", async ({
+  page,
+}) => {
+  // 頁面還沒接手前勾的不算，整段重試
+  await expect(async () => {
+    await page.goto("/zh-TW/auth/sign-up");
+    const checkbox = page.getByRole("checkbox", { name: auth.emailUpdates });
+    await expect(checkbox).not.toBeChecked();
+    await checkbox.check();
+
+    const started = await submitAuth(
+      page,
+      "sign-in/social",
+      auth.google.signUp,
+    );
+    expect(started.ok()).toBe(true);
+    expect(started.request().postDataJSON()).toMatchObject({
+      additionalData: { emailSubscribed: true },
+    });
+  }).toPass();
+});
+
 // biru-api scripts/seed-e2e.ts 建立的 Google 會員，每次重試各用一位
 const googleMemberOf = ({ project, retry }: TestInfo): Account => ({
   email: `google-${project.name.toLowerCase().replace(" ", "-")}-${retry}@e2e.test`,

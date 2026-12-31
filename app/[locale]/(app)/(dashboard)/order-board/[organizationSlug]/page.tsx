@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
 
@@ -12,6 +13,7 @@ import type { OrderBoardItem, PrepEstimate } from "@/types/orders";
 import { clientIpHeaders } from "@/utils/clientIp";
 import { fetcher, settle } from "@/utils/fetcher";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
+import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 import OrderBoard from ".";
 
@@ -65,6 +67,8 @@ const OrderBoardPage = async ({ params }: OrderBoardPageProps) => {
   );
 
   if (organization.closedAt) notFound();
+  if (organization.comingSoon && !(await canPlaceTrialOrder(organization.slug)))
+    return <StoreOpeningNotice organization={organization} />;
   if (itemsError) return <ErrorAlert />;
 
   return (

@@ -11,9 +11,11 @@ import metadata from "./en/metadata.json";
 import order from "./en/order.json";
 import partnerResults from "./en/partnerResults.json";
 import prepaid from "./en/prepaid.json";
+import privacy from "./en/privacy.json";
 import reservations from "./en/reservations.json";
 import storeOpening from "./en/storeOpening.json";
 import tablet from "./en/tablet.json";
+import terms from "./en/terms.json";
 import unsubscribe from "./en/unsubscribe.json";
 import validation from "./en/validation.json";
 import waitlist from "./en/waitlist.json";
@@ -32,9 +34,11 @@ const messages = {
   order,
   partnerResults,
   prepaid,
+  privacy,
   reservations,
   storeOpening,
   tablet,
+  terms,
   unsubscribe,
   validation,
   waitlist,

@@ -6,6 +6,7 @@ import StoreOpeningSignUpButton from "@/components/StoreOpeningSignUpButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
+import { useIsGuest } from "@/hooks/useIsGuest";
 import { useStoreOpeningLabel } from "@/hooks/useStoreOpeningLabel";
 
 import { LocalMall, ReceiptLong } from "@mui/icons-material";
@@ -35,6 +36,11 @@ const CenteredStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+const LabelStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
 const StyledTypography = styled(Typography)<TypographyProps>({
   fontWeight: "bold",
 });
@@ -47,6 +53,10 @@ const ActionStack = styled(Stack)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
     width: "auto",
   },
+
+  "&:empty": {
+    display: "none",
+  },
 }));
 
 interface HeroProps {
@@ -56,6 +66,7 @@ interface HeroProps {
 
 const Hero = ({ isComingSoon, organizations }: HeroProps) => {
   const getOpeningLabel = useStoreOpeningLabel();
+  const isGuest = useIsGuest();
 
   const tHomeHero = useTranslations("home.hero");
   const tStoreOpening = useTranslations("storeOpening");
@@ -67,13 +78,16 @@ const Hero = ({ isComingSoon, organizations }: HeroProps) => {
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
       <CenteredStack>
-        <SectionLabel variant="body2">{tHomeHero("subtitle")}</SectionLabel>
-        {isComingSoon && (
-          <Chip
-            color="info"
-            label={getOpeningLabel({ openingDate: firstOpeningDate })}
-          />
-        )}
+        <LabelStack direction="row">
+          <SectionLabel variant="body2">{tHomeHero("subtitle")}</SectionLabel>
+          {isComingSoon && (
+            <Chip
+              color="info"
+              label={getOpeningLabel({ openingDate: firstOpeningDate })}
+              size="small"
+            />
+          )}
+        </LabelStack>
         <StyledTypography align="center" component="h1" variant="h5">
           {tHomeHero("titleLine1")}
           <br />
@@ -81,33 +95,36 @@ const Hero = ({ isComingSoon, organizations }: HeroProps) => {
         </StyledTypography>
         <Typography align="center" color="textSecondary" variant="body1">
           {tHomeHero(isComingSoon ? "comingSoonDescription" : "description")}
+          {isComingSoon && isGuest && (
+            <>
+              <br />
+              {tStoreOpening("signUpHint")}
+            </>
+          )}
         </Typography>
-        {isComingSoon && (
-          <Typography align="center" color="textSecondary" variant="body2">
-            {tStoreOpening("description")}
-          </Typography>
-        )}
       </CenteredStack>
-      {isComingSoon ? (
-        <StoreOpeningSignUpButton />
-      ) : (
-        <ActionStack direction={{ xs: "column", sm: "row" }}>
-          <Button
-            href={`/order/${ORDER_MODE.Pickup}`}
-            startIcon={<LocalMall />}
-            variant="contained"
-          >
-            {tHomeHero("pickup")}
-          </Button>
-          <Button
-            href="/order-board"
-            startIcon={<ReceiptLong />}
-            variant="outlined"
-          >
-            {tHomeHero("orderBoard")}
-          </Button>
-        </ActionStack>
-      )}
+      <ActionStack direction={{ xs: "column", sm: "row" }}>
+        {isComingSoon ? (
+          <StoreOpeningSignUpButton size="medium" />
+        ) : (
+          <>
+            <Button
+              href={`/order/${ORDER_MODE.Pickup}`}
+              startIcon={<LocalMall />}
+              variant="contained"
+            >
+              {tHomeHero("pickup")}
+            </Button>
+            <Button
+              href="/order-board"
+              startIcon={<ReceiptLong />}
+              variant="outlined"
+            >
+              {tHomeHero("orderBoard")}
+            </Button>
+          </>
+        )}
+      </ActionStack>
     </StyledContainer>
   );
 };
