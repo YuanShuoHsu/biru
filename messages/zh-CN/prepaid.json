@@ -1,4 +1,5 @@
 {
+  "choosePlan": "选方案",
   "complete": {
     "subtitle": "券通常在付款后 5 分钟内发好，之后点餐结账时就能选择要用几张。",
     "title": "付款成功"
@@ -7,19 +8,25 @@
   "empty": "这家门店目前没有销售寄杯或餐券",
   "label": "寄杯与餐券",
   "plan": {
+    "averagePrice": "平均每张 {amount}",
+    "averagePriceAbout": "平均每张约 {amount}",
     "buy": "购买 {count} 张券",
+    "maxSetQuantity": "一次最多买 {count} 组",
     "quantity": "{paid} 张",
     "quantityWithGift": "买 {paid} 送 {gift}",
     "redeems": "每张可换一份“{name}”",
+    "setQuantity": "组数",
+    "sets": "{set}，{count} 组共 {total} 张",
     "unitPrice": "每张 {amount}",
     "usage": "付款后券会存到“我的预购券”，下次点餐可以抵用。"
   },
   "purchase": {
+    "back": "返回方案",
     "credit": "只收信用卡，付款后开具发票。",
     "label": "购买预购券",
     "notice": {
       "escrow": "您付的钱由绿界科技交付永丰商业银行保管，保管期至少一年。保管期过后，没用的券还是可以用或退。",
-      "refund": "没用的付费券可以按售价全额退款，不收手续费。退券后，还没用的赠送券会失效。",
+      "refund": "没用的付费券可以按售价（每张 {unitPrice}）全额退款，不收手续费。买多组时可以只退其中几组，退券后，同一组还没用的赠送券会失效。",
       "terms": "完整规定在<terms>服务条款</terms>。",
       "title": "购买前请先看",
       "use": "券会存在您的会员账号，点餐结账时选择要用几张。券抵的是商品原本的价格，加价的定制和配料要另外付。"
@@ -34,9 +41,11 @@
     "issuing": "发券中，通常 5 分钟内完成",
     "label": "我的预购券",
     "orderNumber": "订单编号 {orderNumber}",
+    "owned": "有 {count} 张券",
     "purchasedAt": "{date} 购买",
     "purchasedFrom": "在 {organizationName} 购买",
-    "refund": "没用的付费券可以按售价全额退款，不收手续费。请告诉购买的门店，或发邮件到 <email>contact@birucoffee.com</email>，附上订单编号（在每笔的明细里）。",
+    "refund": "没用的付费券可以按售价全额退款，不收手续费，买多组时可以只退其中几组。请告诉购买的门店，或发邮件到 <email>contact@birucoffee.com</email>，附上订单编号（在每笔的明细里）。",
+    "set": "第 {number} 组",
     "status": {
       "invalid": "已失效",
       "redeemed": "已使用",

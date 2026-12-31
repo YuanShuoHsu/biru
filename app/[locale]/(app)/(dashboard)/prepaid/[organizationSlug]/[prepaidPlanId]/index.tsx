@@ -7,11 +7,15 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { usePrepaidPurchaseFormSchema } from "./definitions";
 
+import CartLine from "@/components/CartLine";
+import CartTotal from "@/components/CartTotal";
 import ContactFields from "@/components/ContactFields";
+import CustomizedAccordions from "@/components/CustomizedAccordions";
 import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 import InvoiceFields from "@/components/InvoiceFields";
-import PrepaidPlanSummary from "@/components/PrepaidPlanSummary";
+import OrderStepper from "@/components/OrderStepper";
+import PrepaidSetSpinner from "@/components/PrepaidSetSpinner";
 import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
 import { ORDER_MODE } from "@/constants/orderMode";
@@ -20,12 +24,24 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
+import { usePrepaidUnitPriceLabel } from "@/hooks/usePrepaidUnitPriceLabel";
 import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { CreditCard } from "@mui/icons-material";
-import { Button, Card, Divider, Link, Typography } from "@mui/material";
+import { CardGiftcard, CreditCard } from "@mui/icons-material";
+import {
+  Button,
+  Card,
+  Container,
+  Divider,
+  Link,
+  List,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type { CheckoutDefaults } from "@/types/checkoutDefaults";
@@ -46,8 +62,19 @@ import {
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
+import { localize } from "@/utils/locale";
 
 const NOTICES = ["use", "refund", "escrow"] as const;
+
+const StyledContainer = styled(Container)(({ theme }) => ({
+  display: "flex",
+  flexDirection: "column",
+  gap: theme.spacing(2),
+}));
+
+const ActionsStack = styled(Stack)({
+  justifyContent: "space-between",
+});
 
 const StyledTypography = styled(Typography)({
   fontWeight: "bold",
@@ -66,12 +93,14 @@ const BulletList = styled("ul")(({ theme }) => ({
 }));
 
 interface PrepaidPurchaseProps {
+  initialSetQuantity: number;
   lastInvoice: CheckoutDefaults["invoice"] | undefined;
   organizationSlug: string;
   plan: PrepaidPlan;
 }
 
 const PrepaidPurchase = ({
+  initialSetQuantity,
   lastInvoice,
   organizationSlug,
   plan,
@@ -82,6 +111,7 @@ const PrepaidPurchase = ({
     crypto.randomUUID(),
   );
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [setQuantity, setSetQuantity] = useState(initialSetQuantity);
 
   // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
   useEffect(() => {
@@ -94,7 +124,14 @@ const PrepaidPurchase = ({
     return () => window.removeEventListener("pageshow", handlePageShow);
   }, []);
 
+  const handleSetQuantityChange = (quantity: number) => {
+    setSetQuantity(quantity);
+    setIdempotencyKey(crypto.randomUUID());
+  };
+
   const { busyDeadline, startBusyRetry } = useBusyRetry();
+
+  const formatMoney = useFormatMoney();
 
   const locale = useLocale();
 
@@ -157,6 +194,7 @@ const PrepaidPurchase = ({
               invoice: invoiceDto,
               giftQuantity: plan.giftQuantity,
               paidQuantity: plan.paidQuantity,
+              setQuantity,
               unitPrice: plan.unitPrice,
             },
           },
@@ -211,70 +249,132 @@ const PrepaidPurchase = ({
     }
   });
 
+  const {
+    catalogItem,
+    currency,
+    giftQuantity,
+    maxSetQuantity,
+    name,
+    paidQuantity,
+    unitPrice,
+  } = plan;
+  const amount = formatMoney(
+    Number(unitPrice) * paidQuantity * setQuantity,
+    currency,
+  );
+  const setLabel = usePrepaidSetLabel({
+    giftQuantity,
+    paidQuantity,
+    setQuantity,
+  });
+  const unitPriceLabel = usePrepaidUnitPriceLabel(plan);
+  const isBusy = isSubmitting || isRedirecting;
+
   return (
-    <FormProvider {...form}>
-      <FormBox onSubmit={onSubmit}>
-        <Card variant="outlined">
-          <StyledCardContent>
-            <PrepaidPlanSummary plan={plan} />
-            <Divider flexItem />
-            <StyledTypography color="textSecondary" variant="subtitle2">
-              {tPrepaid("purchase.notice.title")}
-            </StyledTypography>
-            <BulletList>
-              {NOTICES.map((notice) => (
-                <li key={notice}>{tPrepaid(`purchase.notice.${notice}`)}</li>
-              ))}
-              <li>
-                {tPrepaid.rich("purchase.notice.terms", {
-                  terms: (chunks) => (
-                    <Link
-                      href="/company/terms#prepaid-vouchers"
-                      target="_blank"
-                      underline="hover"
-                    >
-                      {chunks}
-                    </Link>
-                  ),
-                })}
-              </li>
-            </BulletList>
-          </StyledCardContent>
-        </Card>
-        <Card variant="outlined">
-          <StyledCardContent>
-            <StyledTypography color="textSecondary" variant="subtitle2">
-              {tOrder("checkout.title")}
-            </StyledTypography>
-            <ContactFields
-              eitherContactAccepted
-              emailRequired={!telephone}
-              telephoneRequired={!email}
-            />
-            <Divider flexItem />
-            <InvoiceFields />
-            <Divider flexItem />
-            <Typography color="textSecondary" variant="body2">
-              {tPrepaid("purchase.credit")}
-            </Typography>
-          </StyledCardContent>
-        </Card>
-        {isSubmitting && busyDeadline && (
-          <SubmissionBusyAlert deadline={busyDeadline} />
-        )}
-        <Button
-          endIcon={<CreditCard />}
-          fullWidth
-          loading={isSubmitting || isRedirecting}
-          loadingPosition="end"
-          size="large"
-          type="submit"
-          variant="contained"
-        >
-          {tPrepaid("purchase.submit")}
-        </Button>
-      </FormBox>
-    </FormProvider>
+    <StyledContainer disableGutters maxWidth="sm">
+      <OrderStepper isPaymentDue prepaidPlanId={plan.id} />
+      <FormProvider {...form}>
+        <FormBox onSubmit={onSubmit}>
+          <Card inert={isBusy} variant="outlined">
+            <CustomizedAccordions
+              defaultExpanded
+              elevation={0}
+              summary={<CartTotal amount={amount} />}
+              variant="elevation"
+            >
+              <List disablePadding>
+                <CartLine
+                  amount={amount}
+                  imageUrl={catalogItem.imageUrl}
+                  name={localize(name, locale)}
+                  secondary={[
+                    tPrepaid("plan.redeems", {
+                      name: localize(catalogItem.name, locale),
+                    }),
+                    unitPriceLabel,
+                    setLabel,
+                  ].join("\n")}
+                >
+                  <PrepaidSetSpinner
+                    max={maxSetQuantity}
+                    onChange={handleSetQuantityChange}
+                    value={setQuantity}
+                  />
+                </CartLine>
+              </List>
+            </CustomizedAccordions>
+            <Divider />
+            <StyledCardContent>
+              <StyledTypography color="textSecondary" variant="subtitle2">
+                {tPrepaid("purchase.notice.title")}
+              </StyledTypography>
+              <BulletList>
+                {NOTICES.map((notice) => (
+                  <li key={notice}>
+                    {tPrepaid(`purchase.notice.${notice}`, {
+                      unitPrice: formatMoney(Number(unitPrice), currency),
+                    })}
+                  </li>
+                ))}
+                <li>
+                  {tPrepaid.rich("purchase.notice.terms", {
+                    terms: (chunks) => (
+                      <Link
+                        href="/company/terms#prepaid-vouchers"
+                        target="_blank"
+                        underline="hover"
+                      >
+                        {chunks}
+                      </Link>
+                    ),
+                  })}
+                </li>
+              </BulletList>
+            </StyledCardContent>
+          </Card>
+          <Card inert={isBusy} variant="outlined">
+            <StyledCardContent>
+              <StyledTypography color="textSecondary" variant="subtitle2">
+                {tOrder("checkout.title")}
+              </StyledTypography>
+              <ContactFields
+                eitherContactAccepted
+                emailRequired={!telephone}
+                telephoneRequired={!email}
+              />
+              <Divider flexItem />
+              <InvoiceFields />
+              <Divider flexItem />
+              <Typography color="textSecondary" variant="body2">
+                {tPrepaid("purchase.credit")}
+              </Typography>
+            </StyledCardContent>
+          </Card>
+          {isSubmitting && busyDeadline && (
+            <SubmissionBusyAlert deadline={busyDeadline} />
+          )}
+          <ActionsStack direction="row">
+            <Button
+              disabled={isBusy}
+              onClick={() => router.push(`/prepaid/${organizationSlug}`)}
+              startIcon={<CardGiftcard />}
+              variant="outlined"
+            >
+              {tPrepaid("purchase.back")}
+            </Button>
+            <Button
+              endIcon={<CreditCard />}
+              loading={isBusy}
+              loadingPosition="end"
+              type="submit"
+              variant="contained"
+            >
+              {tPrepaid("purchase.submit")}
+            </Button>
+          </ActionsStack>
+        </FormBox>
+      </FormProvider>
+    </StyledContainer>
   );
 };
 

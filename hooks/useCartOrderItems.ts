@@ -1,24 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
-import useSWR from "swr";
 
-import { useSession } from "@/hooks/useSession";
+import { usePrepaidPurchases } from "@/hooks/usePrepaidPurchases";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
-import { useTablet } from "@/providers/tablet-provider";
 
 import type { CartItem } from "@/stores/cart-store";
 
-import type { MyPrepaidPurchase } from "@/types/prepaidPlans";
-
-import { fetcher } from "@/utils/fetcher";
 import { findItemById, getItemKey } from "@/utils/menus";
-import {
-  PREPAID_PURCHASES_KEY,
-  countUsableTickets,
-} from "@/utils/prepaidTickets";
+import { countUsableTickets } from "@/utils/prepaidTickets";
 
 export interface OrderCartItem extends CartItem {
   prepaidQuantity?: number;
@@ -31,9 +23,6 @@ export interface PrepaidOption {
 }
 
 export const useCartOrderItems = () => {
-  const tablet = useTablet();
-  const session = useSession();
-
   const { cartItemsList, isCartEmpty, prepaidQuantities } = useCartStore(
     (state) => state,
   );
@@ -43,13 +32,7 @@ export const useCartOrderItems = () => {
     data: purchases,
     error: purchasesError,
     mutate,
-  } = useSWR<MyPrepaidPurchase[]>(
-    session && !tablet && !isCartEmpty
-      ? [PREPAID_PURCHASES_KEY, session.user.id]
-      : null,
-    ([url]: [string, string]) => fetcher<MyPrepaidPurchase[]>(url),
-    { onError: () => {} },
-  );
+  } = usePrepaidPurchases(!isCartEmpty);
 
   const { orderItems, prepaidOptions } = useMemo(() => {
     const left = countUsableTickets(purchases ?? []);

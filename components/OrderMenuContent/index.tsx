@@ -143,10 +143,14 @@ const SectionTypography = styled(Typography)(({ theme }) => ({
 }));
 
 interface OrderMenuContentProps {
+  children?: React.ReactNode;
   frequentItems: FrequentItem[];
 }
 
-const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
+const OrderMenuContent = ({
+  children,
+  frequentItems,
+}: OrderMenuContentProps) => {
   const [selectedId, setSelectedId] = useState("");
 
   const headerRef = useRef<HTMLDivElement>(null);
@@ -497,6 +501,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
           )}
         </SectionBox>
       ))}
+      {children}
       <OrderBottomBar />
     </>
   );

@@ -35,6 +35,10 @@ const RowStack = styled(Stack)(({ theme }) => ({
   justifyContent: "space-between",
 }));
 
+const SetStack = styled(RowStack)({
+  flex: 1,
+});
+
 const DetailsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
   padding: theme.spacing(2),
@@ -59,6 +63,37 @@ const getTicketStatus = ({
   if (isRefunding) return "refunding";
 
   return isReserved ? "reserved" : status;
+};
+
+interface TicketRowProps {
+  ticket: PrepaidTicket;
+}
+
+const TicketRow = ({ ticket }: TicketRowProps) => {
+  const tPrepaid = useTranslations("prepaid");
+
+  const status = getTicketStatus(ticket);
+
+  return (
+    <RowStack direction="row">
+      <Stack>
+        <Typography variant="body2">
+          {tPrepaid(`tickets.type.${ticket.type}`)}
+        </Typography>
+        {ticket.ticketNo && (
+          <TicketNoTypography color="textSecondary" variant="caption">
+            {tPrepaid("tickets.ticketNo", { ticketNo: ticket.ticketNo })}
+          </TicketNoTypography>
+        )}
+      </Stack>
+      <Chip
+        color={status === "unused" ? "success" : "default"}
+        label={tPrepaid(`tickets.status.${status}`)}
+        size="small"
+        variant="outlined"
+      />
+    </RowStack>
+  );
 };
 
 interface PrepaidTicketsProps {
@@ -115,97 +150,115 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
             planName,
             purchasedAt,
             tickets,
-          }) => (
-            <CustomizedAccordions
-              expanded={expanded === orderId}
-              key={orderId}
-              onChange={handleChange(orderId)}
-              summary={
-                <SummaryStack>
-                  <RowStack direction="row">
-                    <BoldTypography variant="subtitle2">
-                      {localize(planName, locale)}
-                    </BoldTypography>
-                    {issuedAt && (
-                      <BoldTypography color="primary" variant="subtitle2">
-                        {tPrepaid("tickets.usable", {
-                          count: tickets.filter(isTicketUsable).length,
-                        })}
+          }) => {
+            const hasSeveralSets = tickets.some(
+              ({ setNumber }) => setNumber > 1,
+            );
+
+            return (
+              <CustomizedAccordions
+                expanded={expanded === orderId}
+                key={orderId}
+                onChange={handleChange(orderId)}
+                summary={
+                  <SummaryStack>
+                    <RowStack direction="row">
+                      <BoldTypography variant="subtitle2">
+                        {localize(planName, locale)}
                       </BoldTypography>
+                      {issuedAt && (
+                        <BoldTypography color="primary" variant="subtitle2">
+                          {tPrepaid("tickets.usable", {
+                            count: tickets.filter(isTicketUsable).length,
+                          })}
+                        </BoldTypography>
+                      )}
+                    </RowStack>
+                    <Typography color="textSecondary" variant="caption">
+                      {tPrepaid("plan.redeems", {
+                        name: localize(catalogItem.name, locale),
+                      })}
+                    </Typography>
+                    {!issuedAt && (
+                      <Typography color="warning" variant="caption">
+                        {tPrepaid(
+                          isIssueOverdue
+                            ? "tickets.issueOverdue"
+                            : "tickets.issuing",
+                        )}
+                      </Typography>
                     )}
-                  </RowStack>
+                  </SummaryStack>
+                }
+              >
+                <DetailsStack>
                   <Typography color="textSecondary" variant="caption">
-                    {tPrepaid("plan.redeems", {
-                      name: localize(catalogItem.name, locale),
+                    {tPrepaid("tickets.purchasedAt", {
+                      date: formatDate(purchasedAt),
                     })}
                   </Typography>
-                  {!issuedAt && (
-                    <Typography color="warning" variant="caption">
-                      {tPrepaid(
-                        isIssueOverdue
-                          ? "tickets.issueOverdue"
-                          : "tickets.issuing",
-                      )}
+                  <Typography color="textSecondary" variant="caption">
+                    {tPrepaid("tickets.purchasedFrom", { organizationName })}
+                  </Typography>
+                  {confirmationNumber && (
+                    <Typography color="textSecondary" variant="caption">
+                      {tPrepaid("tickets.orderNumber", {
+                        orderNumber: confirmationNumber,
+                      })}
                     </Typography>
                   )}
-                </SummaryStack>
-              }
-            >
-              <DetailsStack>
-                <Typography color="textSecondary" variant="caption">
-                  {tPrepaid("tickets.purchasedAt", {
-                    date: formatDate(purchasedAt),
-                  })}
-                </Typography>
-                <Typography color="textSecondary" variant="caption">
-                  {tPrepaid("tickets.purchasedFrom", { organizationName })}
-                </Typography>
-                {confirmationNumber && (
-                  <Typography color="textSecondary" variant="caption">
-                    {tPrepaid("tickets.orderNumber", {
-                      orderNumber: confirmationNumber,
-                    })}
-                  </Typography>
-                )}
-                {escrowExpiresOn && (
-                  <Typography color="textSecondary" variant="caption">
-                    {tPrepaid("tickets.escrowExpiresOn", {
-                      date: formatDate(escrowExpiresOn),
-                    })}
-                  </Typography>
-                )}
-                {tickets.map((ticket) => {
-                  const status = getTicketStatus(ticket);
+                  {escrowExpiresOn && (
+                    <Typography color="textSecondary" variant="caption">
+                      {tPrepaid("tickets.escrowExpiresOn", {
+                        date: formatDate(escrowExpiresOn),
+                      })}
+                    </Typography>
+                  )}
+                  {hasSeveralSets
+                    ? [
+                        ...new Set(tickets.map(({ setNumber }) => setNumber)),
+                      ].map((setNumber) => {
+                        const setTickets = tickets.filter(
+                          (ticket) => ticket.setNumber === setNumber,
+                        );
 
-                  return (
-                    <RowStack direction="row" key={ticket.id}>
-                      <Stack>
-                        <Typography variant="body2">
-                          {tPrepaid(`tickets.type.${ticket.type}`)}
-                        </Typography>
-                        {ticket.ticketNo && (
-                          <TicketNoTypography
-                            color="textSecondary"
-                            variant="caption"
+                        return (
+                          <CustomizedAccordions
+                            key={setNumber}
+                            summary={
+                              <SetStack direction="row">
+                                <BoldTypography variant="subtitle2">
+                                  {tPrepaid("tickets.set", {
+                                    number: setNumber,
+                                  })}
+                                </BoldTypography>
+                                <Typography
+                                  color="textSecondary"
+                                  variant="body2"
+                                >
+                                  {tPrepaid("tickets.usable", {
+                                    count:
+                                      setTickets.filter(isTicketUsable).length,
+                                  })}
+                                </Typography>
+                              </SetStack>
+                            }
                           >
-                            {tPrepaid("tickets.ticketNo", {
-                              ticketNo: ticket.ticketNo,
-                            })}
-                          </TicketNoTypography>
-                        )}
-                      </Stack>
-                      <Chip
-                        color={status === "unused" ? "success" : "default"}
-                        label={tPrepaid(`tickets.status.${status}`)}
-                        size="small"
-                        variant="outlined"
-                      />
-                    </RowStack>
-                  );
-                })}
-              </DetailsStack>
-            </CustomizedAccordions>
-          ),
+                            <DetailsStack>
+                              {setTickets.map((ticket) => (
+                                <TicketRow key={ticket.id} ticket={ticket} />
+                              ))}
+                            </DetailsStack>
+                          </CustomizedAccordions>
+                        );
+                      })
+                    : tickets.map((ticket) => (
+                        <TicketRow key={ticket.id} ticket={ticket} />
+                      ))}
+                </DetailsStack>
+              </CustomizedAccordions>
+            );
+          },
         )}
         {purchases.some(({ issuedAt }) => issuedAt) && (
           <Typography color="textSecondary" variant="body2">
