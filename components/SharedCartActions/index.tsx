@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import SharedCartCodeChip from "@/components/SharedCartCodeChip";
 import SharedCartShare from "@/components/SharedCartShare";
 
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
@@ -41,6 +42,12 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   gap: theme.spacing(1),
 }));
+
+const ButtonStack = styled(StyledStack)({
+  "& > *": {
+    flexGrow: 1,
+  },
+});
 
 const SharedCartActions = () => {
   const { sharedCart } = useSharedCartContext();
@@ -185,8 +192,11 @@ const SharedCartActions = () => {
           })}
         </Alert>
       )}
+      {joinedSharedCart?.code && (
+        <SharedCartCodeChip code={joinedSharedCart.code} />
+      )}
       {joinedSharedCart && (
-        <StyledStack direction="row">
+        <ButtonStack direction="row">
           <Button
             onClick={() =>
               setDialog({
@@ -197,6 +207,7 @@ const SharedCartActions = () => {
                 title: tOrder("sharedCart.share.title"),
               })
             }
+            size="small"
             startIcon={<Share />}
             variant="outlined"
           >
@@ -209,6 +220,7 @@ const SharedCartActions = () => {
                 nickname: sharedCart.me.nickname,
               })
             }
+            size="small"
             startIcon={<Edit />}
             variant="outlined"
           >
@@ -216,12 +228,13 @@ const SharedCartActions = () => {
           </Button>
           <Button
             onClick={handleLeave}
+            size="small"
             startIcon={<Logout />}
             variant="outlined"
           >
             {tOrder("sharedCart.leave.title")}
           </Button>
-        </StyledStack>
+        </ButtonStack>
       )}
     </StyledStack>
   );

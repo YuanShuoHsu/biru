@@ -8,6 +8,7 @@ import CartBadge from "@/components/CartBadge";
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 
 import { usePathname } from "@/i18n/navigation";
 
@@ -60,7 +61,6 @@ const OrderBottomBar = () => {
 
   const joinedSharedCart = useJoinedSharedCart();
   const needsAdjustment = !joinedSharedCart && hasInvalidItems;
-  const canCheckout = !joinedSharedCart && !hasInvalidItems;
 
   const formatMoney = useFormatMoney();
   const amount = joinedSharedCart
@@ -77,6 +77,9 @@ const OrderBottomBar = () => {
   const query = search ? `?${search}` : "";
   const cartHref = `${pathname}/cart${query}`;
   const checkoutHref = `${pathname}/checkout${query}`;
+
+  const { canCheckout, goToCheckout, isPending } =
+    useGoToCheckout(checkoutHref);
 
   const tOrder = useTranslations("order");
 
@@ -118,7 +121,9 @@ const OrderBottomBar = () => {
           </Tooltip>
           <Button
             disabled={!canCheckout}
-            href={canCheckout ? checkoutHref : undefined}
+            href={canCheckout && !joinedSharedCart ? checkoutHref : undefined}
+            loading={isPending}
+            onClick={joinedSharedCart ? () => goToCheckout() : undefined}
             size="large"
             variant="contained"
           >

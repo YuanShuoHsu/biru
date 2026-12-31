@@ -37,7 +37,6 @@ const POLL_INTERVAL_MS = 15_000;
 const RegionStack = styled(Stack, {
   shouldForwardProp: (prop) => prop !== "fullWidth",
 })<{ fullWidth: boolean }>(({ fullWidth, theme }) => ({
-  alignItems: "flex-start",
   flexBasis: fullWidth ? "100%" : "auto",
   gap: theme.spacing(1),
 }));

@@ -599,6 +599,8 @@
     "checkoutExpired": "Your checkout hold has expired. Go back to the cart and check out again",
     "checkoutLocked": "{nickname} is checking out. Items can't be changed and no one else can check out until they finish or go back to the cart",
     "code": {
+      "copied": "Code {code} copied",
+      "copy": "Copy code",
       "current": "Code: {code}",
       "hint": "Ask someone in the group for the 4-digit code",
       "label": "Group order code"

@@ -30,6 +30,8 @@ import {
   TextField,
   ToggleButton,
   ToggleButtonGroup,
+  toggleButtonClasses,
+  toggleButtonGroupClasses,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -52,9 +54,23 @@ const StyledFormControl = styled(FormControl)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const StyledToggleButtonGroup = styled(ToggleButtonGroup)({
-  flexWrap: "wrap",
-});
+// https://mui.com/material-ui/react-toggle-button/#customization
+const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
+  display: "grid",
+  gap: theme.spacing(1),
+  gridTemplateColumns: `repeat(auto-fill, minmax(${theme.spacing(6)}, 1fr))`,
+
+  [`& .${toggleButtonGroupClasses.grouped}`]: {
+    margin: 0,
+    border: `1px solid ${theme.vars.palette.divider}`,
+    borderRadius: theme.vars.shape.borderRadius,
+
+    [`&.${toggleButtonClasses.selected}`]: {
+      borderColor: theme.vars.palette.primary.main,
+      boxShadow: `inset 0 0 0 1px ${theme.vars.palette.primary.main}`,
+    },
+  },
+}));
 
 export const sharedCartFormId = (action: SharedCartFormAction) =>
   `${action}-shared-cart-form`;
@@ -176,6 +192,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
       <StyledFormControl error={!!errors.avatar}>
         <FormLabel>{tOrder("sharedCart.avatar.label")}</FormLabel>
         <StyledToggleButtonGroup
+          color="primary"
           exclusive
           onChange={(_, next: SharedCartForm["avatar"] | null) => {
             if (next || !session)

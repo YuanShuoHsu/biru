@@ -7,6 +7,18 @@ export const ActionStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   alignItems: "center",
   gap: theme.spacing(1),
+
+  "&:empty": {
+    display: "none",
+  },
+}));
+
+export const ButtonStack = styled(ActionStack)(({ theme }) => ({
+  maxWidth: theme.breakpoints.values.sm,
+
+  "& > *": {
+    flexGrow: 1,
+  },
 }));
 
 export const StyledStack = styled(Stack)(({ theme }) => ({
