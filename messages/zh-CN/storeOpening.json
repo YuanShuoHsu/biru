@@ -1,8 +1,12 @@
 {
   "comingSoon": "即将开业",
-  "description": "我们正在准备开业。注册会员时勾选接收 Email 消息，开业消息会发送给您。",
+  "hours": "开业后的营业时间",
   "opensOn": "{date}开业",
+  "otherStores": "到其他门店点餐",
+  "reservation": "预约开业后的座位",
+  "reservationNotice": "开业前 30 天开始开放订位。",
   "signUp": "注册会员，接收开业消息",
+  "signUpHint": "注册时勾选接收 Email，开业就会通知您。",
   "trial": {
     "description": "只有店员和店内平板看得到。付款会真的扣款并开具发票，也会扣库存；测试完请到后台退款。这笔不累积猫罐头，也不算会员消费。",
     "title": "尚未开业：试点餐"

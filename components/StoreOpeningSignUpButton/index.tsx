@@ -2,23 +2,21 @@
 
 import { useTranslations } from "next-intl";
 
+import { useIsGuest } from "@/hooks/useIsGuest";
+
 import { NotificationsActive } from "@mui/icons-material";
 import { Button, type ButtonProps } from "@mui/material";
-
-import { useAuthStore } from "@/providers/auth-store-provider";
-import { useTablet } from "@/providers/tablet-provider";
 
 type StoreOpeningSignUpButtonProps = Pick<ButtonProps, "size">;
 
 const StoreOpeningSignUpButton = ({
   size = "small",
 }: StoreOpeningSignUpButtonProps) => {
-  const session = useAuthStore((state) => state.session);
-  const isTablet = !!useTablet();
+  const isGuest = useIsGuest();
 
   const tStoreOpening = useTranslations("storeOpening");
 
-  if (session || isTablet) return null;
+  if (!isGuest) return null;
 
   return (
     <Button

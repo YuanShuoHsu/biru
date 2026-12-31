@@ -59,7 +59,7 @@ test("announces a store that is not open yet and only lets staff try ordering", 
       staffPage.getByText(storeOpening.trial.title, { exact: true }).visible(),
     ).toBeVisible();
     await expect(
-      staffPage.getByText(storeOpening.description, { exact: true }),
+      staffPage.getByRole("heading", { level: 1, name: store.name }),
     ).toHaveCount(0);
   }
   await staffContext.close();

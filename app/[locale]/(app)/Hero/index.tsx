@@ -6,6 +6,7 @@ import StoreOpeningSignUpButton from "@/components/StoreOpeningSignUpButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
+import { useIsGuest } from "@/hooks/useIsGuest";
 import { useStoreOpeningLabel } from "@/hooks/useStoreOpeningLabel";
 
 import { LocalMall, ReceiptLong } from "@mui/icons-material";
@@ -65,8 +66,10 @@ interface HeroProps {
 
 const Hero = ({ isComingSoon, organizations }: HeroProps) => {
   const getOpeningLabel = useStoreOpeningLabel();
+  const isGuest = useIsGuest();
 
   const tHomeHero = useTranslations("home.hero");
+  const tStoreOpening = useTranslations("storeOpening");
 
   const [firstOpeningDate = null] = organizations
     .flatMap(({ openingDate }) => openingDate ?? [])
@@ -92,6 +95,12 @@ const Hero = ({ isComingSoon, organizations }: HeroProps) => {
         </StyledTypography>
         <Typography align="center" color="textSecondary" variant="body1">
           {tHomeHero(isComingSoon ? "comingSoonDescription" : "description")}
+          {isComingSoon && isGuest && (
+            <>
+              <br />
+              {tStoreOpening("signUpHint")}
+            </>
+          )}
         </Typography>
       </CenteredStack>
       <ActionStack direction={{ xs: "column", sm: "row" }}>

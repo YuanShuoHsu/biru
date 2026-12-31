@@ -49,9 +49,11 @@ type LocationOrganization = Pick<
   | "addressCountry"
   | "addressLocality"
   | "addressRegion"
+  | "comingSoon"
   | "extendedAddress"
   | "hasMap"
   | "name"
+  | "openingDate"
   | "openingHours"
   | "postalCode"
   | "slug"
@@ -87,6 +89,7 @@ const LocationDetails = ({
 
   const tCommon = useTranslations("common");
   const tReservations = useTranslations("reservations");
+  const tStoreOpening = useTranslations("storeOpening");
 
   const tablet = useTablet();
 
@@ -111,6 +114,8 @@ const LocationDetails = ({
       : undefined;
 
   const hasContent = hasLocationDetails(organization);
+
+  const isReservable = !organization?.comingSoon || !!organization.openingDate;
 
   return (
     <>
@@ -143,6 +148,11 @@ const LocationDetails = ({
         <InfoRowStack direction="row">
           <StyledAccessTime color="primary" fontSize="small" />
           <HoursStack>
+            {organization.comingSoon && (
+              <Typography color="textSecondary" variant="body2">
+                {tStoreOpening("hours")}
+              </Typography>
+            )}
             {formatOpeningHoursForDisplay(organization.openingHours, {
               formatDay: (day) => tCommon(`location.openingHours.${day}`),
               formatNextDayTime: (time) =>
@@ -172,12 +182,14 @@ const LocationDetails = ({
           </Typography>
         </InfoRowStack>
       )}
-      {organization && showReservation && !tablet && (
+      {organization && isReservable && showReservation && !tablet && (
         <InfoRowStack direction="row">
           <StyledEventSeat color="primary" fontSize="small" />
           <Typography variant="body2">
             <Link href={`/reservations/${organization.slug}`} underline="hover">
-              {tReservations("label")}
+              {organization.comingSoon
+                ? tStoreOpening("reservation")
+                : tReservations("label")}
             </Link>
           </Typography>
         </InfoRowStack>

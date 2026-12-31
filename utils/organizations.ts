@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { clientIpHeaders } from "./clientIp";
 import { fetcher } from "./fetcher";
+import { canPlaceTrialOrder } from "./trialOrders";
 
 import { redirect } from "@/i18n/navigation";
 
@@ -28,6 +29,14 @@ export const getOrganizations = async () => {
 
 export const getOpenOrganizations = async () =>
   (await getOrganizations()).filter(({ closedAt }) => !closedAt);
+
+// 只有一間而且畫面已經是「即將開幕」卡片時，門市選單只會重複店名
+export const isOnlyStoreUnopened = async (
+  organizations: OrganizationResponse[],
+) =>
+  organizations.length === 1 &&
+  organizations[0].comingSoon &&
+  !(await canPlaceTrialOrder(organizations[0].slug));
 
 export const getOrganizationTeam = async (
   slug: OrganizationResponse["slug"],
