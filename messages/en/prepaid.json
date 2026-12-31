@@ -26,7 +26,7 @@
   "purchase": {
     "back": "Back to plans",
     "credit": "Credit card only. We issue the invoice once you pay.",
-    "label": "Buy vouchers",
+    "label": "Buy prepaid vouchers",
     "notice": {
       "escrow": "Your payment is held in custody at Bank SinoPac through ECPay for at least one year. After that, unused vouchers can still be used or refunded.",
       "refund": "Unused paid vouchers can be refunded in full at the price you paid ({unitPrice} each), with no fee. If you buy several sets, you can refund only some of them. Unused free vouchers from a refunded set become invalid.",
