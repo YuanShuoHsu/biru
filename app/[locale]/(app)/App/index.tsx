@@ -1,10 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 
 import CustomizedDialogs from "@/components/CustomizedDialogs";
 import HideAppBar from "@/components/HideAppBar";
 import ScrollTop from "@/components/ScrollTop";
+import SwipeBackHint from "@/components/SwipeBackHint";
 import TemporaryDrawer from "@/components/TemporaryDrawer";
 
 import { KeyboardArrowUp } from "@mui/icons-material";
@@ -24,11 +26,15 @@ const StyledContainer = styled(Container)({
   flexDirection: "column",
 });
 
+import { useAuthStore } from "@/providers/auth-store-provider";
+
 interface AppProps {
   children: React.ReactNode;
 }
 
 const App = ({ children }: AppProps) => {
+  const userId = useAuthStore((state) => state.session?.user.id);
+
   const tAppBar = useTranslations("appBar");
 
   return (
@@ -43,6 +49,9 @@ const App = ({ children }: AppProps) => {
           <KeyboardArrowUp />
         </Fab>
       </ScrollTop>
+      <Suspense>
+        <SwipeBackHint key={userId} userId={userId} />
+      </Suspense>
       <CustomizedDialogs />
     </StyledBox>
   );

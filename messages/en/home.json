@@ -55,7 +55,8 @@
     "titleLine2": "for your day"
   },
   "installPrompt": {
-    "ios": "Add Biru Coffee to your Home Screen to open it like an app: tap <share></share> Share, then \"Add to Home Screen\" <add></add>."
+    "description": "Tap <share></share> Share, then \"Add to Home Screen\"",
+    "title": "Add to Home Screen"
   },
   "label": "Home",
   "signatureItems": {
