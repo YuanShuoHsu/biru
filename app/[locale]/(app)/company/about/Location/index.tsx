@@ -7,6 +7,7 @@ import { type LocationForm, useLocationFormSchema } from "./definitions";
 
 import GradientBox from "@/components/GradientBox";
 import LocationDetails from "@/components/LocationDetails";
+import SectionLabel from "@/components/SectionLabel";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -76,9 +77,9 @@ const Location = ({ organizations }: LocationProps) => {
     <StyledBox component="section">
       <StyledContainer disableGutters maxWidth="lg">
         <HeaderStack>
-          <StyledTypography color="primary" variant="body2">
+          <SectionLabel variant="body2">
             {tCompanyAboutLocation("label")}
-          </StyledTypography>
+          </SectionLabel>
           <StyledTypography component="h2" variant="h5">
             {tCompanyAboutLocation("titlePrefix")}
             <GradientBox component="span">

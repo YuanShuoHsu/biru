@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 import GradientBox from "@/components/GradientBox";
+import SectionLabel from "@/components/SectionLabel";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
@@ -95,9 +96,9 @@ const SignatureItems = ({ items, menuHref }: SignatureItemsProps) => {
     <SectionBox component="section">
       <StyledContainer disableGutters maxWidth="lg">
         <HeaderStack>
-          <StyledTypography color="primary" variant="body2">
+          <SectionLabel variant="body2">
             {tHomeSignatureItems("subtitle")}
-          </StyledTypography>
+          </SectionLabel>
           <StyledTypography component="h2" variant="h5">
             {tHomeSignatureItems("titlePrefix")}
             <GradientBox component="span">

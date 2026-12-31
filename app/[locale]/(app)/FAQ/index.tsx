@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 import GradientBox from "@/components/GradientBox";
+import SectionLabel from "@/components/SectionLabel";
 
 import { LegalLinkType } from "@/constants/legal";
 
@@ -76,9 +77,7 @@ const FAQ = () => {
     <SectionBox component="section">
       <StyledContainer disableGutters maxWidth="lg">
         <HeaderStack>
-          <StyledTypography color="primary" variant="body2">
-            {tHomeFaq("subtitle")}
-          </StyledTypography>
+          <SectionLabel variant="body2">{tHomeFaq("subtitle")}</SectionLabel>
           <StyledTypography component="h2" variant="h5">
             {tHomeFaq("titlePrefix")}
             <GradientBox component="span">

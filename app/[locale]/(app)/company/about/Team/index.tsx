@@ -6,6 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { type TeamForm, useTeamFormSchema } from "./definitions";
 
 import GradientBox from "@/components/GradientBox";
+import SectionLabel from "@/components/SectionLabel";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -113,9 +114,9 @@ const Team = ({ organizations, organizationTeams }: TeamProps) => {
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
       <HeaderStack>
-        <StyledTypography color="primary" variant="body2">
+        <SectionLabel variant="body2">
           {tCompanyAboutTeam("label")}
-        </StyledTypography>
+        </SectionLabel>
         <StyledTypography component="h2" variant="h5">
           {tCompanyAboutTeam("titlePrefix")}
           <GradientBox component="span">

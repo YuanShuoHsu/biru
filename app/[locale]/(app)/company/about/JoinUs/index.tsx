@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 import GradientBox from "@/components/GradientBox";
+import SectionLabel from "@/components/SectionLabel";
 
 import { CAREERS_URL } from "@/constants/company";
 
@@ -63,9 +64,9 @@ const JoinUs = ({ storePhoto }: JoinUsProps) => {
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
       <StyledStack>
-        <StyledTypography color="primary" variant="body2">
+        <SectionLabel variant="body2">
           {tCompanyAboutJoinUs("label")}
-        </StyledTypography>
+        </SectionLabel>
         <StyledTypography align="center" component="h2" variant="h5">
           <GradientBox component="span">
             {tCompanyAboutJoinUs("titleLine1")}
