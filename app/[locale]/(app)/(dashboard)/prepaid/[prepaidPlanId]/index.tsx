@@ -15,6 +15,7 @@ import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 import InvoiceFields from "@/components/InvoiceFields";
 import OrderStepper from "@/components/OrderStepper";
+import PrepaidPausedAlert from "@/components/PrepaidPausedAlert";
 import PrepaidSetSpinner from "@/components/PrepaidSetSpinner";
 import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
@@ -96,6 +97,7 @@ const BulletList = styled("ul")(({ theme }) => ({
 interface PrepaidPurchaseProps {
   initialSetQuantity: number;
   lastInvoice: CheckoutDefaults["invoice"] | undefined;
+  pausedUntil: string | null;
   plan: PrepaidPlan;
   sellerSlug: string;
 }
@@ -103,6 +105,7 @@ interface PrepaidPurchaseProps {
 const PrepaidPurchase = ({
   initialSetQuantity,
   lastInvoice,
+  pausedUntil,
   plan,
   sellerSlug,
 }: PrepaidPurchaseProps) => {
@@ -270,6 +273,7 @@ const PrepaidPurchase = ({
   return (
     <StyledContainer disableGutters maxWidth="sm">
       <OrderStepper isPaymentDue prepaidPlanId={plan.id} />
+      {pausedUntil && <PrepaidPausedAlert pausedUntil={pausedUntil} />}
       <FormProvider {...form}>
         <FormBox onSubmit={onSubmit}>
           <Card inert={isBusy} variant="outlined">
@@ -330,6 +334,7 @@ const PrepaidPurchase = ({
                     })}
                   </li>
                 )}
+                <li>{tPrepaid("purchase.notice.refundLimit")}</li>
                 <li>
                   {tPrepaid.rich("purchase.notice.terms", {
                     terms: (chunks) => (
@@ -377,6 +382,7 @@ const PrepaidPurchase = ({
               {tPrepaid("purchase.back")}
             </Button>
             <Button
+              disabled={!!pausedUntil}
               endIcon={<CreditCard />}
               loading={isBusy}
               loadingPosition="end"

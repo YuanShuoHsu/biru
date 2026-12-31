@@ -32,10 +32,11 @@ const StyledCardActions = styled(CardActions)(({ theme }) => ({
 }));
 
 interface PlanCardProps {
+  isPaused: boolean;
   plan: PrepaidPlan;
 }
 
-const PlanCard = ({ plan }: PlanCardProps) => {
+const PlanCard = ({ isPaused, plan }: PlanCardProps) => {
   const [setQuantity, setSetQuantity] = useState(1);
 
   const locale = useLocale();
@@ -61,6 +62,7 @@ const PlanCard = ({ plan }: PlanCardProps) => {
         )}
         <Button
           aria-label={`${buyLabel} ${localize(plan.name, locale)}`}
+          disabled={isPaused}
           fullWidth
           href={getHref(`/prepaid/${plan.id}`, {
             [query.sets]: setQuantity > 1 ? setQuantity : null,
