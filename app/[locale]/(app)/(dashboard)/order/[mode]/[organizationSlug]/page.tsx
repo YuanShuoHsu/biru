@@ -19,7 +19,6 @@ import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import ReservationTableNotice from "@/components/ReservationTableNotice";
 import ServiceCallCard from "@/components/ServiceCallCard";
 import SharedCartActions from "@/components/SharedCartActions";
-import StoreInfoButton from "@/components/StoreInfoButton";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 import TierRetentionAlert from "@/components/TierRetentionAlert";
 import UnpaidOrderAlert from "@/components/UnpaidOrderAlert";
@@ -171,9 +170,6 @@ const OrderModeOrganizationSlugPage = async ({
           {mode === ORDER_MODE.Pickup && <OrderPickupPaymentChip />}
         </ActionStack>
         <ButtonStack direction="row">
-          {mode === ORDER_MODE.Pickup && (
-            <StoreInfoButton organization={organization} />
-          )}
           <SharedCartActions />
         </ButtonStack>
         <UnpaidOrderAlert organizationSlug={organization.slug} />

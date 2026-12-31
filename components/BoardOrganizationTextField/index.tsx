@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import OrganizationOption from "@/components/OrganizationOption";
+import OrganizationValue from "@/components/OrganizationValue";
 
 import { useRouter } from "@/i18n/navigation";
 
@@ -53,7 +54,7 @@ const BoardOrganizationTextField = ({
           displayEmpty: true,
           renderValue: () =>
             currentOrganization ? (
-              currentOrganization.name
+              <OrganizationValue organization={currentOrganization} />
             ) : (
               <em>{tOrder("organizationSlug.select.placeholder")}</em>
             ),
