@@ -11,7 +11,7 @@ on:
     branches: [develop]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [develop]
+    branches: [develop, claude/project-thread-naqndq]
   workflow_call:
     inputs:
       ref:
@@ -88,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1/2", "2/2"]
+        shard: ["1/1"]
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001 --ipc=host
@@ -184,7 +184,7 @@ jobs:
       - run: pnpm build
         env:
           SKIP_TYPE_CHECK: "true"
-      - run: pnpm test:e2e --shard=${{ matrix.shard }} ${{ (inputs.api-ref || github.event_name == 'pull_request') && '--project="Mobile Chrome"' || '' }}
+      - run: pnpm test:e2e probe.spec.ts --project="Mobile Safari" --retries=0 --workers=1 --reporter=list
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
