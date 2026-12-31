@@ -7,11 +7,12 @@
   "empty": "이 매장은 현재 선불권을 판매하지 않습니다",
   "label": "선불권",
   "plan": {
-    "buy": "구매하기",
+    "buy": "선불권 {count}장 구매하기",
     "quantity": "{paid}장",
     "quantityWithGift": "{paid}장 구매 시 {gift}장 증정",
     "redeems": "1장당 \"{name}\" 1개로 교환",
-    "unitPrice": "장당 {amount}"
+    "unitPrice": "장당 {amount}",
+    "usage": "결제하면 선불권이 ‘내 선불권’에 저장되며, 다음 주문부터 사용할 수 있습니다."
   },
   "purchase": {
     "credit": "신용카드로만 결제할 수 있으며, 결제 후 영수증이 발행됩니다.",
