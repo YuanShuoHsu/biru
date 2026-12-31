@@ -15,6 +15,7 @@ import ErrorAlert from "@/components/ErrorAlert";
 import GradientBox from "@/components/GradientBox";
 import OrganizationOption from "@/components/OrganizationOption";
 import OrganizationValue from "@/components/OrganizationValue";
+import SectionLabel from "@/components/SectionLabel";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
@@ -88,9 +89,7 @@ const Stores = ({ isComingSoon, isFailed, organizations }: StoresProps) => {
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
       <HeaderStack>
-        <StyledTypography color="primary" variant="body2">
-          {tHomeStores("subtitle")}
-        </StyledTypography>
+        <SectionLabel variant="body2">{tHomeStores("subtitle")}</SectionLabel>
         <StyledTypography component="h2" variant="h5">
           {tHomeStores("titlePrefix")}
           <GradientBox component="span">
