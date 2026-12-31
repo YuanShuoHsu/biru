@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
+import { useEffect } from "react";
 
 import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
@@ -82,13 +83,21 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 });
 
 const CartAnchorTemporaryDrawer = () => {
-  const { isCartEmpty } = useCartStore((state) => state);
+  const { isCartEmpty, setHasInvalidItems } = useCartStore((state) => state);
   const { formatAmount, isQuoted, total } = useCartQuote();
   const joinedSharedCart = useJoinedSharedCart();
+  const needsAdjustment = !joinedSharedCart && hasInvalidItems;
   const { drawer } = useDrawerStore((state) => state);
   const open = drawer.cart;
   const toggleDrawer = useToggleDrawer();
   const handleClose = toggleDrawer("cart", false);
+
+  // AppBar 在 MenuStoreProvider 外面，讀不到菜單，由這裡把結果交給它
+  useEffect(() => {
+    setHasInvalidItems(needsAdjustment);
+
+    return () => setHasInvalidItems(false);
+  }, [needsAdjustment, setHasInvalidItems]);
 
   const basePath = useOrderPath();
   const step = useSelectedLayoutSegments().at(-1);

@@ -667,10 +667,9 @@
   },
   "storeInfo": "門市資訊",
   "storeStatus": {
-    "closed": "現在是休息時間",
-    "nextOpening": "下次營業：{time}。",
-    "pickup": "可以先點餐，再預約營業時間內取餐。",
-    "inStore": "可以先看菜單，營業時間才能下單。"
+    "closed": "目前休息中，可以先看菜單。",
+    "pickup": "{time} 開始營業，現在可以先預約取餐。",
+    "inStore": "目前休息中，{time} 開始營業後才能點餐。"
   },
   "qrInvalid": {
     "title": "這個點餐連結已失效",

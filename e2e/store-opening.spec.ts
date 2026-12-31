@@ -155,6 +155,9 @@ test("says when a closed store opens next and still shows the menu", async ({
   page,
   playwright,
 }) => {
+  // 門市清單快取一分鐘，新開的門市要等它更新
+  test.slow();
+
   const openingDay = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Taipei",
     weekday: "short",
@@ -168,9 +171,16 @@ test("says when a closed store opens next and still shows the menu", async ({
   await page.goto(`/zh-TW/order/pickup/${store.slug}`);
   const notice = page
     .getByRole("alert")
-    .filter({ hasText: order.storeStatus.closed });
+    .filter({ hasText: order.storeStatus.pickup.split("{time}")[1] });
   await expect(notice).toContainText("08:00");
-  await expect(notice).toContainText(order.storeStatus.pickup);
+
+  const field = page.getByRole("combobox", {
+    name: order.organizationSlug.select.label,
+  });
+  await expect(async () => {
+    await page.reload();
+    await expect(field).toContainText(home.stores.closed, { timeout: 2_000 });
+  }).toPass({ intervals: [5_000] });
 
   await store.remove();
 });
