@@ -81,7 +81,11 @@ test("shows a store's hours, phone and closures on the home page and takes order
   const card = page
     .locator(".MuiCard-root")
     .filter({ has: page.getByRole("heading", { name: store.name }) });
-  await expect(card.getByText(stores.open, { exact: true })).toBeVisible();
+  const field = page.getByRole("combobox", {
+    name: stores.selectOrganization.label,
+  });
+  await expect(field).toContainText(stores.open);
+  await expect(card.getByText(stores.open, { exact: true })).toHaveCount(0);
   await expect(card.getByText(/測試路 1 號/)).toBeVisible();
   await expect(
     card.getByText(common.location.openingHours.allDay),
@@ -114,11 +118,11 @@ test("shows a store's hours, phone and closures on the home page and takes order
   await page.clock.install();
   await page.goto("/zh-TW");
   await chooseStore(page, stores.selectOrganization.label, store.name);
-  await expect(card.getByText(stores.open, { exact: true })).toBeVisible();
+  await expect(field).toContainText(stores.open);
   await page.clock.fastForward(
     new Date(`${closure}T12:00:00+08:00`).getTime() - Date.now(),
   );
-  await expect(card.getByText(stores.closed, { exact: true })).toBeVisible();
+  await expect(field).toContainText(stores.closed);
 
   await store.remove();
 });

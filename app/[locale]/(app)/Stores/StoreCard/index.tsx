@@ -2,12 +2,11 @@ import dayjs from "dayjs";
 import { useFormatter, useTranslations } from "next-intl";
 
 import LocationDetails from "@/components/LocationDetails";
+import OrganizationStatusChip from "@/components/OrganizationStatusChip";
 import StoreOpeningSignUpButton from "@/components/StoreOpeningSignUpButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
-
-import { useStoreOpeningLabel } from "@/hooks/useStoreOpeningLabel";
 
 import {
   EventAvailable,
@@ -23,7 +22,6 @@ import {
   CardActions,
   CardContent,
   CardHeader,
-  Chip,
   Stack,
   Typography,
 } from "@mui/material";
@@ -77,20 +75,19 @@ const StyledCardActions = styled(CardActions)(({ theme }) => ({
 }));
 
 interface StoreCardProps {
-  isOpen: boolean | null;
   organization: OrganizationResponse;
+  showStatus: boolean;
   upcomingSpecialHours: components["schemas"]["PublicSpecialHoursDto"][];
 }
 
 const toStoreDate = (date: string) => dayjs.tz(date, STORE_TIMEZONE).toDate();
 
 const StoreCard = ({
-  isOpen,
   organization,
+  showStatus,
   upcomingSpecialHours,
 }: StoreCardProps) => {
   const format = useFormatter();
-  const getOpeningLabel = useStoreOpeningLabel();
 
   const tCommon = useTranslations("common");
   const tHomeStores = useTranslations("home.stores");
@@ -99,21 +96,7 @@ const StoreCard = ({
     <StyledCard variant="outlined">
       <CardHeader
         action={
-          organization.comingSoon ? (
-            <Chip
-              color="info"
-              label={getOpeningLabel(organization)}
-              size="small"
-            />
-          ) : (
-            isOpen !== null && (
-              <Chip
-                color={isOpen ? "success" : "default"}
-                label={tHomeStores(isOpen ? "open" : "closed")}
-                size="small"
-              />
-            )
-          )
+          showStatus && <OrganizationStatusChip organization={organization} />
         }
         avatar={
           <Avatar alt={organization.name} src={organization.logo || undefined}>

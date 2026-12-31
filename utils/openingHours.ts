@@ -140,20 +140,6 @@ const getDaySchedules = (
   );
 };
 
-export const hasSpecialHoursAt = (
-  specialHours: SpecialHours[],
-  at: Dayjs,
-): boolean => {
-  if (findSpecialHours(specialHours, at)) return true;
-
-  const yesterday = at.subtract(1, "day");
-
-  return (
-    !!findSpecialHours(specialHours, yesterday) &&
-    getDaySchedules("", specialHours, yesterday).some(hasNextDayTail)
-  );
-};
-
 type Interval = [start: number, end: number];
 
 const getOpenIntervals = (
