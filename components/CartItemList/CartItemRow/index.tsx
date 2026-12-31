@@ -1,9 +1,9 @@
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { useParams } from "next/navigation";
 
 import CartItemSoldOut from "./CartItemSoldOut";
 
+import CartLine from "@/components/CartLine";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
@@ -16,17 +16,7 @@ import { useEditCartItem } from "@/hooks/useEditCartItem";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
-import { Delete, RestaurantMenu } from "@mui/icons-material";
-import {
-  Box,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Stack,
-  Typography,
-  TypographyProps,
-} from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { Delete } from "@mui/icons-material";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
@@ -47,78 +37,6 @@ import {
   hasInvalidChoices,
   mergeLimits,
 } from "@/utils/menus";
-
-const StyledListItem = styled(ListItem)(({ theme }) => ({
-  position: "relative",
-  padding: theme.spacing(2),
-  display: "flex",
-  gap: theme.spacing(2),
-  cursor: "pointer",
-  transition: theme.transitions.create("background-color"),
-
-  "&:hover": {
-    backgroundColor: theme.vars.palette.action.hover,
-  },
-}));
-
-const ContentStack = styled(Stack)(({ theme }) => ({
-  width: "100%",
-  gap: theme.spacing(2),
-}));
-
-const InfoStack = styled(Stack)(({ theme }) => ({
-  gap: theme.spacing(2),
-}));
-
-const StyledListItemAvatar = styled(ListItemAvatar)({
-  margin: 0,
-  flex: 1,
-  aspectRatio: "16/9",
-  minWidth: 0,
-});
-
-const ImageBox = styled(Box)(({ theme }) => ({
-  position: "relative",
-  width: "100%",
-  height: "100%",
-  backgroundColor: theme.palette.action.hover,
-  borderRadius: theme.shape.borderRadius,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  overflow: "hidden",
-}));
-
-const StyledRestaurantMenu = styled(RestaurantMenu)(({ theme }) => ({
-  fontSize: theme.spacing(4),
-}));
-
-const StyledListItemText = styled(ListItemText)({
-  margin: 0,
-  flex: 1,
-  wordBreak: "break-word",
-  whiteSpace: "pre-line",
-});
-
-const ControlsStack = styled(Stack, {
-  shouldForwardProp: (prop) => prop !== "compact",
-})<{ compact: boolean }>(({ compact, theme }) => ({
-  alignItems: "stretch",
-  gap: theme.spacing(2),
-
-  ...(compact && {
-    alignItems: "center",
-  }),
-}));
-
-const StyledTypography = styled(Typography)<TypographyProps>({
-  flex: 1,
-  fontWeight: "bold",
-});
-
-const StyledNumberSpinner = styled(NumberSpinner)({
-  flex: 1,
-});
 
 interface CartItemRowProps {
   compact?: boolean;
@@ -267,82 +185,58 @@ const CartItemRow = ({
   };
 
   return (
-    <StyledListItem disablePadding onClick={handleEdit}>
-      <CartItemSoldOut
-        addOnCapLeft={addOnCapLeft}
-        availableToAdd={availableToAdd}
-        discontinued={offer?.availability === "Discontinued" || !menuItem}
-        item={item}
-        itemLimitCapLeft={itemLimitCapLeft}
-        itemStockCapLeft={itemStockCapLeft}
-        limitingAddOnsLabel={limitingAddOnsLabel}
-        purchaseLimitReached={purchaseLimit === 0}
-        unavailableLabel={getUnavailableLabel()}
+    <CartLine
+      amount={formatAmount(price?.amount)}
+      amountColor={isQuoted ? "primary" : "textDisabled"}
+      imageUrl={imageUrl}
+      name={itemName}
+      onClick={handleEdit}
+      overlay={
+        <CartItemSoldOut
+          addOnCapLeft={addOnCapLeft}
+          availableToAdd={availableToAdd}
+          discontinued={offer?.availability === "Discontinued" || !menuItem}
+          item={item}
+          itemLimitCapLeft={itemLimitCapLeft}
+          itemStockCapLeft={itemStockCapLeft}
+          limitingAddOnsLabel={limitingAddOnsLabel}
+          purchaseLimitReached={purchaseLimit === 0}
+          unavailableLabel={getUnavailableLabel()}
+        />
+      }
+      secondary={[
+        choiceNames,
+        prepaidQuantity && tOrder("prepaidUsed", { count: prepaidQuantity }),
+        Number(price?.staffMealDiscount) > 0 &&
+          tOrder("cart.staffMeal.applied", {
+            amount: formatAmount(price?.staffMealDiscount),
+          }),
+      ]
+        .filter(Boolean)
+        .join("\n")}
+      stacked={!compact}
+    >
+      <NumberSpinner
+        {...(quantity <= 1 && {
+          slotProps: {
+            decrement: {
+              "aria-label": tCommon("delete"),
+              children: <Delete fontSize="small" />,
+            },
+          },
+        })}
+        disabled={!quantity}
+        error={!canIncrease}
+        format={{ maximumFractionDigits: 0 }}
+        fullWidth
+        helperText={!canIncrease ? formHelperText : undefined}
+        max={quantity + availableToAdd}
+        min={0}
+        onValueChange={handleValueChange}
+        size="small"
+        value={quantity}
       />
-      <ContentStack>
-        <InfoStack direction="row">
-          <StyledListItemAvatar>
-            <ImageBox>
-              {imageUrl ? (
-                <Image
-                  alt={itemName}
-                  draggable={false}
-                  fill
-                  sizes={compact ? "(min-width: 600px) 280px, 50vw" : "104px"}
-                  src={imageUrl}
-                  style={{ objectFit: "cover" }}
-                />
-              ) : (
-                <StyledRestaurantMenu color="disabled" />
-              )}
-            </ImageBox>
-          </StyledListItemAvatar>
-          <StyledListItemText
-            primary={itemName}
-            secondary={[
-              choiceNames,
-              prepaidQuantity &&
-                tOrder("prepaidUsed", { count: prepaidQuantity }),
-              Number(price?.staffMealDiscount) > 0 &&
-                tOrder("cart.staffMeal.applied", {
-                  amount: formatAmount(price?.staffMealDiscount),
-                }),
-            ]
-              .filter(Boolean)
-              .join("\n")}
-          />
-        </InfoStack>
-        <ControlsStack compact={compact} direction={compact ? "row" : "column"}>
-          <StyledTypography
-            color={isQuoted ? "primary" : "textDisabled"}
-            component="span"
-            variant="body2"
-          >
-            {formatAmount(price?.amount)}
-          </StyledTypography>
-          <StyledNumberSpinner
-            {...(quantity <= 1 && {
-              slotProps: {
-                decrement: {
-                  "aria-label": tCommon("delete"),
-                  children: <Delete fontSize="small" />,
-                },
-              },
-            })}
-            disabled={!quantity}
-            error={!canIncrease}
-            format={{ maximumFractionDigits: 0 }}
-            fullWidth
-            helperText={!canIncrease ? formHelperText : undefined}
-            max={quantity + availableToAdd}
-            min={0}
-            onValueChange={handleValueChange}
-            size="small"
-            value={quantity}
-          />
-        </ControlsStack>
-      </ContentStack>
-    </StyledListItem>
+    </CartLine>
   );
 };
 

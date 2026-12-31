@@ -6,4 +6,5 @@ export const query = {
   oauth: "oauth",
   redirectTo: "redirectTo",
   ref: "ref",
+  sets: "sets",
 } as const;

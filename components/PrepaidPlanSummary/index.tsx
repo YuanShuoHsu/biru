@@ -3,6 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
+import { usePrepaidUnitPriceLabel } from "@/hooks/usePrepaidUnitPriceLabel";
 
 import { Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -23,16 +25,25 @@ const PriceStack = styled(Stack)(({ theme }) => ({
 
 interface PrepaidPlanSummaryProps {
   plan: PrepaidPlan;
+  setQuantity: number;
 }
 
-const PrepaidPlanSummary = ({
-  plan: { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice },
-}: PrepaidPlanSummaryProps) => {
+const PrepaidPlanSummary = ({ plan, setQuantity }: PrepaidPlanSummaryProps) => {
+  const { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice } =
+    plan;
+
   const formatMoney = useFormatMoney();
 
   const locale = useLocale();
 
   const tPrepaid = useTranslations("prepaid");
+
+  const setLabel = usePrepaidSetLabel({
+    giftQuantity,
+    paidQuantity,
+    setQuantity,
+  });
+  const unitPriceLabel = usePrepaidUnitPriceLabel(plan);
 
   return (
     <>
@@ -45,22 +56,16 @@ const PrepaidPlanSummary = ({
         </Typography>
       </Stack>
       <Stack>
-        <BoldTypography variant="body1">
-          {giftQuantity
-            ? tPrepaid("plan.quantityWithGift", {
-                gift: giftQuantity,
-                paid: paidQuantity,
-              })
-            : tPrepaid("plan.quantity", { paid: paidQuantity })}
-        </BoldTypography>
+        <BoldTypography variant="body1">{setLabel}</BoldTypography>
         <PriceStack direction="row">
           <BoldTypography color="primary" variant="h5">
-            {formatMoney(Number(unitPrice) * paidQuantity, currency)}
+            {formatMoney(
+              Number(unitPrice) * paidQuantity * setQuantity,
+              currency,
+            )}
           </BoldTypography>
           <Typography color="textSecondary" variant="body2">
-            {tPrepaid("plan.unitPrice", {
-              amount: formatMoney(Number(unitPrice), currency),
-            })}
+            {unitPriceLabel}
           </Typography>
         </PriceStack>
       </Stack>

@@ -548,7 +548,12 @@ const OrderModeOrganizationSlugComplete = ({
     </Card>
   );
 
-  const stepper = <OrderStepper isPaymentDue={isPaymentDue} />;
+  const stepper = (
+    <OrderStepper
+      isPaymentDue={isPaymentDue}
+      prepaidPlanId={order?.prepaidPlanId}
+    />
+  );
 
   if (tablet) {
     if (!isCurrentTabletOrder)
