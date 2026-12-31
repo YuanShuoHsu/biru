@@ -39,7 +39,6 @@ const Home = ({
 }: HomeProps) => (
   <>
     <Banner banners={banners} />
-    <InstallPrompt />
     <Hero isComingSoon={isComingSoon} organizations={organizations} />
     <Divider />
     {signatureItems.length > 0 && (
@@ -61,6 +60,7 @@ const Home = ({
     <FAQ />
     <Divider />
     <Footer />
+    <InstallPrompt />
   </>
 );
 
