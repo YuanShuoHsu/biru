@@ -11,7 +11,7 @@ import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
-import { Alert, AlertTitle } from "@mui/material";
+import { Alert } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useTablet } from "@/providers/tablet-provider";
@@ -68,20 +68,19 @@ const OrderStoreStatus = ({
 
   return (
     <StyledAlert severity="warning">
-      <AlertTitle>{tOrder("storeStatus.closed")}</AlertTitle>
-      {nextOpening &&
-        tOrder("storeStatus.nextOpening", {
-          time: format.dateTime(nextOpening.toDate(), {
-            day: "numeric",
-            hour: "2-digit",
-            hourCycle: "h23",
-            minute: "2-digit",
-            month: "numeric",
-            timeZone: STORE_TIMEZONE,
-            weekday: "short",
-          }),
-        })}{" "}
-      {tOrder(isPickup ? "storeStatus.pickup" : "storeStatus.inStore")}
+      {nextOpening
+        ? tOrder(isPickup ? "storeStatus.pickup" : "storeStatus.inStore", {
+            time: format.dateTime(nextOpening.toDate(), {
+              day: "numeric",
+              hour: "2-digit",
+              hourCycle: "h23",
+              minute: "2-digit",
+              month: "numeric",
+              timeZone: STORE_TIMEZONE,
+              weekday: "short",
+            }),
+          })
+        : tOrder("storeStatus.closed")}
     </StyledAlert>
   );
 };
