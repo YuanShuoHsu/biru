@@ -34,7 +34,6 @@ import InvoiceFields from "@/components/InvoiceFields";
 import ListRadioGroup from "@/components/ListRadioGroup";
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import ReferralCodeButton from "@/components/ReferralCodeButton";
-import SharedCartCodeChip from "@/components/SharedCartCodeChip";
 import SharedCartList from "@/components/SharedCartList";
 import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
@@ -773,7 +772,11 @@ const OrderModeOrganizationSlugCheckout = ({
                   </Alert>
                 )}
               {joinedSharedCart.code && (
-                <SharedCartCodeChip code={joinedSharedCart.code} />
+                <Typography color="textSecondary" variant="body2">
+                  {tOrder("sharedCart.code.current", {
+                    code: joinedSharedCart.code,
+                  })}
+                </Typography>
               )}
               <SharedCartList
                 coupon={appliedCoupon}
