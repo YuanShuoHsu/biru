@@ -4,7 +4,7 @@
     "subtitle": "券通常在付款后 5 分钟内发好，之后点餐结账时就能选择要用几张。",
     "title": "付款成功"
   },
-  "description": "先买好几份，之后点餐用券抵。全部门店都能用，没有使用期限。",
+  "description": "先买好几份，付款后券会存到“我的预购券”，之后点餐用券抵。全部门店都能用，没有使用期限。",
   "empty": "这家门店目前没有销售寄杯或餐券",
   "label": "寄杯与餐券",
   "plan": {
@@ -12,13 +12,13 @@
     "averagePriceAbout": "平均每张约 {amount}",
     "buy": "购买 {count} 张券",
     "maxSetQuantity": "一次最多买 {count} 组",
-    "quantity": "{paid} 张",
+    "quantity": "每组 {paid} 张",
     "quantityWithGift": "买 {paid} 送 {gift}",
     "redeems": "每张可换一份“{name}”",
+    "setPrice": "每组 {amount}",
     "setQuantity": "组数",
-    "sets": "{set}，{count} 组共 {total} 张",
-    "unitPrice": "每张 {amount}",
-    "usage": "付款后券会存到“我的预购券”，下次点餐可以抵用。"
+    "sets": "{set}，共 {total} 张",
+    "unitPrice": "每张 {amount}"
   },
   "purchase": {
     "back": "返回方案",
@@ -41,8 +41,8 @@
     "issuing": "发券中，通常 5 分钟内完成",
     "label": "我的预购券",
     "orderNumber": "订单编号 {orderNumber}",
-    "purchasedAt": "{date} 购买",
-    "purchasedFrom": "在 {organizationName} 购买",
+    "owned": "有 {count} 张券",
+    "purchased": "{date} 在 {organizationName} 购买",
     "refund": "没用的付费券可以按售价全额退款，不收手续费，买多组时可以只退其中几组。请告诉购买的门店，或发邮件到 <email>contact@birucoffee.com</email>，附上订单编号（在每笔的明细里）。",
     "set": "第 {number} 组",
     "status": {

@@ -4,7 +4,7 @@
     "subtitle": "선불권은 보통 결제 후 5분 안에 발행됩니다. 이후 결제할 때 사용할 수량을 고를 수 있습니다.",
     "title": "결제 완료"
   },
-  "description": "미리 여러 개를 구매해 두고 다음 주문 때 사용하세요. 모든 매장에서 쓸 수 있고 사용 기한이 없습니다.",
+  "description": "미리 여러 개를 구매하면 결제 후 선불권이 ‘내 선불권’에 저장되며, 다음 주문부터 사용할 수 있습니다. 모든 매장에서 쓸 수 있고 사용 기한이 없습니다.",
   "empty": "이 매장은 현재 선불권을 판매하지 않습니다",
   "label": "선불권",
   "plan": {
@@ -12,13 +12,13 @@
     "averagePriceAbout": "장당 평균 약 {amount}",
     "buy": "선불권 {count}장 구매하기",
     "maxSetQuantity": "한 번에 최대 {count}세트까지 구매할 수 있습니다",
-    "quantity": "{paid}장",
+    "quantity": "세트당 {paid}장",
     "quantityWithGift": "{paid}장 구매 시 {gift}장 증정",
     "redeems": "1장당 \"{name}\" 1개로 교환",
+    "setPrice": "세트당 {amount}",
     "setQuantity": "세트 수",
-    "sets": "{set}, {count}세트 총 {total}장",
-    "unitPrice": "장당 {amount}",
-    "usage": "결제하면 선불권이 ‘내 선불권’에 저장되며, 다음 주문부터 사용할 수 있습니다."
+    "sets": "{set}, 총 {total}장",
+    "unitPrice": "장당 {amount}"
   },
   "purchase": {
     "back": "상품으로 돌아가기",
@@ -41,8 +41,8 @@
     "issuing": "발행 중입니다. 보통 5분 안에 끝납니다",
     "label": "내 선불권",
     "orderNumber": "주문 번호 {orderNumber}",
-    "purchasedAt": "{date} 구매",
-    "purchasedFrom": "{organizationName}에서 구매",
+    "owned": "선불권 {count}장 있음",
+    "purchased": "{date} {organizationName}에서 구매",
     "refund": "사용하지 않은 유료 선불권은 수수료 없이 구매 금액 전액을 환불받을 수 있습니다. 여러 세트를 구매한 경우 일부 세트만 환불할 수도 있습니다. 구매한 매장에 말씀하시거나 각 구매 상세에 있는 주문 번호를 적어 <email>contact@birucoffee.com</email>으로 보내 주세요.",
     "set": "{number}번째 세트",
     "status": {

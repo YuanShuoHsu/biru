@@ -176,8 +176,9 @@ const OrderModeOrganizationSlugPage = async ({
         <Suspense>
           <TierRetentionAlert />
         </Suspense>
-        {prepaidPlansCard}
-        <OrderMenuContent frequentItems={frequentItems} />
+        <OrderMenuContent frequentItems={frequentItems}>
+          {prepaidPlansCard}
+        </OrderMenuContent>
       </>
     );
 
@@ -223,8 +224,9 @@ const OrderModeOrganizationSlugPage = async ({
       <Suspense>
         <TierRetentionAlert />
       </Suspense>
-      {prepaidPlansCard}
-      <OrderMenuContent frequentItems={frequentItems} />
+      <OrderMenuContent frequentItems={frequentItems}>
+        {prepaidPlansCard}
+      </OrderMenuContent>
     </>
   );
 };

@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 
 import CartBadge from "@/components/CartBadge";
 
+import { HINT_HEIGHT } from "@/constants/hint";
+
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
@@ -36,7 +38,7 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   zIndex: theme.zIndex.appBar - 1,
 
   "body:has([data-bottom-hint]) &": {
-    marginTop: theme.spacing(12),
+    marginTop: `calc(var(${HINT_HEIGHT}) + ${theme.spacing(2)})`,
   },
 }));
 

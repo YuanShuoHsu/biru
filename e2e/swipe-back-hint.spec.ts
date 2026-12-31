@@ -62,7 +62,7 @@ test("explains the swipe once after the first page change", async ({
   await expect(swipeHint(page)).toHaveCount(0);
 });
 
-test("stops explaining the swipe once the guest has gone back", async ({
+test("keeps explaining the swipe across pages until the guest closes it", async ({
   page,
 }) => {
   await openAsInstalled(page);
@@ -72,10 +72,12 @@ test("stops explaining the swipe once the guest has gone back", async ({
   await expect(swipeHint(page)).toBeVisible();
 
   await page.goBack();
-  await expect(swipeHint(page)).toHaveCount(0);
-  await page.goto(MENU_PATH);
+  await page.waitForURL(({ pathname }) => pathname === PLANS_PATH);
   await page.waitForTimeout(2_000);
-  await expect(swipeHint(page)).toHaveCount(0);
+  await expect(swipeHint(page)).toBeVisible();
+
+  await page.goto(MENU_PATH);
+  await expect(swipeHint(page)).toBeVisible();
 });
 
 test("keeps the cart bar and the item dialog clear of the swipe hint", async ({
@@ -96,6 +98,26 @@ test("keeps the cart bar and the item dialog clear of the swipe hint", async ({
       expect(hint!.y + hint!.height).toBeLessThan(button!.y);
     }).toPass();
   }
+});
+
+test("keeps the usual gap between the last card and the swipe hint", async ({
+  page,
+}) => {
+  await openAsInstalled(page);
+  await page.goto("/zh-TW/company/about");
+  await page.goto("/zh-TW/auth/sign-up");
+  await expect(swipeHint(page)).toBeVisible();
+
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, 100_000));
+    const hint = await swipeHint(page).boundingBox();
+    const contentBottom = await page
+      .locator(".MuiCard-root")
+      .visible()
+      .last()
+      .evaluate((card) => card.getBoundingClientRect().bottom);
+    expect(hint!.y - contentBottom).toBeCloseTo(16, 0);
+  }).toPass();
 });
 
 test("shows no swipe hint in a browser tab", async ({ page }) => {
@@ -128,6 +150,7 @@ test("explains the swipe again to the next guest on a store tablet", async ({
   await closeHint(page, appBar.swipeBack.title);
   await expect(swipeHint(page)).toHaveCount(0);
 
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole("button", { name: tablet.restart }).click();
 
   await openMenu();

@@ -90,9 +90,7 @@ test.describe("as a member", () => {
     await page.goto(PLANS_PATH);
     await expect(
       page
-        .getByText(prepaid.plan.averagePrice.replace("{amount}", "$100"), {
-          exact: true,
-        })
+        .getByText(prepaid.plan.averagePrice.replace("{amount}", "$100"))
         .visible(),
     ).toBeVisible();
     const increase = page.getByRole("button", { name: common.increase });
@@ -169,6 +167,28 @@ test.describe("as a member", () => {
     );
   });
 
+  test("marks the menu items that vouchers can be used on", async ({
+    page,
+  }) => {
+    await page.goto(MENU_PATH);
+    const owned = new RegExp(
+      prepaid.tickets.owned.replace("{count}", "[1-9]\\d*"),
+    );
+
+    await expect(
+      page
+        .getByRole("button", { name: /Latte/ })
+        .filter({ hasText: owned })
+        .visible()
+        .first(),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("button", { name: /Americano/ })
+        .filter({ hasText: owned }),
+    ).toHaveCount(0);
+  });
+
   test("uses a voucher at checkout and pays only for the extra", async ({
     page,
   }) => {
@@ -226,10 +246,9 @@ test.describe("as a member", () => {
     await expect(
       page
         .getByText(
-          prepaid.tickets.purchasedFrom.replace(
-            "{organizationName}",
-            STORE.name,
-          ),
+          prepaid.tickets.purchased
+            .replace("{date}", "")
+            .replace("{organizationName}", STORE.name),
         )
         .visible(),
     ).toBeVisible();

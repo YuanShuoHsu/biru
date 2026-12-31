@@ -4,7 +4,7 @@
     "subtitle": "Vouchers are usually ready within 5 minutes of payment. After that, choose how many to use when you check out.",
     "title": "Payment successful"
   },
-  "description": "Buy several servings now and use them when you order later. Valid at every store, with no expiry date.",
+  "description": "Buy several servings now. After you pay, the vouchers are saved to “My prepaid vouchers” to use when you order later. Valid at every store, with no expiry date.",
   "empty": "This store is not selling prepaid vouchers right now",
   "label": "Prepaid vouchers",
   "plan": {
@@ -12,13 +12,13 @@
     "averagePriceAbout": "About {amount} each on average",
     "buy": "Buy {count, plural, one {# voucher} other {# vouchers}}",
     "maxSetQuantity": "You can buy up to {count, plural, one {# set} other {# sets}} at a time",
-    "quantity": "{paid, plural, one {# voucher} other {# vouchers}}",
+    "quantity": "{paid} per set",
     "quantityWithGift": "Buy {paid}, get {gift} free",
     "redeems": "Each voucher is good for one {name}",
+    "setPrice": "{amount} per set",
     "setQuantity": "Number of sets",
-    "sets": "{set} × {count} sets, {total} vouchers in total",
-    "unitPrice": "{amount} each",
-    "usage": "After you pay, your vouchers are saved to “My prepaid vouchers” to use on your next order."
+    "sets": "{set}, {total} vouchers in total",
+    "unitPrice": "{amount} each"
   },
   "purchase": {
     "back": "Back to plans",
@@ -41,8 +41,8 @@
     "issuing": "Being issued, usually within 5 minutes",
     "label": "My prepaid vouchers",
     "orderNumber": "Order no. {orderNumber}",
-    "purchasedAt": "Bought {date}",
-    "purchasedFrom": "Bought at {organizationName}",
+    "owned": "{count, plural, one {# voucher} other {# vouchers}}",
+    "purchased": "Bought {date} at {organizationName}",
     "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. If you bought several sets, you can refund only some of them. Ask the store you bought them from, or email <email>contact@birucoffee.com</email> with your order number, shown in the details of each purchase.",
     "set": "Set {number}",
     "status": {

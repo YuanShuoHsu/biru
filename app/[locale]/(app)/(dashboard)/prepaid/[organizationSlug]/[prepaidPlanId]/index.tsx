@@ -26,7 +26,6 @@ import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
-import { usePrepaidUnitPriceLabel } from "@/hooks/usePrepaidUnitPriceLabel";
 import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
@@ -258,16 +257,12 @@ const PrepaidPurchase = ({
     paidQuantity,
     unitPrice,
   } = plan;
-  const amount = formatMoney(
-    Number(unitPrice) * paidQuantity * setQuantity,
-    currency,
-  );
+  const setPrice = Number(unitPrice) * paidQuantity;
   const setLabel = usePrepaidSetLabel({
     giftQuantity,
     paidQuantity,
     setQuantity,
   });
-  const unitPriceLabel = usePrepaidUnitPriceLabel(plan);
   const isBusy = isSubmitting || isRedirecting;
 
   return (
@@ -279,19 +274,24 @@ const PrepaidPurchase = ({
             <CustomizedAccordions
               defaultExpanded
               elevation={0}
-              summary={<CartTotal amount={amount} />}
+              summary={
+                <CartTotal
+                  amount={formatMoney(setPrice * setQuantity, currency)}
+                />
+              }
               variant="elevation"
             >
               <List disablePadding>
                 <CartLine
-                  amount={amount}
+                  amount={tPrepaid("plan.setPrice", {
+                    amount: formatMoney(setPrice, currency),
+                  })}
                   imageUrl={catalogItem.imageUrl}
                   name={localize(name, locale)}
                   secondary={[
                     tPrepaid("plan.redeems", {
                       name: localize(catalogItem.name, locale),
                     }),
-                    unitPriceLabel,
                     setLabel,
                   ].join("\n")}
                 >

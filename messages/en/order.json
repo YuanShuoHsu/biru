@@ -609,10 +609,11 @@
       "success": "Group order started. Code: {code}",
       "title": "Start a group order"
     },
-    "itemAdded": "Added to the group order",
+    "itemAdded": "Added “{name}” to the group order",
     "join": {
       "confirm": "Send request",
-      "joined": "You're in the group order",
+      "joined": "You're in the group order. Code: {code}",
+      "requested": "Request to join {code} sent. Wait for someone in the group to let you in",
       "success": "Request sent. Wait for someone in the group to let you in",
       "title": "Join a group order"
     },
@@ -639,7 +640,7 @@
     },
     "profile": {
       "confirm": "Save",
-      "success": "Profile updated",
+      "success": "{nickname}'s profile updated",
       "title": "Edit profile"
     },
     "requests": {

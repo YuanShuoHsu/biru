@@ -9,7 +9,7 @@ import PrepaidSetSpinner from "@/components/PrepaidSetSpinner";
 
 import { query } from "@/constants/query";
 
-import { Button, Card, CardActions, Typography } from "@mui/material";
+import { Button, Card, CardActions } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type { PrepaidPlan } from "@/types/prepaidPlans";
@@ -51,9 +51,6 @@ const PlanCard = ({ organizationSlug, plan }: PlanCardProps) => {
     <StyledCard variant="outlined">
       <StyledCardContent>
         <PrepaidPlanSummary plan={plan} setQuantity={setQuantity} />
-        <Typography color="textSecondary" variant="body2">
-          {tPrepaid("plan.usage")}
-        </Typography>
       </StyledCardContent>
       <StyledCardActions disableSpacing>
         {plan.maxSetQuantity > 1 && (
