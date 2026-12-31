@@ -7,6 +7,8 @@ import { type LocationForm, useLocationFormSchema } from "./definitions";
 
 import GradientBox from "@/components/GradientBox";
 import LocationDetails from "@/components/LocationDetails";
+import OrganizationOption from "@/components/OrganizationOption";
+import OrganizationValue from "@/components/OrganizationValue";
 import SectionLabel from "@/components/SectionLabel";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -102,7 +104,7 @@ const Location = ({ organizations }: LocationProps) => {
                   );
 
                   return selectedOrganization ? (
-                    selectedOrganization.name
+                    <OrganizationValue organization={selectedOrganization} />
                   ) : (
                     <em>
                       {tCompanyAboutLocation("selectOrganization.placeholder")}
@@ -117,9 +119,9 @@ const Location = ({ organizations }: LocationProps) => {
             <MenuItem disabled value="">
               <em>{tCompanyAboutLocation("selectOrganization.placeholder")}</em>
             </MenuItem>
-            {organizations.map(({ id, name }) => (
-              <MenuItem key={id} value={id}>
-                {name}
+            {organizations.map((organization) => (
+              <MenuItem key={organization.id} value={organization.id}>
+                <OrganizationOption organization={organization} />
               </MenuItem>
             ))}
           </StyledOrganizationSelect>

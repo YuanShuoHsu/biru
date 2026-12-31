@@ -37,6 +37,7 @@ import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { useToggleDrawer } from "@/utils/drawer";
+import { getSharedCartQuantity } from "@/utils/sharedCarts";
 
 const DrawerBox = styled(Box)({
   width: 250,
@@ -84,7 +85,8 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 });
 
 const CartAnchorTemporaryDrawer = () => {
-  const { isCartEmpty, setHasInvalidItems } = useCartStore((state) => state);
+  const { isCartEmpty, setHasInvalidItems, setSharedCartQuantity } =
+    useCartStore((state) => state);
   const { formatAmount, isQuoted, total } = useCartQuote();
   const hasInvalidItems = useCartHasInvalidItems();
   const joinedSharedCart = useJoinedSharedCart();
@@ -94,12 +96,22 @@ const CartAnchorTemporaryDrawer = () => {
   const toggleDrawer = useToggleDrawer();
   const handleClose = toggleDrawer("cart", false);
 
+  const sharedCartQuantity = joinedSharedCart
+    ? getSharedCartQuantity(joinedSharedCart)
+    : null;
+
   // AppBar 在 MenuStoreProvider 外面，讀不到菜單，由這裡把結果交給它
   useEffect(() => {
     setHasInvalidItems(needsAdjustment);
 
     return () => setHasInvalidItems(false);
   }, [needsAdjustment, setHasInvalidItems]);
+
+  useEffect(() => {
+    setSharedCartQuantity(sharedCartQuantity);
+
+    return () => setSharedCartQuantity(null);
+  }, [setSharedCartQuantity, sharedCartQuantity]);
 
   const basePath = useOrderPath();
   const step = useSelectedLayoutSegments().at(-1);

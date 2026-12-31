@@ -76,6 +76,9 @@ const approve = (host: Page) =>
 // 收合的購物車抽屜也留在頁面上，內容和購物車頁一樣
 const shownText = (page: Page, text: string) => page.getByText(text).visible();
 
+const sharedCartCard = (page: Page) =>
+  page.getByRole("region", { name: sharedCart.label, exact: true });
+
 const codeChip = (page: Page, code: string) =>
   page.getByRole("button", {
     name: sharedCart.code.current.replace("{code}", code),
@@ -116,9 +119,7 @@ const orderTogether = async (
   const guest = await newGuest(browser);
   await requestToJoin(guest, code);
   await approve(host);
-  await expect(
-    guest.getByRole("button", { name: sharedCart.leave.title }),
-  ).toBeVisible();
+  await expect(sharedCartCard(guest)).toBeVisible();
   await openMenuItem(guest, guestItem.name);
   await addToCart(guest, guestItem.name);
   await guest.goto(`${MENU_PATH}/cart`);
@@ -150,8 +151,7 @@ test("tells a guest when they are removed but not when they leave", async ({
     .getByRole("button", { name: sharedCart.requests.approve, exact: true })
     .click();
 
-  const leave = guest.getByRole("button", { name: sharedCart.leave.title });
-  await expect(leave).toBeVisible();
+  await expect(sharedCartCard(guest)).toBeVisible();
   await host
     .getByRole("button", { name: sharedCart.participants.remove })
     .click();
@@ -160,7 +160,10 @@ test("tells a guest when they are removed but not when they leave", async ({
   const removed = guest.getByText(sharedCart.notice.removed);
   await expect(removed).toBeVisible();
 
-  await host.getByRole("button", { name: sharedCart.leave.title }).click();
+  await sharedCartCard(host)
+    .getByRole("button", { name: sharedCart.more })
+    .click();
+  await host.getByRole("menuitem", { name: sharedCart.leave.title }).click();
   await submitDialog(host, sharedCart.leave.title, dialog.confirm);
   await expect(
     host.getByRole("button", { name: sharedCart.label, exact: true }),
@@ -186,6 +189,9 @@ test("counts the shared cart on the menu section tabs", async ({
   await expect(page.getByRole("tab", { name: item.name })).toHaveText(
     `${item.name} section1`,
   );
+  await expect(
+    page.getByRole("button", { name: appBar.cart, exact: true }),
+  ).toHaveText("1");
 });
 
 test("orders from the shared cart at the table the party moved to", async ({
@@ -365,9 +371,7 @@ test("joins with the code, is turned down, then cancels and joins with the new c
 
   await join(nextCode);
   await approve(host);
-  await expect(
-    guest.getByRole("button", { name: sharedCart.leave.title }),
-  ).toBeVisible();
+  await expect(sharedCartCard(guest)).toBeVisible();
 
   await guest.context().close();
 });
@@ -566,6 +570,7 @@ test("changes the nickname and avatar, and shares the link", async ({
   await expect(profile).toBeHidden();
   const me = page.getByRole("listitem").filter({ hasText: "小明" });
   await expect(me).toContainText("🐼");
+  await expect(sharedCartCard(page)).toContainText("小明");
 
   await page
     .getByRole("button", { exact: true, name: sharedCart.share.title })

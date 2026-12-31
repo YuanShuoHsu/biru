@@ -14,6 +14,7 @@ import LeaderboardList, {
   RankTypography,
 } from "@/components/LeaderboardList";
 import OrganizationOption from "@/components/OrganizationOption";
+import OrganizationValue from "@/components/OrganizationValue";
 import PaginationActions, {
   StyledTablePagination,
 } from "@/components/PaginationActions";
@@ -62,7 +63,7 @@ const FilterStack = styled(Stack)(({ theme }) => ({
 
 const StyledTextField = styled(TextField)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
-    width: theme.spacing(20),
+    width: theme.spacing(30),
   },
 }));
 
@@ -248,8 +249,15 @@ const Leaderboards = ({
             size="small"
             slotProps={{
               select: {
-                renderValue: () =>
-                  options.find((option) => option.value === value)?.label,
+                renderValue: () => {
+                  const option = options.find((item) => item.value === value);
+
+                  return option?.organization ? (
+                    <OrganizationValue organization={option.organization} />
+                  ) : (
+                    option?.label
+                  );
+                },
               },
             }}
             value={value}

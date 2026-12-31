@@ -26,6 +26,9 @@ export const toCartItem = ({
   sweetnessLevel: sweetnessLevel ?? null,
 });
 
+export const getSharedCartQuantity = ({ items }: SharedCartResponse) =>
+  items.reduce((sum, { quantity }) => sum + quantity, 0);
+
 export const getSharedCartItemTotalQuantity = (
   items: SharedCartItem[],
   menuItemId: string,

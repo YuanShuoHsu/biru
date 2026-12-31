@@ -5,8 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import SharedCartCodeChip from "@/components/SharedCartCodeChip";
-import SharedCartShare from "@/components/SharedCartShare";
+import SharedCartCard from "@/components/SharedCartCard";
 
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
@@ -15,7 +14,7 @@ import { endSharedCartByMe, useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 import { useSharedCartDialog } from "@/hooks/useSharedCartDialog";
 
-import { Edit, GroupAdd, Groups, Logout, Share } from "@mui/icons-material";
+import { GroupAdd, Groups } from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -43,12 +42,6 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
-const ButtonStack = styled(StyledStack)({
-  "& > *": {
-    flexGrow: 1,
-  },
-});
-
 const SharedCartActions = () => {
   const { sharedCart } = useSharedCartContext();
   const joinedSharedCart = useJoinedSharedCart();
@@ -71,7 +64,6 @@ const SharedCartActions = () => {
   const { data: loadedSharedCart } = useSharedCartData();
   const linkedCode = useSearchParams().get(SHARED_CART_CODE_PARAM);
 
-  const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
 
   useEffect(() => {
@@ -192,49 +184,8 @@ const SharedCartActions = () => {
           })}
         </Alert>
       )}
-      {joinedSharedCart?.code && (
-        <SharedCartCodeChip code={joinedSharedCart.code} />
-      )}
       {joinedSharedCart && (
-        <ButtonStack direction="row">
-          <Button
-            onClick={() =>
-              setDialog({
-                cancelText: tDialog("close"),
-                content: <SharedCartShare />,
-                open: true,
-                showConfirm: false,
-                title: tOrder("sharedCart.share.title"),
-              })
-            }
-            size="small"
-            startIcon={<Share />}
-            variant="outlined"
-          >
-            {tOrder("sharedCart.share.title")}
-          </Button>
-          <Button
-            onClick={() =>
-              openSharedCartDialog("profile", {
-                avatar: sharedCart.me.avatar,
-                nickname: sharedCart.me.nickname,
-              })
-            }
-            size="small"
-            startIcon={<Edit />}
-            variant="outlined"
-          >
-            {tOrder("sharedCart.profile.title")}
-          </Button>
-          <Button
-            onClick={handleLeave}
-            size="small"
-            startIcon={<Logout />}
-            variant="outlined"
-          >
-            {tOrder("sharedCart.leave.title")}
-          </Button>
-        </ButtonStack>
+        <SharedCartCard onLeave={handleLeave} sharedCart={joinedSharedCart} />
       )}
     </StyledStack>
   );
