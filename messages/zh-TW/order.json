@@ -376,7 +376,8 @@
         "sugarMaxG": "總糖量最高值 {value} 公克（約 {cubes, number, ::.#} 顆方糖）"
       },
       "geneticallyModified": "含基因改造",
-      "incomplete": "標示資料不完整：有食材還沒填標示，過敏原與素食請洽店員",
+      "incomplete": "過敏原還沒核對，請先問店員。",
+      "incompleteKnown": "已知含：{allergens}。其他過敏原還沒核對，請先問店員。",
       "origins": {
         "beef": "牛肉產地",
         "coffee": "咖啡原產地",
@@ -498,12 +499,16 @@
     "storeSlug": {
       "tableNumber": {
         "allergenFilter": {
+          "askStaff": "請先問店員",
           "clear": "清除篩選",
-          "hidden": "已隱藏含{allergens}的品項",
-          "hint": "客製和套餐選項也可能含有，請看詳情。",
+          "contains": "含所選過敏原",
+          "free": "不含所選過敏原",
+          "hide": "收起未核對的 {count} 項",
           "label": "排除過敏原",
-          "mayContain": "可能含{allergens}",
-          "unconfirmed": "標有「可能含」的還沒核對，請先問店員。"
+          "noneFree": "目前沒有確認不含所選過敏原的品項",
+          "notice": "有過敏請先告訴店員，廚房器具可能共用。",
+          "show": "顯示未核對的 {count} 項",
+          "unconfirmedItem": "無法確認是否含所選過敏原，請先問店員。"
         },
         "frequent": "你常點的",
         "latest": "新品上架",

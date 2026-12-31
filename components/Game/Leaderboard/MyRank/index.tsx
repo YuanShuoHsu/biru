@@ -86,7 +86,7 @@ const MyRank = ({ canSignIn }: MyRankProps) => {
           ? [tLeaderboards("mine.unranked")]
           : [
               tLeaderboards("rank", { rank: mine.rank }),
-              formatValue("game", mine.value),
+              formatValue("game", mine.value, mine.currency),
               tLeaderboards("mine.total", { total: mine.total }),
             ]),
       ].join(tCommon("middleDot"))}
