@@ -1,7 +1,7 @@
 {
   "contact": "To exercise your rights or ask about privacy, email contact@birucoffee.com or contact us in-store.",
   "intro": "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, reservations, waitlist, membership, and related services.",
-  "lastUpdated": "Last updated: 2026/12/30",
+  "lastUpdated": "Last updated: 2027/01/01",
   "sections": {
     "categories": {
       "heading": "3. Categories of personal data",
@@ -69,14 +69,14 @@
         "leaderboard": "Leaderboards: ranking members by spending (minus refunded amounts), the number of days they visited (fully refunded orders and online purchases of prepaid vouchers do not count) at each store and across the brand, and their best mini game score while signed in (not separated by store), for each month and all time.",
         "marketing": "Marketing: if you subscribe to emails as a member, sending you emails about member activities and offers (such as reminders to keep your member tier). You can unsubscribe at any time in your profile settings or from the link in the email.",
         "memberBenefits": "Member benefits: earning and redeeming points (Cat Treats), issuing coupons (including a birthday coupon in your birthday month), and assigning member tiers.",
-        "nameReview": "Name review: reviewing member names and leaderboard nicknames for inappropriate language. Only member names that pass review are shown to others on the leaderboards and in shared orders, and only leaderboard nicknames that pass review are shown on the leaderboards; until then, or if they do not pass, the leaderboards show you as anonymous. If a name you enter when signing up or editing your profile does not pass, we ask you to choose another; if a saved name does not pass, we email you to ask you to change it.",
-        "newCustomer": "New customer offers: when you link a LINE account, checking whether that LINE account has already claimed a new customer offer in the past 12 months, to prevent repeat claims.",
+        "nameReview": "Name review: reviewing member names and leaderboard nicknames for inappropriate language. Only after they pass are names shown to others on the leaderboards and in shared orders, and nicknames on the leaderboards; until then, or if they do not pass, the leaderboards show you as anonymous. If a name does not pass, we ask you to choose another when you sign up or edit your profile, or email you to change it if it is already saved.",
+        "newCustomer": "New customer offers: when you link a LINE account, checking whether that LINE account has already claimed a new customer offer, to prevent repeat claims.",
         "notifications": "Calling waitlist numbers and sending order, waitlist, and account notifications (such as Cat Treats expiry reminders) by push notification or email.",
         "ordering": "Handling orders, payments, pickup, cancellations, and refunds, issuing e-invoices, and reconciling transactions.",
         "referral": "Refer a friend: recording whose referral code you used, checking eligibility, and giving or taking back rewards.",
         "reservation": "Online reservations: holding your table, sending confirmations, changes, and reminders, and counting no-shows to decide whether to pause online reservations.",
         "rewards": "Rewards: giving Cat Treats or coupons for monthly leaderboard ranks and milestones, and notifying winners by push notification or email.",
-        "sharedOrder": "Shared orders: letting participants in the same shared order see each other's nicknames, avatars, and items. If a member sets no nickname, their name is used if it has passed review.",
+        "sharedOrder": "Shared orders: letting participants in the same shared order see each other's nicknames, avatars, and items.",
         "support": "Customer support, troubleshooting, abuse prevention, and information security, and complying with legal obligations (such as keeping invoices and accounting records)."
       },
       "paragraphs": {
@@ -113,18 +113,16 @@
     "retention": {
       "heading": "4. Retention period",
       "items": {
-        "account": "Member account data: kept until the account is deleted.",
-        "accountDeletion": "Deleting your own account: your account is deleted immediately and you can no longer sign in; your Cat Treats, coupons, member tier, and push subscriptions are deleted with it.",
+        "account": "Member data: your account data, referral code, referral and reward records, mini game scores, and customer numbers and milestones are kept until you delete your account.",
+        "accountDeletion": "Deleting your own account: your account is deleted immediately and you can no longer sign in; your Cat Treats, coupons, member tier, and push subscriptions are deleted with it. The following records remain but are no longer linked to you: the referral records of the member who referred you; ranks and figures on leaderboards for months already finalized, shown as anonymous; and the numbers and times reached for customer numbers and milestones. Your customer number goes to the next new customer.",
         "backup": "Backups: system backups are kept for at most 7 days and then removed automatically, so deleted or masked data disappears from backups within 7 days after its deletion retention period ends (or after it is masked).",
-        "customerNumber": "Customer numbers and milestones: kept until your account is deleted. After that only the number and the time it was reached remain, no longer linked to you, and your customer number goes to the next new customer.",
         "deletedData": "Deleted data: after an account or other data is deleted (by you or by us), it is kept for 30 days so mistakes can be undone, then permanently deleted.",
         "guestOrder": "Guest orders (placed without signing in, and orders of deleted accounts): once 30 days have passed since the order ended and was last updated, only the first character of the name is kept, and the phone number, email, notes, and any feedback comment and store reply are deleted. If a paid order's invoice is still pending, or the invoice is being issued or can still be voided, this happens after the invoice is issued and the voiding period ends.",
-        "leaderboard": "Leaderboards: the current month and all-time leaderboards are calculated from orders and mini game scores each time they are viewed. Mini game scores are kept until the account is deleted, and deleted accounts are no longer listed. On the first of each month we save the previous month's ranks and figures; after an account is deleted, those months keep only the rank and figure, shown as anonymous and no longer linked to you.",
+        "leaderboard": "Leaderboards: the current month and all-time leaderboards are calculated from orders and mini game scores each time they are viewed, and deleted accounts are no longer listed. On the first of each month we save the previous month's ranks and figures.",
         "line": "LINE verification: the LINE user ID and sign-in tokens are kept until you unlink LINE or delete your account. The irreversible code derived from the user ID is kept for 12 months after you claim a new customer offer, even if you unlink LINE or delete your account, and is then deleted.",
         "logs": "Change logs are kept for 12 months; ECPay payment callback logs are kept for 6 months, with fields such as the last four card digits masked.",
         "memberOrder": "Member orders: the name, phone number, email, notes, feedback comments, and store replies on your orders are kept until your account is deleted. When you delete your own account, orders that have ended and whose invoice will no longer be issued or voided are masked immediately, in the same way as guest orders below; orders still in progress, or whose invoice is pending, being issued, or can still be voided, are later handled under the guest order rule below.",
         "push": "Push subscriptions: notifications turned on without signing in are deleted 1 day after the related order or waitlist entry ends; a member's subscriptions are kept until you turn notifications off, delete your account, or the push service reports the subscription is no longer valid.",
-        "referral": "Refer a friend: your referral code, referral records, and reward records are kept until you delete your account. If you used someone else's code, their records are no longer linked to you once you delete your account.",
         "reservation": "Reservation data: names, phone numbers, and notes are deleted 30 days after the reservation ends; the date, time, party size, table number, and whether you came or cancelled are kept until your account is deleted, to count no-shows and for statistics.",
         "session": "Sign-in sessions: deleted after they expire.",
         "sharedOrder": "Shared orders: a shared order expires 2 hours after its last activity and is deleted in the daily cleanup; once an order is placed, participants' nicknames on its items are kept with the order.",

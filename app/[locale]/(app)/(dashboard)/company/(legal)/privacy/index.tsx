@@ -63,7 +63,6 @@ const CompanyLegalPrivacy = () => {
       items: [
         tPrivacy("sections.retention.items.account"),
         tPrivacy("sections.retention.items.line"),
-        tPrivacy("sections.retention.items.referral"),
         tPrivacy("sections.retention.items.accountDeletion"),
         tPrivacy("sections.retention.items.deletedData"),
         tPrivacy("sections.retention.items.memberOrder"),
@@ -73,7 +72,6 @@ const CompanyLegalPrivacy = () => {
         tPrivacy("sections.retention.items.sharedOrder"),
         tPrivacy("sections.retention.items.push"),
         tPrivacy("sections.retention.items.leaderboard"),
-        tPrivacy("sections.retention.items.customerNumber"),
         tPrivacy("sections.retention.items.session"),
         tPrivacy("sections.retention.items.logs"),
         tPrivacy("sections.retention.items.backup"),
