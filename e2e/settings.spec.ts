@@ -327,7 +327,11 @@ test("signs in with a passkey, renames it and deletes it", async ({
   expect(added.ok()).toBe(true);
   await expect(page.getByText(passkeys.addSuccess)).toBeVisible();
 
-  const renaming = await openSettingsDialog(page, passkeys.rename.label);
+  const renaming = await openSettingsDialog(
+    page,
+    passkeys.rename.label,
+    passkeys.rename.title,
+  );
   await renaming
     .getByRole("textbox", { name: passkeys.rename.nameLabel })
     .fill(name);
@@ -339,11 +343,13 @@ test("signs in with a passkey, renames it and deletes it", async ({
   expect((await signInWithPasskey()).ok()).toBe(true);
   await expectSignedIn(page, account);
 
-  await openSettingsDialog(page, passkeys.delete.label);
-  await expect(
-    page.getByRole("dialog", { name: passkeys.delete.label }),
-  ).toContainText(name);
-  await confirmDialog(page, passkeys.delete.label);
+  const deleting = await openSettingsDialog(
+    page,
+    passkeys.delete.label,
+    passkeys.delete.title,
+  );
+  await expect(deleting).toContainText(name);
+  await confirmDialog(page, passkeys.delete.title);
   await expect(page.getByText(passkeys.delete.success)).toBeVisible();
   await expect(page.getByText(name)).toHaveCount(0);
 
