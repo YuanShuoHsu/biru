@@ -7,14 +7,18 @@ import { styled } from "@mui/material/styles";
 
 const ITEM_COUNT = 6;
 
-const StoreInfoSkeleton = styled(Skeleton)(({ theme }) => ({
-  height: theme.spacing(7),
-}));
-
 const ChipSkeleton = styled(Skeleton)(({ theme }) => ({
   width: theme.spacing(25),
   height: theme.spacing(4.5),
   borderRadius: theme.spacing(2.25),
+}));
+
+const SharedCartSkeleton = styled(Skeleton)(({ theme }) => ({
+  height: theme.spacing(4),
+
+  [theme.breakpoints.up("sm")]: {
+    width: theme.spacing(14),
+  },
 }));
 
 const HeaderSkeleton = styled(Skeleton)(({ theme }) => ({
@@ -32,8 +36,8 @@ const ItemSkeleton = styled(Skeleton)({
 
 const OrderMenuSkeleton = () => (
   <>
-    <StoreInfoSkeleton aria-busy variant="rounded" />
-    <ChipSkeleton variant="rounded" />
+    <ChipSkeleton aria-busy variant="rounded" />
+    <SharedCartSkeleton variant="rounded" />
     <HeaderSkeleton variant="rounded" />
     <Grid container spacing={2}>
       {Array.from({ length: ITEM_COUNT }, (_, index) => (

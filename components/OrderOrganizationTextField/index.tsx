@@ -16,6 +16,10 @@ import type { OrganizationResponse } from "@/types/organizations";
 import { MenuItem, TextField, styled } from "@mui/material";
 
 export const StyledTextField = styled(TextField)(({ theme }) => ({
+  "& .MuiInputBase-readOnly .MuiSelect-select.MuiSelect-select": {
+    paddingRight: theme.spacing(1.75),
+  },
+
   [theme.breakpoints.up("sm")]: {
     width: theme.spacing(30),
   },

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { ActionStack, StyledStack } from "./styled";
+import { ActionStack, SharedCartStack, StyledStack } from "./styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import JsonLd from "@/components/JsonLd";
@@ -19,7 +19,6 @@ import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import ReservationTableNotice from "@/components/ReservationTableNotice";
 import ServiceCallCard from "@/components/ServiceCallCard";
 import SharedCartActions from "@/components/SharedCartActions";
-import StoreInfoButton from "@/components/StoreInfoButton";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 import TierRetentionAlert from "@/components/TierRetentionAlert";
 import UnpaidOrderAlert from "@/components/UnpaidOrderAlert";
@@ -168,14 +167,11 @@ const OrderModeOrganizationSlugPage = async ({
         )}
         <ActionStack direction="row">
           {storeStatus}
-          {mode === ORDER_MODE.Pickup && (
-            <>
-              <OrderPickupPaymentChip />
-              <StoreInfoButton organization={organization} />
-            </>
-          )}
-          <SharedCartActions />
+          {mode === ORDER_MODE.Pickup && <OrderPickupPaymentChip />}
         </ActionStack>
+        <SharedCartStack>
+          <SharedCartActions />
+        </SharedCartStack>
         <UnpaidOrderAlert organizationSlug={organization.slug} />
         <Suspense>
           <TierRetentionAlert />
@@ -221,8 +217,10 @@ const OrderModeOrganizationSlugPage = async ({
       <ActionStack direction="row">
         {storeStatus}
         <ServiceCallCard organizationSlug={organization.slug} />
-        <SharedCartActions />
       </ActionStack>
+      <SharedCartStack>
+        <SharedCartActions />
+      </SharedCartStack>
       <UnpaidOrderAlert organizationSlug={organization.slug} />
       <Suspense>
         <TierRetentionAlert />

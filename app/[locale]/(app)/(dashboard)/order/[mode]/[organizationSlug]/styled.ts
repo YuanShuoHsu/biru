@@ -9,6 +9,16 @@ export const ActionStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+export const SharedCartStack = styled(Stack)(({ theme }) => ({
+  "&:empty": {
+    display: "none",
+  },
+
+  [theme.breakpoints.up("sm")]: {
+    flexDirection: "row",
+  },
+}));
+
 export const StyledStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   alignItems: "center",
