@@ -101,7 +101,7 @@ const ImageBox = styled(Box, {
   shouldForwardProp: (prop) => prop !== "viewDirection",
 })<{ viewDirection: ViewDirection }>(({ viewDirection, theme }) => ({
   position: "relative",
-  backgroundColor: theme.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.hover,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -209,7 +209,8 @@ const ActionAreaCard = ({
   const isDailyLimited = offer.dailyLimit != null;
   const maxPurchaseQuantity = offer.eligibleQuantity?.maxValue;
 
-  const { mode } = useParams<RouteParams<"mode">>();
+  const { mode, organizationSlug } =
+    useParams<RouteParams<"mode" | "organizationSlug">>();
   const apiMode = API_ORDER_MODE[mode];
 
   const personalCartItemQuantity = useCartStore((state) =>
@@ -223,8 +224,9 @@ const ActionAreaCard = ({
     usePrepaidPurchases(!joinedSharedCart);
   const prepaidTicketCount = joinedSharedCart
     ? 0
-    : (countUsableTickets(prepaidPurchases).get(menuItem.catalogItemId ?? "") ??
-      0);
+    : (countUsableTickets(prepaidPurchases, organizationSlug).get(
+        menuItem.catalogItemId ?? "",
+      ) ?? 0);
   const { setDialog } = useDialogStore((state) => state);
   const { menu } = useMenuStore((state) => state);
   const excludedAllergens = useOrderSearchStore(

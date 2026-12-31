@@ -70,7 +70,7 @@ interface TermsContent {
 const termsByLocale: Record<Locale, TermsContent> = {
   [LocaleEnum.ZhTW]: {
     title: "Biru Coffee 會員服務條款",
-    lastUpdated: "最近更新：2026/12/31",
+    lastUpdated: "最近更新：2027/01/01",
     intro:
       "本條款（「本條款」）適用於您使用 Biru Coffee 的網站、行動裝置介面與相關服務（合稱「本服務」）。當您建立帳號、登入、下單或以其他方式使用本服務，即表示您已閱讀、理解並同意受本條款拘束。",
     tocTitle: "本頁目錄",
@@ -147,17 +147,17 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "prepaid-vouchers",
         heading: "7. 寄杯與餐券",
         paragraphs: [
-          "寄杯與餐券（合稱「預購券」）由碧露咖啡有限公司發行，以每張的售價為面額，每張可兌換一份方案指定的品項。購買日期與每張付費券的序號，可在會員帳號的「我的預購券」查詢。",
+          "寄杯與餐券由碧露咖啡有限公司發行，以每張的售價為面額，每張可兌換一份方案指定的品項。購買日期與每張付費券的序號，可在會員帳號的「我的券」查詢。",
         ],
         bullets: [
-          "使用方式：登入會員，在結帳頁選擇要使用的張數，可在所有供應該品項的 Biru Coffee 門市使用。每張券抵一份品項原本的價格，加價的客製與配料另外付費；預購券不能改換其他品項。",
-          "使用期限：預購券沒有使用期限。",
+          "使用方式：登入會員，在結帳頁選擇要使用的張數，可在方案與「我的券」列出的可兌換門市使用。每張券抵一份品項原本的價格，加價的客製與配料另外付費；寄杯與餐券不能改換其他品項。",
+          "使用期限：寄杯與餐券沒有使用期限。",
           "贈送券：隨方案贈送的券，使用方式與付費券相同，但不能退款，兌換飲料時也不適用自備杯優惠。",
           "自備杯：以付費券兌換飲料並自備環保杯時，自備杯優惠先折抵同一筆訂單；訂單沒有金額可折時，改發等值的優惠券到您的會員帳號。",
-          "履約保證：您支付的價金，由綠界科技股份有限公司的票券服務交付永豐商業銀行價金保管，專款專用，保管期間自售出日起至少一年，到期日可在「我的預購券」查詢。保管期間屆滿後，我們對沒用的預購券仍負兌換與退款的責任。",
+          "履約保證：您支付的價金，由綠界科技股份有限公司的票券服務交付永豐商業銀行價金保管，專款專用，保管期間自售出日起至少一年，到期日可在「我的券」查詢。保管期間屆滿後，我們對沒用的寄杯與餐券仍負兌換與退款的責任。",
           "退款：您可以隨時申請退款，不需要理由。您一次購買多組時，可以只退其中幾組。我們會退還您申請的那幾組中所有沒用的付費券，依售價全額計算，不收手續費，退回原付款的信用卡；無法退回原信用卡時，以其他合理方式退還。退款後，同一組中沒用的贈送券一併失效，其他組的券不受影響。",
-          "申請方式：向門市人員提出，或寄信到 contact@birucoffee.com 並附上訂單編號。使用上有任何問題，也可以透過相同方式聯繫我們。",
-          "刪除帳號：預購券存放在您的會員帳號，刪除帳號前請先用完或申請退款。",
+          "申請方式：寄信到 contact@birucoffee.com 並附上訂單編號，或請門市人員代為轉達。使用上有任何問題，也可以透過相同方式聯繫我們。",
+          "刪除帳號：寄杯與餐券存放在您的會員帳號，刪除帳號前請先用完或申請退款。",
         ],
       },
       {
@@ -248,7 +248,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.ZhCN]: {
     title: "Biru Coffee 会员服务条款",
-    lastUpdated: "最近更新：2026/12/31",
+    lastUpdated: "最近更新：2027/01/01",
     intro:
       "本条款（“本条款”）适用于您使用 Biru Coffee 的网站、移动端界面与相关服务（合称“本服务”）。当您注册账号、登录、下单或以其他方式使用本服务，即表示您已阅读、理解并同意受本条款约束。",
     tocTitle: "本页目录",
@@ -325,17 +325,17 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "prepaid-vouchers",
         heading: "7. 寄杯与餐券",
         paragraphs: [
-          "寄杯与餐券（合称“预购券”）由碧露咖啡有限公司发行，以每张的售价为面额，每张可兑换一份方案指定的商品。购买日期与每张付费券的序号，可在会员账号的“我的预购券”查询。",
+          "寄杯与餐券由碧露咖啡有限公司发行，以每张的售价为面额，每张可兑换一份方案指定的商品。购买日期与每张付费券的序号，可在会员账号的“我的券”查询。",
         ],
         bullets: [
-          "使用方式：登录会员，在结账页选择要使用的张数，可在所有供应该商品的 Biru Coffee 门店使用。每张券抵一份商品原本的价格，加价的定制与配料另外付费；预购券不能改换其他商品。",
-          "使用期限：预购券没有使用期限。",
+          "使用方式：登录会员，在结账页选择要使用的张数，可在方案与“我的券”列出的可兑换门店使用。每张券抵一份商品原本的价格，加价的定制与配料另外付费；寄杯与餐券不能改换其他商品。",
+          "使用期限：寄杯与餐券没有使用期限。",
           "赠送券：随方案赠送的券，使用方式与付费券相同，但不能退款，兑换饮料时也不适用自带杯优惠。",
           "自带杯：以付费券兑换饮料并自带环保杯时，自带杯优惠先折抵同一笔订单；订单没有金额可折时，改发等值的优惠券到您的会员账号。",
-          "履约保证：您支付的价款，由绿界科技股份有限公司的票券服务交付永丰商业银行保管，专款专用，保管期间自售出日起至少一年，到期日可在“我的预购券”查询。保管期间届满后，我们对没用的预购券仍负兑换与退款的责任。",
+          "履约保证：您支付的价款，由绿界科技股份有限公司的票券服务交付永丰商业银行保管，专款专用，保管期间自售出日起至少一年，到期日可在“我的券”查询。保管期间届满后，我们对没用的寄杯与餐券仍负兑换与退款的责任。",
           "退款：您可以随时申请退款，不需要理由。您一次购买多组时，可以只退其中几组。我们会退还您申请的那几组中所有没用的付费券，按售价全额计算，不收手续费，退回原付款的信用卡；无法退回原信用卡时，以其他合理方式退还。退款后，同一组中没用的赠送券一并失效，其他组的券不受影响。",
-          "申请方式：向门店人员提出，或发邮件到 contact@birucoffee.com 并附上订单编号。使用上有任何问题，也可以通过相同方式联系我们。",
-          "删除账号：预购券存放在您的会员账号，删除账号前请先用完或申请退款。",
+          "申请方式：发邮件到 contact@birucoffee.com 并附上订单编号，或请门店人员代为转达。使用上有任何问题，也可以通过相同方式联系我们。",
+          "删除账号：寄杯与餐券存放在您的会员账号，删除账号前请先用完或申请退款。",
         ],
       },
       {
@@ -426,7 +426,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.En]: {
     title: "Biru Coffee Terms of Service",
-    lastUpdated: "Last updated: 2026/12/31",
+    lastUpdated: "Last updated: 2027/01/01",
     intro:
       "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
     tocTitle: "On this page",
@@ -503,16 +503,16 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "prepaid-vouchers",
         heading: "7. Prepaid vouchers",
         paragraphs: [
-          "Prepaid vouchers are issued by 碧露咖啡有限公司 (Biru Coffee). The face value of each voucher is the price you paid for it, and each voucher is good for one serving of the item named in the plan. You can see the purchase date and the number of each paid voucher under “My prepaid vouchers” in your Account.",
+          "Prepaid vouchers are issued by 碧露咖啡有限公司 (Biru Coffee). The face value of each voucher is the price you paid for it, and each voucher is good for one serving of the item named in the plan. You can see the purchase date and the number of each paid voucher under “My vouchers” in your Account.",
         ],
         bullets: [
-          "How to use: sign in and choose how many vouchers to use at checkout. They are valid at every Biru Coffee store that serves the item. Each voucher covers the regular price of one serving; options that cost extra are paid separately. Vouchers cannot be exchanged for a different item.",
+          "How to use: sign in and choose how many vouchers to use at checkout. They are valid at the stores listed on the plan and under “My vouchers”. Each voucher covers the regular price of one serving; options that cost extra are paid separately. Vouchers cannot be exchanged for a different item.",
           "Expiry: prepaid vouchers do not expire.",
           "Free vouchers: vouchers included free with a plan work the same way as paid vouchers, but they cannot be refunded and do not qualify for the own-cup discount.",
           "Own cup: when you use a paid voucher for a drink and bring your own cup, the own-cup discount is first taken off the same order. If there is nothing left to discount, we add a coupon of the same value to your Account.",
-          "Performance guarantee: the money you pay is placed in custody at Bank SinoPac through the voucher service of ECPay (綠界科技股份有限公司) and used only for these vouchers, for at least one year from the date of sale. The end date is shown under “My prepaid vouchers”. After that date we remain responsible for honoring or refunding unused vouchers.",
+          "Performance guarantee: the money you pay is placed in custody at Bank SinoPac through the voucher service of ECPay (綠界科技股份有限公司) and used only for these vouchers, for at least one year from the date of sale. The end date is shown under “My vouchers”. After that date we remain responsible for honoring or refunding unused vouchers.",
           "Refunds: you can ask for a refund at any time without giving a reason. If you bought several sets at once, you can refund only some of them. We refund all unused paid vouchers in the sets you choose in full at the price you paid, with no fee, to the credit card you used, or by another reasonable method if that is not possible. Unused free vouchers from the same sets become invalid after the refund; vouchers from your other sets are not affected.",
-          "How to ask: talk to our store staff, or email contact@birucoffee.com with your order number. You can reach us the same way with any question about your vouchers.",
+          "How to ask: email contact@birucoffee.com with your order number, or ask our store staff to pass on your request. You can reach us the same way with any question about your vouchers.",
           "Deleting your Account: vouchers are kept in your Account, so please use them or ask for a refund before you delete it.",
         ],
       },
@@ -604,7 +604,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ja]: {
     title: "Biru Coffee 利用規約",
-    lastUpdated: "最終更新日：2026/12/31",
+    lastUpdated: "最終更新日：2027/01/01",
     intro:
       "本利用規約（「本規約」）は、Biru Coffee のウェブサイト、モバイル画面および関連サービス（総称して「本サービス」）の利用に適用されます。アカウント作成、ログイン、注文、その他本サービスを利用することで、本規約に同意したものとみなされます。",
     tocTitle: "目次",
@@ -681,16 +681,16 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "prepaid-vouchers",
         heading: "7. 前売り券",
         paragraphs: [
-          "前売り券は碧露咖啡有限公司（Biru Coffee）が発行します。1枚あたりの販売価格を額面とし、1枚につきプランで指定された商品1点と交換できます。購入日と有料券の番号は、会員アカウントの「マイ前売り券」で確認できます。",
+          "前売り券は碧露咖啡有限公司（Biru Coffee）が発行します。1枚あたりの販売価格を額面とし、1枚につきプランで指定された商品1点と交換できます。購入日と有料券の番号は、会員アカウントの「マイ券」で確認できます。",
         ],
         bullets: [
-          "使い方：ログインのうえ、お会計画面で使用枚数を選んでください。対象商品を提供しているすべての Biru Coffee 店舗で利用できます。1枚で商品1点の基本価格を支払えます。有料のカスタマイズやトッピングは別途お支払いください。ほかの商品への変更はできません。",
+          "使い方：ログインのうえ、お会計画面で使用枚数を選んでください。プランと「マイ券」に記載の店舗で利用できます。1枚で商品1点の基本価格を支払えます。有料のカスタマイズやトッピングは別途お支払いください。ほかの商品への変更はできません。",
           "有効期限：前売り券に有効期限はありません。",
           "特典券：プランに付く特典券の使い方は有料券と同じですが、返金の対象外で、ドリンクと交換する際のマイカップ割引も適用されません。",
           "マイカップ：有料券でドリンクと交換し、マイカップを持参された場合、マイカップ割引はまず同じ注文から差し引きます。値引きできる金額がない場合は、同額のクーポンを会員アカウントに追加します。",
-          "履行保証：お支払い代金は、緑界科技股份有限公司（ECPay）のチケットサービスを通じて永豊商業銀行が保管し、前売り券の目的にのみ使用されます。保管期間は販売日から1年以上で、期限は「マイ前売り券」で確認できます。保管期間の終了後も、未使用の前売り券について当社は交換と返金の責任を負います。",
+          "履行保証：お支払い代金は、緑界科技股份有限公司（ECPay）のチケットサービスを通じて永豊商業銀行が保管し、前売り券の目的にのみ使用されます。保管期間は販売日から1年以上で、期限は「マイ券」で確認できます。保管期間の終了後も、未使用の前売り券について当社は交換と返金の責任を負います。",
           "返金：理由を問わず、いつでも返金を申請できます。複数セットをまとめて購入した場合は、一部のセットだけの返金もできます。申請いただいたセットに含まれる未使用の有料券すべてを、購入価格の全額で、手数料なしでお支払いのクレジットカードに返金します。カードへの返金ができない場合は、ほかの合理的な方法で返金します。返金後、同じセットの未使用の特典券は無効になります。ほかのセットの券に影響はありません。",
-          "申請方法：店舗スタッフにお申し付けいただくか、注文番号を添えて contact@birucoffee.com までご連絡ください。ご利用に関するお問い合わせも同じ方法で承ります。",
+          "申請方法：注文番号を添えて contact@birucoffee.com までご連絡いただくか、店舗スタッフに取り次ぎをお申し付けください。ご利用に関するお問い合わせも同じ方法で承ります。",
           "アカウントの削除：前売り券は会員アカウントに保存されています。アカウントを削除する前に、使い切るか返金を申請してください。",
         ],
       },
@@ -782,7 +782,7 @@ const termsByLocale: Record<Locale, TermsContent> = {
   },
   [LocaleEnum.Ko]: {
     title: "Biru Coffee 서비스 이용약관",
-    lastUpdated: "최종 업데이트: 2026/12/31",
+    lastUpdated: "최종 업데이트: 2027/01/01",
     intro:
       "본 이용약관(“본 약관”)은 Biru Coffee 웹사이트, 모바일 인터페이스 및 관련 서비스(총칭 “본 서비스”) 이용에 적용됩니다. 계정 생성, 로그인, 주문 또는 기타 방식으로 본 서비스를 이용하는 경우 본 약관에 동의한 것으로 간주됩니다.",
     tocTitle: "목차",
@@ -859,16 +859,16 @@ const termsByLocale: Record<Locale, TermsContent> = {
         id: "prepaid-vouchers",
         heading: "7. 선불권",
         paragraphs: [
-          "선불권은 碧露咖啡有限公司(Biru Coffee)가 발행합니다. 1장당 판매 가격이 액면가이며, 1장으로 상품에 지정된 메뉴 1개를 교환할 수 있습니다. 구매일과 유료 선불권의 번호는 회원 계정의 '내 선불권'에서 확인할 수 있습니다.",
+          "선불권은 碧露咖啡有限公司(Biru Coffee)가 발행합니다. 1장당 판매 가격이 액면가이며, 1장으로 상품에 지정된 메뉴 1개를 교환할 수 있습니다. 구매일과 유료 선불권의 번호는 회원 계정의 '내 쿠폰·선불권'에서 확인할 수 있습니다.",
         ],
         bullets: [
-          "사용 방법: 로그인한 뒤 결제 화면에서 사용할 수량을 선택하세요. 해당 메뉴를 판매하는 모든 Biru Coffee 매장에서 사용할 수 있습니다. 1장으로 메뉴 1개의 기본 가격을 결제하며, 추가 요금이 있는 옵션은 따로 결제합니다. 다른 메뉴로 바꿀 수 없습니다.",
+          "사용 방법: 로그인한 뒤 결제 화면에서 사용할 수량을 선택하세요. 상품과 '내 쿠폰·선불권'에 표시된 매장에서 사용할 수 있습니다. 1장으로 메뉴 1개의 기본 가격을 결제하며, 추가 요금이 있는 옵션은 따로 결제합니다. 다른 메뉴로 바꿀 수 없습니다.",
           "사용 기한: 선불권에는 사용 기한이 없습니다.",
           "증정권: 상품에 포함된 증정권은 유료 선불권과 같은 방법으로 사용하지만, 환불되지 않으며 음료 교환 시 개인 컵 할인도 적용되지 않습니다.",
           "개인 컵: 유료 선불권으로 음료를 교환하면서 개인 컵을 가져오시면 개인 컵 할인을 먼저 같은 주문에서 할인합니다. 할인할 금액이 없으면 같은 금액의 쿠폰을 회원 계정에 넣어 드립니다.",
-          "이행 보증: 결제하신 금액은 ECPay(綠界科技股份有限公司)의 선불권 서비스를 통해 융펑상업은행(Bank SinoPac)이 보관하며 선불권 용도로만 사용됩니다. 보관 기간은 판매일부터 1년 이상이고, 종료일은 '내 선불권'에서 확인할 수 있습니다. 보관 기간이 끝난 뒤에도 사용하지 않은 선불권의 교환과 환불은 당사가 책임집니다.",
+          "이행 보증: 결제하신 금액은 ECPay(綠界科技股份有限公司)의 선불권 서비스를 통해 융펑상업은행(Bank SinoPac)이 보관하며 선불권 용도로만 사용됩니다. 보관 기간은 판매일부터 1년 이상이고, 종료일은 '내 쿠폰·선불권'에서 확인할 수 있습니다. 보관 기간이 끝난 뒤에도 사용하지 않은 선불권의 교환과 환불은 당사가 책임집니다.",
           "환불: 이유와 관계없이 언제든지 환불을 신청할 수 있습니다. 여러 세트를 한 번에 구매한 경우 일부 세트만 환불할 수 있습니다. 신청하신 세트에서 사용하지 않은 유료 선불권 전부를 구매 금액 전액으로, 수수료 없이 결제한 신용카드로 환불합니다. 신용카드로 환불할 수 없으면 다른 합리적인 방법으로 돌려드립니다. 환불 후 같은 세트의 사용하지 않은 증정권은 무효가 되며, 다른 세트의 선불권에는 영향이 없습니다.",
-          "신청 방법: 매장 직원에게 말씀하시거나 주문 번호를 적어 contact@birucoffee.com으로 보내 주세요. 이용 중 궁금한 점도 같은 방법으로 문의하실 수 있습니다.",
+          "신청 방법: 주문 번호를 적어 contact@birucoffee.com으로 보내 주시거나 매장 직원에게 전달을 요청해 주세요. 이용 중 궁금한 점도 같은 방법으로 문의하실 수 있습니다.",
           "계정 삭제: 선불권은 회원 계정에 보관되므로, 계정을 삭제하기 전에 모두 사용하거나 환불을 신청해 주세요.",
         ],
       },

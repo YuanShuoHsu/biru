@@ -11,7 +11,6 @@ import {
   COUNTER_PATH,
   MENU_PATH,
   OWNER_STATE,
-  STORE,
   addLatteWithOatMilk,
   fillCashCheckout,
   placeOrder,
@@ -19,7 +18,7 @@ import {
 } from "./fixtures";
 import { TABLETS_URL, TABLET_PATH, homeTitle, pairTablet } from "./tablets";
 
-const PLANS_PATH = `/zh-TW/prepaid/${STORE.slug}`;
+const PLANS_PATH = "/zh-TW/prepaid";
 const IPHONE_USER_AGENT =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1";
 
@@ -47,7 +46,10 @@ test("explains the swipe once after the first page change", async ({
 }) => {
   await openAsInstalled(page);
   await page.goto(PLANS_PATH);
-  const planLink = page.locator(`a[href*="${PLANS_PATH}/"]`).visible().first();
+  const planLink = page
+    .locator(`a[href*="${PLANS_PATH}/"]:not([href$="/rewards"])`)
+    .visible()
+    .first();
   await expect(planLink).toBeVisible();
   await page.waitForTimeout(2_000);
   await expect(swipeHint(page)).toHaveCount(0);
@@ -70,7 +72,11 @@ test("keeps explaining the swipe across pages until the guest closes it", async 
 }) => {
   await openAsInstalled(page);
   await page.goto(PLANS_PATH);
-  await page.locator(`a[href*="${PLANS_PATH}/"]`).visible().first().click();
+  await page
+    .locator(`a[href*="${PLANS_PATH}/"]:not([href$="/rewards"])`)
+    .visible()
+    .first()
+    .click();
   await page.waitForURL("**/auth/sign-in?**");
   await expectSwipeHint(page);
 

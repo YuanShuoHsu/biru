@@ -17,7 +17,7 @@ const ModelViewer = dynamic(() => import("@/components/ModelViewer"), {
 const ViewerBox = styled("div")(({ theme }) => ({
   position: "absolute",
   inset: 0,
-  backgroundColor: theme.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.hover,
 }));
 
 interface ModelSlideProps {

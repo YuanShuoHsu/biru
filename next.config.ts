@@ -146,6 +146,21 @@ const nextConfig: NextConfig = {
         destination: "/:locale/auth/member-tier",
         permanent: true,
       },
+      {
+        source: "/:locale/auth/points/store",
+        destination: "/:locale/rewards",
+        permanent: true,
+      },
+      {
+        source: "/:locale/auth/prepaid-tickets",
+        destination: "/:locale/vouchers",
+        permanent: true,
+      },
+      {
+        source: "/:locale/auth/coupons/:path*",
+        destination: "/:locale/vouchers/:path*",
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

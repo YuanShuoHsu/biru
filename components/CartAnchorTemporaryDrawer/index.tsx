@@ -60,14 +60,14 @@ const stickyBaseStyles = (theme: Theme): CSSObject => ({
 const StickyHeader = styled(Box)(({ theme }) => ({
   ...stickyBaseStyles(theme),
   top: 0,
-  borderBottom: `1px solid ${theme.palette.divider}`,
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
 }));
 
 const StickyFooter = styled(Box)(({ theme }) => ({
   ...stickyBaseStyles(theme),
   bottom: 0,
   padding: theme.spacing(2),
-  borderTop: `1px solid ${theme.palette.divider}`,
+  borderTop: `1px solid ${theme.vars.palette.divider}`,
   display: "flex",
   flexDirection: "column",
   gap: theme.spacing(2),

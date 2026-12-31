@@ -205,20 +205,33 @@ const routes: Route[] = [
   {
     children: [
       {
-        children: [
-          {
-            icon: CardGiftcard,
-            label: "prepaid.purchase.label",
-            segment: "[prepaidPlanId]",
-          },
-        ],
-        icon: Storefront,
-        segment: "[organizationSlug]",
+        icon: CardGiftcard,
+        label: "prepaid.purchase.label",
+        segment: "[prepaidPlanId]",
+      },
+      {
+        icon: CardGiftcard,
+        label: "prepaid.complete.label",
+        query: ["orderId"],
+        segment: "complete",
       },
     ],
     icon: CardGiftcard,
     label: "prepaid.label",
     segment: "prepaid",
+  },
+  { icon: Stars, label: "auth.points.label", segment: "rewards" },
+  {
+    children: [
+      {
+        icon: Redeem,
+        label: "auth.coupons.partnerOffer.label",
+        segment: "claim",
+      },
+    ],
+    icon: ConfirmationNumber,
+    label: "auth.vouchers.label",
+    segment: "vouchers",
   },
   {
     icon: EmojiEvents,
@@ -241,18 +254,6 @@ const routes: Route[] = [
         icon: GroupAdd,
         label: "auth.acceptInvitation.label",
         segment: "accept-invitation",
-      },
-      {
-        children: [
-          {
-            icon: Redeem,
-            label: "auth.coupons.partnerOffer.label",
-            segment: "claim",
-          },
-        ],
-        icon: ConfirmationNumber,
-        label: "auth.coupons.label",
-        segment: "coupons",
       },
       {
         icon: DeleteForever,
@@ -282,7 +283,6 @@ const routes: Route[] = [
       },
       {
         children: [
-          { icon: Storefront, label: "auth.store.label", segment: "store" },
           {
             icon: History,
             label: "auth.points.transactions.label",
@@ -294,11 +294,6 @@ const routes: Route[] = [
         label: "auth.points.label",
         segment: "points",
         to: "/auth/points/transactions",
-      },
-      {
-        icon: CardGiftcard,
-        label: "prepaid.tickets.label",
-        segment: "prepaid-tickets",
       },
       {
         icon: Diversity3,

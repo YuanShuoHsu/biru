@@ -120,7 +120,7 @@ test("gives a free drink for reaching a tier, which still charges the options", 
   });
 
   await test.step("the wallet holds the gift", async () => {
-    await page.goto("/zh-TW/auth/coupons");
+    await page.goto("/zh-TW/vouchers");
     await expect(page.getByText(coupons.memberTierRevocable)).toHaveCount(1);
   });
 

@@ -141,7 +141,7 @@ const OrderModeOrganizationSlugPage = async ({
       { headers: await clientIpHeaders() },
     ).catch(() => null),
     getFrequentItems(organization.slug, mode),
-    getPrepaidPlans(organization.slug).catch(() => []),
+    getPrepaidPlans().catch(() => null),
   ]);
   if (accessError) return <ErrorAlert />;
   if (!canOrder)
@@ -155,9 +155,9 @@ const OrderModeOrganizationSlugPage = async ({
     />
   );
 
-  const prepaidPlansCard = prepaidPlans.length > 0 && (
-    <PrepaidPlansCard organizationSlug={organization.slug} />
-  );
+  const prepaidPlansCard = prepaidPlans?.data.some(({ redemptionStores }) =>
+    redemptionStores.some(({ id }) => id === organization.id),
+  ) && <PrepaidPlansCard />;
 
   if (mode !== ORDER_MODE.DineIn)
     return (

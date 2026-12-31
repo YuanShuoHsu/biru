@@ -200,10 +200,8 @@ const OrderModeOrganizationSlugComplete = ({
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const { mode, organizationSlug } = useParams<{
-    mode: string;
-    organizationSlug: string;
-  }>();
+  const { mode } = useParams<{ mode: string }>();
+  const organizationSlug = organization.slug;
 
   const orderPath = useOrderPath();
   const router = useRouter();
@@ -218,6 +216,9 @@ const OrderModeOrganizationSlugComplete = ({
   menuSearchParams.delete("accessToken");
   menuSearchParams.delete("pay");
   const menuQuery = menuSearchParams.size ? `?${menuSearchParams}` : "";
+  const menuPath = mode
+    ? `${orderPath}${menuQuery}`
+    : `/order/${ORDER_MODE.Pickup}`;
 
   const [paymentAttemptId, setPaymentAttemptId] = useState(
     searchParams.has("pay") ? "checkout" : null,
@@ -296,6 +297,7 @@ const OrderModeOrganizationSlugComplete = ({
 
   const format = useFormatter();
 
+  const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
   const tPrepaid = useTranslations("prepaid");
@@ -543,8 +545,8 @@ const OrderModeOrganizationSlugComplete = ({
           </Button>
         )}
         {isPrepaidPurchase && isSuccess && (
-          <Button href="/auth/prepaid-tickets" variant="contained">
-            {tPrepaid("tickets.label")}
+          <Button href="/vouchers" variant="contained">
+            {tAuth("vouchers.label")}
           </Button>
         )}
         {!!order?.returnedPayments.length && (
@@ -959,7 +961,7 @@ const OrderModeOrganizationSlugComplete = ({
       )}
       <Button
         fullWidth
-        onClick={() => router.push(`${orderPath}${menuQuery}`)}
+        onClick={() => router.push(menuPath)}
         startIcon={<MenuBook />}
         variant="contained"
       >

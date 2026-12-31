@@ -69,7 +69,7 @@ const Invitation = ({
 
       enqueueSnackbar(tAuth("referral.bind.success"), { variant: "success" });
 
-      router.replace(redirectTo ?? "/auth/coupons");
+      router.replace(redirectTo ?? "/vouchers");
     } catch (error) {
       setIsBinding(false);
 
