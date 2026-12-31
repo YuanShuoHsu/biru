@@ -28,7 +28,7 @@ interface TierUsageProps {
 }
 
 const TierUsage = ({
-  memberTier: { amountPerPoint, giftValidDays },
+  memberTier: { amountPerPoint, currency, giftValidDays },
 }: TierUsageProps) => {
   const formatMoney = useFormatMoney();
 
@@ -49,7 +49,7 @@ const TierUsage = ({
             {index > 0 && <Divider flexItem />}
             <GuideSection
               description={tAuth(`memberTier.usage.${topic}.description`, {
-                amount: formatMoney(amountPerPoint, "TWD"),
+                amount: formatMoney(amountPerPoint, currency),
                 days: giftValidDays,
               })}
               label={tAuth(`memberTier.usage.${topic}.label`)}

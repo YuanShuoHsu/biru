@@ -1311,45 +1311,64 @@ export const getSelectedLabels = (
   );
 };
 
-type AllergenStatus = "clear" | "contains" | "unconfirmed";
+type AllergenStatus = "contains" | "free" | "unconfirmed";
 
-const getLabelsAllergenStatus = (
-  { allergens, complete }: MenuLabels,
+export const getChoiceAllergenStatus = (
+  {
+    labels: { allergens, complete },
+    modifierGroups,
+  }: Pick<OrderMenuItem, "labels" | "modifierGroups">,
   excludedAllergens: readonly string[],
-): AllergenStatus => {
-  if (allergens.some((allergen) => excludedAllergens.includes(allergen)))
-    return "contains";
+): AllergenStatus | null => {
+  if (!excludedAllergens.length) return null;
 
-  return complete ? "clear" : "unconfirmed";
+  const hasExcluded = (allergens: string[]) =>
+    allergens.some((allergen) => excludedAllergens.includes(allergen));
+
+  if (hasExcluded(allergens)) return "contains";
+
+  return complete &&
+    modifierGroups.every(({ modifiers }) =>
+      modifiers.every(
+        ({ labels }) => labels.complete && !hasExcluded(labels.allergens),
+      ),
+    )
+    ? "free"
+    : "unconfirmed";
 };
 
 export const getMenuItemAllergenStatus = (
-  { comboGroups, labels }: OrderMenuItem,
+  item: OrderMenuItem,
   excludedAllergens: readonly string[],
   mode: ApiOrderMode,
   isOutsideAvailableHours: (
     availableHours: string | null | undefined,
   ) => boolean,
-): AllergenStatus => {
-  if (excludedAllergens.length === 0) return "clear";
+): AllergenStatus | null => {
+  const { comboGroups } = item;
+  const status = getChoiceAllergenStatus(item, excludedAllergens);
+  const statusOf = (choice: OrderMenuComboChoice) =>
+    getChoiceAllergenStatus(choice, excludedAllergens);
 
-  const status = getLabelsAllergenStatus(labels, excludedAllergens);
-  const canChooseFrom = (statuses: AllergenStatus[]) =>
-    !hasUnsatisfiableComboGroup(
+  if (
+    status &&
+    hasUnsatisfiableComboGroup(
       comboGroups.map((group) => ({
         ...group,
-        menuItems: group.menuItems.filter(({ labels }) =>
-          statuses.includes(getLabelsAllergenStatus(labels, excludedAllergens)),
+        menuItems: group.menuItems.filter(
+          (choice) => statusOf(choice) !== "contains",
         ),
       })),
       mode,
       isOutsideAvailableHours,
-    );
-
-  if (status === "contains" || !canChooseFrom(["clear", "unconfirmed"]))
+    )
+  )
     return "contains";
 
-  return status === "clear" && canChooseFrom(["clear"])
-    ? "clear"
-    : "unconfirmed";
+  return status === "free" &&
+    !comboGroups.every(({ menuItems }) =>
+      menuItems.every((choice) => statusOf(choice) === "free"),
+    )
+    ? "unconfirmed"
+    : status;
 };

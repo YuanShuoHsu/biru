@@ -1,7 +1,5 @@
 import type { MyPrepaidPurchase, PrepaidTicket } from "@/types/prepaidPlans";
 
-export const PREPAID_CURRENCY = "TWD";
-
 export const PREPAID_PURCHASES_KEY = "/api/users/me/prepaid-purchases";
 
 export const isTicketUsable = ({
