@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
-import { usePrepaidUnitPriceLabel } from "@/hooks/usePrepaidUnitPriceLabel";
 
 import { Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -17,33 +16,41 @@ const BoldTypography = styled(Typography)({
   fontWeight: "bold",
 });
 
-const PriceStack = styled(Stack)(({ theme }) => ({
-  alignItems: "baseline",
-  flexWrap: "wrap",
-  gap: theme.spacing(1),
-}));
-
 interface PrepaidPlanSummaryProps {
   plan: PrepaidPlan;
   setQuantity: number;
 }
 
-const PrepaidPlanSummary = ({ plan, setQuantity }: PrepaidPlanSummaryProps) => {
-  const { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice } =
-    plan;
-
+const PrepaidPlanSummary = ({
+  plan: { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice },
+  setQuantity,
+}: PrepaidPlanSummaryProps) => {
   const formatMoney = useFormatMoney();
 
   const locale = useLocale();
 
+  const tCommon = useTranslations("common");
   const tPrepaid = useTranslations("prepaid");
 
   const setLabel = usePrepaidSetLabel({
     giftQuantity,
     paidQuantity,
-    setQuantity,
+    setQuantity: 1,
   });
-  const unitPriceLabel = usePrepaidUnitPriceLabel(plan);
+
+  const setPrice = Number(unitPrice) * paidQuantity;
+  const average = setPrice / (paidQuantity + giftQuantity);
+  const unitPriceKey = !giftQuantity
+    ? "unitPrice"
+    : Number.isInteger(average)
+      ? "averagePrice"
+      : "averagePriceAbout";
+  const unitPriceLabel = tPrepaid(`plan.${unitPriceKey}`, {
+    amount: formatMoney(
+      giftQuantity ? Math.round(average) : Number(unitPrice),
+      currency,
+    ),
+  });
 
   return (
     <>
@@ -56,18 +63,12 @@ const PrepaidPlanSummary = ({ plan, setQuantity }: PrepaidPlanSummaryProps) => {
         </Typography>
       </Stack>
       <Stack>
-        <BoldTypography variant="body1">{setLabel}</BoldTypography>
-        <PriceStack direction="row">
-          <BoldTypography color="primary" variant="h5">
-            {formatMoney(
-              Number(unitPrice) * paidQuantity * setQuantity,
-              currency,
-            )}
-          </BoldTypography>
-          <Typography color="textSecondary" variant="body2">
-            {unitPriceLabel}
-          </Typography>
-        </PriceStack>
+        <BoldTypography color="primary" variant="h5">
+          {formatMoney(setPrice * setQuantity, currency)}
+        </BoldTypography>
+        <Typography color="textSecondary" variant="body2">
+          {[setLabel, unitPriceLabel].join(tCommon("middleDot"))}
+        </Typography>
       </Stack>
     </>
   );

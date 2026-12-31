@@ -192,28 +192,29 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
                 }
               >
                 <DetailsStack>
-                  <Typography color="textSecondary" variant="caption">
-                    {tPrepaid("tickets.purchasedAt", {
-                      date: formatDate(purchasedAt),
-                    })}
-                  </Typography>
-                  <Typography color="textSecondary" variant="caption">
-                    {tPrepaid("tickets.purchasedFrom", { organizationName })}
-                  </Typography>
-                  {confirmationNumber && (
+                  <Stack>
+                    {" "}
                     <Typography color="textSecondary" variant="caption">
-                      {tPrepaid("tickets.orderNumber", {
-                        orderNumber: confirmationNumber,
+                      {tPrepaid("tickets.purchased", {
+                        date: formatDate(purchasedAt),
+                        organizationName,
                       })}
                     </Typography>
-                  )}
-                  {escrowExpiresOn && (
-                    <Typography color="textSecondary" variant="caption">
-                      {tPrepaid("tickets.escrowExpiresOn", {
-                        date: formatDate(escrowExpiresOn),
-                      })}
-                    </Typography>
-                  )}
+                    {confirmationNumber && (
+                      <Typography color="textSecondary" variant="caption">
+                        {tPrepaid("tickets.orderNumber", {
+                          orderNumber: confirmationNumber,
+                        })}
+                      </Typography>
+                    )}
+                    {escrowExpiresOn && (
+                      <Typography color="textSecondary" variant="caption">
+                        {tPrepaid("tickets.escrowExpiresOn", {
+                          date: formatDate(escrowExpiresOn),
+                        })}
+                      </Typography>
+                    )}
+                  </Stack>
                   {hasSeveralSets
                     ? [
                         ...new Set(tickets.map(({ setNumber }) => setNumber)),

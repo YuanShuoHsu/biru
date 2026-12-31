@@ -90,9 +90,7 @@ test.describe("as a member", () => {
     await page.goto(PLANS_PATH);
     await expect(
       page
-        .getByText(prepaid.plan.averagePrice.replace("{amount}", "$100"), {
-          exact: true,
-        })
+        .getByText(prepaid.plan.averagePrice.replace("{amount}", "$100"))
         .visible(),
     ).toBeVisible();
     const increase = page.getByRole("button", { name: common.increase });
@@ -248,10 +246,9 @@ test.describe("as a member", () => {
     await expect(
       page
         .getByText(
-          prepaid.tickets.purchasedFrom.replace(
-            "{organizationName}",
-            STORE.name,
-          ),
+          prepaid.tickets.purchased
+            .replace("{date}", "")
+            .replace("{organizationName}", STORE.name),
         )
         .visible(),
     ).toBeVisible();
