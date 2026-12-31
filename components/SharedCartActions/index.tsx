@@ -104,7 +104,7 @@ const SharedCartActions = () => {
         <Button
           aria-haspopup="menu"
           onClick={(event) => setAnchorEl(event.currentTarget)}
-          size="small"
+          size="large"
           startIcon={<Groups />}
           variant="outlined"
         >
