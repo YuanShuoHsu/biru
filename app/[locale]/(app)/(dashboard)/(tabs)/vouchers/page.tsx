@@ -21,16 +21,19 @@ import { PREPAID_PURCHASES_KEY } from "@/utils/prepaidTickets";
 
 export const generateMetadata = async ({
   params,
-}: PageProps<"/[locale]/auth/coupons">): Promise<Metadata> => {
+}: PageProps<"/[locale]/vouchers">): Promise<Metadata> => {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const tAuth = await getTranslations({ locale, namespace: "auth" });
 
-  return { title: tAuth("vouchers.label") };
+  return {
+    robots: { follow: true, index: false },
+    title: tAuth("vouchers.label"),
+  };
 };
 
-const AuthCouponsPage = async () => {
+const VouchersPage = async () => {
   const [locale, reqHeaders] = await Promise.all([getLocale(), headers()]);
   const requestHeaders = {
     cookie: reqHeaders.get("cookie") || "",
@@ -78,4 +81,4 @@ const AuthCouponsPage = async () => {
   );
 };
 
-export default AuthCouponsPage;
+export default VouchersPage;

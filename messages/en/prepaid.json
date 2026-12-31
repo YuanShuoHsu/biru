@@ -36,17 +36,13 @@
     },
     "submit": "Continue to payment"
   },
-  "tabs": {
-    "buy": "Buy vouchers",
-    "label": "Prepaid vouchers and Cat Treats"
-  },
+  "tabsLabel": "Prepaid vouchers and Cat Treats",
   "tickets": {
     "details": "Voucher details",
     "empty": "No prepaid vouchers yet",
     "escrowExpiresOn": "Payment held in custody until {date}; vouchers stay valid after that",
     "issueOverdue": "Delayed. We will keep trying; if your vouchers still do not arrive, email contact@birucoffee.com",
     "issuing": "Being issued, usually within 5 minutes",
-    "label": "My prepaid vouchers",
     "orderNumber": "Order no. {orderNumber}",
     "owned": "{count, plural, one {# voucher} other {# vouchers}}",
     "purchased": "Bought {date}",

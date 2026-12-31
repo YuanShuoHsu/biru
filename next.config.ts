@@ -148,12 +148,17 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:locale/auth/points/store",
-        destination: "/:locale/prepaid/rewards",
+        destination: "/:locale/rewards",
         permanent: true,
       },
       {
         source: "/:locale/auth/prepaid-tickets",
-        destination: "/:locale/auth/coupons",
+        destination: "/:locale/vouchers",
+        permanent: true,
+      },
+      {
+        source: "/:locale/auth/coupons/:path*",
+        destination: "/:locale/vouchers/:path*",
         permanent: true,
       },
     ];

@@ -29,7 +29,7 @@ import {
 type Playwright = PlaywrightWorkerArgs["playwright"];
 
 const { checkout, complete } = order;
-const COUPONS_PATH = "/zh-TW/auth/coupons";
+const COUPONS_PATH = "/zh-TW/vouchers";
 const DISCOUNT = 20;
 
 const requestAs = async (
@@ -145,7 +145,7 @@ test.describe("as a member", () => {
 
     await page.goto(COUPONS_PATH);
     await expect(
-      page.getByRole("heading", { name: auth.coupons.mine }),
+      page.getByRole("heading", { name: auth.coupons.label, exact: true }),
     ).toBeVisible();
     await expect(couponCard(page, code)).toHaveCount(0);
   });
@@ -187,7 +187,7 @@ test.describe("as a member", () => {
     );
     const code = await createCoupon(playwright, { pointsCost });
 
-    await page.goto("/zh-TW/prepaid/rewards");
+    await page.goto("/zh-TW/rewards");
     const { redeem } = auth.points;
     await expect(
       page.getByText(redeem.validity.replace("{days}", "90")),

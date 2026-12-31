@@ -9,12 +9,8 @@ const VoucherTabs = () => {
 
   return (
     <RouteTabs
-      ariaLabel={tPrepaid("tabs.label")}
-      tabs={[
-        { label: tPrepaid("tabs.buy"), path: "/prepaid" },
-        { path: "/prepaid/rewards" },
-        { path: "/auth/coupons" },
-      ]}
+      ariaLabel={tPrepaid("tabsLabel")}
+      tabs={[{ path: "/prepaid" }, { path: "/rewards" }, { path: "/vouchers" }]}
     />
   );
 };

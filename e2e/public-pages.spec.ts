@@ -182,7 +182,7 @@ test("shows the whole privacy policy in every language", async ({ page }) => {
   for (const topic of [
     "連結 LINE 帳號時",
     "訂位：姓名、電話、備註（選填）",
-    "線上購買預購券的訂單不計",
+    "線上購買寄杯與餐券的訂單不計",
   ])
     await expect(policy).toContainText(topic);
 

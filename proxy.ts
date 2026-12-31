@@ -46,11 +46,9 @@ export const proxy = async (request: NextRequest) => {
   const { searchParams } = request.nextUrl;
   const isInvitation =
     (pathname === `/${locale}/auth/referral` && searchParams.has(query.ref)) ||
-    (pathname === `/${locale}/auth/coupons/claim` &&
-      searchParams.has(query.code));
+    (pathname === `/${locale}/vouchers/claim` && searchParams.has(query.code));
 
   const isAccountPage = [
-    `/${locale}/auth/coupons`,
     `/${locale}/auth/delete-account`,
     `/${locale}/auth/member-barcode`,
     `/${locale}/auth/member-tier`,
@@ -59,6 +57,7 @@ export const proxy = async (request: NextRequest) => {
     `/${locale}/auth/referral`,
     `/${locale}/auth/settings`,
     `/${locale}/auth/tablet-approval`,
+    `/${locale}/vouchers`,
   ].some((prefix) => pathname.startsWith(prefix));
 
   if (isAccountPage && !isInvitation) {

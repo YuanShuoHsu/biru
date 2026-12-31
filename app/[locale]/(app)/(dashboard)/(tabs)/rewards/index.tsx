@@ -84,7 +84,7 @@ const Rewards = ({ coupons, points, validDays }: RewardsProps) => {
   const tCommon = useTranslations("common");
 
   const signInHref = getHref("/auth/sign-in", {
-    [query.redirectTo]: "/prepaid/rewards",
+    [query.redirectTo]: "/rewards",
   });
 
   const handleRedeem = async (coupon: PointsCoupon) => {
@@ -135,7 +135,7 @@ const Rewards = ({ coupons, points, validDays }: RewardsProps) => {
       <StyledCardHeader
         title={
           <StyledTypography color="primary" variant="h6">
-            {tAuth("store.label")}
+            {tAuth("points.redeem.title")}
           </StyledTypography>
         }
       />

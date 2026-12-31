@@ -132,7 +132,7 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
       <StyledCardHeader
         title={
           <BoldTypography color="primary" variant="h6">
-            {tPrepaid("tickets.label")}
+            {tPrepaid("label")}
           </BoldTypography>
         }
       />

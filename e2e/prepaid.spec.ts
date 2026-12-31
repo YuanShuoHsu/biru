@@ -53,15 +53,15 @@ test("shows what Cat Treats can be redeemed for without signing in", async ({
   page,
 }) => {
   await page.goto(PLANS_PATH);
-  await page.getByRole("tab", { name: auth.store.label }).click();
-  await page.waitForURL(({ pathname }) => pathname === `${PLANS_PATH}/rewards`);
+  await page.getByRole("tab", { name: auth.points.label }).click();
+  await page.waitForURL(({ pathname }) => pathname === "/zh-TW/rewards");
 
   await expect(page.getByText(auth.points.signInToSee)).toBeVisible();
   await expect(
     page.getByRole("link", { name: auth.signIn.label }).visible().last(),
   ).toHaveAttribute(
     "href",
-    `/zh-TW/auth/sign-in?${new URLSearchParams({ redirectTo: "/prepaid/rewards" })}`,
+    `/zh-TW/auth/sign-in?${new URLSearchParams({ redirectTo: "/rewards" })}`,
   );
 });
 
@@ -81,6 +81,24 @@ test("asks for a sign-in before buying a plan", async ({ page }) => {
 
 test.describe("as a member", () => {
   test.use({ storageState: CUSTOMER_STATE });
+
+  test("names each voucher tab on its own in the breadcrumb", async ({
+    page,
+  }) => {
+    for (const [path, label] of [
+      [PLANS_PATH, prepaid.label],
+      ["/zh-TW/rewards", auth.points.label],
+      ["/zh-TW/vouchers", auth.vouchers.label],
+    ]) {
+      await page.goto(path);
+      await expect(
+        page.getByRole("tab", { name: label, selected: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByLabel(appBar.breadcrumb).getByRole("listitem"),
+      ).toHaveText([label]);
+    }
+  });
 
   test("orders a plan and goes on to payment", async ({ page }) => {
     await page.goto(PLANS_PATH);
@@ -152,6 +170,9 @@ test.describe("as a member", () => {
     });
     await page.waitForURL(({ pathname }) => pathname === COMPLETE_PATH);
     await expect(page.getByText("$1,800").visible().first()).toBeVisible();
+
+    await page.getByRole("button", { name: order.cart.back }).click();
+    await page.waitForURL(({ pathname }) => pathname === "/zh-TW/order/pickup");
   });
 
   test("asks to check the plan again when it changed after the page opened", async ({
@@ -257,25 +278,26 @@ test.describe("as a member", () => {
 
   test("lists the vouchers bought earlier", async ({ page }) => {
     await page.goto("/zh-TW/auth/prepaid-tickets");
-    await page.waitForURL(({ pathname }) => pathname === "/zh-TW/auth/coupons");
+    await page.waitForURL(({ pathname }) => pathname === "/zh-TW/vouchers");
 
+    await expect(
+      page
+        .getByText(
+          prepaid.plan.redemptionStores.replace("{stores}", STORE.name),
+        )
+        .visible()
+        .first(),
+    ).toBeVisible();
     await clickUntilVisible(
       page.getByRole("button", {
         name: new RegExp(PLAN_NAME.replace("+", "\\+")),
       }),
       page
         .getByText(
-          prepaid.plan.redemptionStores.replace("{stores}", STORE.name),
-        )
-        .visible(),
-    );
-    await expect(
-      page
-        .getByText(
           prepaid.tickets.orderNumber.replace("{orderNumber}", PREPAID_ORDER),
         )
         .visible(),
-    ).toBeVisible();
+    );
 
     const ticketNo = page
       .getByText(prepaid.tickets.ticketNo.replace("{ticketNo}", "E2E00050"))

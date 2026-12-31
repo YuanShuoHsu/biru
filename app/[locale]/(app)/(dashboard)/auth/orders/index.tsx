@@ -373,11 +373,7 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                       {tAuth("orders.detail")}
                     </Button>
                     {order.prepaidPlanId ? (
-                      <Button
-                        href="/auth/coupons"
-                        size="small"
-                        variant="contained"
-                      >
+                      <Button href="/vouchers" size="small" variant="contained">
                         {tAuth("vouchers.label")}
                       </Button>
                     ) : (

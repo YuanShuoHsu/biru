@@ -94,7 +94,7 @@ test("gives an invited member the first-order coupon once", async ({
     page.getByRole("button", { name: referral.bind.confirm, exact: true }),
     page.getByText(referral.bind.success),
   );
-  await expect(page).toHaveURL(/\/auth\/coupons$/);
+  await expect(page).toHaveURL(/\/vouchers$/);
   await expect(
     page.getByText(
       [coupons.newCustomerOnly, coupons.source.referral].join(common.middleDot),

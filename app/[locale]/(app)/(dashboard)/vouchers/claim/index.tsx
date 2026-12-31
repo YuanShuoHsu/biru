@@ -94,7 +94,7 @@ const PartnerOffer = ({ offer }: PartnerOfferProps) => {
         variant: "success",
       });
 
-      router.replace("/auth/coupons");
+      router.replace("/vouchers");
     } catch (error) {
       setIsClaiming(false);
 
@@ -167,7 +167,7 @@ const PartnerOffer = ({ offer }: PartnerOfferProps) => {
       {refusal ? (
         session && (
           <StyledCardActions disableSpacing>
-            <Button fullWidth href="/auth/coupons" variant="outlined">
+            <Button fullWidth href="/vouchers" variant="outlined">
               {tAuth("coupons.partnerOffer.viewMine")}
             </Button>
           </StyledCardActions>

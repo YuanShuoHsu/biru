@@ -150,7 +150,7 @@ test("shows a coupon from the store, its limits and when it can be used", async 
   });
   await admin.send("post", `/coupons/${id}/grant`, { email });
 
-  await page.goto("/zh-TW/auth/coupons");
+  await page.goto("/zh-TW/vouchers");
   const card = page.locator(".MuiCard-root").filter({ hasText: code }).last();
   await expect(
     card.getByRole("button", { name: auth.coupons.notYetValid }),

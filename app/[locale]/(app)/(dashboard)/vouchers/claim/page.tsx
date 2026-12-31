@@ -19,18 +19,21 @@ import { fetcher, settle } from "@/utils/fetcher";
 
 export const generateMetadata = async ({
   params,
-}: PageProps<"/[locale]/auth/coupons/claim">): Promise<Metadata> => {
+}: PageProps<"/[locale]/vouchers/claim">): Promise<Metadata> => {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const tAuth = await getTranslations({ locale, namespace: "auth" });
 
-  return { title: tAuth("coupons.partnerOffer.label") };
+  return {
+    robots: { follow: true, index: false },
+    title: tAuth("coupons.partnerOffer.label"),
+  };
 };
 
-const AuthCouponsClaimPage = async ({
+const VouchersClaimPage = async ({
   searchParams,
-}: PageProps<"/[locale]/auth/coupons/claim">) => {
+}: PageProps<"/[locale]/vouchers/claim">) => {
   const [locale, reqHeaders, ipHeaders, tAuth, { code }] = await Promise.all([
     getLocale(),
     headers(),
@@ -56,4 +59,4 @@ const AuthCouponsClaimPage = async ({
   );
 };
 
-export default AuthCouponsClaimPage;
+export default VouchersClaimPage;

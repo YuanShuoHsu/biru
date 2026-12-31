@@ -36,17 +36,13 @@
     },
     "submit": "お支払いへ進む"
   },
-  "tabs": {
-    "buy": "券を買う",
-    "label": "前売り券とねこ缶"
-  },
+  "tabsLabel": "前売り券とねこ缶",
   "tickets": {
     "details": "券の明細",
     "empty": "前売り券はありません",
     "escrowExpiresOn": "代金の保管は {date} まで。その後も券は使えます",
     "issueOverdue": "発行が遅れています。自動で再試行しますが、届かない場合は contact@birucoffee.com までご連絡ください",
     "issuing": "発行中です。通常5分以内に完了します",
-    "label": "マイ前売り券",
     "orderNumber": "注文番号 {orderNumber}",
     "owned": "券{count}枚あり",
     "purchased": "{date} 購入",

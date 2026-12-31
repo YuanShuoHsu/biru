@@ -18,16 +18,16 @@ import { getSession } from "@/utils/session";
 
 export const generateMetadata = async ({
   params,
-}: PageProps<"/[locale]/prepaid/rewards">): Promise<Metadata> => {
+}: PageProps<"/[locale]/rewards">): Promise<Metadata> => {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const tAuth = await getTranslations({ locale, namespace: "auth" });
 
-  return { title: tAuth("store.label") };
+  return { title: tAuth("points.label") };
 };
 
-const PrepaidRewardsPage = async () => {
+const RewardsPage = async () => {
   const [locale, reqHeaders] = await Promise.all([getLocale(), headers()]);
   const requestHeaders = {
     "Accept-Language": locale,
@@ -67,4 +67,4 @@ const PrepaidRewardsPage = async () => {
   );
 };
 
-export default PrepaidRewardsPage;
+export default RewardsPage;

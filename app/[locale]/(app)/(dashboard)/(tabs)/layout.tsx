@@ -11,11 +11,11 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
-const PrepaidTabsLayout = ({ children }: { children: React.ReactNode }) => (
+const VoucherTabsLayout = ({ children }: { children: React.ReactNode }) => (
   <StyledContainer disableGutters maxWidth="md">
     <VoucherTabs />
     {children}
   </StyledContainer>
 );
 
-export default PrepaidTabsLayout;
+export default VoucherTabsLayout;

@@ -216,6 +216,9 @@ const OrderModeOrganizationSlugComplete = ({
   menuSearchParams.delete("accessToken");
   menuSearchParams.delete("pay");
   const menuQuery = menuSearchParams.size ? `?${menuSearchParams}` : "";
+  const menuPath = mode
+    ? `${orderPath}${menuQuery}`
+    : `/order/${ORDER_MODE.Pickup}`;
 
   const [paymentAttemptId, setPaymentAttemptId] = useState(
     searchParams.has("pay") ? "checkout" : null,
@@ -542,7 +545,7 @@ const OrderModeOrganizationSlugComplete = ({
           </Button>
         )}
         {isPrepaidPurchase && isSuccess && (
-          <Button href="/auth/coupons" variant="contained">
+          <Button href="/vouchers" variant="contained">
             {tAuth("vouchers.label")}
           </Button>
         )}
@@ -958,7 +961,7 @@ const OrderModeOrganizationSlugComplete = ({
       )}
       <Button
         fullWidth
-        onClick={() => router.push(`${orderPath}${menuQuery}`)}
+        onClick={() => router.push(menuPath)}
         startIcon={<MenuBook />}
         variant="contained"
       >

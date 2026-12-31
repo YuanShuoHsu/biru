@@ -28,7 +28,7 @@ test("asks a visitor to sign in and comes back to the offer", async ({
   for (const name of [referral.invitation.signUp, referral.invitation.signIn])
     await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute(
       "href",
-      new RegExp(encodeURIComponent(`/auth/coupons/claim?code=${code}`)),
+      new RegExp(encodeURIComponent(`/vouchers/claim?code=${code}`)),
     );
 });
 
@@ -51,7 +51,7 @@ test.describe("as a member", () => {
       page.getByText(coupons.claim.success.replace("{code}", code)),
     );
 
-    await expect(page).toHaveURL(/\/auth\/coupons$/);
+    await expect(page).toHaveURL(/\/vouchers$/);
     await expect(page.getByText(code, { exact: true }).visible()).toBeVisible();
 
     await page.goto(claimPath(code));

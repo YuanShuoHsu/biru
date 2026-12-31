@@ -215,11 +215,23 @@ const routes: Route[] = [
         query: ["orderId"],
         segment: "complete",
       },
-      { icon: Stars, label: "auth.store.label", segment: "rewards" },
     ],
     icon: CardGiftcard,
     label: "prepaid.label",
     segment: "prepaid",
+  },
+  { icon: Stars, label: "auth.points.label", segment: "rewards" },
+  {
+    children: [
+      {
+        icon: Redeem,
+        label: "auth.coupons.partnerOffer.label",
+        segment: "claim",
+      },
+    ],
+    icon: ConfirmationNumber,
+    label: "auth.vouchers.label",
+    segment: "vouchers",
   },
   {
     icon: EmojiEvents,
@@ -242,18 +254,6 @@ const routes: Route[] = [
         icon: GroupAdd,
         label: "auth.acceptInvitation.label",
         segment: "accept-invitation",
-      },
-      {
-        children: [
-          {
-            icon: Redeem,
-            label: "auth.coupons.partnerOffer.label",
-            segment: "claim",
-          },
-        ],
-        icon: ConfirmationNumber,
-        label: "auth.vouchers.label",
-        segment: "coupons",
       },
       {
         icon: DeleteForever,

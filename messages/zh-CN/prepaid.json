@@ -26,7 +26,7 @@
   "purchase": {
     "back": "返回方案",
     "credit": "只收信用卡，付款后开具发票。",
-    "label": "购买预购券",
+    "label": "购买寄杯与餐券",
     "notice": {
       "escrow": "您付的钱由绿界科技交付永丰商业银行保管，保管期至少一年。保管期过后，没用的券还是可以用或退。",
       "refund": "没用的付费券可以按售价（每张 {unitPrice}）全额退款，不收手续费。买多组时可以只退其中几组，退券后，同一组还没用的赠送券会失效。",
@@ -36,17 +36,13 @@
     },
     "submit": "前往付款"
   },
-  "tabs": {
-    "buy": "买券",
-    "label": "寄杯、餐券与猫罐头"
-  },
+  "tabsLabel": "寄杯、餐券与猫罐头",
   "tickets": {
     "details": "每张券的明细",
-    "empty": "目前没有预购券",
+    "empty": "目前没有寄杯与餐券",
     "escrowExpiresOn": "价款保管到 {date}，过后券还是可以用",
     "issueOverdue": "发券延迟，系统会继续重试。如果一直没收到，请发邮件到 contact@birucoffee.com",
     "issuing": "发券中，通常 5 分钟内完成",
-    "label": "我的预购券",
     "orderNumber": "订单编号 {orderNumber}",
     "owned": "有 {count} 张券",
     "purchased": "{date} 购买",

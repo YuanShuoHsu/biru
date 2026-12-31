@@ -85,17 +85,17 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
 
   const sections: {
     items: (MyClaimableCoupon | MyCoupon)[];
-    type: "claimable" | "mine";
+    type: "claimable" | "label";
   }[] = [
     { items: claimableCoupons, type: "claimable" },
-    { items: coupons, type: "mine" },
+    { items: coupons, type: "label" },
   ];
 
   return (
     <>
       {sections.map(
         ({ items, type }) =>
-          (type === "mine" || items.length > 0) && (
+          (type === "label" || items.length > 0) && (
             <FormCard key={type}>
               <StyledCardHeader
                 title={

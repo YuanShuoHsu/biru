@@ -117,8 +117,8 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
     <FormCard>
       <StyledCardHeader
         action={
-          <Button href="/prepaid/rewards" size="small" variant="outlined">
-            {tAuth("store.label")}
+          <Button href="/rewards" size="small" variant="outlined">
+            {tAuth("points.redeem.title")}
           </Button>
         }
         title={
@@ -154,7 +154,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
         {points.expiringSoon.map((expiring) => (
           <StyledExpiringLink
             color="textSecondary"
-            href="/prepaid/rewards"
+            href="/rewards"
             key={expiring.expiresAt}
             underline="always"
             variant="body2"
