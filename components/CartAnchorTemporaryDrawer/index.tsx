@@ -6,7 +6,6 @@ import { useEffect } from "react";
 
 import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
-import SharedCartCodeChip from "@/components/SharedCartCodeChip";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 
@@ -141,7 +140,11 @@ const CartAnchorTemporaryDrawer = () => {
         <StyledToolbar>
           <Typography variant="h6">{tOrder("cart.title")}</Typography>
           {joinedSharedCart?.code && (
-            <SharedCartCodeChip code={joinedSharedCart.code} />
+            <Typography color="textSecondary" variant="body2">
+              {tOrder("sharedCart.code.current", {
+                code: joinedSharedCart.code,
+              })}
+            </Typography>
           )}
         </StyledToolbar>
       </StickyHeader>

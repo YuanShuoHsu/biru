@@ -55,7 +55,8 @@
     "titleLine2": "沖煮一杯好咖啡"
   },
   "installPrompt": {
-    "ios": "把 Biru Coffee 加入主畫面，下次就能像 App 一樣直接開啟：點一下 <share></share> 分享，再選擇「加入主畫面」<add></add>。"
+    "description": "點一下 <share></share> 分享，再選「加入主畫面」",
+    "title": "加入主畫面"
   },
   "label": "首頁",
   "signatureItems": {

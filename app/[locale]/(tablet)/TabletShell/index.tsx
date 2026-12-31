@@ -11,6 +11,7 @@ import { DashboardStack } from "@/app/[locale]/(app)/(dashboard)/styled";
 
 import CustomizedDialogs from "@/components/CustomizedDialogs";
 import ErrorAlert from "@/components/ErrorAlert";
+import SwipeBackHint from "@/components/SwipeBackHint";
 
 import {
   TABLET_IDLE_MS,
@@ -105,6 +106,7 @@ const TabletShell = ({ children }: TabletShellProps) => {
           <TabletIdleDialog
             idleMs={isPaying ? TABLET_PAYMENT_IDLE_MS : TABLET_IDLE_MS}
           />
+          <SwipeBackHint />
           <CustomizedDialogs />
         </TabletProvider>
       ) : (

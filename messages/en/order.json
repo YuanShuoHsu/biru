@@ -599,8 +599,6 @@
     "checkoutExpired": "Your checkout hold has expired. Go back to the cart and check out again",
     "checkoutLocked": "{nickname} is checking out. Items can't be changed and no one else can check out until they finish or go back to the cart",
     "code": {
-      "copied": "Code {code} copied",
-      "copy": "Copy code",
       "current": "Code: {code}",
       "hint": "Ask someone in the group for the 4-digit code",
       "label": "Group order code"
@@ -624,9 +622,8 @@
     },
     "more": "More options",
     "nickname": {
-      "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
-      "label": "Nickname",
-      "memberHint": "Leave blank to use your member name"
+      "hint": "Optional. Leave blank to get a name like \"Anonymous {animal}\"",
+      "label": "Nickname"
     },
     "notice": {
       "removed": "You're no longer in this group order and your items were deleted. Items you add now go to your own cart",

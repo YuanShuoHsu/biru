@@ -79,10 +79,10 @@ const shownText = (page: Page, text: string) => page.getByText(text).visible();
 const sharedCartCard = (page: Page) =>
   page.getByRole("region", { name: sharedCart.label, exact: true });
 
-const codeChip = (page: Page, code: string) =>
-  page.getByRole("button", {
-    name: sharedCart.code.current.replace("{code}", code),
-  });
+const shownCode = (page: Page, code: string) =>
+  page
+    .getByText(sharedCart.code.current.replace("{code}", code), { exact: true })
+    .visible();
 
 // 購物車裡這個品項的那一列
 const itemRow = (page: Page, name: string) =>
@@ -203,7 +203,7 @@ test("orders from the shared cart at the table the party moved to", async ({
 
   const moved = await enterDineIn(page, "dineInOther");
   await page.goto(`${DINE_IN_PATH}/cart${moved.search}`);
-  await expect(codeChip(page, code)).toBeVisible();
+  await expect(shownCode(page, code)).toBeVisible();
   await page.getByRole("button", { name: order.cart.next }).click();
   await page.waitForURL(
     ({ pathname }) => pathname === `${DINE_IN_PATH}/checkout`,
@@ -343,11 +343,11 @@ test("joins with the code, is turned down, then cancels and joins with the new c
   await reject.click();
   await expect(guest.getByText(sharedCart.notice.requestEnded)).toBeVisible();
   // 拒絕後單號換新，被拒絕的人不能再用舊單號
-  const chip = host.getByRole("button", { name: /^單號 \d{4}$/ });
-  await expect(chip).not.toHaveText(
+  const shown = host.getByText(/^單號 \d{4}$/).visible();
+  await expect(shown).not.toHaveText(
     sharedCart.code.current.replace("{code}", code),
   );
-  const nextCode = ((await chip.textContent()) ?? "").slice(-4);
+  const nextCode = ((await shown.textContent()) ?? "").slice(-4);
   await expect(
     shownText(host, sharedCart.codeChanged.replace("{code}", nextCode)),
   ).toBeVisible();
@@ -367,7 +367,7 @@ test("joins with the code, is turned down, then cancels and joins with the new c
 
   await guest.getByRole("button", { name: sharedCart.cancelRequest }).click();
   await expect(reject).toBeHidden();
-  await expect(codeChip(host, nextCode)).toBeVisible();
+  await expect(shownCode(host, nextCode)).toBeVisible();
 
   await join(nextCode);
   await approve(host);
@@ -545,10 +545,7 @@ test("changes the nickname and avatar, and shares the link", async ({
   });
   await page.goto(MENU_PATH);
   const code = await startSharedCart(page);
-  await codeChip(page, code).click();
-  await expect(
-    page.getByText(sharedCart.code.copied.replace("{code}", code)),
-  ).toBeVisible();
+  await expect(shownCode(page, code)).toBeVisible();
   await page.goto(`${MENU_PATH}/cart`);
 
   const profile = page.getByRole("dialog", { name: sharedCart.profile.title });
@@ -571,6 +568,22 @@ test("changes the nickname and avatar, and shares the link", async ({
   const me = page.getByRole("listitem").filter({ hasText: "小明" });
   await expect(me).toContainText("🐼");
   await expect(sharedCartCard(page)).toContainText("小明");
+
+  const anonymousPanda = new RegExp(`^匿名${sharedCart.avatars.panda}$`);
+  const nickname = profile.getByRole("textbox", {
+    name: sharedCart.nickname.label,
+  });
+  await page.getByRole("button", { name: sharedCart.profile.title }).click();
+  await nickname.fill("");
+  await profile
+    .getByRole("button", { name: sharedCart.profile.confirm })
+    .click();
+  await expect(profile).toBeHidden();
+  await expect(sharedCartCard(page).getByText(anonymousPanda)).toBeVisible();
+  await page.getByRole("button", { name: sharedCart.profile.title }).click();
+  await expect(nickname).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(profile).toBeHidden();
 
   await page
     .getByRole("button", { exact: true, name: sharedCart.share.title })

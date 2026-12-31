@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 
+import type { Session } from "@/types/auth";
 import type { SharedCartAvatar } from "@/types/sharedCarts";
 
 const NICKNAME_MAX_LENGTH = 20;
@@ -14,25 +15,29 @@ export const nicknameLength = (nickname: string) =>
 export const PRINTABLE_NICKNAME_PATTERN =
   /^[^\p{Cc}\p{Co}\p{Cn}\p{Cs}\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069]*$/u;
 
+export const getMemberNickname = (user?: Session["user"]) =>
+  user?.nameModerationStatus === "passed"
+    ? [...user.name]
+        .filter((character) => PRINTABLE_NICKNAME_PATTERN.test(character))
+        .slice(0, NICKNAME_MAX_LENGTH)
+        .join("")
+        .trim()
+    : "";
+
 export type SharedCartFormAction = "create" | "join" | "profile";
 
 export const useSharedCartFormSchema = (action: SharedCartFormAction) => {
   const tValidation = useTranslations("validation");
 
-  const profile = action === "profile";
-
   return z.object({
     avatar: z
       .custom<SharedCartAvatar | "">()
-      .refine((avatar) => !profile || avatar, {
+      .refine((avatar) => action !== "profile" || avatar, {
         error: tValidation("sharedCartAvatar"),
       }),
     nickname: z
       .string()
       .trim()
-      .refine((nickname) => !profile || nickname, {
-        error: tValidation("nickname.required"),
-      })
       .refine((nickname) => nicknameLength(nickname) <= NICKNAME_MAX_LENGTH, {
         error: tValidation("nickname.maxLength", {
           max: NICKNAME_MAX_LENGTH,
