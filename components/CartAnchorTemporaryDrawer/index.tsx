@@ -31,6 +31,7 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useDrawerStore } from "@/providers/drawer-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
+import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 import { useOrderPath } from "@/hooks/useOrderPath";
@@ -85,6 +86,7 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 const CartAnchorTemporaryDrawer = () => {
   const { isCartEmpty, setHasInvalidItems } = useCartStore((state) => state);
   const { formatAmount, isQuoted, total } = useCartQuote();
+  const hasInvalidItems = useCartHasInvalidItems();
   const joinedSharedCart = useJoinedSharedCart();
   const needsAdjustment = !joinedSharedCart && hasInvalidItems;
   const { drawer } = useDrawerStore((state) => state);
