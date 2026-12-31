@@ -389,7 +389,10 @@ const OrderModeOrganizationSlugComplete = ({
             : status;
 
   const canChangePayment =
-    isPaymentDue && !isPrepaidPurchase && order?.id === lastOrderId;
+    isPaymentDue &&
+    !isPrepaidPurchase &&
+    !order?.isSharedCart &&
+    order?.id === lastOrderId;
 
   useSettleLastOrder(order);
 

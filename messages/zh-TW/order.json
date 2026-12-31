@@ -161,7 +161,12 @@
       "keep": "保留訂單",
       "label": "取消訂單",
       "success": "訂單已取消",
-      "until": "開始製作前可以自行取消，到 {time} 為止"
+      "until": "開始製作前可以自行取消，到 {time} 為止",
+      "sharedCart": {
+        "contentText": "確定要放棄付款嗎？這張訂單會取消，餐點會放回共享點餐，可以重新結帳。之後如果才扣到款，款項會退還。",
+        "label": "放棄付款",
+        "success": "訂單已取消，餐點已放回共享點餐"
+      }
     },
     "cashDue": {
       "amount": "應付金額",
@@ -657,7 +662,9 @@
       "qrRequired": "請朋友先掃描門市或桌上的點餐 QR code，再輸入這組單號加入",
       "title": "分享"
     },
-    "label": "共享點餐"
+    "label": "共享點餐",
+    "paying": "{nickname} 正在付款。確定沒付成功後，餐點會自動回到這裡，不用重新點。",
+    "payingUnknown": "有人正在付款。確定沒付成功後，餐點會自動回到這裡，不用重新點。"
   },
   "staffBenefitUsed": {
     "drink": "員工免費飲料，已抵 {amount}",

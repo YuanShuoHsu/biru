@@ -6,6 +6,7 @@ import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import SharedCartCard from "@/components/SharedCartCard";
+import SharedCartPaymentAlert from "@/components/SharedCartPaymentAlert";
 
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
@@ -185,7 +186,10 @@ const SharedCartActions = () => {
         </Alert>
       )}
       {joinedSharedCart && (
-        <SharedCartCard onLeave={handleLeave} sharedCart={joinedSharedCart} />
+        <>
+          <SharedCartCard onLeave={handleLeave} sharedCart={joinedSharedCart} />
+          <SharedCartPaymentAlert sharedCart={joinedSharedCart} />
+        </>
       )}
     </StyledStack>
   );

@@ -12,7 +12,9 @@ import common from "../messages/zh-TW/common.json";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 
+import { ECPAY_STAGE_URL } from "./embeddedPayment";
 import {
+  API_URL,
   COUNTER_PATH,
   DINE_IN_PATH,
   MENU_PATH,
@@ -21,6 +23,8 @@ import {
   dineInLabel,
   enterDineIn,
   fillCustomer,
+  pickCarrier,
+  pickTomorrow,
   placeOrder,
   scanOrderQr,
   submitCashCheckout,
@@ -486,6 +490,60 @@ test("only one person checks out at a time", async ({
     .click();
   await expect(quantityOf(host, guestItem)).toHaveValue("2");
   await expect(itemRow(host, hostItem)).toBeVisible();
+
+  await guest.context().close();
+});
+
+test("tells the others who is paying, and brings the items back when they give up", async ({
+  browser,
+  page: host,
+  playwright,
+}) => {
+  test.slow();
+
+  const { guest, guestItem, hostItem } = await orderTogether(
+    browser,
+    playwright,
+    host,
+  );
+  const paying = shownText(guest, sharedCart.paying.replace("{nickname} ", ""));
+
+  await host.getByRole("button", { name: order.cart.next }).click();
+  await host.waitForURL(`${MENU_PATH}/checkout`);
+  await fillCustomer(host);
+  await pickTomorrow(host);
+  await pickCarrier(host, order.checkout.invoice.none);
+  await host
+    .getByRole("radio", { name: order.checkout.payment.Jkopay })
+    .check();
+  await host.route(`${ECPAY_STAGE_URL}**`, (route) =>
+    route.fulfill({ body: "", contentType: "text/html" }),
+  );
+  const [checkout] = await Promise.all([
+    host.waitForRequest(
+      (request) =>
+        request.method() === "POST" && request.url() === `${API_URL}/api/ecpay`,
+    ),
+    host.getByRole("button", { name: order.checkout.placeOrder }).click(),
+  ]);
+  await host.waitForURL(`${ECPAY_STAGE_URL}**`);
+
+  await expect(paying).toBeVisible();
+  await expect(itemRow(guest, hostItem)).toBeHidden();
+
+  const { returnUrl } = checkout.postDataJSON() as { returnUrl: string };
+  const { cancel } = order.complete;
+  await host.goto(returnUrl);
+  const giveUp = host.getByRole("dialog", { name: cancel.sharedCart.label });
+  await clickUntilVisible(
+    host.getByRole("button", { name: cancel.sharedCart.label }),
+    giveUp,
+  );
+  await submitDialog(host, cancel.sharedCart.label, cancel.sharedCart.label);
+
+  await expect(paying).toBeHidden();
+  await expect(itemRow(guest, hostItem)).toBeVisible();
+  await expect(itemRow(guest, guestItem)).toBeVisible();
 
   await guest.context().close();
 });
