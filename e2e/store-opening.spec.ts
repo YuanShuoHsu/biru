@@ -36,8 +36,10 @@ test("announces a store that is not open yet and only lets staff try ordering", 
     menuPath,
     `${menuPath}/cart`,
     `${menuPath}/checkout`,
+    `/zh-TW/order-board/${store.slug}`,
     `/zh-TW/reservations/${store.slug}`,
     `/zh-TW/waitlist/${store.slug}`,
+    `/zh-TW/waitlist-board/${store.slug}`,
   ]) {
     await page.goto(path);
     await expect(
@@ -56,7 +58,7 @@ test("announces a store that is not open yet and only lets staff try ordering", 
       staffPage.getByText(storeOpening.trial.title, { exact: true }).visible(),
     ).toBeVisible();
     await expect(
-      staffPage.getByText(storeOpening.description, { exact: true }),
+      staffPage.getByRole("heading", { level: 1, name: store.name }),
     ).toHaveCount(0);
   }
   await staffContext.close();

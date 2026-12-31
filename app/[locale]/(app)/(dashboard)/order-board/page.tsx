@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import OrganizationEntry from "@/components/OrganizationEntry";
+
 import type { Locale } from "@/i18n/routing";
 
 interface OrderBoardPageProps {
@@ -16,8 +18,10 @@ export const generateMetadata = async ({
   return { title: tOrder("board.label") };
 };
 
-const OrderBoardPage = () => {
-  return null;
+const OrderBoardPage = async ({ params }: OrderBoardPageProps) => {
+  const { locale } = await params;
+
+  return <OrganizationEntry locale={locale} pathname="/order-board" />;
 };
 
 export default OrderBoardPage;

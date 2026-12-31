@@ -1,8 +1,10 @@
 {
   "comingSoon": "Coming soon",
-  "description": "You can order here once the store opens. Sign up and opt in to our emails to hear about the opening.",
   "opensOn": "Opens {date}",
-  "signUp": "Sign up for opening news",
+  "otherStores": "Order from another store",
+  "reservationNotice": "Reservations open 30 days before the opening.",
+  "signUp": "Sign up",
+  "signUpHint": "Opt in to our emails when you sign up to hear about the opening.",
   "trial": {
     "description": "Only staff and in-store tablets can see this. Payments are really charged, an invoice is issued and stock is deducted, so refund the order in the admin when you finish testing. It earns no Cat Treats and does not count as member spending.",
     "title": "Not open yet: trial order"

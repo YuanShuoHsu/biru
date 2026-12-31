@@ -4,10 +4,12 @@ import { getTranslations } from "next-intl/server";
 import Prepaid from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import type { Locale } from "@/i18n/routing";
 
 import { settle } from "@/utils/fetcher";
+import { getOpenOrganizations } from "@/utils/organizations";
 import { getPrepaidPlans } from "@/utils/prepaidPlans";
 
 interface PrepaidPageProps {
@@ -24,7 +26,16 @@ export const generateMetadata = async ({
 };
 
 const PrepaidPage = async () => {
-  const { data: plans, error } = await settle(getPrepaidPlans());
+  const [{ data: organizations }, { data: plans, error }] = await Promise.all([
+    settle(getOpenOrganizations()),
+    settle(getPrepaidPlans()),
+  ]);
+  if (organizations?.every(({ comingSoon }) => comingSoon))
+    return (
+      <StoreOpeningNotice
+        organization={organizations.length === 1 ? organizations[0] : undefined}
+      />
+    );
   if (error) return <ErrorAlert />;
 
   return <Prepaid plans={plans.data} />;
