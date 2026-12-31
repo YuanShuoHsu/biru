@@ -12,6 +12,7 @@ import {
   LATTE_WITH_OAT_MILK_TOTAL,
   MENU_PATH,
   STORE,
+  clickUntilVisible,
   fillCashCheckout,
   infoRow,
   pickCarrier,
@@ -93,9 +94,10 @@ test.describe("as a member", () => {
         .getByText(prepaid.plan.averagePrice.replace("{amount}", "$100"))
         .visible(),
     ).toBeVisible();
-    const increase = page.getByRole("button", { name: common.increase });
+    const sets = page.getByRole("textbox", { name: prepaid.plan.setQuantity });
     await expect(async () => {
-      await increase.click({ timeout: 1_000 });
+      await sets.clear();
+      await sets.fill("2");
       await expect(page.getByRole("link", { name: buyPlan(12) })).toBeVisible({
         timeout: 1_000,
       });
@@ -105,9 +107,8 @@ test.describe("as a member", () => {
       ({ searchParams }) => searchParams.get("sets") === "2",
     );
 
-    const sets = page.getByRole("textbox", { name: prepaid.plan.setQuantity });
     await expect(sets).toHaveValue("2");
-    await increase.click();
+    await page.getByRole("button", { name: common.increase }).click();
     await expect(sets).toHaveValue("3");
     await expect(
       page.getByRole("button", { name: common.total }),
@@ -199,14 +200,12 @@ test.describe("as a member", () => {
       .filter({ hasText: /^Latte.*Oat milk/ });
     const extra = `$${LATTE_WITH_OAT_MILK_TOTAL - LATTE_PRICE}`;
     await expect(async () => {
-      await vouchers
-        .getByRole("button", { name: common.increase })
-        .click({ timeout: 1_000 });
-      await expect(vouchers.getByRole("textbox")).toHaveValue("1", {
-        timeout: 1_000,
-      });
+      await vouchers.getByRole("textbox").clear();
+      await vouchers.getByRole("textbox").fill("1");
+      await expect(
+        page.getByRole("button", { name: new RegExp(`^${common.total}`) }),
+      ).toContainText(extra, { timeout: 1_000 });
     }).toPass();
-    await expect(page.getByText(extra).visible().first()).toBeVisible();
 
     await placeOrder(page, COUNTER_PATH);
 
@@ -240,10 +239,10 @@ test.describe("as a member", () => {
   test("lists the vouchers bought earlier", async ({ page }) => {
     await page.goto("/zh-TW/auth/prepaid-tickets");
 
-    await page
-      .getByRole("button", { name: new RegExp(PLAN_NAME.replace("+", "\\+")) })
-      .click();
-    await expect(
+    await clickUntilVisible(
+      page.getByRole("button", {
+        name: new RegExp(PLAN_NAME.replace("+", "\\+")),
+      }),
       page
         .getByText(
           prepaid.tickets.purchased
@@ -251,7 +250,7 @@ test.describe("as a member", () => {
             .replace("{organizationName}", STORE.name),
         )
         .visible(),
-    ).toBeVisible();
+    );
     await expect(
       page
         .getByText(

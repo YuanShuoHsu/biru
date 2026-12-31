@@ -11,6 +11,8 @@ export default defineConfig({
   testDir: "./e2e",
   testIgnore: "**/e2e/stage/**",
   timeout: 60_000,
+  // GitHub 的機器上 Safari 較慢，預設的 5 秒不夠
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
