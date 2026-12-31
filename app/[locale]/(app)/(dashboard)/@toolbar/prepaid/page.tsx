@@ -1,12 +1,11 @@
-import ErrorAlert from "@/components/ErrorAlert";
 import BoardOrganizationTextField from "@/components/BoardOrganizationTextField";
 
 import { settle } from "@/utils/fetcher";
 import { getOpenOrganizations } from "@/utils/organizations";
 
 const ToolbarPrepaidPage = async () => {
-  const { data: organizations, error } = await settle(getOpenOrganizations());
-  if (error) return <ErrorAlert />;
+  const { data: organizations } = await settle(getOpenOrganizations());
+  if (!organizations?.length) return null;
 
   return (
     <BoardOrganizationTextField

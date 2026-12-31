@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import OrganizationEntry from "@/components/OrganizationEntry";
+
 import type { Locale } from "@/i18n/routing";
 
 interface PrepaidPageProps {
@@ -16,8 +18,10 @@ export const generateMetadata = async ({
   return { title: tPrepaid("label") };
 };
 
-const PrepaidPage = () => {
-  return null;
+const PrepaidPage = async ({ params }: PrepaidPageProps) => {
+  const { locale } = await params;
+
+  return <OrganizationEntry locale={locale} pathname="/prepaid" />;
 };
 
 export default PrepaidPage;

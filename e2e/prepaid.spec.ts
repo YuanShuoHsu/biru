@@ -37,7 +37,10 @@ test("opens the store picker from the navigation menu", async ({ page }) => {
     .getByRole("link", { name: prepaid.label, exact: true })
     .visible()
     .click();
-  await page.waitForURL(({ pathname }) => pathname === "/zh-TW/prepaid");
+  // 只有一間門市時直接進入，其他測試同時開了別的門市才停在選單
+  await page.waitForURL(({ pathname }) =>
+    ["/zh-TW/prepaid", PLANS_PATH].includes(pathname),
+  );
 });
 
 test("asks for a sign-in before buying a plan", async ({ page }) => {
