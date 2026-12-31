@@ -14,11 +14,8 @@ const ChipSkeleton = styled(Skeleton)(({ theme }) => ({
 }));
 
 const SharedCartSkeleton = styled(Skeleton)(({ theme }) => ({
+  maxWidth: theme.breakpoints.values.sm,
   height: theme.spacing(4),
-
-  [theme.breakpoints.up("sm")]: {
-    width: theme.spacing(14),
-  },
 }));
 
 const HeaderSkeleton = styled(Skeleton)(({ theme }) => ({

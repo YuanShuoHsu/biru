@@ -119,9 +119,6 @@ const SharedCartList = ({
 
   return (
     <StyledStack>
-      <Typography variant="h6">
-        {tOrder("sharedCart.code.current", { code: code ?? "" })}
-      </Typography>
       {noticed.meId === me.id && noticed.code !== code && (
         <Alert
           onClose={() => setNoticed({ code, meId: me.id })}

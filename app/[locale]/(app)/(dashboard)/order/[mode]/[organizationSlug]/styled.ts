@@ -7,15 +7,17 @@ export const ActionStack = styled(Stack)(({ theme }) => ({
   flexWrap: "wrap",
   alignItems: "center",
   gap: theme.spacing(1),
-}));
 
-export const SharedCartStack = styled(Stack)(({ theme }) => ({
   "&:empty": {
     display: "none",
   },
+}));
 
-  [theme.breakpoints.up("sm")]: {
-    flexDirection: "row",
+export const ButtonStack = styled(ActionStack)(({ theme }) => ({
+  maxWidth: theme.breakpoints.values.sm,
+
+  "& > *": {
+    flexGrow: 1,
   },
 }));
 

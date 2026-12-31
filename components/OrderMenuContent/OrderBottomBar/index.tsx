@@ -3,15 +3,17 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
+import CartBadge from "@/components/CartBadge";
+
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { ShoppingCart, WarningAmber } from "@mui/icons-material";
+import { ShoppingCart } from "@mui/icons-material";
 import {
-  Badge,
   Button,
   type ButtonProps,
   Container,
@@ -59,7 +61,6 @@ const OrderBottomBar = () => {
 
   const joinedSharedCart = useJoinedSharedCart();
   const needsAdjustment = !joinedSharedCart && hasInvalidItems;
-  const canCheckout = !joinedSharedCart && !hasInvalidItems;
 
   const formatMoney = useFormatMoney();
   const amount = joinedSharedCart
@@ -77,6 +78,9 @@ const OrderBottomBar = () => {
   const cartHref = `${pathname}/cart${query}`;
   const checkoutHref = `${pathname}/checkout${query}`;
 
+  const { canCheckout, goToCheckout, isPending } =
+    useGoToCheckout(checkoutHref);
+
   const tOrder = useTranslations("order");
 
   return (
@@ -92,23 +96,19 @@ const OrderBottomBar = () => {
               href={cartHref}
               size="large"
             >
-              <Badge
+              <CartBadge
                 badgeContent={
-                  needsAdjustment ? (
-                    <WarningAmber fontSize="inherit" />
-                  ) : joinedSharedCart ? (
-                    joinedSharedCart.items.reduce(
-                      (sum, { quantity }) => sum + quantity,
-                      0,
-                    )
-                  ) : (
-                    cartTotalQuantity
-                  )
+                  joinedSharedCart
+                    ? joinedSharedCart.items.reduce(
+                        (sum, { quantity }) => sum + quantity,
+                        0,
+                      )
+                    : cartTotalQuantity
                 }
-                color={needsAdjustment ? "warning" : "secondary"}
+                needsAdjustment={needsAdjustment}
               >
                 <ShoppingCart />
-              </Badge>
+              </CartBadge>
               <StyledTypography
                 color={
                   joinedSharedCart || isQuoted ? undefined : "textDisabled"
@@ -121,7 +121,9 @@ const OrderBottomBar = () => {
           </Tooltip>
           <Button
             disabled={!canCheckout}
-            href={canCheckout ? checkoutHref : undefined}
+            href={canCheckout && !joinedSharedCart ? checkoutHref : undefined}
+            loading={isPending}
+            onClick={joinedSharedCart ? () => goToCheckout() : undefined}
             size="large"
             variant="contained"
           >
