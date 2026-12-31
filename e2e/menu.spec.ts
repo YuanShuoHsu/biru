@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import appBar from "../messages/zh-TW/appBar.json";
 import common from "../messages/zh-TW/common.json";
 import dialogMessages from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
@@ -12,6 +13,7 @@ import {
   MENU_PATH,
   STORE,
   addLatteWithOatMilk,
+  enterDineIn,
   fillCashCheckout,
   infoRow,
   placeOrder,
@@ -48,6 +50,22 @@ const orderAtCounter = async (page: Page) => {
   await fillCashCheckout(page);
 
   return placeOrder(page, COUNTER_PATH);
+};
+
+// 付現訂單開始製作後才算賣出
+const sellAtCounter = async (page: Page, names: string[]) => {
+  await openCounterMenu(page);
+  for (const name of names) {
+    await openMenuItem(page, name);
+    await addToCart(page, name);
+  }
+  const { id } = await orderAtCounter(page);
+  await admin.send(
+    "patch",
+    `/organizations/${STORE.slug}/orders/transitions/OrderProcessing`,
+    { orderIds: [id] },
+  );
+  await page.goto(COUNTER_PATH);
 };
 
 const expectOrderTotal = (page: Page, total: number) =>
@@ -489,9 +507,14 @@ test.describe("as a member", () => {
 test("scrolls the page with Page Down and Page Up while a carousel is on screen", async ({
   page,
 }) => {
-  for (let index = 0; index < 3; index += 1)
-    await createMenuItem(admin, { offer: { price: "100" } });
-  await openCounterMenu(page);
+  const items = [
+    await createMenuItem(admin, { offer: { price: "100" } }),
+    await createMenuItem(admin, { offer: { price: "100" } }),
+  ];
+  await sellAtCounter(
+    page,
+    items.map(({ name }) => name),
+  );
   const carousel = page.locator(".swiper-initialized").first();
   const scrollY = () => page.evaluate(() => window.scrollY);
   const scrollToCarousel = async () => {
@@ -512,10 +535,60 @@ test("scrolls the page with Page Down and Page Up while a carousel is on screen"
   await expect.poll(scrollY).toBeLessThan(beforePageUp);
 });
 
+test("shows an item once when it would be alone in the featured section", async ({
+  page,
+}) => {
+  const { name } = await createMenuItem(admin, { offer: { price: "100" } });
+  await sellAtCounter(page, [name]);
+
+  await expect(async () => {
+    await page.getByPlaceholder(menuPage.search.placeholder).fill(name);
+    await expect(menuCard(page, "Latte")).toBeHidden({ timeout: 1_000 });
+  }).toPass();
+  await expect(
+    page.locator(".MuiCard-root").filter({ hasText: name }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { name: menuPage.topSold }),
+  ).toBeHidden();
+});
+
+test("shows the back to top button only while scrolling up", async ({
+  page,
+}) => {
+  await page.goto(MENU_PATH);
+  const backToTop = page.getByRole("button", { name: appBar.scrollToTop });
+  await expect(menuCard(page, "Latte")).toBeVisible();
+
+  await page.mouse.move(200, 400);
+  await expect(async () => {
+    await page.mouse.wheel(0, -100);
+    await page.mouse.wheel(0, 500);
+    await expect(backToTop).toBeHidden({ timeout: 1_000 });
+    await page.mouse.wheel(0, -100);
+    await expect(backToTop).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+
+  await page.mouse.wheel(0, 50);
+  await expect(backToTop).toBeHidden();
+
+  await page.mouse.wheel(0, -50);
+  await backToTop.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("leaves the dining rules out of the takeaway menu", async ({ page }) => {
+  await openCounterMenu(page);
+  await expect(menuCard(page, "Latte")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: order.diningRules.expand }),
+  ).toBeHidden();
+});
+
 test("opens the full dining rules without moving the menu", async ({
   page,
 }) => {
-  await openCounterMenu(page);
+  await enterDineIn(page, "dineIn");
   const readAll = page.getByRole("button", { name: order.diningRules.expand });
   const card = page
     .locator(".MuiCard-root")
@@ -534,4 +607,47 @@ test("opens the full dining rules without moving the menu", async ({
     .click();
   await expect(dialog).toBeHidden();
   await expect(readAll).toBeFocused();
+});
+
+test("gives the text more room than the image in the list view", async ({
+  page,
+}) => {
+  const { name } = await createMenuItem(admin, { offer: { price: "100" } });
+  await page.goto(MENU_PATH);
+  const card = menuCard(page, name);
+  const widthOf = async (selector: string) =>
+    (await card.locator(selector).boundingBox())!.width;
+
+  await expect(async () => {
+    await page.getByRole("button", { name: menuPage.view.list }).click();
+    expect(await widthOf(".MuiCardContent-root")).toBeGreaterThan(
+      await widthOf(".MuiCardActionArea-root > :first-child"),
+    );
+  }).toPass();
+});
+
+test("moves the icons below the name only when they would squeeze it", async ({
+  page,
+}) => {
+  const [regular, spicy] = await Promise.all(
+    [
+      { servingTemperatures: ["Iced", "Hot"] },
+      { fixedSpiceLevel: "ExtraSpicy", servingTemperatures: ["Iced", "Hot"] },
+    ].map((fields) =>
+      createMenuItem(admin, { fields, offer: { price: "100" } }),
+    ),
+  );
+  await page.goto(MENU_PATH);
+  const isBelowName = async (name: string) => {
+    const card = menuCard(page, name);
+    const title = await card.getByText(name, { exact: true }).boundingBox();
+    const icon = await card
+      .getByRole("img", { name: menuItem.servingTemperatures.Hot })
+      .boundingBox();
+
+    return icon!.y >= title!.y + title!.height;
+  };
+
+  expect(await isBelowName(regular.name)).toBe(false);
+  expect(await isBelowName(spicy.name)).toBe(true);
 });
