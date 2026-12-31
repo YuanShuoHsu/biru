@@ -526,6 +526,9 @@ test("brings the personal cart along and retries what could not come", async ({
 
   await setAvailability("InStock");
   await page.getByRole("button", { name: sharedCart.carryOver.retry }).click();
+  await expect(
+    page.getByText(sharedCart.itemAdded.replace("{name}", soldOut.name)),
+  ).toBeVisible();
   await expect(itemRow(page, soldOut.name)).toBeVisible();
   await expect(subtotalRegion(page, 150)).toBeVisible();
   await expect(shownText(page, sharedCart.carryOver.leftover)).toBeHidden();
@@ -580,6 +583,14 @@ test("changes the nickname and avatar, and shares the link", async ({
     .click();
   await expect(profile).toBeHidden();
   await expect(sharedCartCard(page).getByText(anonymousPanda)).toBeVisible();
+  await expect(
+    page.getByText(
+      sharedCart.profile.success.replace(
+        "{nickname}",
+        `匿名${sharedCart.avatars.panda}`,
+      ),
+    ),
+  ).toBeVisible();
   await page.getByRole("button", { name: sharedCart.profile.title }).click();
   await expect(nickname).toHaveValue("");
   await page.keyboard.press("Escape");

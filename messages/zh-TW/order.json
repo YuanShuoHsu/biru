@@ -609,10 +609,11 @@
       "success": "已發起共享點餐，單號 {code}",
       "title": "發起共享點餐"
     },
-    "itemAdded": "已將品項加入共享點餐",
+    "itemAdded": "已將「{name}」加入共享點餐",
     "join": {
       "confirm": "送出加入請求",
-      "joined": "已加入共享點餐",
+      "joined": "已加入共享點餐，單號 {code}",
+      "requested": "已送出單號 {code} 的加入請求，請等單內的人允許",
       "success": "已送出加入請求，請等單內的人允許",
       "title": "加入共享點餐"
     },
@@ -639,7 +640,7 @@
     },
     "profile": {
       "confirm": "儲存",
-      "success": "已更新頭像與暱稱",
+      "success": "{nickname} 的頭像與暱稱已更新",
       "title": "修改頭像與暱稱"
     },
     "requests": {

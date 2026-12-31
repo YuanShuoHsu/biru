@@ -152,12 +152,15 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
 
       enqueueSnackbar(
         isProfile
-          ? tOrder("sharedCart.profile.success")
+          ? tOrder("sharedCart.profile.success", {
+              nickname: sharedCart.me.nickname,
+            })
           : join
             ? tOrder(
                 sharedCart.me.status === "active" && sharedCart.code === code
                   ? "sharedCart.join.joined"
-                  : "sharedCart.join.success",
+                  : "sharedCart.join.requested",
+                { code },
               )
             : tOrder("sharedCart.create.success", {
                 code: sharedCart.code ?? "",
