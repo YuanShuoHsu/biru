@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import GradientBox from "@/components/GradientBox";
+import SectionLabel from "@/components/SectionLabel";
 
 import {
   Favorite,
@@ -86,9 +87,9 @@ const Values = () => {
     <SectionBox component="section">
       <StyledContainer disableGutters maxWidth="lg">
         <HeaderStack>
-          <StyledTypography color="primary" variant="body2">
+          <SectionLabel variant="body2">
             {tCompanyAboutValues("subtitle")}
-          </StyledTypography>
+          </SectionLabel>
           <StyledTypography component="h2" variant="h5">
             {tCompanyAboutValues("titlePrefix")}
             <GradientBox component="span">

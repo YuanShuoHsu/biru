@@ -28,6 +28,8 @@ import { styled } from "@mui/material/styles";
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
+import { getSharedCartQuantity } from "@/utils/sharedCarts";
+
 const StyledContainer = styled(Container)(({ theme }) => ({
   position: "sticky",
   bottom: theme.spacing(2),
@@ -101,10 +103,7 @@ const OrderBottomBar = () => {
               <CartBadge
                 badgeContent={
                   joinedSharedCart
-                    ? joinedSharedCart.items.reduce(
-                        (sum, { quantity }) => sum + quantity,
-                        0,
-                      )
+                    ? getSharedCartQuantity(joinedSharedCart)
                     : cartTotalQuantity
                 }
                 needsAdjustment={needsAdjustment}

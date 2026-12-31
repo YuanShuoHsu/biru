@@ -42,7 +42,7 @@ test("announces a store that is not open yet and only lets staff try ordering", 
   ]) {
     await page.goto(path);
     await expect(
-      page.getByText(storeOpening.comingSoon, { exact: true }).visible(),
+      page.getByText(storeOpening.comingSoon, { exact: true }).visible().last(),
     ).toBeVisible();
     await expect(signUp).toHaveAttribute("href", "/zh-TW/auth/sign-up");
   }
@@ -66,13 +66,15 @@ test("announces a store that is not open yet and only lets staff try ordering", 
   const label = storeOpening.opensOn.replace("{date}", "3月1日");
   await setOpening(true, openingDate);
   await page.goto(menuPath);
-  await expect(page.getByText(label, { exact: true }).visible()).toBeVisible();
+  await expect(
+    page.getByText(label, { exact: true }).visible().last(),
+  ).toBeVisible();
 
   // 快取可能停在設定開幕日之前，整段重試到它更新
   await expect(async () => {
     await page.goto("/zh-TW");
     expect(await page.content()).toContain(store.slug);
-    const option = page.getByRole("option", { name: store.name, exact: true });
+    const option = page.getByRole("option", { name: store.name });
     await clickUntilVisible(
       page.getByRole("combobox", {
         name: home.stores.selectOrganization.label,
@@ -80,7 +82,7 @@ test("announces a store that is not open yet and only lets staff try ordering", 
       option,
     );
     await option.click();
-    await expect(page.getByText(label, { exact: true })).toBeVisible({
+    await expect(page.getByText(label, { exact: true }).last()).toBeVisible({
       timeout: 2_000,
     });
   }).toPass({ intervals: [5_000] });

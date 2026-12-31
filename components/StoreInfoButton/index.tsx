@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 
 import LocationDetails from "@/components/LocationDetails";
 
-import { Storefront } from "@mui/icons-material";
-import { Button, Stack } from "@mui/material";
+import { InfoOutlined } from "@mui/icons-material";
+import { IconButton, Stack, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
@@ -14,6 +14,14 @@ import type { OrganizationResponse } from "@/types/organizations";
 
 const DetailsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
+}));
+
+const StyledIconButton = styled(IconButton)(({ theme }) => ({
+  width: theme.spacing(5),
+  height: theme.spacing(5),
+  border: `1px solid rgba(${theme.vars.palette.primary.mainChannel} / 0.5)`,
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: theme.vars.palette.background.paper,
 }));
 
 interface StoreInfoButtonProps {
@@ -40,14 +48,11 @@ const StoreInfoButton = ({ organization }: StoreInfoButtonProps) => {
     });
 
   return (
-    <Button
-      onClick={handleClick}
-      size="small"
-      startIcon={<Storefront />}
-      variant="outlined"
-    >
-      {tOrder("storeInfo")}
-    </Button>
+    <Tooltip title={tOrder("storeInfo")}>
+      <StyledIconButton color="primary" onClick={handleClick}>
+        <InfoOutlined />
+      </StyledIconButton>
+    </Tooltip>
   );
 };
 

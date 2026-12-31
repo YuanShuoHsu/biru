@@ -42,6 +42,7 @@ interface CartState {
   lastOrderId: string | null;
   lastOrderPath: string | null;
   prepaidQuantities: Record<string, number>;
+  sharedCartQuantity: number | null;
 }
 
 interface CartActions {
@@ -71,6 +72,7 @@ interface CartActions {
     orderKey: string | null,
   ) => void;
   setPrepaidQuantity: (item: CartItem, quantity: number) => void;
+  setSharedCartQuantity: (sharedCartQuantity: number | null) => void;
   updateCartItem: (oldItem: CartItem, newItem: CartItem) => void;
 }
 
@@ -102,6 +104,7 @@ const defaultInitState: CartState = {
   lastOrderId: null,
   lastOrderPath: null,
   prepaidQuantities: {},
+  sharedCartQuantity: null,
 };
 
 export const createCartStore = (initState: CartState = defaultInitState) => {
@@ -233,6 +236,8 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
                 [getItemKey(item)]: quantity,
               },
             })),
+          setSharedCartQuantity: (sharedCartQuantity) =>
+            set({ sharedCartQuantity }),
           updateCartItem: (oldItem, newItem) => {
             const { cartItemsMap } = get();
             const oldKey = getItemKey(oldItem);

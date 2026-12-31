@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import GradientBox from "@/components/GradientBox";
+import SectionLabel from "@/components/SectionLabel";
 import StoreOpeningSignUpButton from "@/components/StoreOpeningSignUpButton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
@@ -66,9 +67,7 @@ const Hero = ({ isComingSoon, organizations }: HeroProps) => {
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
       <CenteredStack>
-        <StyledTypography color="primary" variant="body2">
-          {tHomeHero("subtitle")}
-        </StyledTypography>
+        <SectionLabel variant="body2">{tHomeHero("subtitle")}</SectionLabel>
         {isComingSoon && (
           <Chip
             color="info"
