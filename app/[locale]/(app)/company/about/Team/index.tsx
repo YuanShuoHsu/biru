@@ -6,6 +6,9 @@ import { useForm, useWatch } from "react-hook-form";
 import { type TeamForm, useTeamFormSchema } from "./definitions";
 
 import GradientBox from "@/components/GradientBox";
+import OrganizationOption from "@/components/OrganizationOption";
+import OrganizationValue from "@/components/OrganizationValue";
+import SectionLabel from "@/components/SectionLabel";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -113,9 +116,9 @@ const Team = ({ organizations, organizationTeams }: TeamProps) => {
   return (
     <StyledContainer component="section" disableGutters maxWidth="lg">
       <HeaderStack>
-        <StyledTypography color="primary" variant="body2">
+        <SectionLabel variant="body2">
           {tCompanyAboutTeam("label")}
-        </StyledTypography>
+        </SectionLabel>
         <StyledTypography component="h2" variant="h5">
           {tCompanyAboutTeam("titlePrefix")}
           <GradientBox component="span">
@@ -143,7 +146,7 @@ const Team = ({ organizations, organizationTeams }: TeamProps) => {
                 );
 
                 return selectedOrganization ? (
-                  selectedOrganization.name
+                  <OrganizationValue organization={selectedOrganization} />
                 ) : (
                   <em>{tCompanyAboutTeam("selectOrganization.placeholder")}</em>
                 );
@@ -156,9 +159,9 @@ const Team = ({ organizations, organizationTeams }: TeamProps) => {
           <MenuItem disabled value="">
             <em>{tCompanyAboutTeam("selectOrganization.placeholder")}</em>
           </MenuItem>
-          {organizations.map(({ id, name }) => (
-            <MenuItem key={id} value={id}>
-              {name}
+          {organizations.map((organization) => (
+            <MenuItem key={organization.id} value={organization.id}>
+              <OrganizationOption organization={organization} />
             </MenuItem>
           ))}
         </StyledOrganizationSelect>

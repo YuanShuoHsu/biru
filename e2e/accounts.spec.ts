@@ -132,10 +132,10 @@ test("resets a forgotten password from the emailed link", async ({ page }) => {
   );
   expect(reset.ok()).toBe(true);
   await expect(page.getByText(auth.resetPassword.success)).toBeVisible();
-  // 重設後會自動跳到登入頁，等它跳完再換頁，不然兩次換頁會互相打斷
+  // 重設後會自動跳到登入頁，直接在那一頁登入，再換一次頁會互相打斷
   await page.waitForURL(/\/zh-TW\/auth\/sign-in$/);
 
-  await expectRejected(page, await signIn(page, account));
+  await expectRejected(page, await submitSignIn(page, account));
   expect((await signIn(page, renewed)).ok()).toBe(true);
   await expectSignedIn(page, account);
 

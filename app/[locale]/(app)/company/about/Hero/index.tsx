@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import PhotoSlider from "./PhotoSlider";
 
 import GradientBox from "@/components/GradientBox";
+import SectionLabel from "@/components/SectionLabel";
 
 import {
   Container,
@@ -64,9 +65,9 @@ const Hero = ({ storePhotos }: HeroProps) => {
   return (
     <StyledContainer component="header" disableGutters maxWidth="lg">
       <CenteredStack>
-        <StyledTypography color="primary" variant="body2">
+        <SectionLabel variant="body2">
           {tCompanyAboutHero("subtitle")}
-        </StyledTypography>
+        </SectionLabel>
         <StyledTypography align="center" component="h1" variant="h5">
           {tCompanyAboutHero("titleLine1")}
           <br />

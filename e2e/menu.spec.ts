@@ -560,19 +560,27 @@ test("shows the back to top button only while scrolling up", async ({
   const backToTop = page.getByRole("button", { name: appBar.scrollToTop });
   await expect(menuCard(page, "Latte")).toBeVisible();
 
-  await page.mouse.move(200, 400);
+  // Mobile Safari 沒有滾輪；等畫面更新完再捲下一次，不然連續兩次會合成一次
+  // https://playwright.dev/docs/api/class-mouse#mouse-wheel
+  const scrollBy = (top: number) =>
+    page.evaluate(async (top) => {
+      window.scrollBy({ top, behavior: "instant" });
+      for (let frame = 0; frame < 2; frame += 1)
+        await new Promise(requestAnimationFrame);
+    }, top);
+
   await expect(async () => {
-    await page.mouse.wheel(0, -100);
-    await page.mouse.wheel(0, 500);
+    await scrollBy(-100);
+    await scrollBy(500);
     await expect(backToTop).toBeHidden({ timeout: 1_000 });
-    await page.mouse.wheel(0, -100);
+    await scrollBy(-100);
     await expect(backToTop).toBeVisible({ timeout: 1_000 });
   }).toPass();
 
-  await page.mouse.wheel(0, 50);
+  await scrollBy(50);
   await expect(backToTop).toBeHidden();
 
-  await page.mouse.wheel(0, -50);
+  await scrollBy(-50);
   await backToTop.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });

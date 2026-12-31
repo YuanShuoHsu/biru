@@ -36,7 +36,7 @@ const orderLatteAtCounter = async (page: Page) => {
 };
 
 const chooseStore = async (page: Page, label: string, store: string) => {
-  const option = page.getByRole("option", { name: store, exact: true });
+  const option = page.getByRole("option", { name: store });
   await clickUntilVisible(page.getByRole("combobox", { name: label }), option);
   await option.click();
 };
@@ -108,7 +108,7 @@ test("shows a store's hours, phone and closures on the home page and takes order
     ).toBeVisible({ timeout: 2_000 });
   }).toPass({ intervals: [5_000] });
   await chooseStore(page, location.selectOrganization.label, store.name);
-  await expect(page.getByText(/測試路 1 號/)).toBeVisible();
+  await expect(page.getByText(/測試路 1 號/).first()).toBeVisible();
 
   // 頁面一直開著，到了公休日要自己改成休息中
   await page.clock.install();
