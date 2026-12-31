@@ -34,6 +34,10 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   bottom: theme.spacing(2),
   pointerEvents: "none",
   zIndex: theme.zIndex.appBar - 1,
+
+  "body:has([data-bottom-hint]) &": {
+    marginTop: theme.spacing(12),
+  },
 }));
 
 const BarPaper = styled(Paper)(({ theme }) => ({
@@ -88,7 +92,7 @@ const OrderBottomBar = () => {
   return (
     <Fade in={!!joinedSharedCart || !isCartEmpty} unmountOnExit>
       <StyledContainer disableGutters maxWidth="sm">
-        <BarPaper elevation={4}>
+        <BarPaper data-bottom-bar elevation={4}>
           <Tooltip
             describeChild
             title={needsAdjustment ? tOrder("cart.hasInvalidItems") : ""}

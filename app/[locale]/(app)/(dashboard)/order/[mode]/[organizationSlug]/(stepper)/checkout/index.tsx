@@ -124,6 +124,7 @@ import {
   getCheckoutHolder,
   toCartItem,
 } from "@/utils/sharedCarts";
+import { getSwipeBackHintKey } from "@/utils/swipeBackHint";
 import { rememberTabletOrder } from "@/utils/tablet";
 import { isMemberGrantError } from "@/utils/tabletMember";
 
@@ -667,6 +668,7 @@ const OrderModeOrganizationSlugCheckout = ({
         order.orderStatus !== "OrderPaymentDue";
 
       if (tablet) rememberTabletOrder(order.id);
+      localStorage.removeItem(getSwipeBackHintKey());
       refreshPurchasedToday();
       void refreshPrepaidTickets();
 
