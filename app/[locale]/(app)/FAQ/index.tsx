@@ -11,8 +11,8 @@ import { LegalLinkType } from "@/constants/legal";
 
 import {
   Box,
-  type BoxProps,
   Container,
+  type ContainerProps,
   Link,
   Stack,
   Typography,
@@ -33,11 +33,7 @@ const FAQ_KEYS = [
 
 type FaqKey = (typeof FAQ_KEYS)[number];
 
-const SectionBox = styled(Box)<BoxProps>(({ theme }) => ({
-  backgroundColor: theme.vars.palette.background.paper,
-}));
-
-const StyledContainer = styled(Container)(({ theme }) => ({
+const StyledContainer = styled(Container)<ContainerProps>(({ theme }) => ({
   padding: theme.spacing(5, 2),
   display: "flex",
   flexDirection: "column",
@@ -74,48 +70,46 @@ const FAQ = () => {
       );
 
   return (
-    <SectionBox component="section">
-      <StyledContainer disableGutters maxWidth="lg">
-        <HeaderStack>
-          <SectionLabel variant="body2">{tHomeFaq("subtitle")}</SectionLabel>
-          <StyledTypography component="h2" variant="h5">
-            {tHomeFaq("titlePrefix")}
-            <GradientBox component="span">
-              {tHomeFaq("titleHighlight")}
-            </GradientBox>
-          </StyledTypography>
-        </HeaderStack>
-        <AccordionStack>
-          {FAQ_KEYS.map((key) => (
-            <CustomizedAccordions
-              expanded={expanded.includes(key)}
-              key={key}
-              onChange={handleChange(key)}
-              summary={
-                <Typography component="span" variant="subtitle2">
-                  {tHomeFaq(`items.${key}.question`)}
-                </Typography>
-              }
-            >
-              <DetailsBox>
-                <Typography color="textSecondary" variant="body2">
-                  {tHomeFaq.rich(`items.${key}.answer`, {
-                    terms: (chunks) => (
-                      <Link
-                        href={`/company/${LegalLinkType.Terms}`}
-                        underline="hover"
-                      >
-                        {chunks}
-                      </Link>
-                    ),
-                  })}
-                </Typography>
-              </DetailsBox>
-            </CustomizedAccordions>
-          ))}
-        </AccordionStack>
-      </StyledContainer>
-    </SectionBox>
+    <StyledContainer component="section" disableGutters maxWidth="lg">
+      <HeaderStack>
+        <SectionLabel variant="body2">{tHomeFaq("subtitle")}</SectionLabel>
+        <StyledTypography component="h2" variant="h5">
+          {tHomeFaq("titlePrefix")}
+          <GradientBox component="span">
+            {tHomeFaq("titleHighlight")}
+          </GradientBox>
+        </StyledTypography>
+      </HeaderStack>
+      <AccordionStack>
+        {FAQ_KEYS.map((key) => (
+          <CustomizedAccordions
+            expanded={expanded.includes(key)}
+            key={key}
+            onChange={handleChange(key)}
+            summary={
+              <Typography component="span" variant="subtitle2">
+                {tHomeFaq(`items.${key}.question`)}
+              </Typography>
+            }
+          >
+            <DetailsBox>
+              <Typography color="textSecondary" variant="body2">
+                {tHomeFaq.rich(`items.${key}.answer`, {
+                  terms: (chunks) => (
+                    <Link
+                      href={`/company/${LegalLinkType.Terms}`}
+                      underline="hover"
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                })}
+              </Typography>
+            </DetailsBox>
+          </CustomizedAccordions>
+        ))}
+      </AccordionStack>
+    </StyledContainer>
   );
 };
 

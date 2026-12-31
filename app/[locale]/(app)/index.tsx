@@ -10,10 +10,9 @@ import InstallPrompt from "./InstallPrompt";
 import SignatureItems from "./SignatureItems";
 import Stores from "./Stores";
 
+import AlternatingSections from "@/components/AlternatingSections";
 import Banner from "@/components/Banner";
 import Footer from "@/components/Footer";
-
-import { Divider } from "@mui/material";
 
 import type { Banner as BannerType } from "@/types/banners";
 import type { OrganizationResponse } from "@/types/organizations";
@@ -39,26 +38,22 @@ const Home = ({
 }: HomeProps) => (
   <>
     <Banner banners={banners} />
-    <Hero isComingSoon={isComingSoon} organizations={organizations} />
-    <Divider />
-    {signatureItems.length > 0 && (
-      <>
+    <AlternatingSections>
+      <Hero isComingSoon={isComingSoon} organizations={organizations} />
+      {signatureItems.length > 0 && (
         <SignatureItems items={signatureItems} menuHref={menuHref} />
-        <Divider />
-      </>
-    )}
-    {(isStoresFailed || organizations.length > 0) && (
-      <Suspense>
-        <Stores
-          isComingSoon={isComingSoon}
-          isFailed={isStoresFailed}
-          organizations={organizations}
-        />
-        <Divider />
-      </Suspense>
-    )}
-    <FAQ />
-    <Divider />
+      )}
+      {(isStoresFailed || organizations.length > 0) && (
+        <Suspense>
+          <Stores
+            isComingSoon={isComingSoon}
+            isFailed={isStoresFailed}
+            organizations={organizations}
+          />
+        </Suspense>
+      )}
+      <FAQ />
+    </AlternatingSections>
     <Footer />
     <InstallPrompt />
   </>

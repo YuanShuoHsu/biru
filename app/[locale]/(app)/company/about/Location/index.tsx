@@ -14,8 +14,6 @@ import SectionLabel from "@/components/SectionLabel";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
-  Box,
-  type BoxProps,
   Container,
   type ContainerProps,
   MenuItem,
@@ -27,10 +25,6 @@ import {
 import { styled } from "@mui/material/styles";
 
 import type { OrganizationResponse } from "@/types/organizations";
-
-const StyledBox = styled(Box)<BoxProps>(({ theme }) => ({
-  backgroundColor: theme.vars.palette.background.paper,
-}));
 
 const StyledContainer = styled(Container)<ContainerProps>(({ theme }) => ({
   padding: theme.spacing(5, 2),
@@ -76,59 +70,57 @@ const Location = ({ organizations }: LocationProps) => {
   const tCompanyAboutLocation = useTranslations("company.about.location");
 
   return (
-    <StyledBox component="section">
-      <StyledContainer disableGutters maxWidth="lg">
-        <HeaderStack>
-          <SectionLabel variant="body2">
-            {tCompanyAboutLocation("label")}
-          </SectionLabel>
-          <StyledTypography component="h2" variant="h5">
-            {tCompanyAboutLocation("titlePrefix")}
-            <GradientBox component="span">
-              {tCompanyAboutLocation("titleHighlight")}
-            </GradientBox>
-          </StyledTypography>
-        </HeaderStack>
-        <ContentStack>
-          <StyledOrganizationSelect
-            label={tCompanyAboutLocation("selectOrganization.label")}
-            select
-            size="small"
-            slotProps={{
-              inputLabel: { shrink: true },
-              select: {
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  const selectedOrganization = organizations.find(
-                    ({ id }) => id === selected,
-                  );
+    <StyledContainer component="section" disableGutters maxWidth="lg">
+      <HeaderStack>
+        <SectionLabel variant="body2">
+          {tCompanyAboutLocation("label")}
+        </SectionLabel>
+        <StyledTypography component="h2" variant="h5">
+          {tCompanyAboutLocation("titlePrefix")}
+          <GradientBox component="span">
+            {tCompanyAboutLocation("titleHighlight")}
+          </GradientBox>
+        </StyledTypography>
+      </HeaderStack>
+      <ContentStack>
+        <StyledOrganizationSelect
+          label={tCompanyAboutLocation("selectOrganization.label")}
+          select
+          size="small"
+          slotProps={{
+            inputLabel: { shrink: true },
+            select: {
+              displayEmpty: true,
+              renderValue: (selected) => {
+                const selectedOrganization = organizations.find(
+                  ({ id }) => id === selected,
+                );
 
-                  return selectedOrganization ? (
-                    <OrganizationValue organization={selectedOrganization} />
-                  ) : (
-                    <em>
-                      {tCompanyAboutLocation("selectOrganization.placeholder")}
-                    </em>
-                  );
-                },
+                return selectedOrganization ? (
+                  <OrganizationValue organization={selectedOrganization} />
+                ) : (
+                  <em>
+                    {tCompanyAboutLocation("selectOrganization.placeholder")}
+                  </em>
+                );
               },
-            }}
-            value={selectedOrganizationId}
-            {...register("organizationId")}
-          >
-            <MenuItem disabled value="">
-              <em>{tCompanyAboutLocation("selectOrganization.placeholder")}</em>
+            },
+          }}
+          value={selectedOrganizationId}
+          {...register("organizationId")}
+        >
+          <MenuItem disabled value="">
+            <em>{tCompanyAboutLocation("selectOrganization.placeholder")}</em>
+          </MenuItem>
+          {organizations.map((organization) => (
+            <MenuItem key={organization.id} value={organization.id}>
+              <OrganizationOption organization={organization} />
             </MenuItem>
-            {organizations.map((organization) => (
-              <MenuItem key={organization.id} value={organization.id}>
-                <OrganizationOption organization={organization} />
-              </MenuItem>
-            ))}
-          </StyledOrganizationSelect>
-          <LocationDetails organization={organization} />
-        </ContentStack>
-      </StyledContainer>
-    </StyledBox>
+          ))}
+        </StyledOrganizationSelect>
+        <LocationDetails organization={organization} />
+      </ContentStack>
+    </StyledContainer>
   );
 };
 

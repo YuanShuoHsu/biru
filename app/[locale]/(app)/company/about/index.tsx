@@ -8,9 +8,8 @@ import Location from "./Location";
 import Team from "./Team";
 import Values from "./Values";
 
+import AlternatingSections from "@/components/AlternatingSections";
 import Footer from "@/components/Footer";
-
-import { Divider } from "@mui/material";
 
 import type {
   OrganizationResponse,
@@ -33,23 +32,18 @@ const About = ({
   storePhotos,
 }: AboutProps) => (
   <>
-    <Hero storePhotos={storePhotos} />
-    <Divider />
-    <Values />
-    <Divider />
-    {Object.values(organizationTeams).some((members) => members.length) && (
-      <>
+    <AlternatingSections>
+      <Hero storePhotos={storePhotos} />
+      <Values />
+      {Object.values(organizationTeams).some((members) => members.length) && (
         <Team
           organizations={organizations}
           organizationTeams={organizationTeams}
         />
-        <Divider />
-      </>
-    )}
-    <Location organizations={organizations} />
-    <Divider />
-    <JoinUs storePhoto={storePhotos[0]} />
-    <Divider />
+      )}
+      <Location organizations={organizations} />
+      <JoinUs storePhoto={storePhotos[0]} />
+    </AlternatingSections>
     <Footer />
   </>
 );
