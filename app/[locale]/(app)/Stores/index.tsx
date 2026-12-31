@@ -34,8 +34,6 @@ import { styled } from "@mui/material/styles";
 
 import type { OrganizationResponse } from "@/types/organizations";
 
-import { hasSpecialHoursAt, isOpenAt } from "@/utils/openingHours";
-
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
@@ -84,6 +82,8 @@ const Stores = ({ isComingSoon, isFailed, organizations }: StoresProps) => {
     ({ id }) => id === selectedOrganizationId,
   );
 
+  const isSelectable = organizations.length > 1;
+
   const tHomeStores = useTranslations("home.stores");
 
   return (
@@ -106,7 +106,7 @@ const Stores = ({ isComingSoon, isFailed, organizations }: StoresProps) => {
         <ErrorAlert />
       ) : (
         <ContentStack>
-          {organizations.length > 1 && (
+          {isSelectable && (
             <StyledOrganizationSelect
               label={tHomeStores("selectOrganization.label")}
               select
@@ -143,17 +143,8 @@ const Stores = ({ isComingSoon, isFailed, organizations }: StoresProps) => {
           )}
           {organization && (
             <StoreCard
-              isOpen={
-                organization.openingHours ||
-                hasSpecialHoursAt(organization.specialHours, now)
-                  ? isOpenAt(
-                      organization.openingHours ?? "",
-                      now,
-                      organization.specialHours,
-                    )
-                  : null
-              }
               organization={organization}
+              showStatus={!isSelectable}
               upcomingSpecialHours={organization.specialHours.filter(
                 ({ validThrough }) => validThrough >= now.format("YYYY-MM-DD"),
               )}
