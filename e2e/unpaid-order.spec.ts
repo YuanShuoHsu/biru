@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import auth from "../messages/zh-TW/auth.json";
 import order from "../messages/zh-TW/order.json";
 
 import { mockEmbeddedPayment } from "./embeddedPayment";
@@ -14,6 +15,7 @@ import {
   pickTomorrow,
   placeOrder,
 } from "./fixtures";
+import { addToCart, createMenuItem, newAdmin, openMenuItem } from "./menuItems";
 
 const { complete, mode, unpaidOrder } = order;
 const { changePayment } = complete.pending;
@@ -22,9 +24,7 @@ const payTitle = complete.pending.title.replace(
   `$${LATTE_WITH_OAT_MILK_TOTAL}`,
 );
 
-const placeUnpaidOrder = async (page: Page) => {
-  await mockEmbeddedPayment(page);
-  await addLatteWithOatMilk(page);
+const fillCheckout = async (page: Page) => {
   await page.goto(`${MENU_PATH}/checkout`);
   await fillCustomer(page);
   await pickTomorrow(page);
@@ -32,6 +32,12 @@ const placeUnpaidOrder = async (page: Page) => {
   await page
     .getByRole("radio", { name: order.checkout.payment.Credit })
     .check();
+};
+
+const placeUnpaidOrder = async (page: Page) => {
+  await mockEmbeddedPayment(page);
+  await addLatteWithOatMilk(page);
+  await fillCheckout(page);
   await placeOrder(page, MENU_PATH);
 };
 
@@ -97,5 +103,46 @@ test("cancels an order that is not paid yet", async ({ page }) => {
 
   await expect(
     page.getByRole("heading", { name: complete.cancelled.title }),
+  ).toBeVisible();
+});
+
+test("asks to settle the unpaid order before reserving limited items again", async ({
+  page,
+  playwright,
+}) => {
+  const admin = await newAdmin(playwright);
+  const { name } = await createMenuItem(admin, {
+    offer: { price: "100", inventoryLevel: { value: 5 } },
+  });
+  await admin.dispose();
+
+  const telephone = `09${String(Date.now()).slice(-8)}`;
+  const fillLimitedCheckout = async () => {
+    await fillCheckout(page);
+    await page
+      .getByRole("textbox", { name: order.checkout.customer.telephone.label })
+      .fill(telephone);
+  };
+
+  await mockEmbeddedPayment(page);
+  await page.goto(MENU_PATH);
+  await openMenuItem(page, name);
+  await addToCart(page, name);
+  await fillLimitedCheckout();
+  const { id } = await placeOrder(page, MENU_PATH);
+
+  await addLatteWithOatMilk(page);
+  await fillLimitedCheckout();
+  await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+  const dialog = page.getByRole("dialog", { name: unpaidOrder.title });
+  await dialog.getByRole("button", { name: auth.orders.detail }).click();
+
+  await page.waitForURL(
+    ({ pathname, searchParams }) =>
+      pathname === `${MENU_PATH}/complete` &&
+      searchParams.get("orderId") === id,
+  );
+  await expect(
+    page.getByRole("button", { name: complete.cancel.label, exact: true }),
   ).toBeVisible();
 });
