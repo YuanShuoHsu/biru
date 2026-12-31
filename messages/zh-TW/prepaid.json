@@ -4,7 +4,7 @@
     "subtitle": "券通常在付款後 5 分鐘內發好，之後點餐結帳時就能選要用幾張。",
     "title": "付款成功"
   },
-  "description": "先買好幾份，之後點餐用券抵。全部門市都能用，沒有使用期限。",
+  "description": "先買好幾份，付款後券會存到「我的預購券」，之後點餐用券抵。全部門市都能用，沒有使用期限。",
   "empty": "這家門市目前沒有販售寄杯或餐券",
   "label": "寄杯與餐券",
   "plan": {
@@ -12,13 +12,13 @@
     "averagePriceAbout": "平均每張約 {amount}",
     "buy": "購買 {count} 張券",
     "maxSetQuantity": "一次最多買 {count} 組",
-    "quantity": "{paid} 張",
+    "quantity": "每組 {paid} 張",
     "quantityWithGift": "買 {paid} 送 {gift}",
     "redeems": "每張可換一份「{name}」",
+    "setPrice": "每組 {amount}",
     "setQuantity": "組數",
-    "sets": "{set}，{count} 組共 {total} 張",
-    "unitPrice": "每張 {amount}",
-    "usage": "付款後券會存到「我的預購券」，下次點餐可以抵用。"
+    "sets": "{set}，共 {total} 張",
+    "unitPrice": "每張 {amount}"
   },
   "purchase": {
     "back": "返回方案",
@@ -29,7 +29,7 @@
       "refund": "沒用的付費券可以照售價（每張 {unitPrice}）全額退款，不收手續費。買多組時可以只退其中幾組，退券後，同一組還沒用的贈送券會失效。",
       "terms": "完整規定在<terms>服務條款</terms>。",
       "title": "購買前請先看",
-      "use": "券會存在您的會員帳號，點餐結帳時選要用幾張。券抵的是品項原本的價格，加價的客製和配料要另外付。"
+      "use": "點餐結帳時選要用幾張。券抵的是品項原本的價格，加價的客製和配料要另外付。"
     },
     "submit": "前往付款"
   },
@@ -42,8 +42,7 @@
     "label": "我的預購券",
     "orderNumber": "訂單編號 {orderNumber}",
     "owned": "有 {count} 張券",
-    "purchasedAt": "{date} 購買",
-    "purchasedFrom": "在 {organizationName} 購買",
+    "purchased": "{date} 在 {organizationName} 購買",
     "refund": "沒用的付費券可以照售價全額退款，不收手續費，買多組時可以只退其中幾組。請告訴購買的門市，或寄信到 <email>contact@birucoffee.com</email>，附上訂單編號（在每筆的明細裡）。",
     "set": "第 {number} 組",
     "status": {

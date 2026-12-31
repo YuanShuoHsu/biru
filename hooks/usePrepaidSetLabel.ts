@@ -23,7 +23,6 @@ export const usePrepaidSetLabel = ({
 
   return setQuantity > 1
     ? tPrepaid("plan.sets", {
-        count: setQuantity,
         set,
         total: (paidQuantity + giftQuantity) * setQuantity,
       })
