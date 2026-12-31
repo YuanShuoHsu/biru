@@ -622,9 +622,8 @@
     },
     "more": "More options",
     "nickname": {
-      "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
-      "label": "Nickname",
-      "memberHint": "Leave blank to use your member name"
+      "hint": "Optional. Leave blank to get a name like \"Anonymous {animal}\"",
+      "label": "Nickname"
     },
     "notice": {
       "removed": "You're no longer in this group order and your items were deleted. Items you add now go to your own cart",

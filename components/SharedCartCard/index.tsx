@@ -95,7 +95,7 @@ const SharedCartCard = ({ onLeave, sharedCart }: SharedCartCardProps) => {
   const handleEditProfile = () =>
     openSharedCartDialog("profile", {
       avatar: me.avatar,
-      nickname: me.nickname,
+      nickname: me.anonymous ? "" : me.nickname,
     });
 
   const handleShare = () =>
