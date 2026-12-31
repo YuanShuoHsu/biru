@@ -9,6 +9,7 @@ import { useSWRConfig } from "swr";
 import {
   type SharedCartForm,
   type SharedCartFormAction,
+  getMemberNickname,
   useSharedCartFormSchema,
 } from "./definitions";
 
@@ -100,7 +101,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
 
   const {
     control,
-    formState: { errors },
+    formState: { dirtyFields, errors },
     handleSubmit,
     register,
     setError,
@@ -108,7 +109,7 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
   } = useForm<SharedCartForm>({
     defaultValues: {
       avatar: session ? "member" : "",
-      nickname: "",
+      nickname: getMemberNickname(session?.user),
       code: "",
       ...defaultValues,
     },
@@ -120,7 +121,9 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
   const onSubmit = handleSubmit(async ({ avatar, nickname, code }) => {
     const profile: SharedCartProfileDto = {
       ...(avatar && { avatar }),
-      ...(nickname && { nickname }),
+      ...((dirtyFields.nickname || !nickname) && {
+        nickname: nickname || null,
+      }),
     };
     const body: CreateSharedCartDto = {
       ...profile,
@@ -237,15 +240,13 @@ const SharedCartForm = ({ action, defaultValues }: SharedCartFormProps) => {
         error={!!errors.nickname}
         helperText={
           errors.nickname?.message ||
-          (!isProfile &&
-            tOrder(
-              session?.user.nameModerationStatus === "passed"
-                ? "sharedCart.nickname.memberHint"
-                : "sharedCart.nickname.anonymousHint",
-            ))
+          tOrder("sharedCart.nickname.hint", {
+            animal: tOrder(
+              `sharedCart.avatars.${avatar && avatar !== "member" ? avatar : "fox"}`,
+            ),
+          })
         }
         label={tOrder("sharedCart.nickname.label")}
-        required={isProfile}
         {...register("nickname")}
       />
     </FormBox>

@@ -572,6 +572,22 @@ test("changes the nickname and avatar, and shares the link", async ({
   await expect(me).toContainText("🐼");
   await expect(sharedCartCard(page)).toContainText("小明");
 
+  const anonymousPanda = new RegExp(`^匿名${sharedCart.avatars.panda}$`);
+  const nickname = profile.getByRole("textbox", {
+    name: sharedCart.nickname.label,
+  });
+  await page.getByRole("button", { name: sharedCart.profile.title }).click();
+  await nickname.fill("");
+  await profile
+    .getByRole("button", { name: sharedCart.profile.confirm })
+    .click();
+  await expect(profile).toBeHidden();
+  await expect(sharedCartCard(page).getByText(anonymousPanda)).toBeVisible();
+  await page.getByRole("button", { name: sharedCart.profile.title }).click();
+  await expect(nickname).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(profile).toBeHidden();
+
   await page
     .getByRole("button", { exact: true, name: sharedCart.share.title })
     .click();
