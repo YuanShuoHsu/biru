@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { useIsGuest } from "@/hooks/useIsGuest";
 
-import { NotificationsActive } from "@mui/icons-material";
+import { PersonAdd } from "@mui/icons-material";
 import { Button, type ButtonProps } from "@mui/material";
 
 type StoreOpeningSignUpButtonProps = Pick<ButtonProps, "size">;
@@ -22,7 +22,7 @@ const StoreOpeningSignUpButton = ({
     <Button
       href="/auth/sign-up"
       size={size}
-      startIcon={<NotificationsActive />}
+      startIcon={<PersonAdd />}
       variant="contained"
     >
       {tStoreOpening("signUp")}
