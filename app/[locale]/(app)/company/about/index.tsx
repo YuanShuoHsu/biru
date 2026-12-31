@@ -41,7 +41,7 @@ const About = ({
           organizationTeams={organizationTeams}
         />
       )}
-      <Location organizations={organizations} />
+      {organizations.length > 0 && <Location organizations={organizations} />}
       <JoinUs storePhoto={storePhotos[0]} />
     </AlternatingSections>
     <Footer />

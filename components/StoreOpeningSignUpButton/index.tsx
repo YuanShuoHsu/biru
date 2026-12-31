@@ -3,12 +3,16 @@
 import { useTranslations } from "next-intl";
 
 import { NotificationsActive } from "@mui/icons-material";
-import { Button } from "@mui/material";
+import { Button, type ButtonProps } from "@mui/material";
 
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { useTablet } from "@/providers/tablet-provider";
 
-const StoreOpeningSignUpButton = () => {
+type StoreOpeningSignUpButtonProps = Pick<ButtonProps, "size">;
+
+const StoreOpeningSignUpButton = ({
+  size = "small",
+}: StoreOpeningSignUpButtonProps) => {
   const session = useAuthStore((state) => state.session);
   const isTablet = !!useTablet();
 
@@ -19,7 +23,7 @@ const StoreOpeningSignUpButton = () => {
   return (
     <Button
       href="/auth/sign-up"
-      size="small"
+      size={size}
       startIcon={<NotificationsActive />}
       variant="contained"
     >
