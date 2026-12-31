@@ -62,9 +62,7 @@ const InstallPrompt = () => {
   });
 
   return (
-    <HintSnackbar
-      open={visible && hasScrolled}
-    >
+    <HintSnackbar open={visible && hasScrolled}>
       <HintCard
         icon={<AddToPhone />}
         onClose={dismiss}
