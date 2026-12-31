@@ -33,9 +33,7 @@ const PrepaidPage = async () => {
   if (organizations?.every(({ comingSoon }) => comingSoon))
     return (
       <StoreOpeningNotice
-        organization={
-          organizations.length === 1 ? organizations[0] : undefined
-        }
+        organization={organizations.length === 1 ? organizations[0] : undefined}
       />
     );
   if (error) return <ErrorAlert />;
