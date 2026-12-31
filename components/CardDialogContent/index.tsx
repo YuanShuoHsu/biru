@@ -775,7 +775,7 @@ const CardDialogContent = ({
       try {
         await sendAction("POST", "items", { items: [newItem] });
         closeDialog();
-        enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
+        enqueueSnackbar(tOrder("sharedCart.itemAdded", { name }), {
           variant: "success",
         });
       } catch (error) {

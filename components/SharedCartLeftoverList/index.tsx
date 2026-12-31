@@ -61,14 +61,20 @@ const SharedCartLeftoverList = () => {
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
+  const getItemName = ({ menuItemId }: CartItem) =>
+    findItemById(menu, menuItemId)?.name ?? tCommon("discontinued");
+
   const handleRetry = (item: CartItem) => () =>
     startTransition(async () => {
       try {
         await sendAction("POST", "items", { items: [item] });
         deleteCartItem(item);
-        enqueueSnackbar(tOrder("sharedCart.itemAdded"), {
-          variant: "success",
-        });
+        enqueueSnackbar(
+          tOrder("sharedCart.itemAdded", { name: getItemName(item) }),
+          {
+            variant: "success",
+          },
+        );
       } catch (error) {
         enqueueSnackbar(getErrorMessage(error), { variant: "error" });
       }
@@ -92,7 +98,7 @@ const SharedCartLeftoverList = () => {
                 {index > 0 && <Divider component="li" />}
                 <StyledListItem>
                   <StyledListItemText
-                    primary={`${findItemById(menu, item.menuItemId)?.name ?? tCommon("discontinued")} ${tCommon("multiply")} ${item.quantity}`}
+                    primary={`${getItemName(item)} ${tCommon("multiply")} ${item.quantity}`}
                     secondary={getItemChoiceNames(item)}
                   />
                   <ActionsStack direction="row">
