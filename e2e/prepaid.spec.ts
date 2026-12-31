@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import appBar from "../messages/zh-TW/appBar.json";
 import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 import prepaid from "../messages/zh-TW/prepaid.json";
@@ -22,17 +23,26 @@ const { checkout, complete } = order;
 const PLANS_PATH = `/zh-TW/prepaid/${STORE.slug}`;
 // biru-api scripts/seed-e2e.ts 建立的方案與會員已經買好的券
 const PLAN_NAME = "Latte prepaid 5 + 1";
+const BUY_PLAN = `${prepaid.plan.buy.replace("{count}", "6")} ${PLAN_NAME}`;
 const PREPAID_ORDER = "E2EPREPAID";
 const LATTE_PRICE = 120;
+
+test("opens the store picker from the navigation menu", async ({ page }) => {
+  await page.goto("/zh-TW");
+  await page.getByRole("button", { name: appBar.openNavigation }).click();
+  await page
+    .getByRole("link", { name: prepaid.label, exact: true })
+    .visible()
+    .click();
+  await page.waitForURL(({ pathname }) => pathname === "/zh-TW/prepaid");
+});
 
 test("asks for a sign-in before buying a plan", async ({ page }) => {
   await page.goto(MENU_PATH);
   await page.getByRole("link", { name: prepaid.viewPlans }).click();
   await page.waitForURL(({ pathname }) => pathname === PLANS_PATH);
 
-  await page
-    .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
-    .click();
+  await page.getByRole("link", { name: BUY_PLAN }).click();
 
   await page.waitForURL(
     ({ pathname, searchParams }) =>
@@ -46,9 +56,7 @@ test.describe("as a member", () => {
 
   test("orders a plan and goes on to payment", async ({ page }) => {
     await page.goto(PLANS_PATH);
-    await page
-      .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
-      .click();
+    await page.getByRole("link", { name: BUY_PLAN }).click();
     await expect(
       page.getByText(prepaid.purchase.notice.refund).visible(),
     ).toBeVisible();
@@ -74,9 +82,7 @@ test.describe("as a member", () => {
     page,
   }) => {
     await page.goto(PLANS_PATH);
-    await page
-      .getByRole("link", { name: `${prepaid.plan.buy} ${PLAN_NAME}` })
-      .click();
+    await page.getByRole("link", { name: BUY_PLAN }).click();
     await pickCarrier(page, checkout.invoice.none);
     const purchasesUrl = `${API_URL}/api/organizations/${STORE.slug}/prepaid-plans/*/orders`;
     await page.route(purchasesUrl, (route) =>

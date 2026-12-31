@@ -7,11 +7,12 @@
   "empty": "这家门店目前没有销售寄杯或餐券",
   "label": "寄杯与餐券",
   "plan": {
-    "buy": "购买",
+    "buy": "购买 {count} 张券",
     "quantity": "{paid} 张",
     "quantityWithGift": "买 {paid} 送 {gift}",
     "redeems": "每张可换一份“{name}”",
-    "unitPrice": "每张 {amount}"
+    "unitPrice": "每张 {amount}",
+    "usage": "付款后券会存到“我的预购券”，下次点餐可以抵用。"
   },
   "purchase": {
     "credit": "只收信用卡，付款后开具发票。",

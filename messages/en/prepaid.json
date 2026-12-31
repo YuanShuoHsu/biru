@@ -7,11 +7,12 @@
   "empty": "This store is not selling prepaid vouchers right now",
   "label": "Prepaid vouchers",
   "plan": {
-    "buy": "Buy",
+    "buy": "Buy {count, plural, one {# voucher} other {# vouchers}}",
     "quantity": "{paid, plural, one {# voucher} other {# vouchers}}",
     "quantityWithGift": "Buy {paid}, get {gift} free",
     "redeems": "Each voucher is good for one {name}",
-    "unitPrice": "{amount} each"
+    "unitPrice": "{amount} each",
+    "usage": "After you pay, your vouchers are saved to “My prepaid vouchers” to use on your next order."
   },
   "purchase": {
     "credit": "Credit card only. We issue the invoice once you pay.",

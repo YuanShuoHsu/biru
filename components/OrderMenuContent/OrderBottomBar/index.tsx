@@ -3,21 +3,22 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
+import CartBadge from "@/components/CartBadge";
+
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { ShoppingCart, WarningAmber } from "@mui/icons-material";
+import { ShoppingCart } from "@mui/icons-material";
 import {
-  Badge,
   Button,
   type ButtonProps,
-  Chip,
   Container,
   Fade,
-  Stack,
+  Paper,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -33,31 +34,17 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   zIndex: theme.zIndex.appBar - 1,
 }));
 
-const ButtonStack = styled(Stack)(({ theme }) => ({
-  gap: theme.spacing(2),
-}));
-
-const StyledButton = styled(Button)<ButtonProps>(({ theme, variant }) => ({
-  padding: theme.spacing(2, 1.5),
+const BarPaper = styled(Paper)(({ theme }) => ({
+  padding: theme.spacing(1),
   display: "flex",
   alignItems: "center",
   gap: theme.spacing(1),
   pointerEvents: "auto",
-
-  "&.Mui-disabled": {
-    pointerEvents: "auto",
-    backgroundColor: theme.vars.palette.background.paper,
-    backgroundImage: `linear-gradient(${theme.vars.palette.action.disabledBackground}, ${theme.vars.palette.action.disabledBackground})`,
-  },
-
-  ...(variant === "outlined" && {
-    flex: 1,
-  }),
 }));
 
-const StyledStack = styled(Stack)(({ theme }) => ({
+const CartButton = styled(Button)<ButtonProps>(({ theme }) => ({
   flex: 1,
-  alignItems: "center",
+  justifyContent: "flex-start",
   gap: theme.spacing(2),
 }));
 
@@ -65,16 +52,6 @@ const StyledTypography = styled(Typography)({
   fontWeight: "bold",
   whiteSpace: "nowrap",
 });
-
-const StyledChip = styled(Chip)(({ theme }) => ({
-  borderColor: theme.vars.palette.background.paper,
-  color: theme.vars.palette.background.paper,
-
-  ".Mui-disabled > &": {
-    borderColor: "currentColor",
-    color: theme.vars.palette.text.disabled,
-  },
-}));
 
 const OrderBottomBar = () => {
   const { cartTotalQuantity, isCartEmpty } = useCartStore((state) => state);
@@ -84,9 +61,14 @@ const OrderBottomBar = () => {
 
   const joinedSharedCart = useJoinedSharedCart();
   const needsAdjustment = !joinedSharedCart && hasInvalidItems;
-  const canCheckout = !joinedSharedCart && !hasInvalidItems;
 
   const formatMoney = useFormatMoney();
+  const amount = joinedSharedCart
+    ? formatMoney(
+        Number(joinedSharedCart.subtotal),
+        joinedSharedCart.priceCurrency,
+      )
+    : formatAmount(total);
 
   const pathname = usePathname();
 
@@ -96,64 +78,58 @@ const OrderBottomBar = () => {
   const cartHref = `${pathname}/cart${query}`;
   const checkoutHref = `${pathname}/checkout${query}`;
 
+  const { canCheckout, goToCheckout, isPending } =
+    useGoToCheckout(checkoutHref);
+
   const tOrder = useTranslations("order");
 
   return (
     <Fade in={!!joinedSharedCart || !isCartEmpty} unmountOnExit>
       <StyledContainer disableGutters maxWidth="sm">
-        <ButtonStack direction="row">
+        <BarPaper elevation={4}>
           <Tooltip
             describeChild
             title={needsAdjustment ? tOrder("cart.hasInvalidItems") : ""}
           >
-            <StyledButton href={cartHref} variant="outlined">
-              <StyledStack direction="row">
-                <Badge
-                  badgeContent={
-                    needsAdjustment ? (
-                      <WarningAmber fontSize="inherit" />
-                    ) : joinedSharedCart ? (
-                      joinedSharedCart.items.reduce(
+            <CartButton
+              aria-label={`${tOrder("cart.view")} ${amount}`}
+              href={cartHref}
+              size="large"
+            >
+              <CartBadge
+                badgeContent={
+                  joinedSharedCart
+                    ? joinedSharedCart.items.reduce(
                         (sum, { quantity }) => sum + quantity,
                         0,
                       )
-                    ) : (
-                      cartTotalQuantity
-                    )
-                  }
-                  color={needsAdjustment ? "warning" : "secondary"}
-                >
-                  <ShoppingCart />
-                </Badge>
-                <StyledTypography
-                  color={
-                    joinedSharedCart || isQuoted ? undefined : "textDisabled"
-                  }
-                  variant="subtitle1"
-                >
-                  {joinedSharedCart
-                    ? formatMoney(
-                        Number(joinedSharedCart.subtotal),
-                        joinedSharedCart.priceCurrency,
-                      )
-                    : formatAmount(total)}
-                </StyledTypography>
-              </StyledStack>
-              <Chip
-                color="primary"
-                label={tOrder("cart.view")}
-                variant="outlined"
-              />
-            </StyledButton>
+                    : cartTotalQuantity
+                }
+                needsAdjustment={needsAdjustment}
+              >
+                <ShoppingCart />
+              </CartBadge>
+              <StyledTypography
+                color={
+                  joinedSharedCart || isQuoted ? undefined : "textDisabled"
+                }
+                variant="subtitle1"
+              >
+                {amount}
+              </StyledTypography>
+            </CartButton>
           </Tooltip>
-          <StyledButton
+          <Button
             disabled={!canCheckout}
-            href={canCheckout ? checkoutHref : undefined}
+            href={canCheckout && !joinedSharedCart ? checkoutHref : undefined}
+            loading={isPending}
+            onClick={joinedSharedCart ? () => goToCheckout() : undefined}
+            size="large"
             variant="contained"
           >
-            <StyledChip label={tOrder("cart.next")} variant="outlined" />
-          </StyledButton>
-        </ButtonStack>
+            {tOrder("cart.next")}
+          </Button>
+        </BarPaper>
       </StyledContainer>
     </Fade>
   );

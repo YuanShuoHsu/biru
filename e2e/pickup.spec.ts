@@ -280,6 +280,22 @@ test("offers to remove an item the store just took off the menu", async ({
   await expect(cartLink).toHaveAccessibleDescription(
     order.cart.hasInvalidItems,
   );
+  const cartButton = page.getByRole("button", {
+    name: appBar.cart,
+    exact: true,
+  });
+  await expect(cartButton).toHaveAccessibleDescription(
+    order.cart.hasInvalidItems,
+  );
+  await expect(
+    page.getByRole("tab", { name: "Coffee" }),
+  ).toHaveAccessibleDescription(order.cart.hasInvalidItems);
+  await expect(
+    page.getByRole("button", { name: /^Latte/ }).last(),
+  ).toHaveAccessibleDescription(order.cart.hasInvalidItems);
+  await expect(
+    page.getByRole("button", { name: /^Americano/ }).last(),
+  ).not.toHaveAccessibleDescription(order.cart.hasInvalidItems);
   await cartLink.click();
   await page.waitForURL(`${MENU_PATH}/cart`);
 
@@ -288,6 +304,9 @@ test("offers to remove an item the store just took off the menu", async ({
   ).toBeDisabled();
   await page.getByRole("button", { name: message }).click();
   await expect(page.getByText(common.empty).visible().first()).toBeVisible();
+  await expect(cartButton).not.toHaveAccessibleDescription(
+    order.cart.hasInvalidItems,
+  );
 });
 
 test("refreshes the cart amount when the store updates its menu", async ({

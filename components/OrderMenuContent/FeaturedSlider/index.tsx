@@ -23,6 +23,7 @@ const StyledCarousel = styled(Carousel)(({ theme }) => ({
 
 interface FeaturedSliderProps {
   frequentItems?: Map<string, FrequentItem>;
+  invalidIds: Set<string>;
   latestIds: Set<string>;
   menuItems: OrderMenuItem[];
   priority: boolean;
@@ -31,6 +32,7 @@ interface FeaturedSliderProps {
 
 const FeaturedSlider = ({
   frequentItems,
+  invalidIds,
   latestIds,
   menuItems,
   priority,
@@ -54,6 +56,7 @@ const FeaturedSlider = ({
           isTopSold={topSoldIds.has(menuItem.id)}
           key={menuItem.id}
           menuItem={menuItem}
+          needsAdjustment={invalidIds.has(menuItem.id)}
           priority={priority && index === 0}
         />
       ))}

@@ -599,6 +599,8 @@
     "checkoutExpired": "结账锁定已失效，请回到购物车重新前往结账",
     "checkoutLocked": "{nickname} 正在结账，结账完成或返回购物车前不能修改品项或前往结账",
     "code": {
+      "copied": "已复制单号 {code}",
+      "copy": "复制单号",
       "current": "单号 {code}",
       "hint": "请向单内的人索取 4 位单号",
       "label": "单号"
@@ -665,10 +667,9 @@
   },
   "storeInfo": "门店信息",
   "storeStatus": {
-    "closed": "现在是休息时间",
-    "nextOpening": "下次营业：{time}。",
-    "pickup": "可以先点餐，再预约营业时间内取餐。",
-    "inStore": "可以先看菜单，营业时间才能下单。"
+    "closed": "目前休息中，可以先看菜单。",
+    "pickup": "{time} 开始营业，现在可以先预约取餐。",
+    "inStore": "目前休息中，{time} 开始营业后才能点餐。"
   },
   "qrInvalid": {
     "title": "这个点餐链接已失效",

@@ -1,8 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 
 import OrganizationOption from "@/components/OrganizationOption";
+import OrganizationStatusChip from "@/components/OrganizationStatusChip";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
@@ -10,11 +12,22 @@ import { useRouter } from "@/i18n/navigation";
 
 import type { OrganizationResponse } from "@/types/organizations";
 
-import { MenuItem, TextField, styled } from "@mui/material";
+import { MenuItem, Stack, TextField, Typography, styled } from "@mui/material";
 
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
     width: theme.spacing(30),
+  },
+}));
+
+const ValueStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: theme.spacing(1),
+
+  "& .MuiChip-root": {
+    flexShrink: 0,
+    marginBlock: theme.spacing(-0.5),
   },
 }));
 
@@ -71,10 +84,23 @@ const OrderOrganizationTextField = ({
                   ({ slug }) => slug === selected,
                 );
 
-                return selectedOrganization ? (
-                  selectedOrganization.name
-                ) : (
-                  <em>{tOrder("organizationSlug.select.placeholder")}</em>
+                if (!selectedOrganization)
+                  return (
+                    <em>{tOrder("organizationSlug.select.placeholder")}</em>
+                  );
+                if (readOnly) return selectedOrganization.name;
+
+                return (
+                  <ValueStack direction="row">
+                    <Typography component="span" noWrap variant="inherit">
+                      {selectedOrganization.name}
+                    </Typography>
+                    <Suspense>
+                      <OrganizationStatusChip
+                        organization={selectedOrganization}
+                      />
+                    </Suspense>
+                  </ValueStack>
                 );
               },
             },

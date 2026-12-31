@@ -49,25 +49,34 @@ const Prepaid = ({ organizationSlug, plans }: PrepaidProps) => {
         {tPrepaid("description")}
       </Typography>
       <Grid container spacing={2}>
-        {plans.map((plan) => (
-          <Grid key={plan.id} size={{ xs: 12, sm: 6, lg: 4 }}>
-            <StyledCard variant="outlined">
-              <StyledCardContent>
-                <PrepaidPlanSummary plan={plan} />
-              </StyledCardContent>
-              <StyledCardActions disableSpacing>
-                <Button
-                  aria-label={`${tPrepaid("plan.buy")} ${localize(plan.name, locale)}`}
-                  fullWidth
-                  href={`/prepaid/${organizationSlug}/${plan.id}`}
-                  variant="contained"
-                >
-                  {tPrepaid("plan.buy")}
-                </Button>
-              </StyledCardActions>
-            </StyledCard>
-          </Grid>
-        ))}
+        {plans.map((plan) => {
+          const buyLabel = tPrepaid("plan.buy", {
+            count: plan.paidQuantity + plan.giftQuantity,
+          });
+
+          return (
+            <Grid key={plan.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+              <StyledCard variant="outlined">
+                <StyledCardContent>
+                  <PrepaidPlanSummary plan={plan} />
+                  <Typography color="textSecondary" variant="body2">
+                    {tPrepaid("plan.usage")}
+                  </Typography>
+                </StyledCardContent>
+                <StyledCardActions disableSpacing>
+                  <Button
+                    aria-label={`${buyLabel} ${localize(plan.name, locale)}`}
+                    fullWidth
+                    href={`/prepaid/${organizationSlug}/${plan.id}`}
+                    variant="contained"
+                  >
+                    {buyLabel}
+                  </Button>
+                </StyledCardActions>
+              </StyledCard>
+            </Grid>
+          );
+        })}
       </Grid>
     </>
   );
