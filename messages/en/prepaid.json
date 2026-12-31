@@ -8,6 +8,8 @@
   "empty": "This store is not selling prepaid vouchers right now",
   "label": "Prepaid vouchers",
   "plan": {
+    "averagePrice": "{amount} each on average",
+    "averagePriceAbout": "About {amount} each on average",
     "buy": "Buy {count, plural, one {# voucher} other {# vouchers}}",
     "maxSetQuantity": "You can buy up to {count, plural, one {# set} other {# sets}} at a time",
     "quantity": "{paid, plural, one {# voucher} other {# vouchers}}",
@@ -24,7 +26,7 @@
     "label": "Buy vouchers",
     "notice": {
       "escrow": "Your payment is held in custody at Bank SinoPac through ECPay for at least one year. After that, unused vouchers can still be used or refunded.",
-      "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. If you buy several sets, you can refund only some of them. Unused free vouchers from a refunded set become invalid.",
+      "refund": "Unused paid vouchers can be refunded in full at the price you paid ({unitPrice} each), with no fee. If you buy several sets, you can refund only some of them. Unused free vouchers from a refunded set become invalid.",
       "terms": "See the full rules in our <terms>Terms of Service</terms>.",
       "title": "Before you buy",
       "use": "Vouchers are kept in your account. Choose how many to use at checkout. A voucher covers the item’s regular price; options that cost extra are paid separately."

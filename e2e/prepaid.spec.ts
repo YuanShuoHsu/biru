@@ -60,7 +60,11 @@ test.describe("as a member", () => {
     await page.goto(PLANS_PATH);
     await page.getByRole("link", { name: BUY_PLAN }).click();
     await expect(
-      page.getByText(prepaid.purchase.notice.refund).visible(),
+      page
+        .getByText(
+          prepaid.purchase.notice.refund.replace("{unitPrice}", "$120"),
+        )
+        .visible(),
     ).toBeVisible();
     await pickCarrier(page, checkout.invoice.none);
 
@@ -84,6 +88,13 @@ test.describe("as a member", () => {
     page,
   }) => {
     await page.goto(PLANS_PATH);
+    await expect(
+      page
+        .getByText(prepaid.plan.averagePrice.replace("{amount}", "$100"), {
+          exact: true,
+        })
+        .visible(),
+    ).toBeVisible();
     const increase = page.getByRole("button", { name: common.increase });
     await expect(async () => {
       await increase.click({ timeout: 1_000 });
@@ -229,5 +240,16 @@ test.describe("as a member", () => {
         )
         .visible(),
     ).toBeVisible();
+
+    const ticketNo = page
+      .getByText(prepaid.tickets.ticketNo.replace("{ticketNo}", "E2E00050"))
+      .visible();
+    await expect(ticketNo).toBeHidden();
+    await page
+      .getByRole("button", {
+        name: new RegExp(`^${prepaid.tickets.set.replace("{number}", "2")}`),
+      })
+      .click();
+    await expect(ticketNo).toBeVisible();
   });
 });

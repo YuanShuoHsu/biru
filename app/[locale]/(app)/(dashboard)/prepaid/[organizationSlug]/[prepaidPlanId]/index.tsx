@@ -26,6 +26,7 @@ import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
+import { usePrepaidUnitPriceLabel } from "@/hooks/usePrepaidUnitPriceLabel";
 import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
@@ -266,6 +267,7 @@ const PrepaidPurchase = ({
     paidQuantity,
     setQuantity,
   });
+  const unitPriceLabel = usePrepaidUnitPriceLabel(plan);
   const isBusy = isSubmitting || isRedirecting;
 
   return (
@@ -289,9 +291,7 @@ const PrepaidPurchase = ({
                     tPrepaid("plan.redeems", {
                       name: localize(catalogItem.name, locale),
                     }),
-                    tPrepaid("plan.unitPrice", {
-                      amount: formatMoney(Number(unitPrice), currency),
-                    }),
+                    unitPriceLabel,
                     setLabel,
                   ].join("\n")}
                 >
@@ -310,7 +310,11 @@ const PrepaidPurchase = ({
               </StyledTypography>
               <BulletList>
                 {NOTICES.map((notice) => (
-                  <li key={notice}>{tPrepaid(`purchase.notice.${notice}`)}</li>
+                  <li key={notice}>
+                    {tPrepaid(`purchase.notice.${notice}`, {
+                      unitPrice: formatMoney(Number(unitPrice), currency),
+                    })}
+                  </li>
                 ))}
                 <li>
                   {tPrepaid.rich("purchase.notice.terms", {

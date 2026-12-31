@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 import FormCard, {
@@ -35,6 +35,10 @@ const RowStack = styled(Stack)(({ theme }) => ({
   justifyContent: "space-between",
 }));
 
+const SetStack = styled(RowStack)({
+  flex: 1,
+});
+
 const DetailsStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(1),
   padding: theme.spacing(2),
@@ -59,6 +63,37 @@ const getTicketStatus = ({
   if (isRefunding) return "refunding";
 
   return isReserved ? "reserved" : status;
+};
+
+interface TicketRowProps {
+  ticket: PrepaidTicket;
+}
+
+const TicketRow = ({ ticket }: TicketRowProps) => {
+  const tPrepaid = useTranslations("prepaid");
+
+  const status = getTicketStatus(ticket);
+
+  return (
+    <RowStack direction="row">
+      <Stack>
+        <Typography variant="body2">
+          {tPrepaid(`tickets.type.${ticket.type}`)}
+        </Typography>
+        {ticket.ticketNo && (
+          <TicketNoTypography color="textSecondary" variant="caption">
+            {tPrepaid("tickets.ticketNo", { ticketNo: ticket.ticketNo })}
+          </TicketNoTypography>
+        )}
+      </Stack>
+      <Chip
+        color={status === "unused" ? "success" : "default"}
+        label={tPrepaid(`tickets.status.${status}`)}
+        size="small"
+        variant="outlined"
+      />
+    </RowStack>
+  );
 };
 
 interface PrepaidTicketsProps {
@@ -179,46 +214,47 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
                       })}
                     </Typography>
                   )}
-                  {tickets.map((ticket, index) => {
-                    const status = getTicketStatus(ticket);
+                  {hasSeveralSets
+                    ? [
+                        ...new Set(tickets.map(({ setNumber }) => setNumber)),
+                      ].map((setNumber) => {
+                        const setTickets = tickets.filter(
+                          (ticket) => ticket.setNumber === setNumber,
+                        );
 
-                    return (
-                      <Fragment key={ticket.id}>
-                        {hasSeveralSets &&
-                          ticket.setNumber !==
-                            tickets[index - 1]?.setNumber && (
-                            <BoldTypography variant="subtitle2">
-                              {tPrepaid("tickets.set", {
-                                number: ticket.setNumber,
-                              })}
-                            </BoldTypography>
-                          )}
-                        <RowStack direction="row">
-                          <Stack>
-                            <Typography variant="body2">
-                              {tPrepaid(`tickets.type.${ticket.type}`)}
-                            </Typography>
-                            {ticket.ticketNo && (
-                              <TicketNoTypography
-                                color="textSecondary"
-                                variant="caption"
-                              >
-                                {tPrepaid("tickets.ticketNo", {
-                                  ticketNo: ticket.ticketNo,
-                                })}
-                              </TicketNoTypography>
-                            )}
-                          </Stack>
-                          <Chip
-                            color={status === "unused" ? "success" : "default"}
-                            label={tPrepaid(`tickets.status.${status}`)}
-                            size="small"
-                            variant="outlined"
-                          />
-                        </RowStack>
-                      </Fragment>
-                    );
-                  })}
+                        return (
+                          <CustomizedAccordions
+                            key={setNumber}
+                            summary={
+                              <SetStack direction="row">
+                                <BoldTypography variant="subtitle2">
+                                  {tPrepaid("tickets.set", {
+                                    number: setNumber,
+                                  })}
+                                </BoldTypography>
+                                <Typography
+                                  color="textSecondary"
+                                  variant="body2"
+                                >
+                                  {tPrepaid("tickets.usable", {
+                                    count:
+                                      setTickets.filter(isTicketUsable).length,
+                                  })}
+                                </Typography>
+                              </SetStack>
+                            }
+                          >
+                            <DetailsStack>
+                              {setTickets.map((ticket) => (
+                                <TicketRow key={ticket.id} ticket={ticket} />
+                              ))}
+                            </DetailsStack>
+                          </CustomizedAccordions>
+                        );
+                      })
+                    : tickets.map((ticket) => (
+                        <TicketRow key={ticket.id} ticket={ticket} />
+                      ))}
                 </DetailsStack>
               </CustomizedAccordions>
             );

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
+import { usePrepaidUnitPriceLabel } from "@/hooks/usePrepaidUnitPriceLabel";
 
 import { Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -27,10 +28,10 @@ interface PrepaidPlanSummaryProps {
   setQuantity: number;
 }
 
-const PrepaidPlanSummary = ({
-  plan: { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice },
-  setQuantity,
-}: PrepaidPlanSummaryProps) => {
+const PrepaidPlanSummary = ({ plan, setQuantity }: PrepaidPlanSummaryProps) => {
+  const { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice } =
+    plan;
+
   const formatMoney = useFormatMoney();
 
   const locale = useLocale();
@@ -42,6 +43,7 @@ const PrepaidPlanSummary = ({
     paidQuantity,
     setQuantity,
   });
+  const unitPriceLabel = usePrepaidUnitPriceLabel(plan);
 
   return (
     <>
@@ -63,9 +65,7 @@ const PrepaidPlanSummary = ({
             )}
           </BoldTypography>
           <Typography color="textSecondary" variant="body2">
-            {tPrepaid("plan.unitPrice", {
-              amount: formatMoney(Number(unitPrice), currency),
-            })}
+            {unitPriceLabel}
           </Typography>
         </PriceStack>
       </Stack>
