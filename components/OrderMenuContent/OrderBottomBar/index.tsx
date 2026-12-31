@@ -3,15 +3,16 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
+import CartBadge from "@/components/CartBadge";
+
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { ShoppingCart, WarningAmber } from "@mui/icons-material";
+import { ShoppingCart } from "@mui/icons-material";
 import {
-  Badge,
   Button,
   type ButtonProps,
   Container,
@@ -92,23 +93,19 @@ const OrderBottomBar = () => {
               href={cartHref}
               size="large"
             >
-              <Badge
+              <CartBadge
                 badgeContent={
-                  needsAdjustment ? (
-                    <WarningAmber fontSize="inherit" />
-                  ) : joinedSharedCart ? (
-                    joinedSharedCart.items.reduce(
-                      (sum, { quantity }) => sum + quantity,
-                      0,
-                    )
-                  ) : (
-                    cartTotalQuantity
-                  )
+                  joinedSharedCart
+                    ? joinedSharedCart.items.reduce(
+                        (sum, { quantity }) => sum + quantity,
+                        0,
+                      )
+                    : cartTotalQuantity
                 }
-                color={needsAdjustment ? "warning" : "secondary"}
+                needsAdjustment={needsAdjustment}
               >
                 <ShoppingCart />
-              </Badge>
+              </CartBadge>
               <StyledTypography
                 color={
                   joinedSharedCart || isQuoted ? undefined : "textDisabled"
