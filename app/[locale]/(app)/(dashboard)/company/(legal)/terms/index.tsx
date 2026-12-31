@@ -38,9 +38,8 @@ const CompanyLegalTerms = () => {
         tTerms("sections.ordersPayments.paragraphs.confirmation"),
         tTerms("sections.ordersPayments.paragraphs.pricing"),
         tTerms("sections.ordersPayments.paragraphs.thirdPartyPayment"),
-        tTerms("sections.ordersPayments.paragraphs.selfCancellation"),
-        tTerms("sections.ordersPayments.paragraphs.refundRules"),
-        tTerms("sections.ordersPayments.paragraphs.withdrawalRight"),
+        tTerms("sections.ordersPayments.paragraphs.cancellation"),
+        tTerms("sections.ordersPayments.paragraphs.refund"),
       ],
     },
     {
@@ -125,7 +124,6 @@ const CompanyLegalTerms = () => {
         tTerms("sections.orderFeedback.paragraphs.submission"),
         tTerms("sections.orderFeedback.paragraphs.visibility"),
         tTerms("sections.orderFeedback.paragraphs.license"),
-        tTerms("sections.orderFeedback.paragraphs.prohibitedContent"),
       ],
     },
     {

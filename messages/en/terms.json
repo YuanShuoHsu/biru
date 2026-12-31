@@ -9,10 +9,10 @@
         "impersonation": "Impersonate others, provide false information, or help others violate these Terms.",
         "interference": "Interfere with or disrupt the Service (e.g., scraping, brute-force login attempts, or malware).",
         "unauthorizedAccess": "Access, collect, or use data from the Service without authorization.",
-        "unlawfulConduct": "Engage in unlawful, infringing, fraudulent, harassing, hateful, or otherwise harmful conduct."
+        "unlawfulConduct": "Engage in unlawful, infringing (including of copyright, reputation, or privacy), fraudulent, harassing, hateful, or otherwise harmful conduct, or post advertising unrelated to the order in order feedback."
       },
       "paragraphs": {
-        "intro": "You agree not to:"
+        "intro": "If you do any of the following, we may restrict your Account or your use of the Service as described in section 2. You agree not to:"
       }
     },
     "catTreats": {
@@ -37,7 +37,7 @@
       "items": {
         "content": "“Content” means text, images, logos, interfaces, software, data, and other materials on the Service.",
         "memberAccount": "“Account” means your registered membership account used to access and manage the Service.",
-        "us": "“Biru Coffee”, “we”, “us”, or “our” means 碧露咖啡有限公司 (Biru Coffee) and its affiliates and service providers to the extent necessary to operate the Service.",
+        "us": "“Biru Coffee”, “we”, “us”, or “our” means 碧露咖啡有限公司 (Biru Coffee).",
         "you": "“you” means any user of the Service."
       },
       "paragraphs": {
@@ -88,7 +88,6 @@
       "heading": "10. Order feedback",
       "paragraphs": {
         "license": "You keep the copyright in your feedback and grant us and the store a free license to use it to provide, maintain, and improve the Service and our food and drinks, such as reading and replying to it and including it in internal reports like item preferences. We will not make your feedback public without your consent.",
-        "prohibitedContent": "Do not post feedback that is unlawful, infringes the rights of others (including copyright, reputation, and privacy), harasses anyone, or advertises anything unrelated to the order. If you do, we may restrict your Account or your use of the Service as described in section 2.",
         "submission": "After an order is completed, the person who placed it can leave a rating (1 to 5), a comment (up to 1,000 characters), and whether they liked each item, and can edit it within 7 days of first submitting it.",
         "visibility": "Order feedback is only available to the store that handled the order and to us; it is not shown publicly. The store can reply to your feedback and edit or delete its reply. When the store replies, we email you at the address on the order."
       }
@@ -96,13 +95,12 @@
     "ordersPayments": {
       "heading": "3. Orders, payments, and refunds",
       "paragraphs": {
+        "cancellation": "Cancellation: if you scheduled a pickup time and paid by credit card or Apple Pay, you can cancel the order yourself for a full refund before the store starts making it; the order page shows the exact deadline. Whether any other order can be canceled or changed depends on the order type and preparation status; please contact the store.",
         "confirmation": "We may confirm orders through the Service or at the store. We may cancel or decline an order due to out-of-stock items, technical issues, or suspected risk/fraud.",
         "orderingModes": "The Service may support in-store takeout, online pickup, dine-in, or other ordering modes depending on store availability and what is displayed in the checkout flow.",
         "pricing": "Prices, items, options, taxes, and service fees (if any) are shown at checkout and may change from time to time.",
-        "refundRules": "Cancellation, changes, and refunds depend on order type and preparation status. Where refunds are permitted by law or store policy, we will process them to the original payment method or another reasonable method.",
-        "selfCancellation": "If you scheduled a pickup time and paid by credit card or Apple Pay, you can cancel the order yourself for a full refund before the store starts making it; the order page shows the exact deadline. For any other order, please contact the store.",
-        "thirdPartyPayment": "Payments may be processed by third-party payment providers. You agree to their terms, and we do not store or process full card numbers or similar sensitive payment data.",
-        "withdrawalRight": "Food and drinks are perishable, so under Article 2 of Taiwan’s Regulations Governing Reasonable Exceptions to the Right of Rescission in Distance Sales, the seven-day right of rescission in Article 19 of the Consumer Protection Act does not apply. Once the store has started making your order you can no longer cancel it yourself. If there is a problem with your food, please contact the store."
+        "refund": "Refunds: food and drinks are perishable, so under Article 2 of Taiwan’s Regulations Governing Reasonable Exceptions to the Right of Rescission in Distance Sales, the seven-day right of rescission in Article 19 of the Consumer Protection Act does not apply. If there is a problem with your food, please contact the store. Where refunds are permitted by law or store policy, we will process them to the original payment method or another reasonable method.",
+        "thirdPartyPayment": "Payments may be processed by third-party payment providers. We do not store or process full card numbers or similar sensitive payment data."
       }
     },
     "pickupDineIn": {
@@ -134,7 +132,7 @@
       "paragraphs": {
         "conditions": "We may offer promo codes, coupons, freebies, or campaigns. Eligibility, limits, and conditions are described in the campaign details or at checkout.",
         "newCustomer": "Some new customer offers, such as the signup gift, require you to link your LINE account for verification first. Each LINE account can be used with one member account every 12 months.",
-        "referral": "Refer a friend: before their first purchase, members can enter another member's referral code once and receive a first-order coupon. You can't use your own code. Once the referred member uses that coupon on their first order and picks it up, the referrer receives the reward shown on the program page. If that order is canceled or fully refunded, we take the reward back; Cat Treats already used are deducted from your current or future Cat Treats. The number of rewards per month is limited, and anything beyond the limit isn't made up later.",
+        "referral": "Refer a friend: before their first purchase, members can enter another member's referral code once and receive a first-order coupon. You can't use your own code. Once the referred member uses that coupon on their first order and picks it up, the referrer receives the reward shown on the program page. If that order is canceled or fully refunded, we take the reward back; Cat Treats already used are deducted as described in section 8. The number of rewards per month is limited, and anything beyond the limit isn't made up later.",
         "restrictions": "Unless explicitly stated, promotions are not cash, not transferable, and may not be combined. We may revoke benefits in cases of abuse or violation.",
         "spendCoupon": "If you received a coupon because a single order reached a spending threshold, and that order is cancelled, refunded, or partially refunded so that the amount paid falls below the threshold, we take the coupon back if it is unused. Coupons already used are not taken back."
       }
@@ -156,7 +154,7 @@
     "thirdParty": {
       "heading": "13. Third-party services",
       "paragraphs": {
-        "responsibility": "The Service may rely on third-party services (such as payments, analytics, or maps) or include external links. Those third parties are responsible for their own services and policies."
+        "responsibility": "The Service may rely on third-party services (such as payments or maps) or include external links. Those third parties are responsible for their own services, and you agree to their terms and policies when you use them."
       }
     }
   },
