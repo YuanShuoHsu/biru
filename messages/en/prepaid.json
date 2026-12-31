@@ -41,6 +41,7 @@
     "issuing": "Being issued, usually within 5 minutes",
     "label": "My prepaid vouchers",
     "orderNumber": "Order no. {orderNumber}",
+    "owned": "{count, plural, one {# voucher} other {# vouchers}}",
     "purchasedAt": "Bought {date}",
     "purchasedFrom": "Bought at {organizationName}",
     "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. If you bought several sets, you can refund only some of them. Ask the store you bought them from, or email <email>contact@birucoffee.com</email> with your order number, shown in the details of each purchase.",

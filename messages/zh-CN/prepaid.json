@@ -41,6 +41,7 @@
     "issuing": "发券中，通常 5 分钟内完成",
     "label": "我的预购券",
     "orderNumber": "订单编号 {orderNumber}",
+    "owned": "有 {count} 张券",
     "purchasedAt": "{date} 购买",
     "purchasedFrom": "在 {organizationName} 购买",
     "refund": "没用的付费券可以按售价全额退款，不收手续费，买多组时可以只退其中几组。请告诉购买的门店，或发邮件到 <email>contact@birucoffee.com</email>，附上订单编号（在每笔的明细里）。",
