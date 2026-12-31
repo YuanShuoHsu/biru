@@ -77,6 +77,7 @@ import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, fetcher } from "@/utils/fetcher";
 import { getOrderProgress, isCashDue as isCashOrderDue } from "@/utils/orders";
+import { forgetSharedOrder } from "@/utils/sharedOrder";
 import { isTabletOrder } from "@/utils/tablet";
 
 const statusIconStyle: CSSObject = {
@@ -396,6 +397,11 @@ const OrderModeOrganizationSlugComplete = ({
 
   useSettleLastOrder(order);
 
+  const isSettled = !!order && getOrderProgress(order) !== "pending";
+  useEffect(() => {
+    if (isSettled && orderId) forgetSharedOrder(organizationSlug, orderId);
+  }, [isSettled, orderId, organizationSlug]);
+
   const handleChangePayment = () => {
     if (!order) return;
 
@@ -406,7 +412,7 @@ const OrderModeOrganizationSlugComplete = ({
       onConfirm: async () => {
         try {
           const receipt = await fetcher<OrderReceiptResponse>(
-            `/api/organizations/${organizationSlug}/orders/${order.id}/cancellation${accessToken ? `?${new URLSearchParams({ accessToken })}` : ""}`,
+            `/api/organizations/${organizationSlug}/orders/${order.id}/cancellation?${new URLSearchParams({ ...(accessToken && { accessToken }), unpaidOnly: "true" })}`,
             { method: "POST" },
           );
           if (receipt.orderStatus !== "OrderCancelled") {

@@ -11,6 +11,7 @@ import SharedCartPaymentAlert from "@/components/SharedCartPaymentAlert";
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
+import { useReturnToSharedCart } from "@/hooks/useReturnToSharedCart";
 import { endSharedCartByMe, useSharedCartData } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 import { useSharedCartDialog } from "@/hooks/useSharedCartDialog";
@@ -66,6 +67,8 @@ const SharedCartActions = () => {
   const linkedCode = useSearchParams().get(SHARED_CART_CODE_PARAM);
 
   const tOrder = useTranslations("order");
+
+  useReturnToSharedCart();
 
   useEffect(() => {
     if (

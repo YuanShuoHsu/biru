@@ -254,3 +254,16 @@ export const moveOrder = async (
 
 export const orderIdOf = (page: Page) =>
   new URL(page.url()).searchParams.get("orderId") ?? "";
+
+export const CANCELLATION_URL = "**/cancellation?**";
+
+// 測試環境的綠界特店是假的，查不到付款結果時後端不會取消
+export const skipPaymentCheck = (page: Page) =>
+  page.route(CANCELLATION_URL, (route) =>
+    route.continue({
+      url: route
+        .request()
+        .url()
+        .replace(/&?unpaidOnly=true/, ""),
+    }),
+  );

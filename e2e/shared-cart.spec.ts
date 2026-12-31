@@ -15,6 +15,7 @@ import order from "../messages/zh-TW/order.json";
 import { ECPAY_STAGE_URL } from "./embeddedPayment";
 import {
   API_URL,
+  CANCELLATION_URL,
   COUNTER_PATH,
   DINE_IN_PATH,
   MENU_PATH,
@@ -27,6 +28,7 @@ import {
   pickTomorrow,
   placeOrder,
   scanOrderQr,
+  skipPaymentCheck,
   submitCashCheckout,
 } from "./fixtures";
 import { addToCart, createMenuItem, newAdmin, openMenuItem } from "./menuItems";
@@ -494,20 +496,7 @@ test("only one person checks out at a time", async ({
   await guest.context().close();
 });
 
-test("tells the others who is paying, and brings the items back when they give up", async ({
-  browser,
-  page: host,
-  playwright,
-}) => {
-  test.slow();
-
-  const { guest, guestItem, hostItem } = await orderTogether(
-    browser,
-    playwright,
-    host,
-  );
-  const paying = shownText(guest, sharedCart.paying.replace("{nickname} ", ""));
-
+const payWithJkopay = async (host: Page) => {
   await host.getByRole("button", { name: order.cart.next }).click();
   await host.waitForURL(`${MENU_PATH}/checkout`);
   await fillCustomer(host);
@@ -528,22 +517,87 @@ test("tells the others who is paying, and brings the items back when they give u
   ]);
   await host.waitForURL(`${ECPAY_STAGE_URL}**`);
 
+  return (checkout.postDataJSON() as { returnUrl: string }).returnUrl;
+};
+
+test("tells the others who is paying, and brings the items back when the payer returns to the menu", async ({
+  browser,
+  page: host,
+  playwright,
+}) => {
+  test.slow();
+
+  const { guest, guestItem, hostItem } = await orderTogether(
+    browser,
+    playwright,
+    host,
+  );
+  const paying = shownText(guest, sharedCart.paying.replace("{nickname} ", ""));
+
+  const openedBefore = await host.context().newPage();
+  await openedBefore.goto(`${MENU_PATH}/cart`);
+  const cancellations: string[] = [];
+  openedBefore.on("request", (request) => {
+    if (request.url().includes("/cancellation?"))
+      cancellations.push(request.url());
+  });
+
+  await host.bringToFront();
+  const returnUrl = await payWithJkopay(host);
+
   await expect(paying).toBeVisible();
   await expect(itemRow(guest, hostItem)).toBeHidden();
 
-  const { returnUrl } = checkout.postDataJSON() as { returnUrl: string };
-  const { cancel } = order.complete;
+  await openedBefore.bringToFront();
+  await expect(
+    shownText(openedBefore, sharedCart.confirmingPayment),
+  ).toBeVisible();
+  await host.bringToFront();
+
+  await skipPaymentCheck(host);
   await host.goto(returnUrl);
-  const giveUp = host.getByRole("dialog", { name: cancel.sharedCart.label });
-  await clickUntilVisible(
-    host.getByRole("button", { name: cancel.sharedCart.label }),
-    giveUp,
-  );
-  await submitDialog(host, cancel.sharedCart.label, cancel.sharedCart.label);
+  await host.getByRole("button", { name: order.cart.back }).click();
+  await expect(shownText(host, sharedCart.unpaidReturned)).toBeVisible();
 
   await expect(paying).toBeHidden();
   await expect(itemRow(guest, hostItem)).toBeVisible();
   await expect(itemRow(guest, guestItem)).toBeVisible();
+  await expect(itemRow(openedBefore, hostItem)).toBeVisible();
+  expect(cancellations).toEqual([]);
+
+  await guest.context().close();
+});
+
+test("keeps the items out until the payment result is known, and opens the order once it is paid", async ({
+  browser,
+  page: host,
+  playwright,
+}) => {
+  test.slow();
+
+  const { guest, hostItem } = await orderTogether(browser, playwright, host);
+  const paying = shownText(guest, sharedCart.paying.replace("{nickname} ", ""));
+  const returnUrl = await payWithJkopay(host);
+
+  await host.route(CANCELLATION_URL, (route) => route.fulfill({ status: 503 }));
+  await host.goto(`${MENU_PATH}/cart`);
+  await expect(shownText(host, sharedCart.confirmingPayment)).toBeVisible();
+  await expect(itemRow(host, hostItem)).toBeHidden();
+  await expect(paying).toBeVisible();
+
+  const { pathname } = new URL(returnUrl);
+  await host.unroute(CANCELLATION_URL);
+  await host.route(CANCELLATION_URL, async (route) => {
+    const receipt = await host.request.get(
+      route.request().url().replace("/cancellation?", "?"),
+    );
+    await route.fulfill({
+      json: { ...(await receipt.json()), orderStatus: "OrderProcessing" },
+    });
+  });
+  await host.reload();
+  await host.waitForURL((url) => url.pathname === pathname);
+  await expect(paying).toBeVisible();
 
   await guest.context().close();
 });

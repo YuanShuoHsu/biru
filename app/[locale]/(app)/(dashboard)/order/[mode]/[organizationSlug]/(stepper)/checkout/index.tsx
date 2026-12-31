@@ -53,6 +53,7 @@ import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
 import { useOrderPath } from "@/hooks/useOrderPath";
 import { usePickupLeadMinutes } from "@/hooks/usePickupLeadMinutes";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
+import { useReturnToSharedCart } from "@/hooks/useReturnToSharedCart";
 import { useSession } from "@/hooks/useSession";
 import { sharedCartKey } from "@/hooks/useSharedCart";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
@@ -124,6 +125,7 @@ import {
   getCheckoutHolder,
   toCartItem,
 } from "@/utils/sharedCarts";
+import { rememberSharedOrder } from "@/utils/sharedOrder";
 import { getSwipeBackHintKey } from "@/utils/swipeBackHint";
 import { rememberTabletOrder } from "@/utils/tablet";
 import { isMemberGrantError } from "@/utils/tabletMember";
@@ -204,6 +206,7 @@ const OrderModeOrganizationSlugCheckout = ({
   );
 
   const joinedSharedCart = useJoinedSharedCart();
+  useReturnToSharedCart();
   const sharedCartItems = joinedSharedCart?.items;
   const orderItems = useMemo(
     () => sharedCartItems?.map(toCartItem) ?? cartOrderItems,
@@ -677,8 +680,10 @@ const OrderModeOrganizationSlugCheckout = ({
       completeSearchParams.set("accessToken", order.accessToken);
       completePath = `${orderPath}/complete?${completeSearchParams}`;
 
-      if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
-      else if (isPlaced) clearPlacedCart(orderKey);
+      if (joinedSharedCart) {
+        setSharedCartOrderKey(crypto.randomUUID());
+        if (!isPlaced) rememberSharedOrder(organizationSlug, completePath);
+      } else if (isPlaced) clearPlacedCart(orderKey);
       else setPlacedOrder(order.id, completePath, orderKey);
 
       setIsRedirecting(true);

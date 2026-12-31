@@ -161,12 +161,7 @@
       "keep": "Keep order",
       "label": "Cancel order",
       "success": "Your order has been cancelled",
-      "until": "You can cancel until {time}, before the store starts making it",
-      "sharedCart": {
-        "contentText": "Give up this payment? The order will be cancelled and its items will go back to the group order, ready to check out again. If you are charged later, the money will be refunded.",
-        "label": "Give up payment",
-        "success": "Order cancelled. The items are back in the group order."
-      }
+      "until": "You can cancel until {time}, before the store starts making it"
     },
     "cashDue": {
       "amount": "Amount due",
@@ -664,7 +659,9 @@
     },
     "label": "Group order",
     "paying": "{nickname} is paying. If the payment does not go through, the items will come back here, so there is no need to add them again.",
-    "payingUnknown": "Someone is paying. If the payment does not go through, the items will come back here, so there is no need to add them again."
+    "payingUnknown": "Someone is paying. If the payment does not go through, the items will come back here, so there is no need to add them again.",
+    "confirmingPayment": "Checking your last payment. If it did not go through, the items will come back here, so there is no need to add them again.",
+    "unpaidReturned": "This order has not been paid, so its items are back in the group order"
   },
   "staffBenefitUsed": {
     "drink": "Free staff drink: {amount} off",

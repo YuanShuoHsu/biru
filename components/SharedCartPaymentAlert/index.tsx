@@ -15,7 +15,12 @@ const SharedCartPaymentAlert = ({
 }: SharedCartPaymentAlertProps) => {
   const tOrder = useTranslations("order");
 
-  if (!pendingPayment || pendingPayment.participantId === me.id) return null;
+  if (!pendingPayment) return null;
+
+  if (pendingPayment.participantId === me.id)
+    return (
+      <Alert severity="info">{tOrder("sharedCart.confirmingPayment")}</Alert>
+    );
 
   const payer = participants.find(
     ({ id }) => id === pendingPayment.participantId,

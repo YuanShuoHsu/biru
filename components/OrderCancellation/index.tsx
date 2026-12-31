@@ -68,12 +68,9 @@ const OrderCancellation = ({
 
   const total = Number(order.total);
   const isUnpaid = isOnlinePaymentDue(order);
-  const isSharedPayment = isUnpaid && order.isSharedCart;
-  const label = tOrder(
-    isSharedPayment
-      ? "complete.cancel.sharedCart.label"
-      : "complete.cancel.label",
-  );
+  const label = tOrder("complete.cancel.label");
+
+  if (isUnpaid && order.isSharedCart) return null;
 
   const handleConfirm = async () => {
     try {
@@ -83,14 +80,9 @@ const OrderCancellation = ({
       );
 
       if (!receipt.cancellationPending)
-        enqueueSnackbar(
-          tOrder(
-            isSharedPayment
-              ? "complete.cancel.sharedCart.success"
-              : "complete.cancel.success",
-          ),
-          { variant: "success" },
-        );
+        enqueueSnackbar(tOrder("complete.cancel.success"), {
+          variant: "success",
+        });
       await onSettled(receipt);
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
@@ -102,15 +94,13 @@ const OrderCancellation = ({
     setDialog({
       cancelText: tOrder("complete.cancel.keep"),
       confirmText: label,
-      contentText: isSharedPayment
-        ? tOrder("complete.cancel.sharedCart.contentText")
-        : isUnpaid
-          ? tOrder("complete.cancel.contentText.unpaid")
-          : total
-            ? tOrder("complete.cancel.contentText.refund", {
-                amount: formatMoney(total, order.items[0]?.priceCurrency),
-              })
-            : tOrder("complete.cancel.contentText.free"),
+      contentText: isUnpaid
+        ? tOrder("complete.cancel.contentText.unpaid")
+        : total
+          ? tOrder("complete.cancel.contentText.refund", {
+              amount: formatMoney(total, order.items[0]?.priceCurrency),
+            })
+          : tOrder("complete.cancel.contentText.free"),
       onConfirm: handleConfirm,
       open: true,
       title: label,
