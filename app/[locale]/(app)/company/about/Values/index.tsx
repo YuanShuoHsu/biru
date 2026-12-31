@@ -14,6 +14,7 @@ import {
   Box,
   type BoxProps,
   Container,
+  type ContainerProps,
   Grid,
   Stack,
   Typography,
@@ -34,11 +35,7 @@ const VALUE_KEYS: { icon: SvgIconComponent; key: ValueKey }[] = [
   { icon: RocketLaunch, key: "trustAndDeliver" },
 ];
 
-const SectionBox = styled(Box)<BoxProps>(({ theme }) => ({
-  backgroundColor: theme.vars.palette.background.paper,
-}));
-
-const StyledContainer = styled(Container)(({ theme }) => ({
+const StyledContainer = styled(Container)<ContainerProps>(({ theme }) => ({
   padding: theme.spacing(5, 2),
   display: "flex",
   flexDirection: "column",
@@ -55,6 +52,7 @@ const StyledTypography = styled(Typography)<TypographyProps>({
 
 const StyledGrid = styled(Grid)(({ theme }) => ({
   padding: theme.spacing(2),
+  backgroundColor: theme.vars.palette.background.paper,
   border: `1px solid ${theme.vars.palette.divider}`,
   borderRadius: theme.shape.borderRadius,
   display: "flex",
@@ -84,46 +82,44 @@ const Values = () => {
   const tCompanyAboutValues = useTranslations("company.about.values");
 
   return (
-    <SectionBox component="section">
-      <StyledContainer disableGutters maxWidth="lg">
-        <HeaderStack>
-          <SectionLabel variant="body2">
-            {tCompanyAboutValues("subtitle")}
-          </SectionLabel>
-          <StyledTypography component="h2" variant="h5">
-            {tCompanyAboutValues("titlePrefix")}
-            <GradientBox component="span">
-              {tCompanyAboutValues("titleGradient")}
-            </GradientBox>
-          </StyledTypography>
-          <Typography color="textSecondary" variant="body1">
-            {tCompanyAboutValues("description")}
-          </Typography>
-        </HeaderStack>
-        <Grid container spacing={2}>
-          {VALUE_KEYS.map(({ icon: Icon, key }) => {
-            const title = tCompanyAboutValues(`values.${key}.title`);
+    <StyledContainer component="section" disableGutters maxWidth="lg">
+      <HeaderStack>
+        <SectionLabel variant="body2">
+          {tCompanyAboutValues("subtitle")}
+        </SectionLabel>
+        <StyledTypography component="h2" variant="h5">
+          {tCompanyAboutValues("titlePrefix")}
+          <GradientBox component="span">
+            {tCompanyAboutValues("titleGradient")}
+          </GradientBox>
+        </StyledTypography>
+        <Typography color="textSecondary" variant="body1">
+          {tCompanyAboutValues("description")}
+        </Typography>
+      </HeaderStack>
+      <Grid container spacing={2}>
+        {VALUE_KEYS.map(({ icon: Icon, key }) => {
+          const title = tCompanyAboutValues(`values.${key}.title`);
 
-            return (
-              <StyledGrid key={key} size={{ xs: 12, md: 3 }}>
-                <ValueTitleStack direction="row">
-                  <IconBox>
-                    <Icon color="primary" fontSize="small" />
-                  </IconBox>
-                  <StyledTypography component="h3" variant="body2">
-                    <InitialBox component="span">{title[0]}</InitialBox>
-                    {title.slice(1)}
-                  </StyledTypography>
-                </ValueTitleStack>
-                <Typography color="textSecondary" variant="body2">
-                  {tCompanyAboutValues(`values.${key}.description`)}
-                </Typography>
-              </StyledGrid>
-            );
-          })}
-        </Grid>
-      </StyledContainer>
-    </SectionBox>
+          return (
+            <StyledGrid key={key} size={{ xs: 12, md: 3 }}>
+              <ValueTitleStack direction="row">
+                <IconBox>
+                  <Icon color="primary" fontSize="small" />
+                </IconBox>
+                <StyledTypography component="h3" variant="body2">
+                  <InitialBox component="span">{title[0]}</InitialBox>
+                  {title.slice(1)}
+                </StyledTypography>
+              </ValueTitleStack>
+              <Typography color="textSecondary" variant="body2">
+                {tCompanyAboutValues(`values.${key}.description`)}
+              </Typography>
+            </StyledGrid>
+          );
+        })}
+      </Grid>
+    </StyledContainer>
   );
 };
 

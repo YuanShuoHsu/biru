@@ -22,26 +22,8 @@ const MaskBox = styled(Box)(({ theme }) => ({
   width: "100%",
   height: "100%",
   borderRadius: theme.shape.borderRadius,
-
-  "&::before, &::after": {
-    content: '""',
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    width: "20%",
-    pointerEvents: "none",
-    zIndex: 2,
-  },
-
-  "&::before": {
-    left: 0,
-    background: `linear-gradient(to right, ${theme.vars.palette.background.default}, transparent)`,
-  },
-
-  "&::after": {
-    right: 0,
-    background: `linear-gradient(to left, ${theme.vars.palette.background.default}, transparent)`,
-  },
+  maskImage:
+    "linear-gradient(to right, transparent, black 20%, black 80%, transparent)",
 }));
 
 const PhotoBox = styled(Box)(({ theme }) => ({
