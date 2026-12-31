@@ -13,6 +13,8 @@ import StoreCard from "./StoreCard";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import GradientBox from "@/components/GradientBox";
+import OrganizationOption from "@/components/OrganizationOption";
+import OrganizationValue from "@/components/OrganizationValue";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
@@ -120,7 +122,7 @@ const Stores = ({ isComingSoon, isFailed, organizations }: StoresProps) => {
                     );
 
                     return selectedOrganization ? (
-                      selectedOrganization.name
+                      <OrganizationValue organization={selectedOrganization} />
                     ) : (
                       <em>{tHomeStores("selectOrganization.placeholder")}</em>
                     );
@@ -133,9 +135,9 @@ const Stores = ({ isComingSoon, isFailed, organizations }: StoresProps) => {
               <MenuItem disabled value="">
                 <em>{tHomeStores("selectOrganization.placeholder")}</em>
               </MenuItem>
-              {organizations.map(({ id, name }) => (
-                <MenuItem key={id} value={id}>
-                  {name}
+              {organizations.map((organization) => (
+                <MenuItem key={organization.id} value={organization.id}>
+                  <OrganizationOption organization={organization} />
                 </MenuItem>
               ))}
             </StyledOrganizationSelect>

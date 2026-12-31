@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import OrganizationOption from "@/components/OrganizationOption";
 import OrganizationStatusChip from "@/components/OrganizationStatusChip";
+import OrganizationValue from "@/components/OrganizationValue";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
@@ -12,22 +13,11 @@ import { useRouter } from "@/i18n/navigation";
 
 import type { OrganizationResponse } from "@/types/organizations";
 
-import { MenuItem, Stack, TextField, Typography, styled } from "@mui/material";
+import { MenuItem, TextField, styled } from "@mui/material";
 
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
     width: theme.spacing(30),
-  },
-}));
-
-const ValueStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: theme.spacing(1),
-
-  "& .MuiChip-root": {
-    flexShrink: 0,
-    marginBlock: theme.spacing(-0.5),
   },
 }));
 
@@ -71,7 +61,16 @@ const OrderOrganizationTextField = ({
       select={!isDineIn}
       size="small"
       slotProps={{
-        input: isDineIn ? { readOnly: true } : undefined,
+        input: isDineIn
+          ? {
+              endAdornment: currentOrganization && (
+                <Suspense>
+                  <OrganizationStatusChip organization={currentOrganization} />
+                </Suspense>
+              ),
+              readOnly: true,
+            }
+          : undefined,
         inputLabel: { shrink: true },
         select: isDineIn
           ? undefined
@@ -84,23 +83,10 @@ const OrderOrganizationTextField = ({
                   ({ slug }) => slug === selected,
                 );
 
-                if (!selectedOrganization)
-                  return (
-                    <em>{tOrder("organizationSlug.select.placeholder")}</em>
-                  );
-                if (readOnly) return selectedOrganization.name;
-
-                return (
-                  <ValueStack direction="row">
-                    <Typography component="span" noWrap variant="inherit">
-                      {selectedOrganization.name}
-                    </Typography>
-                    <Suspense>
-                      <OrganizationStatusChip
-                        organization={selectedOrganization}
-                      />
-                    </Suspense>
-                  </ValueStack>
+                return selectedOrganization ? (
+                  <OrganizationValue organization={selectedOrganization} />
+                ) : (
+                  <em>{tOrder("organizationSlug.select.placeholder")}</em>
                 );
               },
             },

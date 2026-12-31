@@ -36,9 +36,10 @@ const orderLatteAtCounter = async (page: Page) => {
 };
 
 const chooseStore = async (page: Page, label: string, store: string) => {
-  const option = page.getByRole("option", { name: store, exact: true });
+  const option = page.getByRole("option", { name: store });
   await clickUntilVisible(page.getByRole("combobox", { name: label }), option);
   await option.click();
+  await expect(option).toBeHidden();
 };
 
 test("shows a store's hours, phone and closures on the home page and takes orders from there", async ({
