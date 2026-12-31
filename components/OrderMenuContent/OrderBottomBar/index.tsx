@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
 import CartBadge from "@/components/CartBadge";
+import HistoryButtons from "@/components/HistoryNavigation/HistoryButtons";
 
 import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import useCartQuote from "@/hooks/useCartQuote";
@@ -86,7 +87,8 @@ const OrderBottomBar = () => {
   return (
     <Fade in={!!joinedSharedCart || !isCartEmpty} unmountOnExit>
       <StyledContainer disableGutters maxWidth="sm">
-        <BarPaper elevation={4}>
+        <BarPaper data-history-buttons elevation={4}>
+          <HistoryButtons />
           <Tooltip
             describeChild
             title={needsAdjustment ? tOrder("cart.hasInvalidItems") : ""}
