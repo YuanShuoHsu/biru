@@ -25,6 +25,7 @@ interface PrepaidPurchasePageProps {
     organizationSlug: string;
     prepaidPlanId: string;
   }>;
+  searchParams: Promise<{ sets?: string | string[] }>;
 }
 
 export const generateMetadata = async ({
@@ -36,8 +37,18 @@ export const generateMetadata = async ({
   return { robots: { index: false }, title: tPrepaid("purchase.label") };
 };
 
-const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
-  const { locale, organizationSlug, prepaidPlanId } = await params;
+const PrepaidPurchasePage = async ({
+  params,
+  searchParams,
+}: PrepaidPurchasePageProps) => {
+  const [{ locale, organizationSlug, prepaidPlanId }, { sets }] =
+    await Promise.all([params, searchParams]);
+
+  const setQuantity = Math.max(1, Math.trunc(Number(sets)) || 1);
+  const hrefOf = (slug: string) =>
+    getHref(`/prepaid/${slug}/${prepaidPlanId}`, {
+      [query.sets]: setQuantity > 1 ? setQuantity : null,
+    });
 
   const { data: organization, error } = await settle(
     getOrganization(organizationSlug),
@@ -45,11 +56,7 @@ const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
   if (error?.status === 404) notFound();
   if (error) return <ErrorAlert />;
 
-  await redirectToCurrentSlug(
-    organization,
-    organizationSlug,
-    (slug) => `/prepaid/${slug}/${prepaidPlanId}`,
-  );
+  await redirectToCurrentSlug(organization, organizationSlug, hrefOf);
   if (organization.closedAt) return notFound();
   if (organization.comingSoon)
     return <StoreOpeningNotice organization={organization} />;
@@ -57,7 +64,7 @@ const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
   if (!(await getSession()))
     redirect({
       href: getHref("/auth/sign-in", {
-        [query.redirectTo]: `/prepaid/${organization.slug}/${prepaidPlanId}`,
+        [query.redirectTo]: hrefOf(organization.slug),
       }),
       locale,
     });
@@ -74,6 +81,7 @@ const PrepaidPurchasePage = async ({ params }: PrepaidPurchasePageProps) => {
 
   return (
     <PrepaidPurchase
+      initialSetQuantity={Math.min(setQuantity, plan.maxSetQuantity)}
       lastInvoice={checkoutDefaults?.invoice}
       organizationSlug={organization.slug}
       plan={plan}

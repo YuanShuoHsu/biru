@@ -1,4 +1,5 @@
 {
+  "choosePlan": "Choose a plan",
   "complete": {
     "subtitle": "Vouchers are usually ready within 5 minutes of payment. After that, choose how many to use when you check out.",
     "title": "Payment successful"
@@ -8,18 +9,22 @@
   "label": "Prepaid vouchers",
   "plan": {
     "buy": "Buy {count, plural, one {# voucher} other {# vouchers}}",
+    "maxSetQuantity": "You can buy up to {count, plural, one {# set} other {# sets}} at a time",
     "quantity": "{paid, plural, one {# voucher} other {# vouchers}}",
     "quantityWithGift": "Buy {paid}, get {gift} free",
     "redeems": "Each voucher is good for one {name}",
+    "setQuantity": "Number of sets",
+    "sets": "{set} × {count} sets, {total} vouchers in total",
     "unitPrice": "{amount} each",
     "usage": "After you pay, your vouchers are saved to “My prepaid vouchers” to use on your next order."
   },
   "purchase": {
+    "back": "Back to plans",
     "credit": "Credit card only. We issue the invoice once you pay.",
     "label": "Buy vouchers",
     "notice": {
       "escrow": "Your payment is held in custody at Bank SinoPac through ECPay for at least one year. After that, unused vouchers can still be used or refunded.",
-      "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. Unused free vouchers become invalid after a refund.",
+      "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. If you buy several sets, you can refund only some of them. Unused free vouchers from a refunded set become invalid.",
       "terms": "See the full rules in our <terms>Terms of Service</terms>.",
       "title": "Before you buy",
       "use": "Vouchers are kept in your account. Choose how many to use at checkout. A voucher covers the item’s regular price; options that cost extra are paid separately."
@@ -36,7 +41,8 @@
     "orderNumber": "Order no. {orderNumber}",
     "purchasedAt": "Bought {date}",
     "purchasedFrom": "Bought at {organizationName}",
-    "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. Ask the store you bought them from, or email <email>contact@birucoffee.com</email> with your order number, shown in the details of each purchase.",
+    "refund": "Unused paid vouchers can be refunded in full at the price you paid, with no fee. If you bought several sets, you can refund only some of them. Ask the store you bought them from, or email <email>contact@birucoffee.com</email> with your order number, shown in the details of each purchase.",
+    "set": "Set {number}",
     "status": {
       "invalid": "Invalid",
       "redeemed": "Used",

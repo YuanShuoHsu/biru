@@ -8,19 +8,13 @@ import StaffMealNotice from "./StaffMealNotice";
 
 import CartComboSuggestion from "@/components/CartComboSuggestion";
 import CartItemList from "@/components/CartItemList";
+import CartTotal from "@/components/CartTotal";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 
 import { Link } from "@/i18n/navigation";
 
 import { Badge, Stars } from "@mui/icons-material";
-import {
-  type AccordionProps,
-  Box,
-  Chip,
-  Stack,
-  Typography,
-  type TypographyProps,
-} from "@mui/material";
+import { type AccordionProps, Box, Chip, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
@@ -39,33 +33,11 @@ import type { RouteParams } from "@/types/routeParams";
 
 import { sendRequest } from "@/utils/fetcher";
 
-const LabelTypography = styled(Typography)<TypographyProps>({
-  flex: 1,
-});
-
 const ChipBox = styled(Box)(({ theme }) => ({
   display: "flex",
   justifyContent: "flex-end",
   padding: theme.spacing(1, 2),
 }));
-
-const StyledStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  gap: theme.spacing(1),
-}));
-
-const OriginalPriceTypography = styled(Typography)({
-  fontWeight: "bold",
-  textDecoration: "line-through",
-});
-
-const AmountTypography = styled(Typography)<TypographyProps>({
-  fontWeight: "bold",
-});
-
-const StyledBox = styled(Box)({
-  flex: 1,
-});
 
 interface CartAccordionProps extends Omit<AccordionProps, "children"> {
   coupon: ValidateCouponResponse | null;
@@ -103,7 +75,6 @@ const CartAccordion = ({
   const session = useSession();
   const navItem = useRoutes();
 
-  const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
   const { data } = useSWR<ExpectedPointsResponse>(
@@ -137,26 +108,11 @@ const CartAccordion = ({
       <CustomizedAccordions
         elevation={0}
         summary={
-          <>
-            <LabelTypography component="span" variant="subtitle1">
-              {tCommon("total")}
-            </LabelTypography>
-            <StyledStack direction="row">
-              {isDiscounted && (
-                <OriginalPriceTypography color="textDisabled" variant="caption">
-                  {formatAmount(subtotal)}
-                </OriginalPriceTypography>
-              )}
-              <AmountTypography
-                color={isQuoted ? "primary" : "textDisabled"}
-                component="span"
-                variant="h6"
-              >
-                {formatAmount(total)}
-              </AmountTypography>
-            </StyledStack>
-            <StyledBox />
-          </>
+          <CartTotal
+            amount={formatAmount(total)}
+            color={isQuoted ? "primary" : "textDisabled"}
+            originalAmount={isDiscounted && formatAmount(subtotal)}
+          />
         }
         {...props}
       >

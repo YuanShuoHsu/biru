@@ -6,6 +6,7 @@ import { Fragment, useState } from "react";
 import SharedCartItemRow from "./SharedCartItemRow";
 import SharedCartRequestRow from "./SharedCartRequestRow";
 
+import CartTotal from "@/components/CartTotal";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 import SharedCartAvatar from "@/components/SharedCartAvatar";
 
@@ -15,7 +16,6 @@ import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 import { PersonRemove } from "@mui/icons-material";
 import {
   Alert,
-  Box,
   Divider,
   IconButton,
   List,
@@ -42,28 +42,6 @@ import { getCheckoutHolder } from "@/utils/sharedCarts";
 const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
-
-const LabelTypography = styled(Typography)<TypographyProps>({
-  flex: 1,
-});
-
-const AmountStack = styled(Stack)(({ theme }) => ({
-  alignItems: "center",
-  gap: theme.spacing(1),
-}));
-
-const OriginalPriceTypography = styled(Typography)({
-  fontWeight: "bold",
-  textDecoration: "line-through",
-});
-
-const AmountTypography = styled(Typography)<TypographyProps>({
-  fontWeight: "bold",
-});
-
-const StyledBox = styled(Box)({
-  flex: 1,
-});
 
 const StyledListItemText = styled(ListItemText)({
   wordBreak: "break-word",
@@ -96,7 +74,6 @@ const SharedCartList = ({
   if (noticed.meId !== me.id || (code && !noticed.code))
     setNoticed({ code, meId: me.id });
 
-  const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
   const checkoutHolder = getCheckoutHolder(sharedCart);
@@ -156,22 +133,15 @@ const SharedCartList = ({
         defaultExpanded
         elevation={0}
         summary={
-          <>
-            <LabelTypography component="span" variant="subtitle1">
-              {tCommon("total")}
-            </LabelTypography>
-            <AmountStack direction="row">
-              {coupon && (
-                <OriginalPriceTypography color="textDisabled" variant="caption">
-                  {formatMoney(Number(subtotal), priceCurrency)}
-                </OriginalPriceTypography>
-              )}
-              <AmountTypography color="primary" component="span" variant="h6">
-                {formatMoney(Number(coupon?.total ?? subtotal), priceCurrency)}
-              </AmountTypography>
-            </AmountStack>
-            <StyledBox />
-          </>
+          <CartTotal
+            amount={formatMoney(
+              Number(coupon?.total ?? subtotal),
+              priceCurrency,
+            )}
+            originalAmount={
+              coupon && formatMoney(Number(subtotal), priceCurrency)
+            }
+          />
         }
       >
         <List disablePadding>

@@ -1,4 +1,5 @@
 {
+  "choosePlan": "상품 선택",
   "complete": {
     "subtitle": "선불권은 보통 결제 후 5분 안에 발행됩니다. 이후 결제할 때 사용할 수량을 고를 수 있습니다.",
     "title": "결제 완료"
@@ -8,18 +9,22 @@
   "label": "선불권",
   "plan": {
     "buy": "선불권 {count}장 구매하기",
+    "maxSetQuantity": "한 번에 최대 {count}세트까지 구매할 수 있습니다",
     "quantity": "{paid}장",
     "quantityWithGift": "{paid}장 구매 시 {gift}장 증정",
     "redeems": "1장당 \"{name}\" 1개로 교환",
+    "setQuantity": "세트 수",
+    "sets": "{set}, {count}세트 총 {total}장",
     "unitPrice": "장당 {amount}",
     "usage": "결제하면 선불권이 ‘내 선불권’에 저장되며, 다음 주문부터 사용할 수 있습니다."
   },
   "purchase": {
+    "back": "상품으로 돌아가기",
     "credit": "신용카드로만 결제할 수 있으며, 결제 후 영수증이 발행됩니다.",
     "label": "선불권 구매",
     "notice": {
       "escrow": "결제하신 금액은 ECPay(뤼제커지)를 통해 융펑상업은행(Bank SinoPac)이 1년 이상 보관합니다. 보관 기간이 지나도 사용하지 않은 선불권은 계속 사용하거나 환불받을 수 있습니다.",
-      "refund": "사용하지 않은 유료 선불권은 수수료 없이 구매 금액 전액을 환불받을 수 있습니다. 환불하면 사용하지 않은 증정권은 무효가 됩니다.",
+      "refund": "사용하지 않은 유료 선불권은 수수료 없이 구매 금액 전액을 환불받을 수 있습니다. 여러 세트를 구매한 경우 일부 세트만 환불할 수도 있습니다. 환불하면 같은 세트의 사용하지 않은 증정권은 무효가 됩니다.",
       "terms": "자세한 내용은 <terms>서비스 약관</terms>에서 확인하세요.",
       "title": "구매 전 확인 사항",
       "use": "선불권은 회원 계정에 보관되며 결제할 때 사용할 수량을 고릅니다. 선불권은 상품의 기본 가격에 적용되고, 추가 요금이 있는 옵션은 따로 결제합니다."
@@ -36,7 +41,8 @@
     "orderNumber": "주문 번호 {orderNumber}",
     "purchasedAt": "{date} 구매",
     "purchasedFrom": "{organizationName}에서 구매",
-    "refund": "사용하지 않은 유료 선불권은 수수료 없이 구매 금액 전액을 환불받을 수 있습니다. 구매한 매장에 말씀하시거나 각 구매 상세에 있는 주문 번호를 적어 <email>contact@birucoffee.com</email>으로 보내 주세요.",
+    "refund": "사용하지 않은 유료 선불권은 수수료 없이 구매 금액 전액을 환불받을 수 있습니다. 여러 세트를 구매한 경우 일부 세트만 환불할 수도 있습니다. 구매한 매장에 말씀하시거나 각 구매 상세에 있는 주문 번호를 적어 <email>contact@birucoffee.com</email>으로 보내 주세요.",
+    "set": "{number}번째 세트",
     "status": {
       "invalid": "무효",
       "redeemed": "사용 완료",

@@ -23,7 +23,9 @@ const { checkout, complete } = order;
 const PLANS_PATH = `/zh-TW/prepaid/${STORE.slug}`;
 // biru-api scripts/seed-e2e.ts 建立的方案與會員已經買好的券
 const PLAN_NAME = "Latte prepaid 5 + 1";
-const BUY_PLAN = `${prepaid.plan.buy.replace("{count}", "6")} ${PLAN_NAME}`;
+const buyPlan = (count: number) =>
+  `${prepaid.plan.buy.replace("{count}", String(count))} ${PLAN_NAME}`;
+const BUY_PLAN = buyPlan(6);
 const PREPAID_ORDER = "E2EPREPAID";
 const LATTE_PRICE = 120;
 
@@ -76,6 +78,49 @@ test.describe("as a member", () => {
     await page.waitForURL(
       ({ pathname }) => pathname === `${MENU_PATH}/complete`,
     );
+  });
+
+  test("buys several sets at once and changes the number at checkout", async ({
+    page,
+  }) => {
+    await page.goto(PLANS_PATH);
+    const increase = page.getByRole("button", { name: common.increase });
+    await expect(async () => {
+      await increase.click({ timeout: 1_000 });
+      await expect(page.getByRole("link", { name: buyPlan(12) })).toBeVisible({
+        timeout: 1_000,
+      });
+    }).toPass();
+    await page.getByRole("link", { name: buyPlan(12) }).click();
+    await page.waitForURL(
+      ({ searchParams }) => searchParams.get("sets") === "2",
+    );
+
+    const sets = page.getByRole("textbox", { name: prepaid.plan.setQuantity });
+    await expect(sets).toHaveValue("2");
+    await increase.click();
+    await expect(sets).toHaveValue("3");
+    await expect(
+      page.getByRole("button", { name: common.total }),
+    ).toContainText("$1,800");
+    await pickCarrier(page, checkout.invoice.none);
+    const [request] = await Promise.all([
+      page.waitForRequest(
+        (request) =>
+          request.method() === "POST" && request.url().endsWith("/orders"),
+      ),
+      page.getByRole("button", { name: prepaid.purchase.submit }).click(),
+    ]);
+
+    expect(request.postDataJSON()).toMatchObject({
+      giftQuantity: 1,
+      paidQuantity: 5,
+      setQuantity: 3,
+    });
+    await page.waitForURL(
+      ({ pathname }) => pathname === `${MENU_PATH}/complete`,
+    );
+    await expect(page.getByText("$1,800").visible().first()).toBeVisible();
   });
 
   test("asks to check the plan again when it changed after the page opened", async ({

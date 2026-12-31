@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
 
 import { Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -23,16 +24,24 @@ const PriceStack = styled(Stack)(({ theme }) => ({
 
 interface PrepaidPlanSummaryProps {
   plan: PrepaidPlan;
+  setQuantity: number;
 }
 
 const PrepaidPlanSummary = ({
   plan: { catalogItem, currency, giftQuantity, name, paidQuantity, unitPrice },
+  setQuantity,
 }: PrepaidPlanSummaryProps) => {
   const formatMoney = useFormatMoney();
 
   const locale = useLocale();
 
   const tPrepaid = useTranslations("prepaid");
+
+  const setLabel = usePrepaidSetLabel({
+    giftQuantity,
+    paidQuantity,
+    setQuantity,
+  });
 
   return (
     <>
@@ -45,17 +54,13 @@ const PrepaidPlanSummary = ({
         </Typography>
       </Stack>
       <Stack>
-        <BoldTypography variant="body1">
-          {giftQuantity
-            ? tPrepaid("plan.quantityWithGift", {
-                gift: giftQuantity,
-                paid: paidQuantity,
-              })
-            : tPrepaid("plan.quantity", { paid: paidQuantity })}
-        </BoldTypography>
+        <BoldTypography variant="body1">{setLabel}</BoldTypography>
         <PriceStack direction="row">
           <BoldTypography color="primary" variant="h5">
-            {formatMoney(Number(unitPrice) * paidQuantity, currency)}
+            {formatMoney(
+              Number(unitPrice) * paidQuantity * setQuantity,
+              currency,
+            )}
           </BoldTypography>
           <Typography color="textSecondary" variant="body2">
             {tPrepaid("plan.unitPrice", {
