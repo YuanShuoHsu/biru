@@ -13,6 +13,7 @@ import { ViewDirections, ViewImageSizes } from "@/constants/view";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
+import { usePrepaidPurchases } from "@/hooks/usePrepaidPurchases";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
 
 import {
@@ -25,6 +26,7 @@ import {
   Card,
   CardActionArea,
   CardContent,
+  Chip,
   Stack,
   Typography,
 } from "@mui/material";
@@ -52,6 +54,7 @@ import {
   isMenuItemOrderable,
   isStockLeftShown,
 } from "@/utils/menus";
+import { countUsableTickets } from "@/utils/prepaidTickets";
 import { getSharedCartItemTotalQuantity } from "@/utils/sharedCarts";
 
 const StyledCard = styled(Card)({
@@ -172,6 +175,12 @@ const OriginalPriceTypography = styled(Typography, {
   }),
 }));
 
+const PriceStack = styled(Stack)(({ theme }) => ({
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
 interface ActionAreaCardProps {
   frequentItem?: FrequentItem;
   isLatest: boolean;
@@ -210,6 +219,12 @@ const ActionAreaCard = ({
   const cartItemQuantity = joinedSharedCart
     ? getSharedCartItemTotalQuantity(joinedSharedCart.items, menuItem.id)
     : personalCartItemQuantity;
+  const { data: prepaidPurchases = [] } =
+    usePrepaidPurchases(!joinedSharedCart);
+  const prepaidTicketCount = joinedSharedCart
+    ? 0
+    : (countUsableTickets(prepaidPurchases).get(menuItem.catalogItemId ?? "") ??
+      0);
   const { setDialog } = useDialogStore((state) => state);
   const { menu } = useMenuStore((state) => state);
   const excludedAllergens = useOrderSearchStore(
@@ -230,6 +245,7 @@ const ActionAreaCard = ({
   const tCommon = useTranslations("common");
   const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
+  const tPrepaid = useTranslations("prepaid");
 
   const viewDirection = ViewDirections[view];
 
@@ -363,18 +379,32 @@ const ActionAreaCard = ({
             </ClampTypography>
           )}
           <Stack>
-            <OriginalPriceTypography
-              color={promoInfo ? "textDisabled" : "primary"}
-              isPromo={!!promoInfo}
-              variant={promoInfo ? "caption" : "subtitle2"}
-            >
-              {getPriceLabel(price)}
-            </OriginalPriceTypography>
-            {promoInfo && (
-              <WrapTypography color="error" variant="subtitle2">
-                {getPriceLabel(promoInfo.price)}
-              </WrapTypography>
-            )}
+            <PriceStack direction="row">
+              <Stack>
+                <OriginalPriceTypography
+                  color={promoInfo ? "textDisabled" : "primary"}
+                  isPromo={!!promoInfo}
+                  variant={promoInfo ? "caption" : "subtitle2"}
+                >
+                  {getPriceLabel(price)}
+                </OriginalPriceTypography>
+                {promoInfo && (
+                  <WrapTypography color="error" variant="subtitle2">
+                    {getPriceLabel(promoInfo.price)}
+                  </WrapTypography>
+                )}
+              </Stack>
+              {prepaidTicketCount > 0 && (
+                <Chip
+                  color="success"
+                  label={tPrepaid("tickets.owned", {
+                    count: prepaidTicketCount,
+                  })}
+                  size="small"
+                  variant="outlined"
+                />
+              )}
+            </PriceStack>
             {promoInfo && (
               <Typography color="error" variant="caption">
                 {promoInfo.name}

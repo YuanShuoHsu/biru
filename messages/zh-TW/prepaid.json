@@ -41,6 +41,7 @@
     "issuing": "發券中，通常 5 分鐘內完成",
     "label": "我的預購券",
     "orderNumber": "訂單編號 {orderNumber}",
+    "owned": "有 {count} 張券",
     "purchasedAt": "{date} 購買",
     "purchasedFrom": "在 {organizationName} 購買",
     "refund": "沒用的付費券可以照售價全額退款，不收手續費，買多組時可以只退其中幾組。請告訴購買的門市，或寄信到 <email>contact@birucoffee.com</email>，附上訂單編號（在每筆的明細裡）。",

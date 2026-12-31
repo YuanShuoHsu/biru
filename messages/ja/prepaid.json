@@ -41,6 +41,7 @@
     "issuing": "発行中です。通常5分以内に完了します",
     "label": "マイ前売り券",
     "orderNumber": "注文番号 {orderNumber}",
+    "owned": "券{count}枚あり",
     "purchasedAt": "{date} 購入",
     "purchasedFrom": "{organizationName} で購入",
     "refund": "未使用の有料券は、購入価格の全額を手数料なしで返金します。複数セットをご購入の場合は、一部のセットだけの返金もできます。購入した店舗にお申し付けいただくか、各購入の明細にある注文番号を添えて <email>contact@birucoffee.com</email> までご連絡ください。",
