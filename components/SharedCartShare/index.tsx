@@ -5,19 +5,15 @@ import { useParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { QRCodeSVG } from "qrcode.react";
 
+import SharedCartCodeChip from "@/components/SharedCartCodeChip";
+
 import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 import { SHARED_CART_CODE_PARAM } from "@/constants/sharedCarts";
 
 import { joinedSharedCartOf, useSharedCartData } from "@/hooks/useSharedCart";
 
 import { ContentCopy } from "@mui/icons-material";
-import {
-  Button,
-  DialogContentText,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Button, DialogContentText, Stack, TextField } from "@mui/material";
 import { styled, useTheme } from "@mui/material/styles";
 
 import type { RouteParams } from "@/types/routeParams";
@@ -47,16 +43,11 @@ const SharedCartShare = () => {
   if (!sharedCart?.code) return null;
 
   const { code } = sharedCart;
-  const codeHeading = (
-    <Typography variant="h5">
-      {tOrder("sharedCart.code.current", { code })}
-    </Typography>
-  );
 
   if (sharedCart.mode !== API_ORDER_MODE[ORDER_MODE.Pickup])
     return (
       <StyledStack>
-        {codeHeading}
+        <SharedCartCodeChip code={code} />
         <DialogContentText>
           {tOrder("sharedCart.share.qrRequired")}
         </DialogContentText>
@@ -82,7 +73,7 @@ const SharedCartShare = () => {
 
   return (
     <StyledStack>
-      {codeHeading}
+      <SharedCartCodeChip code={code} />
       <DialogContentText>
         {tOrder("sharedCart.share.description")}
       </DialogContentText>

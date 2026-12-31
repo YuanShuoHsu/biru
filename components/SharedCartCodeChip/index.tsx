@@ -39,7 +39,6 @@ const SharedCartCodeChip = ({ code }: SharedCartCodeChipProps) => {
         icon={<ContentCopy />}
         label={tOrder("sharedCart.code.current", { code })}
         onClick={handleCopy}
-        size="small"
         variant="outlined"
       />
     </Tooltip>

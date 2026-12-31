@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import SharedCartAvatar from "@/components/SharedCartAvatar";
-import SharedCartCodeChip from "@/components/SharedCartCodeChip";
 import SharedCartShare from "@/components/SharedCartShare";
 
 import { useSharedCartDialog } from "@/hooks/useSharedCartDialog";
@@ -157,7 +156,11 @@ const SharedCartCard = ({ onLeave, sharedCart }: SharedCartCardProps) => {
         disableTypography
         subheader={
           <CodeStack direction="row">
-            {code && <SharedCartCodeChip code={code} />}
+            {code && (
+              <Typography color="textSecondary" variant="body2">
+                {tOrder("sharedCart.code.current", { code })}
+              </Typography>
+            )}
             {others.length > 0 && (
               <StyledAvatarGroup max={3}>
                 {others.map(({ avatar, id, image, nickname }) => (
