@@ -50,6 +50,7 @@ const useNavGroups = (): NavGroup[] => {
           ...navItem("/order"),
           children: orderChildren,
         },
+        navItem("/prepaid"),
         navItem("/order-board"),
         navItem("/waitlist-board"),
       ],

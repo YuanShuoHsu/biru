@@ -7,11 +7,12 @@
   "empty": "この店舗では現在、前売り券を販売していません",
   "label": "前売り券",
   "plan": {
-    "buy": "購入する",
+    "buy": "券を{count}枚購入する",
     "quantity": "{paid}枚",
     "quantityWithGift": "{paid}枚購入で{gift}枚プレゼント",
     "redeems": "1枚につき「{name}」1点と交換",
-    "unitPrice": "1枚 {amount}"
+    "unitPrice": "1枚 {amount}",
+    "usage": "お支払い後、券は「マイ前売り券」に保存され、次回のご注文から使えます。"
   },
   "purchase": {
     "credit": "お支払いはクレジットカードのみです。お支払い後にインボイスを発行します。",
