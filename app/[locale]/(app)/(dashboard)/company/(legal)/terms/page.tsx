@@ -26,17 +26,13 @@ export const generateMetadata = async (): Promise<Metadata> => {
   });
 };
 
-const CompanyLegalTermsPage = async ({
+const CompanyLegalTermsPage = ({
   searchParams,
-}: CompanyLegalTermsPageProps) => {
-  const locale = await getLocale();
-
-  return (
-    <>
-      <LegalBackButton searchParams={searchParams} />
-      <CompanyLegalTerms locale={locale} />
-    </>
-  );
-};
+}: CompanyLegalTermsPageProps) => (
+  <>
+    <LegalBackButton searchParams={searchParams} />
+    <CompanyLegalTerms />
+  </>
+);
 
 export default CompanyLegalTermsPage;

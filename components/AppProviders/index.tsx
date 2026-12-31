@@ -1,4 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 
 import AppClientProviders from "./AppClientProviders";
 
@@ -14,11 +15,18 @@ const getMaintenanceSession = async (): Promise<Session | null> => {
   return data ?? null;
 };
 
+// 條款全文只在伺服器端讀取，送進 provider 會讓每一頁都多帶一份
+const getClientMessages = async () => {
+  const messages = await getMessages();
+
+  return { ...messages, privacy: undefined, terms: undefined };
+};
+
 interface AppProvidersProps {
   children: React.ReactNode;
 }
 
-const AppProviders = ({ children }: AppProvidersProps) => {
+const AppProviders = async ({ children }: AppProvidersProps) => {
   const fallback = {};
   const sessionPromise =
     process.env.NEXT_PUBLIC_MAINTENANCE === "true"
@@ -26,7 +34,7 @@ const AppProviders = ({ children }: AppProvidersProps) => {
       : getSession();
 
   return (
-    <NextIntlClientProvider>
+    <NextIntlClientProvider messages={await getClientMessages()}>
       <AppClientProviders fallback={fallback} sessionPromise={sessionPromise}>
         {children}
       </AppClientProviders>

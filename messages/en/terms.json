@@ -1,0 +1,165 @@
+{
+  "contact": "If you have questions about these Terms, please email contact@birucoffee.com or contact us at our stores.",
+  "intro": "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
+  "lastUpdated": "Last updated: 2027/01/01",
+  "sections": {
+    "acceptableUse": {
+      "heading": "11. Acceptable use",
+      "items": {
+        "impersonation": "Impersonate others, provide false information, or help others violate these Terms.",
+        "interference": "Interfere with or disrupt the Service (e.g., scraping, brute-force login attempts, or malware).",
+        "unauthorizedAccess": "Access, collect, or use data from the Service without authorization.",
+        "unlawfulConduct": "Engage in unlawful, infringing, fraudulent, harassing, hateful, or otherwise harmful conduct."
+      },
+      "paragraphs": {
+        "intro": "You agree not to:"
+      }
+    },
+    "catTreats": {
+      "heading": "8. Cat Treats",
+      "paragraphs": {
+        "earning": "Cat Treats are Biru Coffee’s member points. When you place an order while signed in as a member and complete payment, you earn the number of Cat Treats shown at checkout: 1 for every full NT$50 of the order after discounts. Each order is counted separately; any remainder under NT$50 earns nothing and is not combined with other orders. Orders placed without signing in do not earn Cat Treats.",
+        "expiry": "Each batch of Cat Treats is valid for one year: it expires at the end of the same month and day of the following year as the day it was earned (Taiwan time), or at the end of February 28 if it was earned on February 29. Cat Treats not used by then expire automatically. We email you a reminder within 30 days before they expire; not receiving a reminder does not change the expiry date.",
+        "redemption": "You can redeem Cat Treats for coupons; the Cat Treats that expire soonest are used first, and Cat Treats spent on a redemption cannot be returned. A redeemed coupon is valid for 90 days from the day you redeem it, or until the coupon's own end date if that is earlier. While you can still cancel a scheduled order yourself, the Cat Treats it earned can only be redeemed once we start making it. Cat Treats cannot be exchanged for cash or transferred to anyone else.",
+        "reversal": "If an order is cancelled or refunded, we take back the Cat Treats it earned (in proportion to the amount for a partial refund). If you have already used them, the same number is deducted from your current or future Cat Treats. When you delete your Account, any unused Cat Treats are deleted with it."
+      }
+    },
+    "changesTermination": {
+      "heading": "15. Changes, termination, and misc.",
+      "paragraphs": {
+        "governingLaw": "These Terms are governed by the laws of Taiwan (R.O.C.). Disputes will be submitted to the Taipei District Court as the court of first instance, unless mandatory law provides otherwise.",
+        "severability": "If any part of these Terms is held invalid, the remainder remains in effect.",
+        "updates": "We may update these Terms for operational, legal, or security reasons and post updates on this page. Continued use after updates means you accept the updated Terms."
+      }
+    },
+    "definitions": {
+      "heading": "1. Definitions",
+      "items": {
+        "content": "“Content” means text, images, logos, interfaces, software, data, and other materials on the Service.",
+        "memberAccount": "“Account” means your registered membership account used to access and manage the Service.",
+        "us": "“Biru Coffee”, “we”, “us”, or “our” means 碧露咖啡有限公司 (Biru Coffee) and its affiliates and service providers to the extent necessary to operate the Service.",
+        "you": "“you” means any user of the Service."
+      },
+      "paragraphs": {
+        "intro": "For clarity, the following terms have these meanings:"
+      }
+    },
+    "disclaimerLiability": {
+      "heading": "14. Disclaimers and limitation of liability",
+      "paragraphs": {
+        "asIs": "The Service is provided “as is”. We do not guarantee uninterrupted or error-free operation or fitness for a particular purpose.",
+        "limitation": "To the maximum extent permitted by law, we are not liable for indirect, incidental, special, consequential, or punitive damages (including loss of profits or data). Our liability for direct damages is limited to the amount you actually paid for the relevant transaction, unless mandatory law provides otherwise."
+      }
+    },
+    "eligibilityAccount": {
+      "heading": "2. Eligibility and account",
+      "paragraphs": {
+        "accurateInformation": "You agree to provide accurate, complete, and up-to-date information and to keep your credentials secure. Please notify us promptly if you suspect unauthorized use.",
+        "capacity": "You must have the legal capacity to use the Service under applicable law, or have consent from a parent/guardian if required.",
+        "suspension": "We may restrict, suspend, or terminate your Account or access to the Service for security, policy, technical, or legal reasons."
+      }
+    },
+    "intellectualProperty": {
+      "heading": "12. Intellectual property",
+      "paragraphs": {
+        "license": "We grant you a limited, revocable, non-exclusive, non-transferable license to use the Service for personal use only. Except as expressly permitted, you may not copy, modify, distribute, or otherwise exploit the Content.",
+        "ownership": "The Service and Content are owned by us or our licensors and are protected by intellectual property laws."
+      }
+    },
+    "memberTiers": {
+      "heading": "9. Member tiers",
+      "items": {
+        "bronze": "Young Cat: 40 Cat Treats to reach it, 40 to renew it.",
+        "giftValidity": "Tier gifts are valid for 90 days from the day they are issued. While you can still cancel a scheduled order yourself, tier gifts it earned can only be used once we start making it. If a cancellation or refund lowers your tier, unused tier gifts are taken back.",
+        "gifts": "Tier gifts: the first time you reach Young Cat, Grown Cat or Cat Alien, you get one 12oz drink coupon for each. When you later renew the same tier or return to it after moving down, Cat Alien gets one 12oz drink coupon, Grown Cat gets one NT$50 coupon, and Young Cat gets no further gift. Each tier’s gift is given at most once every 12 months.",
+        "gold": "Cat Alien: 200 Cat Treats to reach it, 100 to renew it.",
+        "otherBenefits": "Any other tier benefits are as announced in the Service at the time. Member tiers cannot be transferred.",
+        "reevaluation": "If Cat Treats taken back after a cancellation or refund bring you below the threshold by which you reached or renewed your tier, your tier is reassessed based on the remaining total.",
+        "renewal": "When your tier expires, we count the Cat Treats you earned from the day after you got or last renewed the tier through the expiry date. The tier renews for another year if they meet its renewal threshold, moves up if they meet the threshold to reach a higher tier, and otherwise moves down one tier. Moving down does not take away any Cat Treats.",
+        "silver": "Grown Cat: 100 Cat Treats to reach it, 60 to renew it.",
+        "starter": "Kitten: the starting tier for new members.",
+        "upgrade": "You move up as soon as you reach a higher tier’s threshold, and the new tier lasts one year from that day (its expiry date is calculated the same way as for Cat Treats)."
+      },
+      "paragraphs": {
+        "intro": "Your member tier is based on the Cat Treats you earned from orders in the last 12 months (minus any taken back after a cancellation or refund). Manual adjustments by a store do not count, and Cat Treats spent on coupons do not affect your tier. The thresholds are:"
+      }
+    },
+    "orderFeedback": {
+      "heading": "10. Order feedback",
+      "paragraphs": {
+        "license": "You keep the copyright in your feedback and grant us and the store a free license to use it to provide, maintain, and improve the Service and our food and drinks, such as reading and replying to it and including it in internal reports like item preferences. We will not make your feedback public without your consent.",
+        "prohibitedContent": "Do not post feedback that is unlawful, infringes the rights of others (including copyright, reputation, and privacy), harasses anyone, or advertises anything unrelated to the order. If you do, we may restrict your Account or your use of the Service as described in section 2.",
+        "submission": "After an order is completed, the person who placed it can leave a rating (1 to 5), a comment (up to 1,000 characters), and whether they liked each item, and can edit it within 7 days of first submitting it.",
+        "visibility": "Order feedback is only available to the store that handled the order and to us; it is not shown publicly. The store can reply to your feedback and edit or delete its reply. When the store replies, we email you at the address on the order."
+      }
+    },
+    "ordersPayments": {
+      "heading": "3. Orders, payments, and refunds",
+      "paragraphs": {
+        "confirmation": "We may confirm orders through the Service or at the store. We may cancel or decline an order due to out-of-stock items, technical issues, or suspected risk/fraud.",
+        "orderingModes": "The Service may support in-store takeout, online pickup, dine-in, or other ordering modes depending on store availability and what is displayed in the checkout flow.",
+        "pricing": "Prices, items, options, taxes, and service fees (if any) are shown at checkout and may change from time to time.",
+        "refundRules": "Cancellation, changes, and refunds depend on order type and preparation status. Where refunds are permitted by law or store policy, we will process them to the original payment method or another reasonable method.",
+        "selfCancellation": "If you scheduled a pickup time and paid by credit card or Apple Pay, you can cancel the order yourself for a full refund before the store starts making it; the order page shows the exact deadline. For any other order, please contact the store.",
+        "thirdPartyPayment": "Payments may be processed by third-party payment providers. You agree to their terms, and we do not store or process full card numbers or similar sensitive payment data.",
+        "withdrawalRight": "Food and drinks are perishable, so under Article 2 of Taiwan’s Regulations Governing Reasonable Exceptions to the Right of Rescission in Distance Sales, the seven-day right of rescission in Article 19 of the Consumer Protection Act does not apply. Once the store has started making your order you can no longer cancel it yourself. If there is a problem with your food, please contact the store."
+      }
+    },
+    "pickupDineIn": {
+      "heading": "4. Pickup and store experience",
+      "paragraphs": {
+        "collection": "To help maintain product quality, please pick up within a reasonable time after notification; delays may affect quality or availability.",
+        "contactInformation": "If the pickup details you provide are incomplete or we cannot reach you, this may cause delays or failed delivery/pickup. Unless required by law, you are responsible for resulting losses.",
+        "estimatedTime": "Pickup times are estimates and may vary due to peak hours, traffic, weather, or store operations."
+      }
+    },
+    "prepaidVouchers": {
+      "heading": "7. Prepaid vouchers",
+      "items": {
+        "accountDeletion": "Deleting your Account: vouchers are kept in your Account, so please use them or ask for a refund before you delete it.",
+        "application": "How to ask: email contact@birucoffee.com with your order number, or ask our store staff to pass on your request. You can reach us the same way with any question about your vouchers.",
+        "bonus": "Free vouchers: vouchers included free with a plan work the same way as paid vouchers, but they cannot be refunded and do not qualify for the own-cup discount.",
+        "guarantee": "Performance guarantee: the money you pay is placed in custody at Bank SinoPac through the voucher service of ECPay (綠界科技股份有限公司) and used only for these vouchers, for at least one year from the date of sale. The end date is shown under “My vouchers”. After that date we remain responsible for honoring or refunding unused vouchers.",
+        "ownCup": "Own cup: when you use a paid voucher for a drink and bring your own cup, the own-cup discount is first taken off the same order. If there is nothing left to discount, we add a coupon of the same value to your Account.",
+        "refund": "Refunds: you can ask for a refund at any time without giving a reason. If you bought several sets at once, you can refund only some of them. We refund all unused paid vouchers in the sets you choose in full at the price you paid, with no fee, to the credit card you used, or by another reasonable method if that is not possible. Vouchers you have used count at the price paid for each. Unused free vouchers from the same sets become invalid after the refund; vouchers from your other sets are not affected. For example, you buy one “buy 5, get 1 free” set at NT$120 per voucher, NT$600 in total. If you use 1 voucher and then ask for a refund, we refund NT$480; after 3 vouchers, NT$240. Once all 5 paid vouchers are used there is nothing left to refund, and the free voucher can still be used.",
+        "usage": "How to use: sign in and choose how many vouchers to use at checkout. They are valid at the stores listed on the plan and under “My vouchers”. Each voucher covers the regular price of one serving; options that cost extra are paid separately. Vouchers cannot be exchanged for a different item.",
+        "validity": "Expiry: prepaid vouchers do not expire."
+      },
+      "paragraphs": {
+        "intro": "Prepaid vouchers are issued by 碧露咖啡有限公司 (Biru Coffee). The face value of each voucher is the price you paid for it, and each voucher is good for one serving of the item named in the plan. You can see the purchase date and the number of each paid voucher under “My vouchers” in your Account."
+      }
+    },
+    "promotions": {
+      "heading": "6. Promotions",
+      "paragraphs": {
+        "conditions": "We may offer promo codes, coupons, freebies, or campaigns. Eligibility, limits, and conditions are described in the campaign details or at checkout.",
+        "newCustomer": "Some new customer offers, such as the signup gift, require you to link your LINE account for verification first. Each LINE account can be used with one member account every 12 months.",
+        "referral": "Refer a friend: before their first purchase, members can enter another member's referral code once and receive a first-order coupon. You can't use your own code. Once the referred member uses that coupon on their first order and picks it up, the referrer receives the reward shown on the program page. If that order is canceled or fully refunded, we take the reward back; Cat Treats already used are deducted from your current or future Cat Treats. The number of rewards per month is limited, and anything beyond the limit isn't made up later.",
+        "restrictions": "Unless explicitly stated, promotions are not cash, not transferable, and may not be combined. We may revoke benefits in cases of abuse or violation.",
+        "spendCoupon": "If you received a coupon because a single order reached a spending threshold, and that order is cancelled, refunded, or partially refunded so that the amount paid falls below the threshold, we take the coupon back if it is unused. Coupons already used are not taken back."
+      }
+    },
+    "reservations": {
+      "heading": "5. Online reservations",
+      "items": {
+        "changes": "Changes and cancellations: you can change a reservation yourself until 2 hours before, and cancel it yourself until 10 minutes after the start time.",
+        "closure": "Unexpected closures: if the store closes and cancels your reservation, we email you and it does not count as a no-show.",
+        "duration": "Dining time: solo guests have no time limit, though we may ask you to move to another free seat if yours is reserved. Tables for 2 or more are reserved for 2 hours.",
+        "lateArrival": "Late arrivals: we hold the table for 10 minutes after the reservation time. After that, staff may release it.",
+        "noShow": "No-shows: not showing up without cancelling counts as 1, and cancelling within 1 hour of the start time counts as 0.5. Reaching 2 within 12 months pauses online reservations for 1 month, and reaching 3 or more pauses them for 3 months each time. The waitlist and ordering are not affected. If a record is wrong, please contact the store to correct it.",
+        "table": "Tables: we assign a table when you book and email you the table number. If we need to change it, we will let you know."
+      },
+      "paragraphs": {
+        "intro": "Members can reserve a table online up to 30 days ahead and until 2 hours before the start time. Each member can hold 1 reservation per store per day and up to 2 upcoming reservations at a time."
+      }
+    },
+    "thirdParty": {
+      "heading": "13. Third-party services",
+      "paragraphs": {
+        "responsibility": "The Service may rely on third-party services (such as payments, analytics, or maps) or include external links. Those third parties are responsible for their own services and policies."
+      }
+    }
+  },
+  "title": "Biru Coffee Terms of Service",
+  "tocTitle": "On this page"
+}
