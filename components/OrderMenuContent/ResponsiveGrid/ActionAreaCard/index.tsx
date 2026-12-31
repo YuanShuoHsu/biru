@@ -101,7 +101,7 @@ const ImageBox = styled(Box, {
   shouldForwardProp: (prop) => prop !== "viewDirection",
 })<{ viewDirection: ViewDirection }>(({ viewDirection, theme }) => ({
   position: "relative",
-  backgroundColor: theme.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.hover,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

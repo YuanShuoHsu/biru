@@ -19,7 +19,7 @@ import type { GalleryMedia } from "@/utils/menus";
 
 const EmptyBox = styled(Box)(({ theme }) => ({
   width: "100%",
-  backgroundColor: theme.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.hover,
   borderRadius: theme.shape.borderRadius,
   display: "flex",
   justifyContent: "center",
@@ -40,7 +40,7 @@ const CarouselBox = styled(Box)(({ theme }) => ({
 const SlideBox = styled(Box)(({ theme }) => ({
   position: "relative",
   width: "100%",
-  backgroundColor: theme.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.hover,
   aspectRatio: "16/9",
   overflow: "hidden",
 }));
@@ -58,7 +58,7 @@ const ThumbButton = styled(ButtonBase)(({ theme }) => ({
   position: "relative",
   display: "block",
   width: "100%",
-  backgroundColor: theme.palette.action.hover,
+  backgroundColor: theme.vars.palette.action.hover,
   borderRadius: theme.shape.borderRadius,
   aspectRatio: "16/9",
   overflow: "hidden",
