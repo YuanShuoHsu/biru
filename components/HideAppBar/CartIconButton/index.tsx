@@ -12,7 +12,8 @@ import { useCartStore } from "@/providers/cart-store-provider";
 import { useToggleDrawer } from "@/utils/drawer";
 
 const CartIconButton = () => {
-  const { cartTotalQuantity, hasInvalidItems } = useCartStore((state) => state);
+  const { cartTotalQuantity, hasInvalidItems, sharedCartQuantity } =
+    useCartStore((state) => state);
 
   const toggleDrawer = useToggleDrawer();
 
@@ -30,7 +31,7 @@ const CartIconButton = () => {
         onClick={toggleDrawer("cart", true)}
       >
         <CustomizedBadges
-          badgeContent={cartTotalQuantity}
+          badgeContent={sharedCartQuantity ?? cartTotalQuantity}
           needsAdjustment={hasInvalidItems}
         >
           <ShoppingCart />

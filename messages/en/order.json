@@ -622,6 +622,7 @@
       "confirm": "Leave the group order? Your items will be deleted.",
       "title": "Leave group order"
     },
+    "more": "More options",
     "nickname": {
       "anonymousHint": "Leave blank to use \"Anonymous + animal\"",
       "label": "Nickname",
