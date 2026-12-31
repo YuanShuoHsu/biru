@@ -200,10 +200,8 @@ const OrderModeOrganizationSlugComplete = ({
 
   const { enqueueSnackbar } = useSnackbar();
 
-  const { mode, organizationSlug } = useParams<{
-    mode: string;
-    organizationSlug: string;
-  }>();
+  const { mode } = useParams<{ mode: string }>();
+  const organizationSlug = organization.slug;
 
   const orderPath = useOrderPath();
   const router = useRouter();
@@ -296,6 +294,7 @@ const OrderModeOrganizationSlugComplete = ({
 
   const format = useFormatter();
 
+  const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
   const tPrepaid = useTranslations("prepaid");
@@ -543,8 +542,8 @@ const OrderModeOrganizationSlugComplete = ({
           </Button>
         )}
         {isPrepaidPurchase && isSuccess && (
-          <Button href="/auth/prepaid-tickets" variant="contained">
-            {tPrepaid("tickets.label")}
+          <Button href="/auth/coupons" variant="contained">
+            {tAuth("vouchers.label")}
           </Button>
         )}
         {!!order?.returnedPayments.length && (

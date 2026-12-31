@@ -10,6 +10,8 @@ import FormCard, {
   StyledListItem,
 } from "@/components/FormCard";
 
+import { query } from "@/constants/query";
+
 import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
@@ -23,6 +25,7 @@ import {
   CardActions,
   Chip,
   DialogContentText,
+  Link,
   List,
   ListItemAvatar,
   ListItemText,
@@ -36,6 +39,7 @@ import type { MyPoints, PointsCoupon, RedeemPointsDto } from "@/types/points";
 
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 
 const StyledTypography = styled(Typography)({
   fontWeight: "bold",
@@ -56,11 +60,13 @@ const StyledCardActions = styled(CardActions)(({ theme }) => ({
   justifyContent: "space-between",
 }));
 
-interface StoreProps {
-  points: MyPoints;
+interface RewardsProps {
+  coupons: PointsCoupon[];
+  points: MyPoints | null;
+  validDays: number;
 }
 
-const Store = ({ points }: StoreProps) => {
+const Rewards = ({ coupons, points, validDays }: RewardsProps) => {
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
   const [, startRefresh] = useTransition();
 
@@ -77,7 +83,9 @@ const Store = ({ points }: StoreProps) => {
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
 
-  const coupons = points.redeemableCoupons;
+  const signInHref = getHref("/auth/sign-in", {
+    [query.redirectTo]: "/prepaid/rewards",
+  });
 
   const handleRedeem = async (coupon: PointsCoupon) => {
     try {
@@ -136,12 +144,18 @@ const Store = ({ points }: StoreProps) => {
           <StyledListItem
             disablePadding
             secondaryAction={
-              <StyledTypography color="primary" variant="h5">
-                {tAuth("points.points", {
-                  count: points.balance,
-                  points: format.number(points.balance),
-                })}
-              </StyledTypography>
+              points ? (
+                <StyledTypography color="primary" variant="h5">
+                  {tAuth("points.points", {
+                    count: points.balance,
+                    points: format.number(points.balance),
+                  })}
+                </StyledTypography>
+              ) : (
+                <Button href={signInHref} size="small" variant="outlined">
+                  {tAuth("signIn.label")}
+                </Button>
+              )
             }
           >
             <ListItemAvatar>
@@ -151,11 +165,23 @@ const Store = ({ points }: StoreProps) => {
             </ListItemAvatar>
             <StyledListItemText
               primary={tAuth("points.balance")}
-              slotProps={{ primary: { variant: "subtitle2" } }}
+              secondary={
+                points ? (
+                  <Link href="/auth/points/transactions" underline="hover">
+                    {tAuth("points.transactions.label")}
+                  </Link>
+                ) : (
+                  tAuth("points.signInToSee")
+                )
+              }
+              slotProps={{
+                primary: { variant: "subtitle2" },
+                secondary: { variant: "caption" },
+              }}
             />
           </StyledListItem>
         </List>
-        {points.expiringSoon.map((expiring) => (
+        {points?.expiringSoon.map((expiring) => (
           <Typography
             color="textSecondary"
             key={expiring.expiresAt}
@@ -172,7 +198,7 @@ const Store = ({ points }: StoreProps) => {
           {coupons.length === 0
             ? tAuth("points.redeemableEmpty")
             : tAuth("points.redeem.validity", {
-                days: points.redeemedCouponValidDays,
+                days: validDays,
               })}
         </Typography>
         {coupons.map((coupon) => (
@@ -233,15 +259,21 @@ const Store = ({ points }: StoreProps) => {
                   points: format.number(coupon.pointsCost),
                 })}
               </StyledTypography>
-              <Button
-                disabled={(points?.balance || 0) < coupon.pointsCost}
-                loading={redeemingId === coupon.id}
-                onClick={() => handleRedeemDialog(coupon)}
-                size="small"
-                variant="contained"
-              >
-                {tAuth("points.redeem.label")}
-              </Button>
+              {points ? (
+                <Button
+                  disabled={points.balance < coupon.pointsCost}
+                  loading={redeemingId === coupon.id}
+                  onClick={() => handleRedeemDialog(coupon)}
+                  size="small"
+                  variant="contained"
+                >
+                  {tAuth("points.redeem.label")}
+                </Button>
+              ) : (
+                <Button href={signInHref} size="small" variant="contained">
+                  {tAuth("points.redeem.label")}
+                </Button>
+              )}
             </StyledCardActions>
           </Card>
         ))}
@@ -250,4 +282,4 @@ const Store = ({ points }: StoreProps) => {
   );
 };
 
-export default Store;
+export default Rewards;

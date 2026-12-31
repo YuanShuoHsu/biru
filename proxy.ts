@@ -56,7 +56,6 @@ export const proxy = async (request: NextRequest) => {
     `/${locale}/auth/member-tier`,
     `/${locale}/auth/orders`,
     `/${locale}/auth/points`,
-    `/${locale}/auth/prepaid-tickets`,
     `/${locale}/auth/referral`,
     `/${locale}/auth/settings`,
     `/${locale}/auth/tablet-approval`,

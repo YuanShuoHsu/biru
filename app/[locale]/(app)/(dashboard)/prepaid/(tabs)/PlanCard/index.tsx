@@ -32,11 +32,10 @@ const StyledCardActions = styled(CardActions)(({ theme }) => ({
 }));
 
 interface PlanCardProps {
-  organizationSlug: string;
   plan: PrepaidPlan;
 }
 
-const PlanCard = ({ organizationSlug, plan }: PlanCardProps) => {
+const PlanCard = ({ plan }: PlanCardProps) => {
   const [setQuantity, setSetQuantity] = useState(1);
 
   const locale = useLocale();
@@ -63,7 +62,7 @@ const PlanCard = ({ organizationSlug, plan }: PlanCardProps) => {
         <Button
           aria-label={`${buyLabel} ${localize(plan.name, locale)}`}
           fullWidth
-          href={getHref(`/prepaid/${organizationSlug}/${plan.id}`, {
+          href={getHref(`/prepaid/${plan.id}`, {
             [query.sets]: setQuantity > 1 ? setQuantity : null,
           })}
           variant="contained"

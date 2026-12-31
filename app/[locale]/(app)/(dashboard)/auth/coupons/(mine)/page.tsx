@@ -5,16 +5,19 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import Coupons from ".";
+import PrepaidTickets from "./PrepaidTickets";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
 import { routing } from "@/i18n/routing";
 
 import type { MyClaimableCoupon, MyCoupon } from "@/types/coupons";
+import type { MyPrepaidPurchase } from "@/types/prepaidPlans";
 
 import { clientIpHeaders } from "@/utils/clientIp";
 import { couponValidUntil } from "@/utils/couponValidity";
 import { fetcher, settle } from "@/utils/fetcher";
+import { PREPAID_PURCHASES_KEY } from "@/utils/prepaidTickets";
 
 export const generateMetadata = async ({
   params,
@@ -24,7 +27,7 @@ export const generateMetadata = async ({
 
   const tAuth = await getTranslations({ locale, namespace: "auth" });
 
-  return { title: tAuth("coupons.label") };
+  return { title: tAuth("vouchers.label") };
 };
 
 const AuthCouponsPage = async () => {
@@ -36,6 +39,7 @@ const AuthCouponsPage = async () => {
   const [
     { data: claimableCoupons, error: claimableError },
     { data: coupons, error },
+    { data: purchases, error: purchasesError },
   ] = await Promise.all([
     settle(
       fetcher<MyClaimableCoupon[]>(
@@ -50,8 +54,13 @@ const AuthCouponsPage = async () => {
         headers: requestHeaders,
       }),
     ),
+    settle(
+      fetcher<MyPrepaidPurchase[]>(PREPAID_PURCHASES_KEY, {
+        headers: requestHeaders,
+      }),
+    ),
   ]);
-  if (claimableError || error) return <ErrorAlert />;
+  if (claimableError || error || purchasesError) return <ErrorAlert />;
 
   const availableCoupons = coupons.filter(({ coupon, expiresAt, usedAt }) => {
     const validUntil = couponValidUntil(coupon.validThrough, expiresAt);
@@ -62,7 +71,10 @@ const AuthCouponsPage = async () => {
   });
 
   return (
-    <Coupons claimableCoupons={claimableCoupons} coupons={availableCoupons} />
+    <>
+      <PrepaidTickets purchases={purchases} />
+      <Coupons claimableCoupons={claimableCoupons} coupons={availableCoupons} />
+    </>
   );
 };
 

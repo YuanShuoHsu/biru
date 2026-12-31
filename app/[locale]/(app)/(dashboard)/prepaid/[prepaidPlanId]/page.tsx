@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import PrepaidPurchase from ".";
 
 import ErrorAlert from "@/components/ErrorAlert";
-import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
 import { query } from "@/constants/query";
 
@@ -15,14 +14,12 @@ import type { Locale } from "@/i18n/routing";
 import { getCheckoutDefaults } from "@/utils/checkoutDefaults";
 import { settle } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
-import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
 import { getPrepaidPlans } from "@/utils/prepaidPlans";
 import { getSession } from "@/utils/session";
 
 interface PrepaidPurchasePageProps {
   params: Promise<{
     locale: Locale;
-    organizationSlug: string;
     prepaidPlanId: string;
   }>;
   searchParams: Promise<{ sets?: string | string[] }>;
@@ -41,41 +38,28 @@ const PrepaidPurchasePage = async ({
   params,
   searchParams,
 }: PrepaidPurchasePageProps) => {
-  const [{ locale, organizationSlug, prepaidPlanId }, { sets }] =
-    await Promise.all([params, searchParams]);
+  const [{ locale, prepaidPlanId }, { sets }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
 
   const setQuantity = Math.max(1, Math.trunc(Number(sets)) || 1);
-  const hrefOf = (slug: string) =>
-    getHref(`/prepaid/${slug}/${prepaidPlanId}`, {
-      [query.sets]: setQuantity > 1 ? setQuantity : null,
-    });
-
-  const { data: organization, error } = await settle(
-    getOrganization(organizationSlug),
-  );
-  if (error?.status === 404) notFound();
-  if (error) return <ErrorAlert />;
-
-  await redirectToCurrentSlug(organization, organizationSlug, hrefOf);
-  if (organization.closedAt) return notFound();
-  if (organization.comingSoon)
-    return <StoreOpeningNotice organization={organization} />;
 
   if (!(await getSession()))
     redirect({
       href: getHref("/auth/sign-in", {
-        [query.redirectTo]: hrefOf(organization.slug),
+        [query.redirectTo]: getHref(`/prepaid/${prepaidPlanId}`, {
+          [query.sets]: setQuantity > 1 ? setQuantity : null,
+        }),
       }),
       locale,
     });
 
-  const { data: plans, error: plansError } = await settle(
-    getPrepaidPlans(organization.slug),
-  );
-  if (plansError) return <ErrorAlert />;
+  const { data: plans, error } = await settle(getPrepaidPlans());
+  if (error) return <ErrorAlert />;
 
-  const plan = plans.find(({ id }) => id === prepaidPlanId);
-  if (!plan) return notFound();
+  const plan = plans.data.find(({ id }) => id === prepaidPlanId);
+  if (!plan || !plans.sellerSlug) return notFound();
 
   const checkoutDefaults = await getCheckoutDefaults();
 
@@ -83,8 +67,8 @@ const PrepaidPurchasePage = async ({
     <PrepaidPurchase
       initialSetQuantity={Math.min(setQuantity, plan.maxSetQuantity)}
       lastInvoice={checkoutDefaults?.invoice}
-      organizationSlug={organization.slug}
       plan={plan}
+      sellerSlug={plans.sellerSlug}
     />
   );
 };

@@ -1,7 +1,7 @@
 import { Skeleton } from "@mui/material";
 
-const AuthPointsStoreLoading = () => (
+const PrepaidRewardsLoading = () => (
   <Skeleton aria-busy height={170} variant="rounded" />
 );
 
-export default AuthPointsStoreLoading;
+export default PrepaidRewardsLoading;

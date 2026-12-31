@@ -23,8 +23,6 @@ export const useAccountNavItems = (divider: Slot): NavItem[] => {
     navItem("/auth/member-tier"),
     navItem("/auth/orders"),
     navItem("/auth/coupons"),
-    navItem("/auth/prepaid-tickets"),
-    navItem("/auth/points"),
     ...(referralOffer ? [navItem("/auth/referral")] : []),
     navItem("/game"),
     { slot: divider },

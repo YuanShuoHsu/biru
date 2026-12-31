@@ -12,6 +12,8 @@ import FormCard, {
 import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useRedemptionStoresLabel } from "@/hooks/useRedemptionStoresLabel";
+
 import { Button, Chip, Link, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -107,6 +109,8 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
 
   const locale = useLocale();
 
+  const redemptionStoresLabel = useRedemptionStoresLabel();
+
   const tPrepaid = useTranslations("prepaid");
 
   const handleChange =
@@ -146,9 +150,9 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
             isIssueOverdue,
             issuedAt,
             orderId,
-            organizationName,
             planName,
             purchasedAt,
+            redemptionStores,
             tickets,
           }) => {
             const hasSeveralSets = tickets.some(
@@ -179,6 +183,9 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
                         name: localize(catalogItem.name, locale),
                       })}
                     </Typography>
+                    <Typography color="textSecondary" variant="caption">
+                      {redemptionStoresLabel(redemptionStores)}
+                    </Typography>
                     {!issuedAt && (
                       <Typography color="warning" variant="caption">
                         {tPrepaid(
@@ -193,11 +200,9 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
               >
                 <DetailsStack>
                   <Stack>
-                    {" "}
                     <Typography color="textSecondary" variant="caption">
                       {tPrepaid("tickets.purchased", {
                         date: formatDate(purchasedAt),
-                        organizationName,
                       })}
                     </Typography>
                     {confirmationNumber && (

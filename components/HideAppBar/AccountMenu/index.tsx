@@ -296,7 +296,6 @@ const AccountMenu = () => {
               navItem("/auth/member-tier"),
               navItem("/auth/orders"),
               navItem("/auth/coupons"),
-              navItem("/auth/points"),
               ...(referralOffer ? [navItem("/auth/referral")] : []),
               navItem("/game"),
             ],

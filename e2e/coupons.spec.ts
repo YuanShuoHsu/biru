@@ -187,7 +187,7 @@ test.describe("as a member", () => {
     );
     const code = await createCoupon(playwright, { pointsCost });
 
-    await page.goto("/zh-TW/auth/points/store");
+    await page.goto("/zh-TW/prepaid/rewards");
     const { redeem } = auth.points;
     await expect(
       page.getByText(redeem.validity.replace("{days}", "90")),

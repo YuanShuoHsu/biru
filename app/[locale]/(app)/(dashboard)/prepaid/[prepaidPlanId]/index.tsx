@@ -18,7 +18,7 @@ import OrderStepper from "@/components/OrderStepper";
 import PrepaidSetSpinner from "@/components/PrepaidSetSpinner";
 import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
-import { ORDER_MODE } from "@/constants/orderMode";
+import { query } from "@/constants/query";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -26,6 +26,7 @@ import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
+import { useRedemptionStoresLabel } from "@/hooks/useRedemptionStoresLabel";
 import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
@@ -61,6 +62,7 @@ import {
 import { ecpayLanguages, submitEcpayCheckout } from "@/utils/ecpay";
 import { getErrorMessage } from "@/utils/errors";
 import { type FetchError, sendRequest } from "@/utils/fetcher";
+import { getHref } from "@/utils/href";
 import { localize } from "@/utils/locale";
 
 const NOTICES = ["use", "refund", "escrow"] as const;
@@ -94,15 +96,15 @@ const BulletList = styled("ul")(({ theme }) => ({
 interface PrepaidPurchaseProps {
   initialSetQuantity: number;
   lastInvoice: CheckoutDefaults["invoice"] | undefined;
-  organizationSlug: string;
   plan: PrepaidPlan;
+  sellerSlug: string;
 }
 
 const PrepaidPurchase = ({
   initialSetQuantity,
   lastInvoice,
-  organizationSlug,
   plan,
+  sellerSlug,
 }: PrepaidPurchaseProps) => {
   const session = useSession();
 
@@ -140,7 +142,7 @@ const PrepaidPurchase = ({
   const tPrepaid = useTranslations("prepaid");
   const tValidation = useTranslations("validation");
 
-  const checkMobileCarrier = useCheckMobileCarrier(organizationSlug);
+  const checkMobileCarrier = useCheckMobileCarrier(sellerSlug);
 
   const prepaidPurchaseFormSchema = usePrepaidPurchaseFormSchema();
 
@@ -185,24 +187,23 @@ const PrepaidPurchase = ({
         sendRequest<CreateOrderResponse, CreatePrepaidPurchaseDto>({
           headers: { "Idempotency-Key": idempotencyKey },
           signal,
-        })(
-          `/api/organizations/${organizationSlug}/prepaid-plans/${plan.id}/orders`,
-          {
-            arg: {
-              customer: toOrderCustomer(customer),
-              invoice: invoiceDto,
-              giftQuantity: plan.giftQuantity,
-              paidQuantity: plan.paidQuantity,
-              setQuantity,
-              unitPrice: plan.unitPrice,
-            },
+        })(`/api/prepaid-plans/${plan.id}/orders`, {
+          arg: {
+            customer: toOrderCustomer(customer),
+            invoice: invoiceDto,
+            giftQuantity: plan.giftQuantity,
+            paidQuantity: plan.paidQuantity,
+            setQuantity,
+            unitPrice: plan.unitPrice,
           },
-        ),
+        }),
       );
 
-      completePath = `/order/${ORDER_MODE.Pickup}/${organizationSlug}/complete?${new URLSearchParams(
-        { accessToken: order.accessToken, orderId: order.id },
-      )}`;
+      completePath = getHref("/prepaid/complete", {
+        accessToken: order.accessToken,
+        orderId: order.id,
+        [query.seller]: sellerSlug,
+      });
 
       setIsRedirecting(true);
 
@@ -263,6 +264,7 @@ const PrepaidPurchase = ({
     paidQuantity,
     setQuantity,
   });
+  const redemptionStoresLabel = useRedemptionStoresLabel();
   const isBusy = isSubmitting || isRedirecting;
 
   return (
@@ -293,6 +295,7 @@ const PrepaidPurchase = ({
                       name: localize(catalogItem.name, locale),
                     }),
                     setLabel,
+                    redemptionStoresLabel(plan.redemptionStores),
                   ].join("\n")}
                 >
                   <PrepaidSetSpinner
@@ -356,7 +359,7 @@ const PrepaidPurchase = ({
           <ActionsStack direction="row">
             <Button
               disabled={isBusy}
-              onClick={() => router.push(`/prepaid/${organizationSlug}`)}
+              onClick={() => router.push("/prepaid")}
               startIcon={<CardGiftcard />}
               variant="outlined"
             >

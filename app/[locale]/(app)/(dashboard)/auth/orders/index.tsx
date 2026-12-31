@@ -15,6 +15,7 @@ import PaginationActions, {
 import ReturnedPayments from "@/components/ReturnedPayments";
 
 import { MODE_COLORS, ORDER_MODE } from "@/constants/orderMode";
+import { query } from "@/constants/query";
 import { STATUS_COLORS } from "@/constants/orders";
 import { getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
@@ -216,7 +217,9 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                 <SummaryStack>
                   <SummaryRowStack direction="row">
                     <StyledTypography variant="subtitle2">
-                      {order.seller.name}
+                      {order.prepaidPlanId
+                        ? tPrepaid("label")
+                        : order.seller.name}
                     </StyledTypography>
                     <Chip
                       color={STATUS_COLORS[order.orderStatus]}
@@ -244,16 +247,14 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                   {tOrder("complete.transaction.orderNo")}{" "}
                   {order.confirmationNumber || order.orderNumber}
                 </Typography>
-                <StyledChip
-                  color={MODE_COLORS[order.mode]}
-                  label={
-                    order.prepaidPlanId
-                      ? tPrepaid("label")
-                      : getOrderModeLabel(order.mode, order.tableNumber)
-                  }
-                  size="small"
-                  variant="outlined"
-                />
+                {!order.prepaidPlanId && (
+                  <StyledChip
+                    color={MODE_COLORS[order.mode]}
+                    label={getOrderModeLabel(order.mode, order.tableNumber)}
+                    size="small"
+                    variant="outlined"
+                  />
+                )}
                 {order.pickupTime && (
                   <Typography color="textSecondary" variant="caption">
                     {tOrder("complete.transaction.pickupTime")}{" "}
@@ -351,14 +352,21 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                   </Typography>
                   <ActionsStack direction="row">
                     <Button
-                      href={getHref(
-                        `/order/${ORDER_MODE_PATH[order.mode]}/${order.seller.slug}/complete`,
-                        {
-                          orderId: order.id,
-                          partySize: order.partySize,
-                          tableNumber: order.tableNumber,
-                        },
-                      )}
+                      href={
+                        order.prepaidPlanId
+                          ? getHref("/prepaid/complete", {
+                              orderId: order.id,
+                              [query.seller]: order.seller.slug,
+                            })
+                          : getHref(
+                              `/order/${ORDER_MODE_PATH[order.mode]}/${order.seller.slug}/complete`,
+                              {
+                                orderId: order.id,
+                                partySize: order.partySize,
+                                tableNumber: order.tableNumber,
+                              },
+                            )
+                      }
                       size="small"
                       variant="outlined"
                     >
@@ -366,11 +374,11 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                     </Button>
                     {order.prepaidPlanId ? (
                       <Button
-                        href="/auth/prepaid-tickets"
+                        href="/auth/coupons"
                         size="small"
                         variant="contained"
                       >
-                        {tPrepaid("tickets.label")}
+                        {tAuth("vouchers.label")}
                       </Button>
                     ) : (
                       <Button

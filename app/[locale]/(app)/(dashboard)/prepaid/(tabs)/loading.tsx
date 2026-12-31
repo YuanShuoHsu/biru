@@ -12,7 +12,7 @@ const PlanSkeleton = styled(Skeleton)(({ theme }) => ({
 const PrepaidLoading = () => (
   <Grid aria-busy container spacing={2}>
     {Array.from({ length: PLAN_COUNT }, (_, index) => (
-      <Grid key={index} size={{ xs: 12, sm: 6, lg: 4 }}>
+      <Grid key={index} size={{ xs: 12, sm: 6 }}>
         <PlanSkeleton variant="rounded" />
       </Grid>
     ))}

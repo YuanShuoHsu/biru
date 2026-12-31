@@ -5,6 +5,6 @@ export type CreatePrepaidPurchaseDto =
 export type MyPrepaidPurchase =
   components["schemas"]["MyPrepaidPurchaseResponseDto"];
 export type PrepaidPlan = components["schemas"]["PrepaidPlanResponseDto"];
-export type PrepaidPlanListResponse =
-  components["schemas"]["PrepaidPlanListResponseDto"];
 export type PrepaidTicket = components["schemas"]["PrepaidTicketResponseDto"];
+export type PublicPrepaidPlanListResponse =
+  components["schemas"]["PublicPrepaidPlanListResponseDto"];

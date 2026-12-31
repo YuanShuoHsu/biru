@@ -36,7 +36,6 @@ test("announces a store that is not open yet and only lets staff try ordering", 
     menuPath,
     `${menuPath}/cart`,
     `${menuPath}/checkout`,
-    `/zh-TW/prepaid/${store.slug}`,
     `/zh-TW/reservations/${store.slug}`,
     `/zh-TW/waitlist/${store.slug}`,
   ]) {

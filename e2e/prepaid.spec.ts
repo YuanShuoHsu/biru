@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import appBar from "../messages/zh-TW/appBar.json";
+import auth from "../messages/zh-TW/auth.json";
 import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 import prepaid from "../messages/zh-TW/prepaid.json";
@@ -21,7 +22,8 @@ import {
 } from "./fixtures";
 
 const { checkout, complete } = order;
-const PLANS_PATH = `/zh-TW/prepaid/${STORE.slug}`;
+const PLANS_PATH = "/zh-TW/prepaid";
+const COMPLETE_PATH = `${PLANS_PATH}/complete`;
 // biru-api scripts/seed-e2e.ts 建立的方案與會員已經買好的券
 const PLAN_NAME = "Latte prepaid 5 + 1";
 const buyPlan = (count: number) =>
@@ -30,14 +32,37 @@ const BUY_PLAN = buyPlan(6);
 const PREPAID_ORDER = "E2EPREPAID";
 const LATTE_PRICE = 120;
 
-test("opens the store picker from the navigation menu", async ({ page }) => {
+test("opens the plans from the navigation menu", async ({ page }) => {
   await page.goto("/zh-TW");
   await page.getByRole("button", { name: appBar.openNavigation }).click();
   await page
     .getByRole("link", { name: prepaid.label, exact: true })
     .visible()
     .click();
-  await page.waitForURL(({ pathname }) => pathname === "/zh-TW/prepaid");
+  await page.waitForURL(({ pathname }) => pathname === PLANS_PATH);
+
+  await expect(
+    page
+      .getByText(prepaid.plan.redemptionStores.replace("{stores}", STORE.name))
+      .visible()
+      .first(),
+  ).toBeVisible();
+});
+
+test("shows what Cat Treats can be redeemed for without signing in", async ({
+  page,
+}) => {
+  await page.goto(PLANS_PATH);
+  await page.getByRole("tab", { name: auth.store.label }).click();
+  await page.waitForURL(({ pathname }) => pathname === `${PLANS_PATH}/rewards`);
+
+  await expect(page.getByText(auth.points.signInToSee)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: auth.signIn.label }).visible().last(),
+  ).toHaveAttribute(
+    "href",
+    `/zh-TW/auth/sign-in?${new URLSearchParams({ redirectTo: "/prepaid/rewards" })}`,
+  );
 });
 
 test("asks for a sign-in before buying a plan", async ({ page }) => {
@@ -50,7 +75,7 @@ test("asks for a sign-in before buying a plan", async ({ page }) => {
   await page.waitForURL(
     ({ pathname, searchParams }) =>
       pathname === "/zh-TW/auth/sign-in" &&
-      !!searchParams.get("redirectTo")?.startsWith(`/prepaid/${STORE.slug}/`),
+      !!searchParams.get("redirectTo")?.startsWith("/prepaid/"),
   );
 });
 
@@ -73,16 +98,14 @@ test.describe("as a member", () => {
       page.waitForResponse(
         (response) =>
           response.request().method() === "POST" &&
-          response.url().startsWith(`${API_URL}/api/organizations/`) &&
+          response.url().startsWith(`${API_URL}/api/prepaid-plans/`) &&
           response.url().endsWith("/orders"),
       ),
       page.getByRole("button", { name: prepaid.purchase.submit }).click(),
     ]);
 
     expect(response.ok()).toBe(true);
-    await page.waitForURL(
-      ({ pathname }) => pathname === `${MENU_PATH}/complete`,
-    );
+    await page.waitForURL(({ pathname }) => pathname === COMPLETE_PATH);
   });
 
   test("buys several sets at once and changes the number at checkout", async ({
@@ -127,9 +150,7 @@ test.describe("as a member", () => {
       paidQuantity: 5,
       setQuantity: 3,
     });
-    await page.waitForURL(
-      ({ pathname }) => pathname === `${MENU_PATH}/complete`,
-    );
+    await page.waitForURL(({ pathname }) => pathname === COMPLETE_PATH);
     await expect(page.getByText("$1,800").visible().first()).toBeVisible();
   });
 
@@ -139,7 +160,7 @@ test.describe("as a member", () => {
     await page.goto(PLANS_PATH);
     await page.getByRole("link", { name: BUY_PLAN }).click();
     await pickCarrier(page, checkout.invoice.none);
-    const purchasesUrl = `${API_URL}/api/organizations/${STORE.slug}/prepaid-plans/*/orders`;
+    const purchasesUrl = `${API_URL}/api/prepaid-plans/*/orders`;
     await page.route(purchasesUrl, (route) =>
       route.request().method() === "POST"
         ? route.continue({
@@ -163,9 +184,7 @@ test.describe("as a member", () => {
 
     await page.unroute(purchasesUrl);
     await submit.click();
-    await page.waitForURL(
-      ({ pathname }) => pathname === `${MENU_PATH}/complete`,
-    );
+    await page.waitForURL(({ pathname }) => pathname === COMPLETE_PATH);
   });
 
   test("marks the menu items that vouchers can be used on", async ({
@@ -238,6 +257,7 @@ test.describe("as a member", () => {
 
   test("lists the vouchers bought earlier", async ({ page }) => {
     await page.goto("/zh-TW/auth/prepaid-tickets");
+    await page.waitForURL(({ pathname }) => pathname === "/zh-TW/auth/coupons");
 
     await clickUntilVisible(
       page.getByRole("button", {
@@ -245,9 +265,7 @@ test.describe("as a member", () => {
       }),
       page
         .getByText(
-          prepaid.tickets.purchased
-            .replace("{date}", "")
-            .replace("{organizationName}", STORE.name),
+          prepaid.plan.redemptionStores.replace("{stores}", STORE.name),
         )
         .visible(),
     );
