@@ -105,7 +105,7 @@ const ImageBox = styled(Box, {
   overflow: "hidden",
   ...(viewDirection === "column"
     ? { width: "100%", aspectRatio: "16/9" }
-    : { width: theme.spacing(25), height: "100%" }),
+    : { width: "40%", height: "100%" }),
 }));
 
 const StyledRestaurantMenu = styled(RestaurantMenu)(({ theme }) => ({
@@ -123,6 +123,7 @@ const StyledCardContent = styled(CardContent)(({ theme }) => ({
 
 const TitleBox = styled(Box)(({ theme }) => ({
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
   justifyContent: "space-between",
   gap: theme.spacing(1),
@@ -135,6 +136,11 @@ const wrapStyle: CSSObject = {
 const WrapTypography = styled(Typography)({
   ...wrapStyle,
   fontWeight: "bold",
+});
+
+const NameTypography = styled(WrapTypography)({
+  flex: "1 1 0",
+  minWidth: "3em",
 });
 
 const ClampTypography = styled(Typography)({
@@ -322,7 +328,7 @@ const ActionAreaCard = ({
         </ImageBox>
         <StyledCardContent>
           <TitleBox>
-            <WrapTypography variant="subtitle1">{name}</WrapTypography>
+            <NameTypography variant="subtitle1">{name}</NameTypography>
             <MenuItemIcons
               isLatest={isLatest}
               isTopSold={isTopSold}
