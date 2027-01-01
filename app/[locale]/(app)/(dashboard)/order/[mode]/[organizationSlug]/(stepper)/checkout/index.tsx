@@ -51,6 +51,7 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useFocusFirstError } from "@/hooks/useFocusFirstError";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMyReferral } from "@/hooks/useMyReferral";
 import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
@@ -287,6 +288,7 @@ const OrderModeOrganizationSlugCheckout = ({
       pickupTime: "",
     },
     resolver: zodResolver(customerPaymentFormSchema),
+    shouldFocusError: false,
   });
   const {
     control,
@@ -296,6 +298,7 @@ const OrderModeOrganizationSlugCheckout = ({
     setError,
     setValue,
   } = form;
+  const formRef = useFocusFirstError(control);
 
   const [chosenCoupon, email, telephone, invoiceType, payment, pickupTime] =
     useWatch({
@@ -832,7 +835,7 @@ const OrderModeOrganizationSlugCheckout = ({
 
   return (
     <FormProvider {...form}>
-      <FormBox onSubmit={onSubmit}>
+      <FormBox onSubmit={onSubmit} ref={formRef}>
         <Card inert={isSubmitting || isRedirecting} variant="outlined">
           {joinedSharedCart ? (
             <StyledCardContent>
