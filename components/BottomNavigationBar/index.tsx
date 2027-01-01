@@ -31,20 +31,10 @@ import { styled } from "@mui/material/styles";
 const VOUCHER_PATHNAMES = ["/prepaid", "/rewards", "/vouchers"];
 const PICKUP_PATHNAME = `/order/${ORDER_MODE.Pickup}`;
 
-// 點餐、付款、登入與店內掃碼的頁面不列，避免誤觸而離開做到一半的流程
-const VISIBLE_PATHNAMES = [
-  "/",
-  PICKUP_PATHNAME,
-  ...VOUCHER_PATHNAMES,
-  "/auth/member-barcode",
-  "/auth/member-tier",
-  "/auth/orders",
-  "/auth/points/transactions",
-  "/auth/referral",
-  "/auth/settings",
-  "/company/about",
-  "/leaderboards",
-];
+// 準備結帳或正在結帳時不顯示，避免誤觸而離開；掃碼點餐時按「點餐」會離開自己那桌
+const HIDDEN_PATHNAMES = new RegExp(
+  `^(/order/(?!${ORDER_MODE.Pickup}(/|$))|${PICKUP_PATHNAME}/[^/]+/checkout$|/prepaid/(?!complete$))`,
+);
 
 const HEIGHT = `calc(${BOTTOM_NAVIGATION_ACTIONS_HEIGHT}px + env(safe-area-inset-bottom))`;
 
@@ -58,6 +48,10 @@ const StyledPaper = styled(Paper, {
   transition: theme.transitions.create("bottom"),
 
   [theme.breakpoints.up("sm")]: {
+    display: "none",
+  },
+
+  "body:has([data-bottom-bar], [data-checkout]) &": {
     display: "none",
   },
 }));
@@ -109,7 +103,17 @@ const BottomNavigationBar = () => {
   const tHome = useTranslations("home");
   const tOrder = useTranslations("order");
 
-  if (!VISIBLE_PATHNAMES.includes(pathname)) return null;
+  if (
+    process.env.NEXT_PUBLIC_MAINTENANCE === "true" ||
+    HIDDEN_PATHNAMES.test(pathname)
+  )
+    return null;
+
+  const getSelectedPath = () => {
+    if (pathname.startsWith(`${PICKUP_PATHNAME}/`)) return PICKUP_PATHNAME;
+    if (VOUCHER_PATHNAMES.includes(pathname)) return "/vouchers";
+    return pathname;
+  };
 
   const items = [
     { icon: Home, label: tHome("label"), path: "/", to: "/" },
@@ -123,7 +127,7 @@ const BottomNavigationBar = () => {
       <GlobalStyles
         styles={(theme) => ({
           [theme.breakpoints.down("sm")]: {
-            ":root": {
+            ":root:not(:has([data-bottom-bar], [data-checkout]))": {
               [BOTTOM_NAVIGATION_HEIGHT]: trigger ? "0px" : HEIGHT,
             },
           },
@@ -133,7 +137,7 @@ const BottomNavigationBar = () => {
         aria-label={tAppBar("bottomNavigation")}
         component="nav"
         showLabels
-        value={VOUCHER_PATHNAMES.includes(pathname) ? "/vouchers" : pathname}
+        value={getSelectedPath()}
       >
         {items.map(({ icon: Icon, label, path, to }) => (
           <StyledBottomNavigationAction
