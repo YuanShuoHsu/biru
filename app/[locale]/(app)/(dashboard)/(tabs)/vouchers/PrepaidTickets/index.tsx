@@ -333,11 +333,8 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
             {tPrepaid("purchase.notice.refundLimit")}
           </Typography>
         )}
-        <ActionsStack direction="row">
-          <Button href="/prepaid" size="small" variant="outlined">
-            {tPrepaid("viewPlans")}
-          </Button>
-          {isUsable && (
+        {isUsable && (
+          <ActionsStack direction="row">
             <Button
               href={`/order/${ORDER_MODE.Pickup}`}
               size="small"
@@ -345,8 +342,8 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
             >
               {tPrepaid("tickets.use")}
             </Button>
-          )}
-        </ActionsStack>
+          </ActionsStack>
+        )}
       </StyledCardContent>
     </FormCard>
   );
