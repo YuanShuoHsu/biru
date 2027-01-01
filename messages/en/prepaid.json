@@ -37,7 +37,7 @@
       "use": "Vouchers are kept in your account. Choose how many to use at checkout. A voucher covers the item’s regular price; options that cost extra are paid separately."
     },
     "paused": "You've requested 3 refunds in the last 30 days, so you can buy again after {date}. Vouchers you already have can still be used or refunded.",
-    "submit": "Continue to payment"
+    "submit": "Pay now"
   },
   "tabsLabel": "Prepaid vouchers and Cat Treats",
   "tickets": {

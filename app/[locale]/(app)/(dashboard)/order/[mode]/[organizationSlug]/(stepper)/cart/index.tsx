@@ -4,33 +4,30 @@ import { useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
+import BottomBar from "@/components/BottomBar";
+import BackButton from "@/components/BottomBar/BackButton";
+import NextButton from "@/components/BottomBar/NextButton";
 import CartAccordion from "@/components/CartAccordion";
 import SharedCartActions from "@/components/SharedCartActions";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 import UnpaidOrderAlert from "@/components/UnpaidOrderAlert";
 
+import { useCartAmount } from "@/hooks/useCartAmount";
 import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { useRouter } from "@/i18n/navigation";
-
-import { MenuBook, ShoppingCartCheckout } from "@mui/icons-material";
-import { Button, Stack } from "@mui/material";
-import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import type { RouteParams } from "@/types/routeParams";
 
-const StyledStack = styled(Stack)({
-  justifyContent: "space-between",
-});
-
 const OrderModeOrganizationSlugCart = () => {
   const isCartEmpty = useCartStore((state) => state.isCartEmpty);
   const joinedSharedCart = useJoinedSharedCart();
+  const { amount, isAmountCurrent } = useCartAmount();
 
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
   const orderPath = useOrderPath();
@@ -61,32 +58,25 @@ const OrderModeOrganizationSlugCart = () => {
       ) : (
         <CartAccordion coupon={null} defaultExpanded />
       )}
-      <StyledStack
-        data-checkout={joinedSharedCart || !isCartEmpty ? "" : undefined}
-        direction="row"
-      >
-        <Button
+      <BottomBar showsNavigation={!joinedSharedCart && isCartEmpty}>
+        <BackButton
           loading={isBackPending}
-          loadingPosition="start"
           onClick={() =>
             startBackTransition(() => router.push(`${orderPath}${query}`))
           }
-          startIcon={<MenuBook />}
-          variant="outlined"
         >
           {tOrder("cart.back")}
-        </Button>
-        <Button
+        </BackButton>
+        <NextButton
+          amount={amount}
+          isAmountCurrent={isAmountCurrent}
           disabled={!canCheckout}
-          endIcon={<ShoppingCartCheckout />}
           loading={isPending}
-          loadingPosition="end"
           onClick={() => goToCheckout()}
-          variant="contained"
         >
           {tOrder("cart.next")}
-        </Button>
-      </StyledStack>
+        </NextButton>
+      </BottomBar>
     </>
   );
 };

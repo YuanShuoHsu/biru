@@ -83,6 +83,9 @@ test("takes a typed coupon off the total until it is used up", async ({
   await startCounterCheckout(page);
   await fillCashCheckout(page);
   await typeCoupon(page, code);
+  await expect(
+    page.getByRole("button", { name: checkout.placeOrder }),
+  ).toContainText(`$${LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT}`);
   await placeOrder(page, COUNTER_PATH);
   await expectDiscounted(page, code);
 
