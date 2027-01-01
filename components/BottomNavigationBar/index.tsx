@@ -4,8 +4,12 @@
 
 import { useTranslations } from "next-intl";
 
-import { BOTTOM_NAVIGATION_HEIGHT } from "@/constants/bottomNavigation";
+import {
+  BOTTOM_NAVIGATION_ACTIONS_HEIGHT,
+  BOTTOM_NAVIGATION_HEIGHT,
+} from "@/constants/bottomNavigation";
 import { ORDER_MODE } from "@/constants/orderMode";
+import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 
 import { useRoutes } from "@/hooks/useRoutes";
 
@@ -20,6 +24,7 @@ import {
   GlobalStyles,
   Paper,
   svgIconClasses,
+  useScrollTrigger,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -41,11 +46,16 @@ const VISIBLE_PATHNAMES = [
   "/leaderboards",
 ];
 
-const StyledPaper = styled(Paper)(({ theme }) => ({
+const HEIGHT = `calc(${BOTTOM_NAVIGATION_ACTIONS_HEIGHT}px + env(safe-area-inset-bottom))`;
+
+const StyledPaper = styled(Paper, {
+  shouldForwardProp: (prop) => prop !== "trigger",
+})<{ trigger: boolean }>(({ theme, trigger }) => ({
   position: "sticky",
-  bottom: 0,
+  bottom: trigger ? `calc(-1 * ${HEIGHT})` : 0,
   zIndex: theme.zIndex.appBar,
   paddingBottom: "env(safe-area-inset-bottom)",
+  transition: theme.transitions.create("bottom"),
 
   [theme.breakpoints.up("sm")]: {
     display: "none",
@@ -89,6 +99,10 @@ const StyledBottomNavigationAction = styled(BottomNavigationAction)(
 const BottomNavigationBar = () => {
   const pathname = usePathname();
 
+  const trigger = useScrollTrigger({
+    threshold: SCROLL_TRIGGER_THRESHOLD,
+  });
+
   const navItem = useRoutes();
 
   const tAppBar = useTranslations("appBar");
@@ -105,12 +119,12 @@ const BottomNavigationBar = () => {
   ];
 
   return (
-    <StyledPaper elevation={4} square>
+    <StyledPaper elevation={4} square trigger={trigger}>
       <GlobalStyles
         styles={(theme) => ({
           [theme.breakpoints.down("sm")]: {
             ":root": {
-              [BOTTOM_NAVIGATION_HEIGHT]: `calc(${theme.spacing(7)} + env(safe-area-inset-bottom))`,
+              [BOTTOM_NAVIGATION_HEIGHT]: trigger ? "0px" : HEIGHT,
             },
           },
         })}

@@ -62,6 +62,21 @@ test("leaves the end of the page uncovered", async ({ page }) => {
   }).toPass();
 });
 
+test("slides away while scrolling down, like the app bar", async ({ page }) => {
+  await page.goto("/zh-TW");
+  await expect(bottomNavigation(page)).toBeInViewport();
+
+  await expect(async () => {
+    await page.mouse.wheel(0, 400);
+    await expect(bottomNavigation(page)).not.toBeInViewport({ timeout: 1_000 });
+  }).toPass();
+  await expect(page.getByRole("banner")).not.toBeInViewport();
+
+  await page.mouse.wheel(0, -200);
+  await expect(bottomNavigation(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("banner")).toBeInViewport();
+});
+
 test("is only for phone widths", async ({ page }) => {
   await page.goto("/zh-TW");
   await expect(bottomNavigation(page)).toBeVisible();
