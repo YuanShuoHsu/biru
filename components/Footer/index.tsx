@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Suspense } from "react";
+
 import Copyright from "./Copyright";
 import LinkSection from "./LinkSection";
 import Newsletter from "./Newsletter";
@@ -32,7 +34,9 @@ const Footer = () => (
   <StyledBox component="footer">
     <StyledContainer disableGutters maxWidth="lg">
       <Newsletter />
-      <LinkSection />
+      <Suspense>
+        <LinkSection />
+      </Suspense>
       <Divider />
       <StyledStack direction={{ xs: "column", sm: "row" }}>
         <Copyright />
