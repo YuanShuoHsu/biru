@@ -6,7 +6,7 @@
     "game": "미니 게임 점수 순위표"
   },
   "scope": {
-    "brand": "전체 매장",
+    "brand": "모든 매장",
     "store": "매장별"
   },
   "filter": {
