@@ -15,7 +15,7 @@ test("announces a store that is not open yet and only lets staff try ordering", 
   page,
   playwright,
 }) => {
-  // 門市清單快取一分鐘，新開的門市要等它更新
+  // 門市清單快取一分鐘，過期後第一次開頁仍是舊的，新開的門市要重新開頁等它更新
   test.slow();
 
   const store = await createStore(playwright, {
@@ -93,7 +93,12 @@ test("announces a store that is not open yet and only lets staff try ordering", 
   ).toHaveCount(0);
 
   await setOpening(false, null);
-  await page.goto(menuPath);
+  await expect(async () => {
+    await page.goto(menuPath);
+    await expect(
+      page.getByRole("button", { name: order.storeInfo }),
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass({ intervals: [5_000] });
   await clickUntilVisible(
     page.getByRole("button", { name: order.storeInfo }),
     page.getByText(/測試路 1 號/).visible(),
@@ -158,7 +163,7 @@ test("says when a closed store opens next and still shows the menu", async ({
   page,
   playwright,
 }) => {
-  // 門市清單快取一分鐘，新開的門市要等它更新
+  // 門市清單快取一分鐘，過期後第一次開頁仍是舊的，新開的門市要重新開頁等它更新
   test.slow();
 
   const openingDay = new Intl.DateTimeFormat("en-US", {
