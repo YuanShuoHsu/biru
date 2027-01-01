@@ -22,7 +22,9 @@ import {
   STORE,
   clickUntilVisible,
   fillCashCheckout,
+  fillCustomer,
   infoRow,
+  pickCarrier,
   placeOrder,
   startCounterCheckout,
 } from "./fixtures";
@@ -117,6 +119,25 @@ test("completes an order that a coupon makes free, without an invoice", async ({
   ).toBeVisible();
   await expect(infoRow(page, complete.transaction.amount)).toContainText("$0");
   await expect(page.getByText(complete.invoice.title).visible()).toBeHidden();
+});
+
+test("completes a free order even if the barcode was left empty before the coupon", async ({
+  page,
+  playwright,
+}) => {
+  const code = await createCoupon(playwright, {
+    discountType: "percentage",
+    discountValue: 100,
+  });
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await pickCarrier(page, checkout.invoice.mobile);
+  await typeCoupon(page, code);
+  await placeOrder(page, COUNTER_PATH);
+
+  await expect(
+    page.getByRole("heading", { name: complete.success.title }),
+  ).toBeVisible();
 });
 
 test.describe("as a member", () => {
