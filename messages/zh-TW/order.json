@@ -135,7 +135,7 @@
       "ownCupCoupon": "有 {count} 杯的自備杯優惠這張單折不到，會改成優惠券存進您的帳號。"
     },
     "tabletMember": {
-      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券或用點數兌換，再核准。QR code 5 分鐘內有效。",
+      "approvalHint": "用手機掃描 QR code，登入會員後選擇優惠券或用貓罐頭兌換，再核准。QR code 5 分鐘內有效。",
       "approvalQrCode": "手機核准 QR code",
       "approveOnPhone": "用手機核准",
       "camera": "相機畫面",

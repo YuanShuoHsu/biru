@@ -135,7 +135,7 @@
       "ownCupCoupon": "This order has nothing left to discount for {count, plural, one {# own-cup drink} other {# own-cup drinks}}, so you will get the discount as coupons in your account."
     },
     "tabletMember": {
-      "approvalHint": "Scan the QR code with your phone, sign in, choose a coupon or redeem points for one, and approve. The QR code is valid for 5 minutes.",
+      "approvalHint": "Scan the QR code with your phone, sign in, choose a coupon or redeem Cat Treats for one, and approve. The QR code is valid for 5 minutes.",
       "approvalQrCode": "QR code for approving on your phone",
       "approveOnPhone": "Approve on your phone",
       "camera": "Camera view",
