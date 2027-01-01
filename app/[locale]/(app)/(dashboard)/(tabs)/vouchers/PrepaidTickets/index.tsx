@@ -12,9 +12,9 @@ import FormCard, {
 } from "@/components/FormCard";
 import VoucherReminderChip from "@/components/VoucherReminderChip";
 
-import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useOrderEntryPath } from "@/hooks/useOrderEntryPath";
 import { useRedemptionStoresLabel } from "@/hooks/useRedemptionStoresLabel";
 
 import { useRouter } from "@/i18n/navigation";
@@ -151,6 +151,7 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
 
   const locale = useLocale();
 
+  const getOrderEntryPath = useOrderEntryPath();
   const redemptionStoresLabel = useRedemptionStoresLabel();
 
   const tPrepaid = useTranslations("prepaid");
@@ -346,11 +347,7 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
         )}
         {isUsable && (
           <ActionsStack direction="row">
-            <Button
-              href={`/order/${ORDER_MODE.Pickup}`}
-              size="small"
-              variant="contained"
-            >
+            <Button href={getOrderEntryPath()} size="small" variant="contained">
               {tPrepaid("tickets.use")}
             </Button>
           </ActionsStack>

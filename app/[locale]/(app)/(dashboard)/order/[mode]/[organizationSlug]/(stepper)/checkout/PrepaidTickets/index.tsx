@@ -57,7 +57,7 @@ const PrepaidTickets = ({ hasCoupon }: PrepaidTicketsProps) => {
       {isPrepaidFailed && <ErrorAlert onRetry={refreshPrepaidTickets} />}
       {prepaidOptions.map(({ item, max, quantity }) => {
         const choiceNames = getItemChoiceLines(item)
-          .flatMap(({ details, text }) => [text, ...details])
+          .flatMap(({ detail, text }) => (detail ? [text, detail] : text))
           .join(tCommon("delimiter"));
         const name = findItemById(menu, item.menuItemId)?.name ?? "";
 

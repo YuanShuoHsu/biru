@@ -55,11 +55,26 @@ test("gives way to the cart while ordering", async ({ page }) => {
   await expect(bottomNavigation(page)).toHaveCount(0);
 });
 
-test("stays hidden for guests who scan the table QR code", async ({ page }) => {
-  await scanOrderQr(page, "dineIn");
-  await page.waitForURL("**/order/dine-in/**");
-  await expect(bottomNavigation(page)).toHaveCount(0);
-});
+for (const mode of ["counter", "dineIn", "driveThru"] as const)
+  test(`goes back to the ${mode} page a guest scanned until they switch to pickup`, async ({
+    page,
+  }) => {
+    await scanOrderQr(page, mode);
+    await page.waitForURL(/\/order\/(counter|dine-in|drive-thru)\//);
+    const { pathname, search } = new URL(page.url());
+    const orderLink = bottomLink(page, order.label);
+    await expect(orderLink).toHaveAttribute("href", `${pathname}${search}`);
+
+    await page.goto("/zh-TW/vouchers");
+    await expect(orderLink).toHaveAttribute("href", `${pathname}${search}`);
+    await orderLink.click();
+    await page.waitForURL(
+      (url) => url.pathname === pathname && url.search === search,
+    );
+
+    await page.goto(MENU_PATH);
+    await expect(orderLink).toHaveAttribute("href", MENU_PATH);
+  });
 
 test("opens the order history after a guest signs in", async ({ page }) => {
   const account = await registerMember(page);

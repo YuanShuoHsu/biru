@@ -330,29 +330,6 @@ const CardDialogContent = ({
   const addOnOptions = options.filter(({ comboGroupId }) => !comboGroupId);
   const itemModifiers = useMemo(() => getItemModifiers(menuItem), [menuItem]);
 
-  const getRecommendedChoices = (
-    item: OrderMenuItem | MenuItemOption["item"],
-  ) =>
-    Object.fromEntries(
-      item.modifierGroups.flatMap((group) => {
-        const recommended =
-          group.minSelectionCount === 1 && group.maxSelectionCount === 1
-            ? group.modifiers.find(
-                (modifier) =>
-                  isRecommendedModifier(modifier, item) &&
-                  Number(modifier.priceAdjustment || 0) <= 0 &&
-                  !getUnavailableLabel(
-                    modifier.availability,
-                    modifier.availableModes,
-                    null,
-                  ),
-              )
-            : undefined;
-
-        return recommended ? [[group.id, [recommended.id]]] : [];
-      }),
-    );
-
   const initialItem = upgradedItem ?? cartItem ?? frequentItem;
   const initialAddOns = (initialItem?.addOns ?? []).filter((addOn) => {
     const option = options.find(({ key }) => key === getOptionKey(addOn));
@@ -380,12 +357,8 @@ const CardDialogContent = ({
   } = useForm<AddToCartFormInput>({
     defaultValues: {
       quantity: (upgradedItem ?? cartItem)?.quantity || 1,
-      servingTemperatureLevel: initialItem
-        ? initialItem.servingTemperatureLevel || null
-        : recommendedServingTemperatureLevel || null,
-      sweetnessLevel: initialItem
-        ? initialItem.sweetnessLevel || null
-        : recommendedSweetnessLevel || null,
+      servingTemperatureLevel: initialItem?.servingTemperatureLevel || null,
+      sweetnessLevel: initialItem?.sweetnessLevel || null,
       choices: initialItem
         ? {
             ...initialItem.modifiers,
@@ -393,7 +366,7 @@ const CardDialogContent = ({
               .filter(({ comboGroupId }) => !comboGroupId)
               .map(({ menuItemId }) => menuItemId),
           }
-        : getRecommendedChoices(menuItem),
+        : {},
       comboChoices: Object.fromEntries(
         comboGroups.map(({ id }) => [
           id,
@@ -402,42 +375,21 @@ const CardDialogContent = ({
             .map(({ menuItemId }) => menuItemId),
         ]),
       ),
-      addOnServingTemperatureLevels: {
-        ...Object.fromEntries(
-          options.map(({ item, key }) => [
-            key,
-            item.recommendedServingTemperatureLevel || null,
-          ]),
-        ),
-        ...Object.fromEntries(
-          initialAddOns.map((addOn) => [
-            getOptionKey(addOn),
-            addOn.servingTemperatureLevel,
-          ]),
-        ),
-      },
-      addOnSweetnessLevels: {
-        ...Object.fromEntries(
-          options.map(({ item, key }) => [
-            key,
-            item.recommendedSweetnessLevel || null,
-          ]),
-        ),
-        ...Object.fromEntries(
-          initialAddOns.map((addOn) => [
-            getOptionKey(addOn),
-            addOn.sweetnessLevel,
-          ]),
-        ),
-      },
-      addOnChoices: {
-        ...Object.fromEntries(
-          options.map(({ item, key }) => [key, getRecommendedChoices(item)]),
-        ),
-        ...Object.fromEntries(
-          initialAddOns.map((addOn) => [getOptionKey(addOn), addOn.modifiers]),
-        ),
-      },
+      addOnServingTemperatureLevels: Object.fromEntries(
+        initialAddOns.map((addOn) => [
+          getOptionKey(addOn),
+          addOn.servingTemperatureLevel,
+        ]),
+      ),
+      addOnSweetnessLevels: Object.fromEntries(
+        initialAddOns.map((addOn) => [
+          getOptionKey(addOn),
+          addOn.sweetnessLevel,
+        ]),
+      ),
+      addOnChoices: Object.fromEntries(
+        initialAddOns.map((addOn) => [getOptionKey(addOn), addOn.modifiers]),
+      ),
     },
     resolver: zodResolver(addToCartFormSchema),
     // 選項的錯誤由 focusFirstError 捲過去

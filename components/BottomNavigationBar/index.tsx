@@ -14,6 +14,7 @@ import {
 import { ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 
+import { useOrderEntryPath } from "@/hooks/useOrderEntryPath";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { Link, usePathname } from "@/i18n/navigation";
@@ -37,10 +38,9 @@ const VOUCHERS_PATHNAME = "/vouchers";
 const VOUCHER_PATHNAMES = ["/prepaid", "/rewards", VOUCHERS_PATHNAME];
 const PICKUP_PATHNAME = `/order/${ORDER_MODE.Pickup}`;
 
-// 準備結帳或正在結帳時不顯示，避免誤觸而離開；掃碼點餐時按「點餐」會離開自己那桌
-const HIDDEN_PATHNAMES = new RegExp(
-  `^(/order/(?!${ORDER_MODE.Pickup}(/|$))|${PICKUP_PATHNAME}/[^/]+/checkout$|/prepaid/(?!complete$))`,
-);
+// 準備結帳或正在結帳時不顯示，避免誤觸而離開
+const HIDDEN_PATHNAMES =
+  /^(\/order\/[^/]+\/[^/]+\/checkout$|\/prepaid\/(?!complete$))/;
 
 const HEIGHT = `calc(${BOTTOM_NAVIGATION_ACTIONS_HEIGHT}px + env(safe-area-inset-bottom))`;
 
@@ -109,6 +109,7 @@ const BottomNavigationBar = () => {
   });
 
   const navItem = useRoutes();
+  const getOrderEntryPath = useOrderEntryPath();
 
   const tAppBar = useTranslations("appBar");
   const tHome = useTranslations("home");
@@ -121,14 +122,18 @@ const BottomNavigationBar = () => {
     return null;
 
   const getSelectedPath = () => {
-    if (pathname.startsWith(`${PICKUP_PATHNAME}/`)) return PICKUP_PATHNAME;
+    if (pathname.startsWith("/order/")) return PICKUP_PATHNAME;
     if (VOUCHER_PATHNAMES.includes(pathname)) return VOUCHERS_PATHNAME;
     return pathname;
   };
 
   const items = [
     { icon: Home, label: tHome("label"), path: "/", to: "/" },
-    { ...navItem(PICKUP_PATHNAME), label: tOrder("label") },
+    {
+      ...navItem(PICKUP_PATHNAME),
+      label: tOrder("label"),
+      to: getOrderEntryPath(),
+    },
     navItem(VOUCHERS_PATHNAME),
     navItem(ORDERS_PATHNAME),
   ];

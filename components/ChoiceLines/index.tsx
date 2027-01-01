@@ -5,6 +5,8 @@ import type { ChoiceLine } from "@/utils/menus";
 
 const LineBox = styled(Box)<BoxProps>({
   display: "block",
+  overflowWrap: "anywhere",
+  wordBreak: "keep-all",
 });
 
 const DetailBox = styled(Box)<BoxProps>(({ theme }) => ({
@@ -17,14 +19,10 @@ interface ChoiceLinesProps {
 }
 
 const ChoiceLines = ({ lines }: ChoiceLinesProps) =>
-  lines.map(({ details, text }, index) => (
+  lines.map(({ detail, text }, index) => (
     <LineBox component="span" key={index}>
       {text}
-      {details.map((detail) => (
-        <DetailBox component="span" key={detail}>
-          {detail}
-        </DetailBox>
-      ))}
+      {detail && <DetailBox component="span">{detail}</DetailBox>}
     </LineBox>
   ));
 
