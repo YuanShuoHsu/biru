@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTTOM_NAVIGATION_HEIGHT } from "@/constants/bottomNavigation";
 import { HINT_HEIGHT } from "@/constants/hint";
 
 import { Snackbar, type SnackbarProps } from "@mui/material";
@@ -9,7 +10,7 @@ const StyledSnackbar = styled(Snackbar)<SnackbarProps>(({ theme }) => ({
   "&&": {
     // fixed 會蓋住頁尾；sticky 佔版面，捲到底時和內容的間距才會一致
     position: "sticky",
-    bottom: theme.spacing(2),
+    bottom: `calc(var(${BOTTOM_NAVIGATION_HEIGHT}, 0px) + ${theme.spacing(2)})`,
     left: "auto",
     right: "auto",
     // 提示會一直留著，不能蓋住對話框底部的按鈕
