@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
-  StyledListItem,
+  StyledStackedListItem,
 } from "@/components/FormCard";
 import PaginationActions, {
   StyledTablePagination,
@@ -129,7 +129,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
       />
       <StyledCardContent>
         <List disablePadding>
-          <StyledListItem
+          <StyledStackedListItem
             disablePadding
             secondaryAction={
               <StyledTypography color="primary" variant="h5">
@@ -149,7 +149,7 @@ const Points = ({ page, pageSize, points }: PointsProps) => {
               primary={tAuth("points.balance")}
               slotProps={{ primary: { variant: "subtitle2" } }}
             />
-          </StyledListItem>
+          </StyledStackedListItem>
         </List>
         {points.expiringSoon.map((expiring) => (
           <StyledExpiringLink
