@@ -25,7 +25,7 @@
     }
   },
   "carrierType": {
-    "notSelected": "キャリアタイプを選択してください。"
+    "notSelected": "インボイスの受取方法を選択してください。"
   },
   "confirmNewPassword": {
     "mismatch": "パスワードが一致しません。",

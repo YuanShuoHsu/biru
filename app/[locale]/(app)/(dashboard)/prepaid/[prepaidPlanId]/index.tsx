@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { usePrepaidPurchaseFormSchema } from "./definitions";
@@ -28,6 +28,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useFocusFirstError } from "@/hooks/useFocusFirstError";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
 import { useRedemptionStoresLabel } from "@/hooks/useRedemptionStoresLabel";
@@ -107,6 +108,7 @@ const PrepaidPurchase = ({
 }: PrepaidPurchaseProps) => {
   const session = useSession();
 
+  const [hasOrdered, setHasOrdered] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     crypto.randomUUID(),
   );
@@ -152,13 +154,30 @@ const PrepaidPurchase = ({
       lastInvoice,
     ),
     resolver: zodResolver(prepaidPurchaseFormSchema),
+    shouldFocusError: false,
   });
   const {
     control,
-    formState: { isSubmitting },
+    formState: { isSubmitting, submitCount },
     handleSubmit,
     setError,
+    setValue,
   } = form;
+
+  // https://nextjs.org/docs/app/guides/preserving-ui-state
+  useLayoutEffect(() => {
+    if (!hasOrdered) return;
+
+    return () => {
+      setHasOrdered(false);
+      setIdempotencyKey(crypto.randomUUID());
+      setIsRedirecting(false);
+      setValue("invoice.carrierType", "");
+      setValue("invoice.type", null);
+    };
+  }, [hasOrdered, setValue]);
+
+  const fieldsRef = useFocusFirstError<HTMLDivElement>(submitCount);
 
   const [email, telephone] = useWatch({
     control,
@@ -210,6 +229,7 @@ const PrepaidPurchase = ({
         order.orderStatus !== "OrderPaymentDue" ||
         order.paymentIntegration === "embedded"
       ) {
+        setHasOrdered(true);
         router.replace(
           order.orderStatus === "OrderPaymentDue"
             ? `${completePath}&pay=1`
@@ -242,8 +262,10 @@ const PrepaidPurchase = ({
 
       const { info, status } = error as FetchError;
 
-      if (completePath) router.replace(completePath);
-      else if (info?.code === "planChanged") router.refresh();
+      if (completePath) {
+        setHasOrdered(true);
+        router.replace(completePath);
+      } else if (info?.code === "planChanged") router.refresh();
       else if (status === 409) setIdempotencyKey(crypto.randomUUID());
     }
   });
@@ -344,7 +366,7 @@ const PrepaidPurchase = ({
               </BulletList>
             </StyledCardContent>
           </Card>
-          <Card inert={isBusy} variant="outlined">
+          <Card inert={isBusy} ref={fieldsRef} variant="outlined">
             <StyledCardContent>
               <StyledTypography color="textSecondary" variant="subtitle2">
                 {tOrder("checkout.title")}
@@ -355,7 +377,7 @@ const PrepaidPurchase = ({
                 telephoneRequired={!email}
               />
               <Divider flexItem />
-              <InvoiceFields />
+              <InvoiceFields lastInvoice={lastInvoice} />
               <Divider flexItem />
               <Typography color="textSecondary" variant="body2">
                 {tPrepaid("purchase.credit")}

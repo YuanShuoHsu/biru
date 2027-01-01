@@ -13,6 +13,7 @@ import TextMaskCustom from "@/components/TextMaskCustom";
 import { Business, Person, VolunteerActivism } from "@mui/icons-material";
 import { CircularProgress, MenuItem, TextField } from "@mui/material";
 
+import type { CheckoutDefaults } from "@/types/checkoutDefaults";
 import type { BusinessInfoResponse } from "@/types/gcis";
 
 import {
@@ -37,7 +38,11 @@ const INVOICE_TYPES: { icon: React.ElementType; type: InvoiceType }[] = [
 
 const CARRIER_TYPES: CarrierType[] = ["none", "mobile", "certificate"];
 
-const InvoiceFields = () => {
+interface InvoiceFieldsProps {
+  lastInvoice: CheckoutDefaults["invoice"] | undefined;
+}
+
+const InvoiceFields = ({ lastInvoice }: InvoiceFieldsProps) => {
   const {
     clearErrors,
     control,
@@ -129,13 +134,11 @@ const InvoiceFields = () => {
         helperText={errors.invoice?.type?.message}
         inputRef={register("invoice.type").ref}
         label={tOrder("checkout.invoice.title")}
-        onChange={(_, value) => {
+        onChange={(_, value) =>
           setValue("invoice.type", value as InvoiceType, {
             shouldValidate: isSubmitted,
-          });
-          if (isSubmitted)
-            void triggerValidation(["customer.email", "customer.telephone"]);
-        }}
+          })
+        }
         options={INVOICE_TYPES.map(({ icon: Icon, type }) => ({
           icon: <Icon fontSize="small" />,
           label: tOrder(`checkout.invoice.${type}`),
@@ -150,7 +153,15 @@ const InvoiceFields = () => {
           helperText={errors.invoice?.carrierType?.message}
           label={tOrder("checkout.invoice.carrierType.label")}
           onChange={(e) => {
-            setValue("invoice.carrierType", e.target.value as CarrierType, {
+            const nextCarrierType = e.target.value as CarrierType;
+            setValue(
+              "invoice.carrierNum",
+              (nextCarrierType === lastInvoice?.carrierType &&
+                lastInvoice.carrierNum) ||
+                "",
+            );
+            clearErrors("invoice.carrierNum");
+            setValue("invoice.carrierType", nextCarrierType, {
               shouldValidate: isSubmitted,
             });
           }}
@@ -186,6 +197,7 @@ const InvoiceFields = () => {
             error={!!errors.invoice?.carrierNum}
             fullWidth
             helperText={errors.invoice?.carrierNum?.message}
+            key={carrierType}
             label={tOrder("checkout.invoice.carrierNum")}
             required
             slotProps={{

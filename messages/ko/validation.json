@@ -25,7 +25,7 @@
     }
   },
   "carrierType": {
-    "notSelected": "캐리어 유형을 선택해 주세요."
+    "notSelected": "영수증 수령 방법을 선택해 주세요."
   },
   "confirmNewPassword": {
     "mismatch": "비밀번호가 일치하지 않습니다.",

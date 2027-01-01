@@ -25,7 +25,7 @@
     }
   },
   "carrierType": {
-    "notSelected": "请选择您的载具类型。"
+    "notSelected": "请选择您的发票开立方式。"
   },
   "confirmNewPassword": {
     "mismatch": "两次输入的密码不一致。",

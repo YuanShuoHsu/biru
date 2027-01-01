@@ -102,6 +102,8 @@ test.describe("as a member", () => {
     await addLatteWithOatMilk(page);
     await page.goto(`${MENU_PATH}/checkout`);
     await fillCustomer(page);
+    await pickTomorrow(page);
+    await pickCarrier(page, order.checkout.invoice.none);
 
     const payment = page.getByRole("radiogroup", {
       name: order.checkout.paymentMethod,

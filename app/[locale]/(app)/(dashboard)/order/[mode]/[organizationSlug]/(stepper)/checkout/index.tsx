@@ -51,6 +51,7 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useFocusFirstError } from "@/hooks/useFocusFirstError";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMyReferral } from "@/hooks/useMyReferral";
 import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
@@ -264,10 +265,11 @@ const OrderModeOrganizationSlugCheckout = ({
   const tOrder = useTranslations("order");
   const tValidation = useTranslations("validation");
 
+  const lastInvoice = tablet ? undefined : checkoutDefaults?.invoice;
   const customerInvoiceDefaults = getCustomerInvoiceDefaults(
     session?.user,
     locale,
-    tablet ? undefined : checkoutDefaults?.invoice,
+    lastInvoice,
   );
 
   const form = useForm<CustomerPaymentFormValues>({
@@ -287,28 +289,41 @@ const OrderModeOrganizationSlugCheckout = ({
       pickupTime: "",
     },
     resolver: zodResolver(customerPaymentFormSchema),
+    shouldFocusError: false,
   });
   const {
     control,
-    formState: { errors, isSubmitted, isSubmitting },
+    formState: { errors, isSubmitted, isSubmitting, submitCount },
     handleSubmit,
     register,
     setError,
     setValue,
   } = form;
 
-  const [chosenCoupon, email, telephone, invoiceType, payment, pickupTime] =
-    useWatch({
-      control,
-      name: [
-        "coupon",
-        "customer.email",
-        "customer.telephone",
-        "invoice.type",
-        "payment",
-        "pickupTime",
-      ],
-    });
+  // https://nextjs.org/docs/app/guides/preserving-ui-state
+  useLayoutEffect(() => {
+    if (!isRedirecting) return;
+
+    return () => {
+      setValue("customer.remark", "");
+      setValue("invoice.carrierType", "");
+      setValue("invoice.type", null);
+      setValue("payment", null);
+    };
+  }, [isRedirecting, setValue]);
+
+  const fieldsRef = useFocusFirstError<HTMLDivElement>(submitCount);
+
+  const [chosenCoupon, email, telephone, payment, pickupTime] = useWatch({
+    control,
+    name: [
+      "coupon",
+      "customer.email",
+      "customer.telephone",
+      "payment",
+      "pickupTime",
+    ],
+  });
 
   const [isCouponChosen, setIsCouponChosen] = useState(false);
 
@@ -494,9 +509,7 @@ const OrderModeOrganizationSlugCheckout = ({
     { onError: () => {} },
   );
 
-  const isContactRequired = isFree || !!invoiceType;
-  const isEmailRequired = isContactRequired && !telephone;
-  const isTelephoneRequired = isPickup || (isContactRequired && !email);
+  const isTelephoneRequired = isPickup || !email;
 
   const { mutate } = useSWRConfig();
 
@@ -924,14 +937,14 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
           </StyledCardContent>
         </Card>
-        <Card variant="outlined">
+        <Card ref={fieldsRef} variant="outlined">
           <StyledCardContent>
             <StyledTypography color="textSecondary" variant="subtitle2">
               {tOrder("checkout.title")}
             </StyledTypography>
             <ContactFields
-              eitherContactAccepted={isContactRequired && !isPickup}
-              emailRequired={isEmailRequired}
+              eitherContactAccepted={!isPickup}
+              emailRequired={!telephone}
               hideName={isDineIn}
               telephoneRequired={isTelephoneRequired}
             />
@@ -988,7 +1001,7 @@ const OrderModeOrganizationSlugCheckout = ({
             {!isFree && (
               <>
                 <Divider flexItem />
-                <InvoiceFields />
+                <InvoiceFields lastInvoice={lastInvoice} />
                 <Divider flexItem />
                 <ListRadioGroup
                   error={!!errors.payment}
