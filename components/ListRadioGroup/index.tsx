@@ -20,6 +20,7 @@ import {
   RadioGroup,
   Stack,
   Typography,
+  chipClasses,
   type FormHelperTextProps,
   type RadioGroupProps,
 } from "@mui/material";
@@ -44,6 +45,22 @@ const StyledFormControlLabel = styled(FormControlLabel)(({ theme }) => ({
 const LabelTypography = styled(Typography)({
   overflowWrap: "anywhere",
 });
+
+// https://mui.com/material-ui/react-chip/#multiline-chip
+const ReasonChip = styled(Chip)({
+  height: "auto",
+
+  [`& .${chipClasses.label}`]: {
+    display: "block",
+    whiteSpace: "normal",
+  },
+});
+
+const OptionTextStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(0.5, 2),
+}));
 
 const OptionLabelStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
@@ -158,19 +175,24 @@ const ListRadioGroup = ({
                     label={
                       <OptionLabelStack direction="row">
                         {icon}
-                        <Stack>
-                          <LabelTypography variant="body2">
-                            {label}
-                          </LabelTypography>
-                          {secondary && (
-                            <Typography color="textSecondary" variant="caption">
-                              {secondary}
-                            </Typography>
+                        <OptionTextStack direction="row">
+                          <Stack>
+                            <LabelTypography variant="body2">
+                              {label}
+                            </LabelTypography>
+                            {secondary && (
+                              <Typography
+                                color="textSecondary"
+                                variant="caption"
+                              >
+                                {secondary}
+                              </Typography>
+                            )}
+                          </Stack>
+                          {disabled && disabledReason && (
+                            <ReasonChip label={disabledReason} size="small" />
                           )}
-                        </Stack>
-                        {disabled && disabledReason && (
-                          <Chip label={disabledReason} size="small" />
-                        )}
+                        </OptionTextStack>
                       </OptionLabelStack>
                     }
                     value={optionValue}
