@@ -9,6 +9,7 @@ import FormCard, {
   StyledCardHeader,
 } from "@/components/FormCard";
 import LineVerificationButton from "@/components/LineVerificationButton";
+import VoucherReminderChip from "@/components/VoucherReminderChip";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 
@@ -19,7 +20,14 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useRouter } from "@/i18n/navigation";
 
 import { LocalOffer } from "@mui/icons-material";
-import { Avatar, Button, Card, CardActions, Typography } from "@mui/material";
+import {
+  Avatar,
+  Button,
+  Card,
+  CardActions,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type { MyClaimableCoupon, MyCoupon } from "@/types/coupons";
@@ -34,6 +42,12 @@ const StyledTypography = styled(Typography)({
 
 const StyledAvatar = styled(Avatar)(({ theme }) => ({
   backgroundColor: theme.vars.palette.primary.main,
+}));
+
+const StyledTitleStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
 }));
 
 const StyledCardActions = styled(CardActions)(({ theme }) => ({
@@ -173,7 +187,17 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                         ]
                           .filter(Boolean)
                           .join(tCommon("middleDot"))}
-                        title={coupon.code}
+                        title={
+                          <StyledTitleStack direction="row">
+                            <span>{coupon.code}</span>
+                            {"coupon" in item && item.isNew && (
+                              <VoucherReminderChip reminder="new" />
+                            )}
+                            {"coupon" in item && item.isExpiringSoon && (
+                              <VoucherReminderChip reminder="expiringSoon" />
+                            )}
+                          </StyledTitleStack>
+                        }
                       />
                       <StyledCardActions disableSpacing>
                         <StyledTypography color="primary" variant="h5">

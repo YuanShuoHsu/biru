@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import Coupons from ".";
 import PrepaidTickets from "./PrepaidTickets";
+import ViewedMarker from "./ViewedMarker";
 
 import ErrorAlert from "@/components/ErrorAlert";
 
@@ -75,6 +76,7 @@ const VouchersPage = async () => {
 
   return (
     <>
+      <ViewedMarker viewedAt={new Date().toISOString()} />
       <PrepaidTickets purchases={purchases} />
       <Coupons claimableCoupons={claimableCoupons} coupons={availableCoupons} />
     </>

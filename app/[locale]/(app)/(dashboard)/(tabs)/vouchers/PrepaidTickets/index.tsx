@@ -10,6 +10,7 @@ import FormCard, {
   StyledCardContent,
   StyledCardHeader,
 } from "@/components/FormCard";
+import VoucherReminderChip from "@/components/VoucherReminderChip";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
@@ -41,6 +42,12 @@ const RowStack = styled(Stack)(({ theme }) => ({
   alignItems: "center",
   gap: theme.spacing(1),
   justifyContent: "space-between",
+}));
+
+const NameStack = styled(Stack)(({ theme }) => ({
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: theme.spacing(1),
 }));
 
 const SetStack = styled(RowStack)({
@@ -193,6 +200,7 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
             escrowExpiresOn,
             isIssueOverdue,
             isRefundable,
+            isNew,
             issuedAt,
             orderId,
             planName,
@@ -210,9 +218,12 @@ const PrepaidTickets = ({ purchases }: PrepaidTicketsProps) => {
               summary={
                 <SummaryStack>
                   <RowStack direction="row">
-                    <BoldTypography variant="subtitle2">
-                      {localize(planName, locale)}
-                    </BoldTypography>
+                    <NameStack direction="row">
+                      <BoldTypography variant="subtitle2">
+                        {localize(planName, locale)}
+                      </BoldTypography>
+                      {isNew && <VoucherReminderChip reminder="new" />}
+                    </NameStack>
                     {issuedAt && (
                       <UsableCount tickets={tickets}>
                         <BoldTypography color="primary" variant="subtitle2">

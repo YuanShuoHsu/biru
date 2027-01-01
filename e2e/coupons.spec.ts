@@ -5,6 +5,7 @@ import {
   test,
 } from "@playwright/test";
 
+import appBar from "../messages/zh-TW/appBar.json";
 import auth from "../messages/zh-TW/auth.json";
 import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
@@ -266,4 +267,53 @@ test("offers a new member's best first-purchase coupon once", async ({
       name: refusal.newCustomerOfferUsed,
     }),
   ).toBeDisabled();
+});
+
+test("counts the coupons a member has not seen yet", async ({
+  page,
+  playwright,
+}) => {
+  const code = await createCoupon(playwright, {
+    isClaimable: true,
+    validThrough: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+  });
+  const vouchersLink = page
+    .getByRole("navigation", { name: appBar.bottomNavigation })
+    .getByRole("link", { name: auth.vouchers.label });
+
+  await registerMember(page);
+  await page.goto(COUPONS_PATH);
+  await expect(couponCard(page, code)).toBeVisible();
+  await page.goto("/zh-TW");
+  await expect(vouchersLink).toHaveText(auth.vouchers.label);
+
+  const coupons = `${API_URL}/api/users/me/coupons`;
+  const claimable = await (
+    await page.request.get(`${coupons}/claimable`)
+  ).json();
+  const { id } = claimable.find(
+    (coupon: { code: string }) => coupon.code === code,
+  );
+  const claimed = await page.request.post(`${coupons}/${id}/claim`, {
+    headers: { origin: "http://localhost:3000" },
+  });
+  expect(claimed.ok()).toBe(true);
+  await page.reload();
+  await expect(vouchersLink).toHaveText(`1${auth.vouchers.label}`);
+
+  await vouchersLink.click();
+  await expect(couponCard(page, code)).toContainText(auth.vouchers.new);
+  await expect(couponCard(page, code)).toContainText(
+    auth.vouchers.expiringSoon,
+  );
+  await expect
+    .poll(async () =>
+      (
+        await page.request.get(`${API_URL}/api/users/me/vouchers/unseen`)
+      ).json(),
+    )
+    .toEqual({ expiringSoonCount: 0, newCount: 0 });
+
+  await page.goto("/zh-TW");
+  await expect(vouchersLink).toHaveText(auth.vouchers.label);
 });

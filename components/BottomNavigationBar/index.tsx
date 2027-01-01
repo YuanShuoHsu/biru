@@ -4,6 +4,8 @@
 
 import { useTranslations } from "next-intl";
 
+import UnseenVouchersBadge from "@/components/UnseenVouchersBadge";
+
 import {
   BOTTOM_NAVIGATION_ACTIONS_HEIGHT,
   BOTTOM_NAVIGATION_HEIGHT,
@@ -17,6 +19,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 import { Home } from "@mui/icons-material";
 import {
+  badgeClasses,
   BottomNavigation,
   BottomNavigationAction,
   bottomNavigationActionClasses,
@@ -28,7 +31,8 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-const VOUCHER_PATHNAMES = ["/prepaid", "/rewards", "/vouchers"];
+const VOUCHERS_PATHNAME = "/vouchers";
+const VOUCHER_PATHNAMES = ["/prepaid", "/rewards", VOUCHERS_PATHNAME];
 const PICKUP_PATHNAME = `/order/${ORDER_MODE.Pickup}`;
 
 // 準備結帳或正在結帳時不顯示，避免誤觸而離開；掃碼點餐時按「點餐」會離開自己那桌
@@ -73,6 +77,11 @@ const StyledBottomNavigationAction = styled(BottomNavigationAction)(
         whiteSpace: "nowrap",
       },
 
+    [`& .${badgeClasses.badge}`]: {
+      top: theme.spacing(0.5),
+      left: `calc(100% - ${theme.spacing(2)} - 10px)`,
+    },
+
     [`& .${svgIconClasses.root}`]: {
       boxSizing: "content-box",
       padding: theme.spacing(0.25, 2),
@@ -111,14 +120,14 @@ const BottomNavigationBar = () => {
 
   const getSelectedPath = () => {
     if (pathname.startsWith(`${PICKUP_PATHNAME}/`)) return PICKUP_PATHNAME;
-    if (VOUCHER_PATHNAMES.includes(pathname)) return "/vouchers";
+    if (VOUCHER_PATHNAMES.includes(pathname)) return VOUCHERS_PATHNAME;
     return pathname;
   };
 
   const items = [
     { icon: Home, label: tHome("label"), path: "/", to: "/" },
     { ...navItem(PICKUP_PATHNAME), label: tOrder("label") },
-    navItem("/vouchers"),
+    navItem(VOUCHERS_PATHNAME),
     navItem("/auth/member-barcode"),
   ];
 
@@ -144,7 +153,16 @@ const BottomNavigationBar = () => {
             aria-current={path === pathname ? "page" : undefined}
             component={Link}
             href={to ?? "/"}
-            icon={Icon && <Icon />}
+            icon={
+              Icon &&
+              (path === VOUCHERS_PATHNAME ? (
+                <UnseenVouchersBadge>
+                  <Icon />
+                </UnseenVouchersBadge>
+              ) : (
+                <Icon />
+              ))
+            }
             key={path}
             label={label}
             value={path}
