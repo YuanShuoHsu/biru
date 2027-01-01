@@ -1129,7 +1129,7 @@ export const getLimitingAddOnsCap = (
 };
 
 export interface ChoiceLine {
-  details: string[];
+  detail?: string;
   text: string;
 }
 
@@ -1137,10 +1137,8 @@ interface ChoiceLineOptions {
   addOnLabel: string;
   colon: string;
   delimiter: string;
-  getServingTemperatureLevelLabel: (level: ServingTemperatureLevel) => string;
   getServingTemperatureLevelName: (level: ServingTemperatureLevel) => string;
   getSweetnessLevelName: (level: SweetnessLevel) => string;
-  sweetnessLabel: string;
 }
 
 export const getChoiceLines = (
@@ -1156,46 +1154,33 @@ export const getChoiceLines = (
     addOnLabel,
     colon,
     delimiter,
-    getServingTemperatureLevelLabel,
     getServingTemperatureLevelName,
     getSweetnessLevelName,
-    sweetnessLabel,
   }: ChoiceLineOptions,
 ): ChoiceLine[] => {
   const item = findItemById(menu, menuItemId);
   if (!item) return [];
 
-  const getSelectionParts = (
+  const getSelectionText = (
     modifierGroups: OrderMenuModifierGroup[],
     selections: Record<string, string[]>,
     level: ServingTemperatureLevel | null,
     displaySweetnessLevel: SweetnessLevel | null,
-  ): string[] => [
-    ...(level
-      ? [
-          `${getServingTemperatureLevelLabel(level)}${colon}${getServingTemperatureLevelName(level)}`,
-        ]
-      : []),
-    ...(displaySweetnessLevel
-      ? [
-          `${sweetnessLabel}${colon}${getSweetnessLevelName(displaySweetnessLevel)}`,
-        ]
-      : []),
-    ...Object.entries(selections).flatMap(([groupId, modifierIds]) => {
-      if (!modifierIds.length) return [];
+  ) =>
+    [
+      level && getServingTemperatureLevelName(level),
+      displaySweetnessLevel && getSweetnessLevelName(displaySweetnessLevel),
+      ...Object.entries(selections).flatMap(([groupId, modifierIds]) => {
+        const group = modifierGroups.find(({ id }) => id === groupId);
 
-      const group = modifierGroups.find(({ id }) => id === groupId);
-      const names = modifierIds
-        .map(
+        return modifierIds.map(
           (modifierId) =>
             group?.modifiers.find(({ id }) => id === modifierId)?.displayName,
-        )
-        .filter(Boolean)
-        .join(delimiter);
-
-      return names ? [`${group?.displayName ?? ""}${colon}${names}`] : [];
-    }),
-  ];
+        );
+      }),
+    ]
+      .filter(Boolean)
+      .join(delimiter);
 
   const getOptionLines = (label: string, selected: CartAddOn[]): ChoiceLine[] =>
     selected.flatMap((addOn) => {
@@ -1203,7 +1188,7 @@ export const getChoiceLines = (
       if (!optionItem) return [];
 
       return {
-        details: getSelectionParts(
+        detail: getSelectionText(
           optionItem.modifierGroups,
           addOn.modifiers,
           addOn.servingTemperatureLevel,
@@ -1213,13 +1198,15 @@ export const getChoiceLines = (
       };
     });
 
+  const selection = getSelectionText(
+    item.modifierGroups,
+    modifiers,
+    servingTemperatureLevel,
+    getDisplaySweetnessLevel(item, sweetnessLevel),
+  );
+
   return [
-    ...getSelectionParts(
-      item.modifierGroups,
-      modifiers,
-      servingTemperatureLevel,
-      getDisplaySweetnessLevel(item, sweetnessLevel),
-    ).map((text) => ({ details: [], text })),
+    ...(selection ? [{ text: selection }] : []),
     ...item.comboGroups.flatMap(({ displayName, id }) =>
       getOptionLines(
         displayName,
