@@ -177,13 +177,18 @@ const OrderModeOrganizationSlugCheckout = ({
     useCartOrderItems();
 
   const {
+    addUnconfirmedOrderKey,
+    cartKey: storedCartKey,
     checkoutKey,
     clearPlacedCart,
+    clearUnconfirmedOrderKeys,
+    deleteUnconfirmedOrderKey,
     isCartEmpty,
     lastOrderId,
     lastOrderPath,
     renewCheckoutKey,
     setPlacedOrder,
+    unconfirmedOrderKeys,
   } = useCartStore((state) => state);
 
   const { setDialog } = useDialogStore((state) => state);
@@ -220,10 +225,9 @@ const OrderModeOrganizationSlugCheckout = ({
     crypto.randomUUID(),
   );
   const orderKey = joinedSharedCart ? sharedCartOrderKey : checkoutKey;
-  const [unconfirmedOrderKey, setUnconfirmedOrderKey] = useState<string | null>(
-    null,
-  );
-  const isOrderUnconfirmed = !!orderKey && unconfirmedOrderKey === orderKey;
+  const unconfirmedKeys =
+    (storedCartKey && unconfirmedOrderKeys[storedCartKey]) || [];
+  const isOrderUnconfirmed = !!orderKey && unconfirmedKeys.includes(orderKey);
 
   const { requestAction } = useSharedCartAction();
   const isSharedCartCheckoutHolder = useSharedCartCheckoutLock(
@@ -649,6 +653,9 @@ const OrderModeOrganizationSlugCheckout = ({
       // 訂單成立後就不再有預設的優惠，固定住才能用同一把 key 重送
       setSubmittedOffer(newCustomerOffer);
 
+      // 等回應時重新整理頁面就不會再進到 catch，要在送出前先記下來
+      if (orderKey) addUnconfirmedOrderKey(orderKey);
+
       const order = await triggerOrder({
         dto: {
           customer: {
@@ -668,8 +675,9 @@ const OrderModeOrganizationSlugCheckout = ({
           payment: payment ?? freeOrderPayment,
           pickupTime: pickupTime || undefined,
           tableNumber: Number(tableNumber) || undefined,
-          unconfirmedIdempotencyKey:
-            (!isOrderUnconfirmed && unconfirmedOrderKey) || undefined,
+          unconfirmedIdempotencyKey: unconfirmedKeys.find(
+            (key) => key !== orderKey,
+          ),
         },
         retry,
       });
@@ -683,7 +691,7 @@ const OrderModeOrganizationSlugCheckout = ({
       refreshPurchasedToday();
       void refreshPrepaidTickets();
 
-      setUnconfirmedOrderKey(null);
+      clearUnconfirmedOrderKeys(orderKey);
 
       completePath = getCompletePath(order.id, order.accessToken);
 
@@ -731,7 +739,7 @@ const OrderModeOrganizationSlugCheckout = ({
     } catch (error) {
       const { info, status } = error as FetchError;
       if (info?.code === "orderTotalChanged") {
-        setUnconfirmedOrderKey(null);
+        clearUnconfirmedOrderKeys(orderKey);
         setSubmittedOffer(null);
         await Promise.all([
           joinedSharedCart
@@ -752,7 +760,7 @@ const OrderModeOrganizationSlugCheckout = ({
         const placedPath = getCompletePath(info.orderId, info.accessToken);
 
         if (tablet) rememberTabletOrder(info.orderId);
-        setUnconfirmedOrderKey(null);
+        clearUnconfirmedOrderKeys(orderKey);
         setSubmittedOffer(null);
         refreshPurchasedToday();
         refreshCoupons();
@@ -764,7 +772,7 @@ const OrderModeOrganizationSlugCheckout = ({
           setPlacedOrder(
             info.orderId,
             placedPath,
-            unconfirmedOrderKey ?? orderKey,
+            unconfirmedKeys[0] ?? orderKey,
           );
           renewCheckoutKey();
           void revalidateQuote();
@@ -806,14 +814,12 @@ const OrderModeOrganizationSlugCheckout = ({
       refreshPurchasedToday();
       if (isMemberGrantError(error)) handleMemberGrantChange(null);
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
-      if (!completePath && status !== 429)
-        setUnconfirmedOrderKey((current) =>
-          isUnconfirmed(error as FetchError)
-            ? orderKey
-            : current === orderKey
-              ? null
-              : current,
-        );
+      if (
+        !completePath &&
+        !isUnconfirmed(error as FetchError) &&
+        (status !== 429 || !isOrderUnconfirmed)
+      )
+        deleteUnconfirmedOrderKey(orderKey);
       if (!completePath && status === 400) {
         setSubmittedOffer(null);
         refreshCoupons();

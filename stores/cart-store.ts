@@ -44,13 +44,17 @@ interface CartState {
   orderEntry: { openedAt: number; path: string } | null;
   prepaidQuantities: Record<string, number>;
   sharedCartQuantity: number | null;
+  unconfirmedOrderKeys: Record<string, string[]>;
 }
 
 interface CartActions {
   addCartItem: (item: CartItem) => void;
+  addUnconfirmedOrderKey: (orderKey: string) => void;
   clearCart: () => void;
   clearPlacedCart: (orderKey: string | null) => void;
+  clearUnconfirmedOrderKeys: (orderKey: string | null) => void;
   deleteCartItem: (item: CartItem) => void;
+  deleteUnconfirmedOrderKey: (orderKey: string | null) => void;
   getCartItemTotalQuantity: (
     menuItemId: string,
     excludedItem: CartItem | null,
@@ -108,6 +112,23 @@ const defaultInitState: CartState = {
   orderEntry: null,
   prepaidQuantities: {},
   sharedCartQuantity: null,
+  unconfirmedOrderKeys: {},
+};
+
+// 後端一次只查一把舊的鍵：已經有兩把沒收到回應時沿用目前這把，再換就會漏掉其中一張訂單
+const getNextCheckoutKey = (
+  {
+    checkoutKeys,
+    unconfirmedOrderKeys,
+  }: Pick<CartState, "checkoutKeys" | "unconfirmedOrderKeys">,
+  cartKey: string,
+) => {
+  const checkoutKey = checkoutKeys[cartKey];
+  const unconfirmedKeys = unconfirmedOrderKeys[cartKey] ?? [];
+
+  return unconfirmedKeys.length > 1 && unconfirmedKeys.includes(checkoutKey)
+    ? checkoutKey
+    : crypto.randomUUID();
 };
 
 export const createCartStore = (initState: CartState = defaultInitState) => {
@@ -115,10 +136,13 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
     persist(
       (set, get) => {
         const nextCheckoutKey = () => {
-          const { cartKey, checkoutKeys } = get();
+          const { cartKey, checkoutKeys, unconfirmedOrderKeys } = get();
           if (!cartKey) return {};
 
-          const checkoutKey = crypto.randomUUID();
+          const checkoutKey = getNextCheckoutKey(
+            { checkoutKeys, unconfirmedOrderKeys },
+            cartKey,
+          );
 
           return {
             checkoutKey,
@@ -156,6 +180,18 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
               setActiveCart({ [itemKey]: item, ...cartItemsMap });
             }
           },
+          addUnconfirmedOrderKey: (orderKey) =>
+            set(({ cartKey, unconfirmedOrderKeys }) => {
+              const keys = (cartKey && unconfirmedOrderKeys[cartKey]) || [];
+              if (!cartKey || keys.includes(orderKey)) return {};
+
+              return {
+                unconfirmedOrderKeys: {
+                  ...unconfirmedOrderKeys,
+                  [cartKey]: [...keys, orderKey],
+                },
+              };
+            }),
           clearCart: () => {
             set({ prepaidQuantities: {} });
             setActiveCart({});
@@ -163,11 +199,28 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
           clearPlacedCart: (orderKey) => {
             if (get().checkoutKey === orderKey) get().clearCart();
           },
+          clearUnconfirmedOrderKeys: (orderKey) =>
+            set(({ unconfirmedOrderKeys }) => ({
+              unconfirmedOrderKeys: Object.fromEntries(
+                Object.entries(unconfirmedOrderKeys).filter(([, keys]) =>
+                  keys.every((key) => key !== orderKey),
+                ),
+              ),
+            })),
           deleteCartItem: (item) => {
             const newMap = { ...get().cartItemsMap };
             delete newMap[getItemKey(item)];
             setActiveCart(newMap);
           },
+          deleteUnconfirmedOrderKey: (orderKey) =>
+            set(({ unconfirmedOrderKeys }) => ({
+              unconfirmedOrderKeys: Object.fromEntries(
+                Object.entries(unconfirmedOrderKeys).map(([cartKey, keys]) => [
+                  cartKey,
+                  keys.filter((key) => key !== orderKey),
+                ]),
+              ),
+            })),
           getCartItemTotalQuantity: (menuItemId, excludedItem) => {
             const excludedKey = excludedItem && getItemKey(excludedItem);
 
@@ -199,8 +252,11 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
                 : item;
             }
 
-            set(({ cartKey, carts, checkoutKeys }) => {
-              const checkoutKey = crypto.randomUUID();
+            set(({ cartKey, carts, checkoutKeys, unconfirmedOrderKeys }) => {
+              const checkoutKey = getNextCheckoutKey(
+                { checkoutKeys, unconfirmedOrderKeys },
+                key,
+              );
 
               return {
                 carts: { ...carts, [key]: cartItemsMap },
@@ -283,12 +339,14 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
           lastOrderId,
           lastOrderPath,
           orderEntry,
+          unconfirmedOrderKeys,
         }) => ({
           carts,
           checkoutKeys,
           lastOrderId,
           lastOrderPath,
           orderEntry,
+          unconfirmedOrderKeys,
         }),
         version: 9,
         migrate: () => ({ carts: {} }),
