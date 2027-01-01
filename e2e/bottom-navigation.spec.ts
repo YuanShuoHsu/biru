@@ -5,6 +5,7 @@ import auth from "../messages/zh-TW/auth.json";
 import home from "../messages/zh-TW/home.json";
 import order from "../messages/zh-TW/order.json";
 
+import { registerMember, signOut, submitSignIn } from "./accounts";
 import {
   CUSTOMER_STATE,
   MENU_PATH,
@@ -58,6 +59,18 @@ test("stays hidden for guests who scan the table QR code", async ({ page }) => {
   await scanOrderQr(page, "dineIn");
   await page.waitForURL("**/order/dine-in/**");
   await expect(bottomNavigation(page)).toHaveCount(0);
+});
+
+test("opens the order history after a guest signs in", async ({ page }) => {
+  const account = await registerMember(page);
+  await signOut(page);
+
+  await page.goto("/zh-TW");
+  await bottomLink(page, auth.orders.label).click();
+  await page.waitForURL("**/zh-TW/auth/sign-in?*");
+
+  expect((await submitSignIn(page, account)).ok()).toBe(true);
+  await page.waitForURL("**/zh-TW/auth/orders?*");
 });
 
 test("leaves the end of the page uncovered", async ({ page }) => {

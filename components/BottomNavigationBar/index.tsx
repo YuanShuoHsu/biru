@@ -4,6 +4,7 @@
 
 import { useTranslations } from "next-intl";
 
+import MemberLink from "@/components/MemberLink";
 import UnseenVouchersBadge from "@/components/UnseenVouchersBadge";
 
 import {
@@ -31,6 +32,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+const ORDERS_PATHNAME = "/auth/orders";
 const VOUCHERS_PATHNAME = "/vouchers";
 const VOUCHER_PATHNAMES = ["/prepaid", "/rewards", VOUCHERS_PATHNAME];
 const PICKUP_PATHNAME = `/order/${ORDER_MODE.Pickup}`;
@@ -128,7 +130,7 @@ const BottomNavigationBar = () => {
     { icon: Home, label: tHome("label"), path: "/", to: "/" },
     { ...navItem(PICKUP_PATHNAME), label: tOrder("label") },
     navItem(VOUCHERS_PATHNAME),
-    navItem("/auth/orders"),
+    navItem(ORDERS_PATHNAME),
   ];
 
   return (
@@ -151,7 +153,7 @@ const BottomNavigationBar = () => {
         {items.map(({ icon: Icon, label, path, to }) => (
           <StyledBottomNavigationAction
             aria-current={path === pathname ? "page" : undefined}
-            component={Link}
+            component={path === ORDERS_PATHNAME ? MemberLink : Link}
             href={to ?? "/"}
             icon={
               Icon &&
