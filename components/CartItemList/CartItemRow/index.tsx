@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import CartItemSoldOut from "./CartItemSoldOut";
 
 import CartLine from "@/components/CartLine";
+import ChoiceLines from "@/components/ChoiceLines";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
@@ -11,7 +12,7 @@ import { API_ORDER_MODE } from "@/constants/orderMode";
 
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote from "@/hooks/useCartQuote";
-import { useChoiceNames } from "@/hooks/useChoiceNames";
+import { useChoiceLines } from "@/hooks/useChoiceLines";
 import { useEditCartItem } from "@/hooks/useEditCartItem";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { usePurchasedToday } from "@/hooks/usePurchasedToday";
@@ -69,7 +70,7 @@ const CartItemRow = ({
 
   const isOutsideAvailableHours = useOutsideAvailableHours();
   const { getModifierPurchasedToday, getPurchasedToday } = usePurchasedToday();
-  const getItemChoiceNames = useChoiceNames();
+  const getItemChoiceLines = useChoiceLines();
   const editCartItem = useEditCartItem();
 
   const tCommon = useTranslations("common");
@@ -80,7 +81,6 @@ const CartItemRow = ({
   const offer = menuItem?.offers[0];
   const imageUrl = menuItem?.imageUrl ?? null;
   const price = getItemPrice(item);
-  const choiceNames = getItemChoiceNames(item);
 
   const {
     addCartItem,
@@ -204,16 +204,21 @@ const CartItemRow = ({
           unavailableLabel={getUnavailableLabel()}
         />
       }
-      secondary={[
-        choiceNames,
-        prepaidQuantity && tOrder("prepaidUsed", { count: prepaidQuantity }),
-        Number(price?.staffMealDiscount) > 0 &&
-          tOrder("cart.staffMeal.applied", {
-            amount: formatAmount(price?.staffMealDiscount),
-          }),
-      ]
-        .filter(Boolean)
-        .join("\n")}
+      secondary={
+        <>
+          <ChoiceLines lines={getItemChoiceLines(item)} />
+          {[
+            prepaidQuantity &&
+              tOrder("prepaidUsed", { count: prepaidQuantity }),
+            Number(price?.staffMealDiscount) > 0 &&
+              tOrder("cart.staffMeal.applied", {
+                amount: formatAmount(price?.staffMealDiscount),
+              }),
+          ]
+            .filter(Boolean)
+            .join("\n")}
+        </>
+      }
       stacked={!compact}
     >
       <NumberSpinner

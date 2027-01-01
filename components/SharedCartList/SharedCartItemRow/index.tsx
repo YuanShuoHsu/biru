@@ -2,12 +2,13 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import CartLine from "@/components/CartLine";
+import ChoiceLines from "@/components/ChoiceLines";
 import NumberSpinner from "@/components/NumberSpinner";
 import SoldOutOverlay from "@/components/SoldOutOverlay";
 
 import { MAX_QUANTITY } from "@/constants/cart";
 
-import { useChoiceNames } from "@/hooks/useChoiceNames";
+import { useChoiceLines } from "@/hooks/useChoiceLines";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
@@ -54,7 +55,7 @@ const SharedCartItemRow = ({
   const { menu } = useMenuStore((state) => state);
 
   const formatMoney = useFormatMoney();
-  const getItemChoiceNames = useChoiceNames();
+  const getItemChoiceLines = useChoiceLines();
   const { runAction } = useSharedCartAction();
 
   const [draft, setDraft] = useState<number | null>();
@@ -116,7 +117,7 @@ const SharedCartItemRow = ({
           </DeleteBox>
         </SoldOutOverlay>
       }
-      secondary={getItemChoiceNames(cartItem)}
+      secondary={<ChoiceLines lines={getItemChoiceLines(cartItem)} />}
       stacked={compact}
     >
       <NumberSpinner

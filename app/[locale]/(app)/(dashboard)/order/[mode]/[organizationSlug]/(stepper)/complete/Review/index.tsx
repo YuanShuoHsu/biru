@@ -12,10 +12,12 @@ import {
   useReviewFormSchema,
 } from "./definitions";
 
+import ChoiceLines from "@/components/ChoiceLines";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useOrderItemChoiceLines } from "@/hooks/useChoiceLines";
 import { useOrderItemName } from "@/hooks/useOrderItemName";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -107,6 +109,7 @@ const Review = ({
 
   const format = useFormatter();
 
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
   const getOrderItemName = useOrderItemName();
 
   const tCommon = useTranslations("common");
@@ -235,9 +238,14 @@ const Review = ({
         </RatingStack>
         {order.items.map((item) => (
           <ItemRowStack direction="row" key={item.id}>
-            <ItemNameTypography variant="body2">
-              {getOrderItemName(item)}
-            </ItemNameTypography>
+            <Stack>
+              <ItemNameTypography variant="body2">
+                {item.menuItemName}
+              </ItemNameTypography>
+              <ItemNameTypography color="textSecondary" variant="caption">
+                <ChoiceLines lines={getOrderItemChoiceLines(item)} />
+              </ItemNameTypography>
+            </Stack>
             <ToggleButtonGroup
               aria-label={getOrderItemName(item)}
               disabled={isLocked}

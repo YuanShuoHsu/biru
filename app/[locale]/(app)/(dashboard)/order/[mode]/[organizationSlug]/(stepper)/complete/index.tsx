@@ -13,6 +13,7 @@ import PhonePayment from "./PhonePayment";
 import Review from "./Review";
 import TabletOrderNumber from "./TabletOrderNumber";
 
+import ChoiceLines from "@/components/ChoiceLines";
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
 import OrderCancellation from "@/components/OrderCancellation";
@@ -24,8 +25,8 @@ import { ORDER_MODE } from "@/constants/orderMode";
 import { INVOICE_STATUS_COLORS } from "@/constants/orders";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useOrderItemChoiceLines } from "@/hooks/useChoiceLines";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
-import { useOrderItemName } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 import { useOrderPath } from "@/hooks/useOrderPath";
 import { useOrderReadyAlert } from "@/hooks/useOrderReadyAlert";
@@ -195,7 +196,7 @@ const OrderModeOrganizationSlugComplete = ({
 
   const locale = useLocale();
 
-  const getOrderItemName = useOrderItemName();
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
   const getOrderModeLabel = useOrderModeLabel();
 
   const { enqueueSnackbar } = useSnackbar();
@@ -690,8 +691,11 @@ const OrderModeOrganizationSlugComplete = ({
                 <SummaryRowStack direction="row" key={item.id}>
                   <Stack>
                     <Typography variant="body2">
-                      {getOrderItemName(item)} {tCommon("multiply")}{" "}
+                      {item.menuItemName} {tCommon("multiply")}{" "}
                       {item.orderQuantity}
+                    </Typography>
+                    <Typography color="textSecondary" variant="caption">
+                      <ChoiceLines lines={getOrderItemChoiceLines(item)} />
                     </Typography>
                     {item.prepaidUnitPrice && (
                       <Typography color="textSecondary" variant="caption">
