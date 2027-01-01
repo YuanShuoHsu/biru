@@ -326,8 +326,24 @@ test("deletes the account from the emailed link", async ({ page }) => {
     page.getByText(accountMessage(danger.success, account.email)),
   ).toBeVisible();
 
-  await page.goto(await readMailLink(account.email, "delete-account"));
+  const link = await readMailLink(account.email, "delete-account");
+  // 刪除後才送到的背景查詢會是 401，不能把客人帶離結果畫面
+  const unseenVouchers = "**/api/users/me/vouchers/unseen";
+  const deleted = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url() === `${API_URL}/api/auth/delete-user`,
+  );
+  const unauthorized = page.waitForResponse(unseenVouchers);
+  await page.route(unseenVouchers, async (route) => {
+    await deleted;
+    await route.continue();
+  });
+  // 結果只顯示 3 秒就回登入頁，不等圖片載完
+  await page.goto(link, { waitUntil: "commit" });
+  expect((await unauthorized).status()).toBe(401);
   await expect(page.getByText(auth.deleteAccount.deleted.title)).toBeVisible();
+  await page.waitForURL("**/zh-TW/auth/sign-in");
 
   await signOut(page);
   await expectRejected(page, await signIn(page, account));
