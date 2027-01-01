@@ -65,11 +65,11 @@
         "label": "國碼",
         "placeholder": "請選擇您的國碼"
       },
-      "eitherContactAccepted": "電話和電子信箱填一個即可",
+      "eitherContactAccepted": "電話和電子郵件填一個即可",
       "email": {
-        "label": "電子信箱",
-        "memberPoints": "會員填自己的信箱，付款後會累積貓罐頭",
-        "placeholder": "請輸入您的電子信箱"
+        "label": "電子郵件",
+        "memberPoints": "會員填自己的電子郵件，付款後會累積貓罐頭",
+        "placeholder": "請輸入您的電子郵件"
       },
       "name": {
         "label": "姓名",
@@ -278,7 +278,7 @@
       "refunding": "已收到您付的 {amount}，正在退回",
       "refunded": "您付的 {amount} 已退回",
       "hint": {
-        "refunding": "不需要另外申請。訂單有留 email 時，退回完成後會寄信通知您。",
+        "refunding": "不需要另外申請。訂單有留電子郵件時，退回完成後會寄信通知您。",
         "refunded": "入帳時間依發卡銀行或付款平台的作業而定。"
       },
       "reason": {
