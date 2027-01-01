@@ -15,16 +15,16 @@ import {
   ShoppingCartCheckout,
 } from "@mui/icons-material";
 import {
+  AppBar,
   Box,
   Button,
   Drawer,
   Stack,
-  Theme,
   Toolbar,
   Typography,
   type TypographyProps,
 } from "@mui/material";
-import { type CSSObject, styled } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useDrawerStore } from "@/providers/drawer-store-provider";
@@ -46,28 +46,22 @@ const SharedCartBox = styled(Box)(({ theme }) => ({
   padding: theme.spacing(2),
 }));
 
+const StyledAppBar = styled(AppBar)({
+  backgroundImage: "none",
+}) as typeof AppBar;
+
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
   justifyContent: "space-between",
   gap: theme.spacing(1),
 }));
 
-const stickyBaseStyles = (theme: Theme): CSSObject => ({
-  position: "sticky",
-  backgroundColor: theme.vars.palette.background.paper,
-  zIndex: theme.zIndex.appBar,
-});
-
-const StickyHeader = styled(Box)(({ theme }) => ({
-  ...stickyBaseStyles(theme),
-  top: 0,
-  borderBottom: `1px solid ${theme.vars.palette.divider}`,
-}));
-
 const StickyFooter = styled(Box)(({ theme }) => ({
-  ...stickyBaseStyles(theme),
+  position: "sticky",
   bottom: 0,
+  zIndex: theme.zIndex.appBar,
   padding: theme.spacing(2),
   borderTop: `1px solid ${theme.vars.palette.divider}`,
+  backgroundColor: theme.vars.palette.background.paper,
   display: "flex",
   flexDirection: "column",
   gap: theme.spacing(2),
@@ -136,18 +130,18 @@ const CartAnchorTemporaryDrawer = () => {
 
   const drawerList = (
     <DrawerBox role="presentation">
-      <StickyHeader>
+      <StyledAppBar component="div" position="sticky">
         <StyledToolbar>
           <Typography variant="h6">{tOrder("cart.title")}</Typography>
           {joinedSharedCart?.code && (
-            <Typography color="textSecondary" variant="body2">
+            <Typography variant="body2">
               {tOrder("sharedCart.code.current", {
                 code: joinedSharedCart.code,
               })}
             </Typography>
           )}
         </StyledToolbar>
-      </StickyHeader>
+      </StyledAppBar>
       {joinedSharedCart ? (
         <SharedCartBox>
           <SharedCartList compact sharedCart={joinedSharedCart} />
