@@ -5,7 +5,7 @@
   "faq": {
     "items": {
       "dineIn": {
-        "answer": "Dine-in, counter and drive-thru orders all start from the QR code at the store: scan the code on your table or at the counter to browse the menu, pick your items and pay—no line required.",
+        "answer": "Dine-in and in-store takeout orders both start from the QR code at the store: scan the code on your table or at the counter to browse the menu, pick your items and pay—no line required.",
         "question": "How do I order when dining in?"
       },
       "invoice": {
