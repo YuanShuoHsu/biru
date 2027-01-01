@@ -43,6 +43,9 @@
     "view": "查看购物车"
   },
   "checkout": {
+    "alreadyPlaced": {
+      "title": "刚才的订单已经成立"
+    },
     "back": "返回购物车",
     "busy": {
       "description": "请留在这一页，不用重新按下单。提交成功后会自动前往下一步，不会重复下单",

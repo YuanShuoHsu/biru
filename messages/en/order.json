@@ -43,6 +43,9 @@
     "view": "View cart"
   },
   "checkout": {
+    "alreadyPlaced": {
+      "title": "Your earlier order was placed"
+    },
     "back": "Back to cart",
     "busy": {
       "description": "Stay on this page. You don't need to press the button again. We'll take you to the next step once it goes through, and your order won't be placed twice.",
