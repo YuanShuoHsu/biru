@@ -135,6 +135,9 @@ const ListRadioGroup = ({
       <StyledFormLabel focused={false} id={labelId}>
         {label}
       </StyledFormLabel>
+      {helperText && (
+        <FormHelperText id={helperTextId}>{helperText}</FormHelperText>
+      )}
       {compact ? (
         <RadioGroup {...groupProps}>
           <CompactOptionsStack>
@@ -203,9 +206,6 @@ const ListRadioGroup = ({
             )}
           </RadioGroup>
         </Paper>
-      )}
-      {helperText && (
-        <FormHelperText id={helperTextId}>{helperText}</FormHelperText>
       )}
     </StyledFormControl>
   );

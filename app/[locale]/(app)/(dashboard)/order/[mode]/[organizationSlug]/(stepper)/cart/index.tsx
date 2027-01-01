@@ -4,33 +4,32 @@ import { useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
+import BottomBar from "@/components/BottomBar";
+import AmountButton from "@/components/BottomBar/AmountButton";
 import CartAccordion from "@/components/CartAccordion";
 import SharedCartActions from "@/components/SharedCartActions";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 import UnpaidOrderAlert from "@/components/UnpaidOrderAlert";
 
+import { useCartAmount } from "@/hooks/useCartAmount";
 import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { MenuBook, ShoppingCartCheckout } from "@mui/icons-material";
-import { Button, Stack } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { MenuBook } from "@mui/icons-material";
+import { Button } from "@mui/material";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import type { RouteParams } from "@/types/routeParams";
 
-const StyledStack = styled(Stack)({
-  justifyContent: "space-between",
-});
-
 const OrderModeOrganizationSlugCart = () => {
   const isCartEmpty = useCartStore((state) => state.isCartEmpty);
   const joinedSharedCart = useJoinedSharedCart();
+  const { amount, isAmountCurrent } = useCartAmount();
 
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
   const orderPath = useOrderPath();
@@ -49,6 +48,13 @@ const OrderModeOrganizationSlugCart = () => {
 
   const tOrder = useTranslations("order");
 
+  const backButtonProps = {
+    loading: isBackPending,
+    onClick: () =>
+      startBackTransition(() => router.push(`${orderPath}${query}`)),
+    startIcon: <MenuBook />,
+  };
+
   return (
     <>
       <UnpaidOrderAlert organizationSlug={organizationSlug} />
@@ -61,32 +67,35 @@ const OrderModeOrganizationSlugCart = () => {
       ) : (
         <CartAccordion coupon={null} defaultExpanded />
       )}
-      <StyledStack
-        data-checkout={joinedSharedCart || !isCartEmpty ? "" : undefined}
-        direction="row"
-      >
+      {joinedSharedCart || !isCartEmpty ? (
+        <BottomBar>
+          <AmountButton
+            amount={amount}
+            caption={tOrder("cart.back")}
+            isAmountCurrent={isAmountCurrent}
+            {...backButtonProps}
+          />
+          <Button
+            disabled={!canCheckout}
+            loading={isPending}
+            onClick={() => goToCheckout()}
+            size="large"
+            variant="contained"
+          >
+            {tOrder("cart.next")}
+          </Button>
+        </BottomBar>
+      ) : (
         <Button
-          loading={isBackPending}
+          fullWidth
           loadingPosition="start"
-          onClick={() =>
-            startBackTransition(() => router.push(`${orderPath}${query}`))
-          }
-          startIcon={<MenuBook />}
+          size="large"
           variant="outlined"
+          {...backButtonProps}
         >
           {tOrder("cart.back")}
         </Button>
-        <Button
-          disabled={!canCheckout}
-          endIcon={<ShoppingCartCheckout />}
-          loading={isPending}
-          loadingPosition="end"
-          onClick={() => goToCheckout()}
-          variant="contained"
-        >
-          {tOrder("cart.next")}
-        </Button>
-      </StyledStack>
+      )}
     </>
   );
 };

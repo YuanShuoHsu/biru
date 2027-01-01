@@ -7,6 +7,8 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { usePrepaidPurchaseFormSchema } from "./definitions";
 
+import BottomBar from "@/components/BottomBar";
+import AmountButton from "@/components/BottomBar/AmountButton";
 import CartLine from "@/components/CartLine";
 import CartTotal from "@/components/CartTotal";
 import ContactFields from "@/components/ContactFields";
@@ -32,7 +34,7 @@ import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { CardGiftcard, CreditCard } from "@mui/icons-material";
+import { CardGiftcard } from "@mui/icons-material";
 import {
   Button,
   Card,
@@ -40,7 +42,6 @@ import {
   Divider,
   Link,
   List,
-  Stack,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -73,10 +74,6 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   flexDirection: "column",
   gap: theme.spacing(2),
 }));
-
-const ActionsStack = styled(Stack)({
-  justifyContent: "space-between",
-});
 
 const StyledTypography = styled(Typography)({
   fontWeight: "bold",
@@ -262,6 +259,7 @@ const PrepaidPurchase = ({
     unitPrice,
   } = plan;
   const setPrice = Number(unitPrice) * paidQuantity;
+  const amount = formatMoney(setPrice * setQuantity, currency);
   const setLabel = usePrepaidSetLabel({
     giftQuantity,
     paidQuantity,
@@ -280,11 +278,7 @@ const PrepaidPurchase = ({
             <CustomizedAccordions
               defaultExpanded
               elevation={0}
-              summary={
-                <CartTotal
-                  amount={formatMoney(setPrice * setQuantity, currency)}
-                />
-              }
+              summary={<CartTotal amount={amount} />}
               variant="elevation"
             >
               <List disablePadding>
@@ -372,26 +366,24 @@ const PrepaidPurchase = ({
           {isSubmitting && busyDeadline && (
             <SubmissionBusyAlert deadline={busyDeadline} />
           )}
-          <ActionsStack direction="row">
-            <Button
+          <BottomBar>
+            <AmountButton
+              amount={amount}
+              caption={tPrepaid("purchase.back")}
               disabled={isBusy}
               onClick={() => router.push("/prepaid")}
               startIcon={<CardGiftcard />}
-              variant="outlined"
-            >
-              {tPrepaid("purchase.back")}
-            </Button>
+            />
             <Button
               disabled={!!pausedUntil}
-              endIcon={<CreditCard />}
               loading={isBusy}
-              loadingPosition="end"
+              size="large"
               type="submit"
               variant="contained"
             >
               {tPrepaid("purchase.submit")}
             </Button>
-          </ActionsStack>
+          </BottomBar>
         </FormBox>
       </FormProvider>
     </StyledContainer>
