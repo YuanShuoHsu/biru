@@ -2,8 +2,8 @@
   "label": "順番待ち",
   "title": "{organizationName} 順番待ち",
   "board": {
-    "label": "呼び出しボード",
-    "title": "{organizationName} 呼び出しボード",
+    "label": "順番待ちボード",
+    "title": "{organizationName} 順番待ちボード",
     "disabledWithQueue": "新しい受付は終了しました。順番待ち番号をお持ちの方は呼び出しをお待ちください。",
     "specialDay": {
       "closed": "本日休業",

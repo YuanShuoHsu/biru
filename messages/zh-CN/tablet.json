@@ -65,7 +65,7 @@
   },
   "restart": "重新开始",
   "ticket": {
-    "board": "请记下号码，留意叫号看板与店员叫号。",
+    "board": "请记下号码，留意排队看板与店员叫号。",
     "details": "{partySize}・{time} 取号・电话尾号 {phoneSuffix}",
     "done": "完成",
     "rejoin": "过号了吗？30 分钟内回来按“{label}”，保留原号码。",
