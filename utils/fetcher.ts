@@ -15,6 +15,7 @@ interface ErrorInfo {
   code?: string;
   documentation_url?: string;
   id?: string;
+  orderId?: string;
 }
 
 export interface FetchError extends Error {
