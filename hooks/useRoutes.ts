@@ -445,12 +445,17 @@ export const useRoutes = () => {
   };
 };
 
-export const useRouteSegments = () => {
+export const useRouteSegments = (onlyOrganizationSlug?: string) => {
   const navItem = useRoutes();
 
   const pathnames = usePathname().split("/").filter(Boolean);
 
-  return pathnames.map((_, index) =>
-    navItem(`/${pathnames.slice(0, index + 1).join("/")}`),
-  );
+  return pathnames.map((_, index) => {
+    const item = navItem(`/${pathnames.slice(0, index + 1).join("/")}`);
+    // 只有一間門市時，選門市的頁面會直接轉回這間門市
+    const returnsHere =
+      !!onlyOrganizationSlug && pathnames[index + 1] === onlyOrganizationSlug;
+
+    return returnsHere ? { ...item, to: undefined } : item;
+  });
 };
