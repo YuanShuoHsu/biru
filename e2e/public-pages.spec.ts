@@ -6,6 +6,7 @@ import company from "../messages/zh-TW/company.json";
 import home from "../messages/zh-TW/home.json";
 import leaderboards from "../messages/zh-TW/leaderboards.json";
 import order from "../messages/zh-TW/order.json";
+import waitlist from "../messages/zh-TW/waitlist.json";
 
 import { routing } from "../i18n/routing";
 import { orderBoardStatusValues } from "../types/api";
@@ -127,6 +128,30 @@ test("shows a store's hours, phone and closures on the home page and takes order
   await store.remove();
 });
 
+test("shows a store that just opened on its own pages right away", async ({
+  page,
+  playwright,
+}) => {
+  // 門市清單快取一分鐘，先讓它停在開店之前
+  await page.goto("/zh-TW/order/pickup");
+
+  const store = await createStore(playwright, { openingHours: ALWAYS_OPEN });
+  const field = page.getByRole("combobox", {
+    name: order.organizationSlug.select.label,
+  });
+
+  await page.goto(`/zh-TW/order/pickup/${store.slug}`);
+  await expect(field).toContainText(store.name);
+  await expect(
+    page.getByRole("button", { name: order.storeInfo }),
+  ).toBeVisible();
+
+  await page.goto(`/zh-TW/order-board/${store.slug}`);
+  await expect(field).toContainText(store.name);
+
+  await store.remove();
+});
+
 test("picks the pickup store from the same field the menu shows", async ({
   page,
   playwright,
@@ -153,14 +178,35 @@ test("picks the pickup store from the same field the menu shows", async ({
   await expect(field).toContainText(store.name);
   await expect(field).toContainText(home.stores.open);
 
-  await page
-    .getByLabel(appBar.breadcrumb)
-    .getByRole("link", { name: order.mode.pickup.label })
-    .click();
-  await page.waitForURL("/zh-TW/order/pickup");
-
   await store.remove();
 });
+
+for (const [path, label] of [
+  ["/zh-TW/order/pickup", order.mode.pickup.label],
+  ["/zh-TW/order-board", order.board.label],
+  ["/zh-TW/waitlist-board", waitlist.board.label],
+])
+  test(`goes back from a store to the store field on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(`${path}/${STORE.slug}`);
+    await page
+      .getByLabel(appBar.breadcrumb)
+      .getByRole("link", { name: label })
+      .click();
+    await page.waitForURL(path);
+
+    const field = page.getByRole("combobox", {
+      name: order.organizationSlug.select.label,
+    });
+    await expect(field).toContainText(
+      order.organizationSlug.select.placeholder,
+    );
+    await field.click();
+    await page.getByRole("option", { name: STORE.name }).click();
+    await page.waitForURL(`${path}/${STORE.slug}`);
+    await expect(field).toContainText(STORE.name);
+  });
 
 test("opens the terms from the home page and goes back", async ({ page }) => {
   await page.goto("/zh-TW");

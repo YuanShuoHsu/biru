@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Swiper as SwiperClass } from "swiper";
 
@@ -343,7 +343,7 @@ const CardDialogContent = ({
     handleSubmit,
     setValue,
     trigger,
-    formState: { errors, isSubmitted, submitCount },
+    formState: { errors, isSubmitted },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
       quantity: (upgradedItem ?? cartItem)?.quantity || 1,
@@ -382,7 +382,6 @@ const CardDialogContent = ({
       ),
     },
     resolver: zodResolver(addToCartFormSchema),
-    // 選項的錯誤由 useFocusFirstError 捲過去
     shouldFocusError: false,
   });
 
@@ -738,7 +737,8 @@ const CardDialogContent = ({
     closeDialog();
   });
 
-  const formRef = useFocusFirstError<HTMLFormElement>(submitCount);
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstError(control, formRef);
 
   const formatPriceAdjustment = (adjustment: number) =>
     adjustment === 0

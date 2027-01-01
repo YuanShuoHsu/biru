@@ -9,6 +9,7 @@ import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { ACCOUNT_PATHNAMES } from "./constants/accountPathnames";
 import { query } from "./constants/query";
 
 import { routing } from "./i18n/routing";
@@ -48,17 +49,9 @@ export const proxy = async (request: NextRequest) => {
     (pathname === `/${locale}/auth/referral` && searchParams.has(query.ref)) ||
     (pathname === `/${locale}/vouchers/claim` && searchParams.has(query.code));
 
-  const isAccountPage = [
-    `/${locale}/auth/delete-account`,
-    `/${locale}/auth/member-barcode`,
-    `/${locale}/auth/member-tier`,
-    `/${locale}/auth/orders`,
-    `/${locale}/auth/points`,
-    `/${locale}/auth/referral`,
-    `/${locale}/auth/settings`,
-    `/${locale}/auth/tablet-approval`,
-    `/${locale}/vouchers`,
-  ].some((prefix) => pathname.startsWith(prefix));
+  const isAccountPage = ACCOUNT_PATHNAMES.some((prefix) =>
+    pathname.startsWith(`/${locale}${prefix}`),
+  );
 
   if (isAccountPage && !isInvitation) {
     const { data: session, error } = await authClient.getSession({

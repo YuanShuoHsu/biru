@@ -12,6 +12,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
@@ -293,7 +294,7 @@ const OrderModeOrganizationSlugCheckout = ({
   });
   const {
     control,
-    formState: { errors, isSubmitted, isSubmitting, submitCount },
+    formState: { errors, isSubmitted, isSubmitting },
     handleSubmit,
     register,
     setError,
@@ -311,7 +312,8 @@ const OrderModeOrganizationSlugCheckout = ({
     };
   }, [isRedirecting, setValue]);
 
-  const fieldsRef = useFocusFirstError<HTMLDivElement>(submitCount);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  useFocusFirstError(control, fieldsRef);
 
   const [chosenCoupon, email, telephone, payment, pickupTime] = useWatch({
     control,

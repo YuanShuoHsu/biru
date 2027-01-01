@@ -38,7 +38,10 @@ test("asks a guest to sign in before the order history", async ({ page }) => {
 test("gives way to the cart while ordering", async ({ page }) => {
   await page.goto("/zh-TW");
   await bottomLink(page, order.label).click();
-  await page.waitForURL(`**${MENU_PATH}`);
+  await page.waitForURL("**/zh-TW/order/pickup");
+  await expect(bottomNavigation(page)).toBeVisible();
+
+  await page.goto(MENU_PATH);
   await expect(bottomNavigation(page)).toBeVisible();
 
   await page.goto(`${MENU_PATH}/cart`);
@@ -76,17 +79,24 @@ for (const mode of ["counter", "dineIn", "driveThru"] as const)
     await expect(orderLink).toHaveAttribute("href", MENU_PATH);
   });
 
-test("opens the order history after a guest signs in", async ({ page }) => {
-  const account = await registerMember(page);
-  await signOut(page);
+for (const { from, name, role, to } of [
+  { from: "", name: auth.orders.label, role: "link", to: "/auth/orders" },
+  { from: "", name: auth.vouchers.label, role: "link", to: "/vouchers" },
+  { from: "/prepaid", name: auth.vouchers.label, role: "tab", to: "/vouchers" },
+] as const)
+  test(`opens ${to} from the ${role} on "/zh-TW${from}" after a guest signs in`, async ({
+    page,
+  }) => {
+    const account = await registerMember(page);
+    await signOut(page);
 
-  await page.goto("/zh-TW");
-  await bottomLink(page, auth.orders.label).click();
-  await page.waitForURL("**/zh-TW/auth/sign-in?*");
+    await page.goto(`/zh-TW${from}`);
+    await page.getByRole(role, { name }).click();
+    await page.waitForURL("**/zh-TW/auth/sign-in?*");
 
-  expect((await submitSignIn(page, account)).ok()).toBe(true);
-  await page.waitForURL("**/zh-TW/auth/orders?*");
-});
+    expect((await submitSignIn(page, account)).ok()).toBe(true);
+    await page.waitForURL(({ pathname }) => pathname === `/zh-TW${to}`);
+  });
 
 test("leaves the end of the page uncovered", async ({ page }) => {
   await page.goto("/zh-TW");

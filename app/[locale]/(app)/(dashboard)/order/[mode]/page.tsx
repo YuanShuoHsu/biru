@@ -33,14 +33,14 @@ export const generateMetadata = async ({
 };
 
 const OrderModePage = async ({ params }: OrderModePageProps) => {
-  const { locale, mode } = await params;
+  const { mode } = await params;
 
   if (mode !== ORDER_MODE.Pickup) return notFound();
 
   return (
     <>
       <OrderEntryRecorder />
-      <OrganizationEntry locale={locale} pathname={`/order/${mode}`} />
+      <OrganizationEntry />
     </>
   );
 };

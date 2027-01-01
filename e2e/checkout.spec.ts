@@ -109,6 +109,40 @@ test("keeps the total, the way back and the next step in view", async ({
   await page.waitForURL(COUNTER_PATH);
 });
 
+test("scrolls to the first thing to fix, also where focusing does not scroll", async ({
+  page,
+}) => {
+  // iOS 對單選鈕等表單元件 focus() 時不會捲動頁面
+  await page.addInitScript(() => {
+    const { focus } = HTMLElement.prototype;
+    HTMLElement.prototype.focus = function (options) {
+      focus.call(this, { ...options, preventScroll: true });
+    };
+  });
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  const placeOrderButton = page.getByRole("button", {
+    name: checkout.placeOrder,
+  });
+  const name = page.getByRole("textbox", {
+    name: checkout.customer.name.label,
+  });
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await placeOrderButton.click();
+  await expect(page.getByText(validation.payment.notSelected)).toBeInViewport({
+    ratio: 1,
+  });
+
+  await name.fill("");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await placeOrderButton.click();
+  await expect(
+    page.getByText(validation.name.required, { exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(name).toBeFocused();
+});
+
 test("says that an invoice needs only a phone number or an email", async ({
   page,
 }) => {
