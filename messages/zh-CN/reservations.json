@@ -22,7 +22,7 @@
     "contact": "联系资料",
     "date": {
       "label": "日期",
-      "placeholder": "请选择日期"
+      "placeholder": "请选择您的订位日期"
     },
     "note": {
       "label": "备注",
