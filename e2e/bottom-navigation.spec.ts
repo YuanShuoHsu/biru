@@ -38,7 +38,10 @@ test("asks a guest to sign in before the order history", async ({ page }) => {
 test("gives way to the cart while ordering", async ({ page }) => {
   await page.goto("/zh-TW");
   await bottomLink(page, order.label).click();
-  await page.waitForURL(`**${MENU_PATH}`);
+  await page.waitForURL("**/zh-TW/order/pickup");
+  await expect(bottomNavigation(page)).toBeVisible();
+
+  await page.goto(MENU_PATH);
   await expect(bottomNavigation(page)).toBeVisible();
 
   await page.goto(`${MENU_PATH}/cart`);
