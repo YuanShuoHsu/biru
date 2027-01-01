@@ -12,6 +12,7 @@ import type { Locale } from "@/i18n/routing";
 
 interface ErrorInfo {
   message: string;
+  accessToken?: string;
   code?: string;
   documentation_url?: string;
   id?: string;

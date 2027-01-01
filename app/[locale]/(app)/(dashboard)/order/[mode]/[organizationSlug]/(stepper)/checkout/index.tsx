@@ -629,6 +629,14 @@ const OrderModeOrganizationSlugCheckout = ({
       Number(!!unavailableReasons.get(b.id)),
   );
 
+  const getCompletePath = (orderId: string, accessToken: string) => {
+    const completeSearchParams = new URLSearchParams(search);
+    completeSearchParams.set("orderId", orderId);
+    completeSearchParams.set("accessToken", accessToken);
+
+    return `${orderPath}/complete?${completeSearchParams}`;
+  };
+
   const onSubmit = handleSubmit(async ({ customer, invoice, payment }) => {
     if (!isFree && !(await checkMobileCarrier(invoice))) {
       setError("invoice.carrierNum", {
@@ -668,6 +676,8 @@ const OrderModeOrganizationSlugCheckout = ({
           payment: payment ?? freeOrderPayment,
           pickupTime: pickupTime || undefined,
           tableNumber: Number(tableNumber) || undefined,
+          unconfirmedIdempotencyKey:
+            (!isOrderUnconfirmed && unconfirmedOrderKey) || undefined,
         },
         retry,
       });
@@ -681,10 +691,9 @@ const OrderModeOrganizationSlugCheckout = ({
       refreshPurchasedToday();
       void refreshPrepaidTickets();
 
-      const completeSearchParams = new URLSearchParams(search);
-      completeSearchParams.set("orderId", order.id);
-      completeSearchParams.set("accessToken", order.accessToken);
-      completePath = `${orderPath}/complete?${completeSearchParams}`;
+      setUnconfirmedOrderKey(null);
+
+      completePath = getCompletePath(order.id, order.accessToken);
 
       if (joinedSharedCart) {
         setSharedCartOrderKey(crypto.randomUUID());
@@ -744,6 +753,44 @@ const OrderModeOrganizationSlugCheckout = ({
       }
 
       if (
+        info?.code === "orderAlreadyPlaced" &&
+        info.orderId &&
+        info.accessToken
+      ) {
+        const placedPath = getCompletePath(info.orderId, info.accessToken);
+
+        if (tablet) rememberTabletOrder(info.orderId);
+        setUnconfirmedOrderKey(null);
+        setSubmittedOffer(null);
+        refreshPurchasedToday();
+        refreshCoupons();
+        void refreshPrepaidTickets();
+
+        // 已經告訴客人訂單成立了，再送出就是要再下一張
+        if (joinedSharedCart) setSharedCartOrderKey(crypto.randomUUID());
+        else {
+          setPlacedOrder(
+            info.orderId,
+            placedPath,
+            unconfirmedOrderKey ?? orderKey,
+          );
+          renewCheckoutKey();
+          void revalidateQuote();
+        }
+
+        setDialog({
+          cancelText: tDialog("close"),
+          confirmText: tAuth("orders.detail"),
+          contentText: info.message,
+          onConfirm: async () => router.push(placedPath),
+          open: true,
+          title: tOrder("checkout.alreadyPlaced.title"),
+        });
+
+        return;
+      }
+
+      if (
         info?.code === "unpaidLimitedOrder" &&
         info.orderId === lastOrderId &&
         lastOrderPath
@@ -768,8 +815,12 @@ const OrderModeOrganizationSlugCheckout = ({
       if (isMemberGrantError(error)) handleMemberGrantChange(null);
       // 沒收到回應時訂單可能已建立並用掉券，重新驗證會擋住用同一把 key 重送
       if (!completePath && status !== 429)
-        setUnconfirmedOrderKey(
-          isUnconfirmed(error as FetchError) ? orderKey : null,
+        setUnconfirmedOrderKey((current) =>
+          isUnconfirmed(error as FetchError)
+            ? orderKey
+            : current === orderKey
+              ? null
+              : current,
         );
       if (!completePath && status === 400) {
         setSubmittedOffer(null);
