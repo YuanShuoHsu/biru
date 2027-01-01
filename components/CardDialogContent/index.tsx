@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Swiper as SwiperClass } from "swiper";
 
@@ -22,6 +22,7 @@ import { API_ORDER_MODE } from "@/constants/orderMode";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
 import { useAvailableHoursLabel } from "@/hooks/useAvailableHoursLabel";
+import { useFocusFirstError } from "@/hooks/useFocusFirstError";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOpeningHoursText } from "@/hooks/useOpeningHoursText";
 import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
@@ -188,17 +189,6 @@ const StyledNumberSpinner = styled(NumberSpinner)({
   flex: 1,
 });
 
-const focusFirstError = (form: HTMLFormElement | null) => {
-  const group = form?.querySelector(
-    ".MuiFormHelperText-root.Mui-error",
-  )?.parentElement;
-
-  group?.scrollIntoView({ behavior: "smooth", block: "center" });
-  group
-    ?.querySelector<HTMLInputElement>("input:not(:disabled)")
-    ?.focus({ preventScroll: true });
-};
-
 const isRecommendedModifier = (
   { spiceLevel }: OrderMenuModifier,
   item: OrderMenuItem | MenuItemOption["item"],
@@ -353,7 +343,7 @@ const CardDialogContent = ({
     handleSubmit,
     setValue,
     trigger,
-    formState: { errors, isSubmitted, submitCount },
+    formState: { errors, isSubmitted },
   } = useForm<AddToCartFormInput>({
     defaultValues: {
       quantity: (upgradedItem ?? cartItem)?.quantity || 1,
@@ -392,7 +382,6 @@ const CardDialogContent = ({
       ),
     },
     resolver: zodResolver(addToCartFormSchema),
-    // 選項的錯誤由 focusFirstError 捲過去
     shouldFocusError: false,
   });
 
@@ -748,12 +737,7 @@ const CardDialogContent = ({
     closeDialog();
   });
 
-  const formRef = useRef<HTMLFormElement>(null);
-
-  // https://react-hook-form.com/docs/useform/formstate
-  useEffect(() => {
-    if (submitCount) focusFirstError(formRef.current);
-  }, [submitCount]);
+  const formRef = useFocusFirstError(control);
 
   const formatPriceAdjustment = (adjustment: number) =>
     adjustment === 0

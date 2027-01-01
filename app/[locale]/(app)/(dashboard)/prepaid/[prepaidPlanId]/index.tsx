@@ -28,6 +28,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useFocusFirstError } from "@/hooks/useFocusFirstError";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
 import { useRedemptionStoresLabel } from "@/hooks/useRedemptionStoresLabel";
@@ -152,6 +153,7 @@ const PrepaidPurchase = ({
       lastInvoice,
     ),
     resolver: zodResolver(prepaidPurchaseFormSchema),
+    shouldFocusError: false,
   });
   const {
     control,
@@ -159,6 +161,7 @@ const PrepaidPurchase = ({
     handleSubmit,
     setError,
   } = form;
+  const formRef = useFocusFirstError(control);
 
   const [email, telephone] = useWatch({
     control,
@@ -272,7 +275,7 @@ const PrepaidPurchase = ({
       <OrderStepper isPaymentDue prepaidPlanId={plan.id} />
       {pausedUntil && <PrepaidPausedAlert pausedUntil={pausedUntil} />}
       <FormProvider {...form}>
-        <FormBox onSubmit={onSubmit}>
+        <FormBox onSubmit={onSubmit} ref={formRef}>
           <Card inert={isBusy} variant="outlined">
             <CustomizedAccordions
               defaultExpanded
