@@ -5,6 +5,7 @@ import { settle } from "@/utils/fetcher";
 import {
   getOpenOrganizations,
   isOnlyStoreUnopened,
+  withCurrentOrganization,
 } from "@/utils/organizations";
 
 interface ToolbarWaitlistBoardOrganizationSlugPageProps {
@@ -16,8 +17,14 @@ const ToolbarWaitlistBoardOrganizationSlugPage = async ({
 }: ToolbarWaitlistBoardOrganizationSlugPageProps) => {
   const { organizationSlug } = await params;
 
-  const { data: organizations, error } = await settle(getOpenOrganizations());
+  const { data: openOrganizations, error } = await settle(
+    getOpenOrganizations(),
+  );
   if (error) return <ErrorAlert />;
+  const organizations = await withCurrentOrganization(
+    openOrganizations,
+    organizationSlug,
+  );
   if (await isOnlyStoreUnopened(organizations)) return null;
 
   return (

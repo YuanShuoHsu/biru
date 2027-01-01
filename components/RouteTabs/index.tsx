@@ -1,10 +1,11 @@
 "use client";
 
+import MemberLink from "@/components/MemberLink";
 import NavItemChip from "@/components/NavItemChip";
 
 import { useRoutes } from "@/hooks/useRoutes";
 
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 
 import { Stack, Tab, Tabs } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -49,7 +50,7 @@ const RouteTabs = ({ ariaLabel, tabs }: RouteTabsProps) => {
 
         return (
           <Tab
-            {...(to ? { component: Link, href: to } : {})}
+            {...(to ? { component: MemberLink, href: to } : {})}
             icon={Icon && <Icon fontSize="small" />}
             iconPosition="start"
             key={path}
