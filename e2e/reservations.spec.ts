@@ -144,7 +144,9 @@ test("books a table, changes the time, confirms the visit and cancels", async ({
   // 送出後畫面會重抓一次，Safari 這時換網址會被 Next.js 拉回原頁，所以另開分頁回來看
   const later = await page.context().newPage();
   await later.goto(reservationsPath(store.slug));
-  await expect(later.getByText(mine).visible()).toBeVisible();
+  await expect(
+    later.getByRole("heading", { exact: true, name: mine }).visible(),
+  ).toBeVisible();
   await later.getByRole("link", { name: /13:00/ }).click();
 
   const confirmation = later.getByRole("dialog", { name: cancel.label });

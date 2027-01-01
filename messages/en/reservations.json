@@ -22,7 +22,7 @@
     "contact": "Contact details",
     "date": {
       "label": "Date",
-      "placeholder": "Select a date"
+      "placeholder": "Please select your reservation date"
     },
     "note": {
       "label": "Note",
