@@ -289,7 +289,11 @@ const AuthSignUp = ({
         }
       />
       <StyledCardContent>
-        <GoogleButton action="signUp" redirectTo={redirectTo} />
+        <GoogleButton
+          action="signUp"
+          emailSubscribed={emailSubscribed}
+          redirectTo={redirectTo}
+        />
         <Divider flexItem>{tAuth("or")}</Divider>
         <UploadAvatars uploadKey={SIGN_UP_AVATAR_KEY} />
         <NameStack

@@ -79,7 +79,9 @@ const LeaderboardsPage = async ({
   if (organizationsError) return <ErrorAlert />;
 
   const board: LeaderboardTab = pick(leaderboardTabValues, query.board);
-  const scope: LeaderboardScope = pick(leaderboardScopeValues, query.scope);
+  const scope: LeaderboardScope = organizations.length
+    ? pick(leaderboardScopeValues, query.scope)
+    : "brand";
   const organizationSlug =
     organizations.find(({ slug }) => slug === query.organizationSlug)?.slug ??
     organizations[0]?.slug ??

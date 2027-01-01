@@ -1,0 +1,175 @@
+{
+  "contact": "To exercise your rights or ask about privacy, email contact@birucoffee.com or contact us in-store.",
+  "intro": "This notice is provided under Article 8, Paragraph 1 of Taiwan's Personal Data Protection Act and explains how we collect, process, and use your personal data. It applies to Biru Coffee's website, online ordering, reservations, waitlist, membership, and related services.",
+  "lastUpdated": "Last updated: 2027/01/01",
+  "sections": {
+    "categories": {
+      "heading": "3. Categories of personal data",
+      "items": {
+        "account": "Member account: name, email, password (stored only as a hash), phone number, birthday, profile picture, bio, preferred language, whether you subscribe to emails, the review result of your name, and, if you turn on two-factor authentication, its secret key and backup codes. If you sign in with or link a Google account, we also receive the name, email, and profile picture Google provides, and store the sign-in tokens (OAuth tokens) Google issues.",
+        "connection": "Connection and system records: the IP address and browser information of your sign-in sessions, change logs, error logs, and IP addresses briefly processed in memory to prevent abuse (not written to the database).",
+        "customerNumber": "Customer numbers and milestones: your customer number at each store and across the brand, when you received it, the milestones you reached, and the rewards you received.",
+        "feedback": "Order feedback: rating, comment, which items you liked or disliked, and the store's reply.",
+        "invoice": "Invoices: carrier, business ID number, company name and address, love code, and the email the invoice is sent to.",
+        "leaderboard": "Leaderboards: the display you choose (anonymous, masked name, or nickname), the nickname you set and its review result, whether your member avatar is used, when you consented to being shown, the time and score of each mini game you play while signed in, and your rank, spending, visit days, and mini game score from each monthly result.",
+        "line": "LINE verification: if you link a LINE account, we receive the user ID LINE provides and store the sign-in tokens (OAuth tokens) LINE issues. We don't receive your LINE name, email, profile picture, or friends list. When you claim a new customer offer, we also store an irreversible code derived from that user ID.",
+        "memberBenefits": "Member benefits: Cat Treats, coupons, member tier, and its history, plus your prepaid voucher purchases, voucher numbers, and their status.",
+        "order": "Orders: items ordered, ordering method, table number and party size, pickup time, contact details (name, phone number, email, notes), and payment method and result (card numbers are handled by ECPay; we only store the last four digits).",
+        "push": "Push notifications: the push subscription your browser provides (push endpoint and encryption keys) and language.",
+        "referral": "Refer a friend: your referral code, whose code you used and when, the members who used your code, and the rewards you received.",
+        "reservation": "Reservations: name, phone number, note (optional), date, time, party size, and table number, and whether you came or cancelled.",
+        "sharedOrder": "Shared orders: the nickname you set and the avatar icon you choose; if you are a member, set no nickname, and your name has passed review, your member name.",
+        "waitlist": "Waitlist: name, phone number, email (optional), and party size."
+      },
+      "paragraphs": {
+        "intro": "Depending on the features you use, we may collect the following:"
+      }
+    },
+    "consequences": {
+      "heading": "8. If you choose not to provide data",
+      "items": {
+        "birthday": "Without a birthday, you won't receive a birthday coupon. A company invoice requires a business ID number.",
+        "line": "You can sign up and order without linking a LINE account, but you can't claim new customer offers that require LINE verification.",
+        "order": "Ordering requires a name, and every order requires choosing an invoice type and providing an email or phone number; online pickup orders also require a phone number. Without these, you can't place the order.",
+        "push": "Not turning on push notifications doesn't affect ordering; you just won't receive push notifications.",
+        "registration": "Signing up requires a name, email, and password (or a Google account). You can still order as a guest, but you can't earn Cat Treats, receive coupons, or use other member features.",
+        "reservation": "Online reservations require signing in and providing a name and phone number. Without them you can't reserve a table, but you can still join the waitlist at the store.",
+        "waitlist": "Joining the waitlist requires a name and phone number. Without an email or push notifications, you won't be notified when your number is called."
+      },
+      "paragraphs": {
+        "intro": "Providing personal data is up to you, but without it some services may not be available:"
+      }
+    },
+    "controller": {
+      "heading": "1. Who collects your data",
+      "paragraphs": {
+        "company": "Your personal data is collected, processed, and used by 碧露咖啡有限公司 (Biru Coffee)."
+      }
+    },
+    "cookies": {
+      "heading": "9. Cookies and browser storage",
+      "items": {
+        "admin": "Admin site: where to return after impersonating a user.",
+        "browserSettings": "You can delete or block cookies in your browser settings, but features such as signing in and ordering may stop working.",
+        "googleMaps": "The Google Maps embedded on store location pages is provided by Google, which may set cookies under its own privacy policy.",
+        "ordering": "Ordering and waitlist: your session when ordering or joining the waitlist by QR code, and your identity in a shared order.",
+        "preferences": "Cart and preferences: cart contents, language, light or dark appearance, the countdown for resending codes, whether you've dismissed the install-app prompt, and whether the pickup payment reminder has already been shown in this visit.",
+        "signIn": "Sign-in and security: keeping you signed in, remembering your sign-in choice, and trusted devices for two-factor authentication."
+      },
+      "paragraphs": {
+        "intro": "We only use cookies and browser storage needed to run the services, and we don't use analytics or advertising trackers. They are used for:"
+      }
+    },
+    "purposes": {
+      "heading": "2. Purposes",
+      "items": {
+        "account": "Member sign-up, sign-in, and authentication (including email verification and two-factor authentication), and account security.",
+        "customerNumber": "Customer numbers and milestones: numbering members in the order of their first purchase at a store, at each store and across the brand; when someone becomes customer No. 1, 10, 100, 1,000 and so on, we record it and notify the store's staff.",
+        "feedback": "Order feedback: letting stores read and reply to your comments so they can improve their food and service.",
+        "leaderboard": "Leaderboards: ranking members by spending (minus refunded amounts; prepaid vouchers count at the price paid when they are used), the number of days they visited (fully refunded orders and online purchases of prepaid vouchers do not count) at each store and across the brand, and their best mini game score while signed in (not separated by store), for each month and all time.",
+        "marketing": "Marketing: if you subscribe to emails as a member, sending you emails about member activities and offers (such as reminders to keep your member tier). You can unsubscribe at any time in your profile settings or from the link in the email.",
+        "memberBenefits": "Member benefits: earning and redeeming points (Cat Treats), issuing coupons (including a birthday coupon in your birthday month), and assigning member tiers.",
+        "nameReview": "Name review: reviewing member names and leaderboard nicknames for inappropriate language. Only after they pass are names shown to others on the leaderboards and in shared orders, and nicknames on the leaderboards; until then, or if they do not pass, the leaderboards show you as anonymous. If a name does not pass, we ask you to choose another when you sign up or edit your profile, or email you to change it if it is already saved.",
+        "newCustomer": "New customer offers: when you link a LINE account, checking whether that LINE account has already claimed a new customer offer, to prevent repeat claims.",
+        "notifications": "Calling waitlist numbers and sending order, waitlist, and account notifications (such as Cat Treats expiry reminders) by push notification or email.",
+        "ordering": "Handling orders, payments, pickup, cancellations, and refunds, issuing e-invoices, and reconciling transactions.",
+        "referral": "Refer a friend: recording whose referral code you used, checking eligibility, and giving or taking back rewards.",
+        "reservation": "Online reservations: holding your table, sending confirmations, changes, and reminders, and counting no-shows to decide whether to pause online reservations.",
+        "rewards": "Rewards: giving Cat Treats or coupons for monthly leaderboard ranks and milestones, and notifying winners by push notification or email.",
+        "sharedOrder": "Shared orders: letting participants in the same shared order see each other's nicknames, avatars, and items.",
+        "support": "Customer support, troubleshooting, abuse prevention, and information security, and complying with legal obligations (such as keeping invoices and accounting records)."
+      },
+      "paragraphs": {
+        "intro": "We collect, process, and use your personal data for the following purposes:"
+      }
+    },
+    "recipients": {
+      "heading": "6. Recipients and how data is used",
+      "items": {
+        "authorities": "Disclosures required by law or by courts or competent authorities.",
+        "ecpay": "ECPay: online payments, refunds, e-invoices, and issuing, redeeming, and holding payment for prepaid vouchers. We send the order number, amount, items, and notes, plus the buyer details, carrier, business ID number, love code, email, and phone number needed to issue the invoice.",
+        "email": "Email delivery service (SMTP): sending verification, notification and marketing emails.",
+        "google": "Google: verifying your identity when you sign in with or link a Google account, and reviewing member names and leaderboard nicknames for inappropriate language (only the text of the name or nickname is sent).",
+        "line": "LINE: verifying your identity when you link a LINE account. We don't send your member or order information to LINE.",
+        "public": "The public (leaderboards): anyone can see the spending, visit days, or mini game score at each rank, and the milestones reached (the customer number and the date). You are shown anonymously by default, without your name, avatar, email, or other details that directly identify you. In your account settings you can choose to show your masked name (such as “J*n”) or a nickname you set, along with your avatar, and your customer number is then shown too; before anything is shown, we tell you separately what will be shown and to whom and ask for your consent, and you can switch back to anonymous at any time, taking effect immediately. Even when you are anonymous, at a small store or among people who know each other, others may still work out from the rank, the figures, or the date of a milestone that it is you.",
+        "push": "Your browser vendor's push service: delivering push notifications. It only receives the push endpoint and the encrypted notification content.",
+        "referral": "People who open your referral link or enter your referral code: they see your masked name (for example, “J*n”), or no name if yours hasn't passed review. Referrers only see how many people joined and how many rewards they earned, not who joined.",
+        "render": "Render: backend server hosting.",
+        "sentry": "Sentry: error reporting. We send error details and technical information from when the error occurred (browser, operating system, page path), at most with your member ID; no cookies, request bodies, IP addresses, or URL query parameters.",
+        "store": "The store where you order, reserve a table, or join the waitlist (including franchise stores): preparing your order, arranging your table, calling your number, handling refunds, and customer support. When you reach a milestone, the store's staff see your customer number. A store's owner can view the names, emails, spending, visit days, customer numbers, and milestones of members who bought from that store.",
+        "supabase": "Supabase: database and image storage.",
+        "vercel": "Vercel: website hosting."
+      },
+      "paragraphs": {
+        "intro": "We collect, process, and use your data electronically and share it only as needed to provide the services, with the following recipients. We require our service providers to take reasonable safeguards."
+      }
+    },
+    "region": {
+      "heading": "5. Where data is used",
+      "paragraphs": {
+        "location": "We provide our services in Taiwan. Your data is stored on or sent to the systems of the service providers listed in section 6: ECPay is located in Taiwan, and the other providers' systems may be located outside Taiwan, such as in the United States."
+      }
+    },
+    "retention": {
+      "heading": "4. Retention period",
+      "items": {
+        "account": "Member data: your account data, referral code, referral and reward records, mini game scores, and customer numbers and milestones are kept until you delete your account.",
+        "accountDeletion": "Deleting your own account: your account is deleted immediately and you can no longer sign in; your Cat Treats, coupons, member tier, and push subscriptions are deleted with it. The following records remain but are no longer linked to you: the referral records of the member who referred you; ranks and figures on leaderboards for months already finalized, shown as anonymous; and the numbers and times reached for customer numbers and milestones. Your customer number goes to the next new customer.",
+        "backup": "Backups: system backups are kept for at most 7 days and then removed automatically, so deleted or masked data disappears from backups within 7 days after its deletion retention period ends (or after it is masked).",
+        "deletedData": "Deleted data: after an account or other data is deleted (by you or by us), it is kept for 30 days so mistakes can be undone, then permanently deleted.",
+        "guestOrder": "Guest orders (placed without signing in, and orders of deleted accounts): once 30 days have passed since the order ended and was last updated, only the first character of the name is kept, and the phone number, email, notes, and any feedback comment and store reply are deleted. If a paid order's invoice is still pending, or the invoice is being issued or can still be voided, this happens after the invoice is issued and the voiding period ends.",
+        "leaderboard": "Leaderboards: the current month and all-time leaderboards are calculated from orders and mini game scores each time they are viewed, and deleted accounts are no longer listed. On the first of each month we save the previous month's ranks and figures.",
+        "line": "LINE verification: the LINE user ID and sign-in tokens are kept until you unlink LINE or delete your account. The irreversible code derived from the user ID is kept for 12 months after you claim a new customer offer, even if you unlink LINE or delete your account, and is then deleted.",
+        "logs": "Change logs are kept for 12 months; ECPay payment callback logs are kept for 6 months, with fields such as the last four card digits masked.",
+        "memberOrder": "Member orders: the name, phone number, email, notes, feedback comments, and store replies on your orders are kept until your account is deleted. When you delete your own account, orders that have ended and whose invoice will no longer be issued or voided are masked immediately, in the same way as guest orders below; orders still in progress, or whose invoice is pending, being issued, or can still be voided, are later handled under the guest order rule below.",
+        "push": "Push subscriptions: notifications turned on without signing in are deleted 1 day after the related order or waitlist entry ends; a member's subscriptions are kept until you turn notifications off, delete your account, or the push service reports the subscription is no longer valid.",
+        "reservation": "Reservation data: names, phone numbers, and notes are deleted 30 days after the reservation ends; the date, time, party size, table number, and whether you came or cancelled are kept until your account is deleted, to count no-shows and for statistics.",
+        "session": "Sign-in sessions: deleted after they expire.",
+        "sharedOrder": "Shared orders: a shared order expires 2 hours after its last activity and is deleted in the daily cleanup; once an order is placed, participants' nicknames on its items are kept with the order.",
+        "waitlist": "Waitlist data: names, phone numbers, and emails are deleted 30 days after the waitlist ends; only statistics without personal data are kept."
+      },
+      "paragraphs": {
+        "intro": "We use your personal data for as long as needed for the purposes above, and then delete or de-identify it. However, orders and invoices (including the buyer details on the invoice, the email the invoice was sent to, and the first character of a masked name) are kept for at least the statutory period, even after an account is deleted, and are not currently deleted. Specifically:"
+      }
+    },
+    "rights": {
+      "heading": "7. Your rights and how to exercise them",
+      "items": {
+        "access": "Review and correct: members can view and edit their data, and change whether they subscribe to emails, under Settings → Profile.",
+        "copy": "Copy: members can download their personal data under Settings → Privacy & data → Download your data.",
+        "deletion": "Delete your account: members can request deletion under Settings → Danger zone → Delete user; the deletion completes when you click the confirmation link sent to your email.",
+        "other": "Other requests, or data you provided as a guest: email contact@birucoffee.com or contact us in-store, and we'll handle your request after verifying your identity. Data we're required by law to keep (such as invoices) can't be deleted during the retention period."
+      },
+      "paragraphs": {
+        "intro": "Under Article 3 of the Personal Data Protection Act, you may inquire about or review your personal data, request a copy, request supplements or corrections, request that we stop collecting, processing, or using it, and request its deletion. You can exercise these rights as follows:"
+      }
+    },
+    "staff": {
+      "heading": "10. Personal data of staff",
+      "items": {
+        "attendance": "Attendance: shifts; the time, location (latitude, longitude and accuracy) and IP address of each clock-in, clock-out and break start or end; leave, overtime and punch correction requests and their reasons.",
+        "basicInformation": "Basic data: name, email, job title, date of birth, hire and termination dates and the reason for leaving; residency status in Taiwan, the date your stay began and work permit periods; school vacations, pregnancy, nursing and reduced childcare hours, and indigenous ceremonial holidays (used for statutory working hours and leave protections); the name, identifying reference number and date of birth of a child you register when applying for parental leave and similar leave.",
+        "consequences": "If you choose not to provide data: clocking in or out requires your current location and a connection from a network your store allows, and you can request a punch correction when you cannot clock in; without your national ID number (or resident certificate number) and address, income tax withholding cannot be filed and withholding statements cannot be issued.",
+        "healthHygiene": "Health checks and hygiene training: the dates you passed a health check (not the items checked, the results or the report), and the date, hours, category, course and organizer or instructor of each hygiene training. This data is collected under Article 5 of the Regulations on Good Hygiene Practice for Food and is used only to confirm that the health check and training rules for food handlers are met and to remind store managers when they are due soon or not met.",
+        "leave": "Leave types: sick leave, hospitalization, menstrual leave, prenatal checkups, maternity leave, miscarriage, occupational injury and similar leave types, and whether a medical certificate was checked when the leave was approved. This health-related data is handled under the Rules of Leave-Taking of Workers, the Gender Equality in Employment Act and the Labor Standards Act, and is used only to approve leave and calculate pay.",
+        "payroll": "Pay and withholding: pay terms, insured salary, number of dependents, payslips and withholding data; your national ID number (for foreign nationals, the resident certificate number or a number assigned based on your passport), address, and for foreign nationals your country of residence and its tax identification number.",
+        "protection": "Safeguards: national ID numbers, resident certificate numbers, foreign tax identification numbers and addresses are stored encrypted; attendance, pay, health check and hygiene training data can be viewed only by staff of your store with the matching permission and by 碧露咖啡有限公司's platform administrators as needed for operations and support.",
+        "purposes": "Purposes: HR management, scheduling and attendance records, leave and overtime, calculating and paying wages, labor insurance, employment insurance, occupational accident insurance, National Health Insurance, labor pension contributions and income tax withholding, and compliance with the Labor Standards Act, the Regulations on Good Hygiene Practice for Food and other laws.",
+        "recipients": "Recipients: as required by the labor insurance, employment insurance, National Health Insurance, labor pension and income tax laws, data is provided to the Bureau of Labor Insurance, the National Health Insurance Administration and the tax authorities.",
+        "retention": "Retention: basic data is kept at least until five years after you leave, as required by Article 7 of the Labor Standards Act; attendance, leave and pay records are kept for at least five years under Articles 23 and 30 of the same Act, withholding data for the periods required by the tax laws, and hygiene training records for at least five years under Article 11 of the Regulations on Good Hygiene Practice for Food; none of it is currently deleted. Health check records are deleted after the five years required by the same regulations. The change history of attendance, pay, health check and hygiene training data is deleted after 60 months.",
+        "rights": "Your rights: you can view your own attendance, requests, payslips and withholding statements under HR → Mine in the admin site. For corrections or other requests, contact your store's manager or email contact@birucoffee.com."
+      },
+      "paragraphs": {
+        "intro": "This section applies to store staff whose attendance and pay are managed in this system. Your data is collected by the employer of the store you work at: 碧露咖啡有限公司 (Biru Coffee) for company-owned stores, or the store's operator for franchised stores (as named in your employment contract), in which case 碧露咖啡有限公司 provides and operates the system on the operator's behalf, is treated as the operator under Article 4 of the Personal Data Protection Act, and handles your data only within the operator's instructions. Anything this section does not cover follows the rest of this policy."
+      }
+    },
+    "updates": {
+      "heading": "11. Updates to this policy",
+      "paragraphs": {
+        "announcement": "We may update this policy and post changes here. Material changes may be notified separately where required by law. Continued use indicates acceptance of the updated policy."
+      }
+    }
+  },
+  "title": "Biru Coffee Privacy Policy",
+  "tocTitle": "On this page"
+}

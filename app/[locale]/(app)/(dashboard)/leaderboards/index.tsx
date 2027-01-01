@@ -163,7 +163,7 @@ const Leaderboards = ({
   };
 
   const selects: LeaderboardSelect[] = [
-    ...(filters.board === "game"
+    ...(filters.board === "game" || !organizations.length
       ? []
       : [
           {

@@ -95,6 +95,9 @@
   "passkeyName": {
     "required": "패스키 이름은 필수입니다."
   },
+  "prepaidSets": {
+    "notSelected": "세트를 하나 이상 선택해 주세요."
+  },
   "remark": {
     "maxLength": "메모는 160자를 초과할 수 없습니다."
   },

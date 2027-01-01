@@ -49,9 +49,11 @@ type LocationOrganization = Pick<
   | "addressCountry"
   | "addressLocality"
   | "addressRegion"
+  | "comingSoon"
   | "extendedAddress"
   | "hasMap"
   | "name"
+  | "openingDate"
   | "openingHours"
   | "postalCode"
   | "slug"
@@ -111,6 +113,8 @@ const LocationDetails = ({
       : undefined;
 
   const hasContent = hasLocationDetails(organization);
+
+  const isReservable = !organization?.comingSoon || !!organization.openingDate;
 
   return (
     <>
@@ -172,7 +176,7 @@ const LocationDetails = ({
           </Typography>
         </InfoRowStack>
       )}
-      {organization && showReservation && !tablet && (
+      {organization && isReservable && showReservation && !tablet && (
         <InfoRowStack direction="row">
           <StyledEventSeat color="primary" fontSize="small" />
           <Typography variant="body2">

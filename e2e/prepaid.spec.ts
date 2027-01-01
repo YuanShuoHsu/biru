@@ -5,6 +5,7 @@ import auth from "../messages/zh-TW/auth.json";
 import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 import prepaid from "../messages/zh-TW/prepaid.json";
+import validation from "../messages/zh-TW/validation.json";
 
 import {
   API_URL,
@@ -318,5 +319,70 @@ test.describe("as a member", () => {
       })
       .click();
     await expect(ticketNo).toBeVisible();
+  });
+
+  test("requests a refund for one set after checking the amount", async ({
+    page,
+  }) => {
+    const { refund } = prepaid.tickets;
+    // e2e 的綠界金鑰是假的，送出退款會失敗
+    await page.route(
+      `${API_URL}/api/users/me/prepaid-purchases/*/refunds`,
+      (route) =>
+        route.request().method() === "POST"
+          ? route.fulfill({
+              headers: {
+                "access-control-allow-credentials": "true",
+                "access-control-allow-origin": new URL(page.url()).origin,
+              },
+              json: { amount: 120, isPending: false },
+              status: 201,
+            })
+          : route.fallback(),
+    );
+    await page.goto("/zh-TW/vouchers");
+    await clickUntilVisible(
+      page.getByRole("button", {
+        name: new RegExp(PLAN_NAME.replace("+", "\\+")),
+      }),
+      page.getByRole("button", { name: refund.action }),
+    );
+    await page.getByRole("button", { name: refund.action }).click();
+
+    const next = page.getByRole("button", { name: refund.next });
+    await next.click();
+    await expect(
+      page.getByText(validation.prepaidSets.notSelected),
+    ).toBeVisible();
+
+    const secondSet = page.getByRole("checkbox", {
+      name: new RegExp(`^${refund.set.split("{number}")[0]}2 `),
+    });
+    const label = await page
+      .locator("label")
+      .filter({ has: secondSet })
+      .innerText();
+    const [amount] = label.match(/\$[\d,]+/) ?? [];
+    await secondSet.check();
+    await next.click();
+
+    const [request] = await Promise.all([
+      page.waitForRequest(
+        (request) =>
+          request.method() === "POST" && request.url().endsWith("/refunds"),
+      ),
+      page
+        .getByRole("button", {
+          name: refund.confirm.replace("{amount}", String(amount)),
+        })
+        .click(),
+    ]);
+
+    expect(request.postDataJSON()).toEqual({ setNumbers: [2] });
+    await expect(
+      page.getByText(
+        refund.success.replace("{name}", PLAN_NAME).replace("{amount}", "$120"),
+      ),
+    ).toBeVisible();
   });
 });

@@ -19,10 +19,15 @@ type GoogleAction = "signIn" | "signUp";
 
 interface GoogleButtonProps {
   action: GoogleAction;
+  emailSubscribed?: boolean;
   redirectTo?: string;
 }
 
-const GoogleButton = ({ action, redirectTo }: GoogleButtonProps) => {
+const GoogleButton = ({
+  action,
+  emailSubscribed,
+  redirectTo,
+}: GoogleButtonProps) => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -60,6 +65,8 @@ const GoogleButton = ({ action, redirectTo }: GoogleButtonProps) => {
     await authClient.signIn.social(
       {
         provider: "google",
+        // https://better-auth.com/docs/concepts/oauth#passing-additional-data-through-oauth-flow
+        additionalData: { emailSubscribed },
         callbackURL,
         errorCallbackURL,
       },
