@@ -98,7 +98,7 @@ test("shows the checkout form without placing the order", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: order.checkout.placeOrder }),
   ).toBeVisible();
-  // 不用選就帶最早可取餐的時間，不能用的現金排在最後
+  // 不用選就帶最早可取餐的時間，付款方式不預先選，不能用的現金也留在第一個
   await expect(
     page
       .getByRole("group", { name: order.checkout.pickupTime.label })
@@ -112,7 +112,7 @@ test("shows the checkout form without placing the order", async ({ page }) => {
     page
       .getByRole("radiogroup", { name: order.checkout.paymentMethod })
       .getByRole("radio")
-      .last(),
+      .first(),
   ).toHaveAccessibleName(new RegExp(`^${order.checkout.payment.Cash}`));
 });
 

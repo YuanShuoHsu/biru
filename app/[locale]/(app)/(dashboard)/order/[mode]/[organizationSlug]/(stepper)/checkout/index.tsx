@@ -264,16 +264,11 @@ const OrderModeOrganizationSlugCheckout = ({
   const tOrder = useTranslations("order");
   const tValidation = useTranslations("validation");
 
-  const lastCheckout = tablet ? null : checkoutDefaults;
   const customerInvoiceDefaults = getCustomerInvoiceDefaults(
     session?.user,
     locale,
-    lastCheckout?.invoice,
+    tablet ? undefined : checkoutDefaults?.invoice,
   );
-  const lastPayment = paymentMethods.find(
-    ({ paymentMethod, unavailableReason }) =>
-      !unavailableReason && paymentMethod === lastCheckout?.payment,
-  )?.paymentMethod;
 
   const form = useForm<CustomerPaymentFormValues>({
     defaultValues: {
@@ -288,7 +283,7 @@ const OrderModeOrganizationSlugCheckout = ({
             : ""),
         remark: "",
       },
-      payment: lastPayment ?? null,
+      payment: null,
       pickupTime: "",
     },
     resolver: zodResolver(customerPaymentFormSchema),
@@ -624,11 +619,7 @@ const OrderModeOrganizationSlugCheckout = ({
       id: "Jkopay",
       label: tOrder("checkout.payment.Jkopay"),
     },
-  ].toSorted(
-    (a, b) =>
-      Number(!!unavailableReasons.get(a.id)) -
-      Number(!!unavailableReasons.get(b.id)),
-  );
+  ];
 
   const getCompletePath = (orderId: string, accessToken: string) => {
     const completeSearchParams = new URLSearchParams(search);
