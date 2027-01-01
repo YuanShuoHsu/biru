@@ -15,7 +15,6 @@ import OrderPickupPaymentChip from "@/components/OrderPickupPaymentChip";
 import OrderQrInvalidCard from "@/components/OrderQrInvalidCard";
 import OrderStoreStatus from "@/components/OrderStoreStatus";
 import OrderTableNumberChip from "@/components/OrderTableNumberChip";
-import PrepaidPlansCard from "@/components/PrepaidPlansCard";
 import ReservationTableNotice from "@/components/ReservationTableNotice";
 import ServiceCallCard from "@/components/ServiceCallCard";
 import SharedCartActions from "@/components/SharedCartActions";
@@ -40,7 +39,6 @@ import { buildCafeOrCoffeeShop } from "@/utils/jsonLd";
 import { buildMetadata } from "@/utils/metadata";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
-import { getPrepaidPlans } from "@/utils/prepaidPlans";
 import { getSession } from "@/utils/session";
 import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
@@ -129,20 +127,15 @@ const OrderModeOrganizationSlugPage = async ({
   if (organization.comingSoon && !(await canPlaceTrialOrder(organization.slug)))
     return <StoreOpeningNotice organization={organization} />;
 
-  const [
-    { data: canOrder, error: accessError },
-    prepEstimate,
-    frequentItems,
-    prepaidPlans,
-  ] = await Promise.all([
-    settle(hasOrderAccess(organization.slug, mode, tableNumber)),
-    fetcher<PrepEstimate>(
-      `/api/organizations/${organization.slug}/orders/prep-estimate`,
-      { headers: await clientIpHeaders() },
-    ).catch(() => null),
-    getFrequentItems(organization.slug, mode),
-    getPrepaidPlans().catch(() => null),
-  ]);
+  const [{ data: canOrder, error: accessError }, prepEstimate, frequentItems] =
+    await Promise.all([
+      settle(hasOrderAccess(organization.slug, mode, tableNumber)),
+      fetcher<PrepEstimate>(
+        `/api/organizations/${organization.slug}/orders/prep-estimate`,
+        { headers: await clientIpHeaders() },
+      ).catch(() => null),
+      getFrequentItems(organization.slug, mode),
+    ]);
   if (accessError) return <ErrorAlert />;
   if (!canOrder)
     return <OrderQrInvalidCard organizationSlug={organization.slug} />;
@@ -154,10 +147,6 @@ const OrderModeOrganizationSlugPage = async ({
       organization={organization}
     />
   );
-
-  const prepaidPlansCard = prepaidPlans?.data.some(({ redemptionStores }) =>
-    redemptionStores.some(({ id }) => id === organization.id),
-  ) && <PrepaidPlansCard />;
 
   if (mode !== ORDER_MODE.DineIn)
     return (
@@ -176,9 +165,7 @@ const OrderModeOrganizationSlugPage = async ({
         <Suspense>
           <TierRetentionAlert />
         </Suspense>
-        <OrderMenuContent frequentItems={frequentItems}>
-          {prepaidPlansCard}
-        </OrderMenuContent>
+        <OrderMenuContent frequentItems={frequentItems} />
       </>
     );
 
@@ -224,9 +211,7 @@ const OrderModeOrganizationSlugPage = async ({
       <Suspense>
         <TierRetentionAlert />
       </Suspense>
-      <OrderMenuContent frequentItems={frequentItems}>
-        {prepaidPlansCard}
-      </OrderMenuContent>
+      <OrderMenuContent frequentItems={frequentItems} />
     </>
   );
 };

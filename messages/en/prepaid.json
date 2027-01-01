@@ -99,6 +99,5 @@
     },
     "usable": "{count, plural, one {# voucher left} other {# vouchers left}}",
     "use": "Order now"
-  },
-  "viewPlans": "View plans"
+  }
 }

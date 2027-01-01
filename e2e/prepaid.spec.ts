@@ -67,10 +67,7 @@ test("shows what Cat Treats can be redeemed for without signing in", async ({
 });
 
 test("asks for a sign-in before buying a plan", async ({ page }) => {
-  await page.goto(MENU_PATH);
-  await page.getByRole("link", { name: prepaid.viewPlans }).click();
-  await page.waitForURL(({ pathname }) => pathname === PLANS_PATH);
-
+  await page.goto(PLANS_PATH);
   await page.getByRole("link", { name: BUY_PLAN }).click();
 
   await page.waitForURL(
