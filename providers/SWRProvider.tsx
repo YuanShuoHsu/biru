@@ -36,9 +36,11 @@ const SWRProvider = ({ children, fallback }: SWRProviderProps) => {
               return await keyFetcher(...args);
             } catch (error) {
               // session 失效時重新整理，讓 proxy 把需要登入的頁面導向登入頁
+              // 刪除帳號後背景查詢也會是 401，這頁要留著顯示結果，由它自己導向登入頁
               if ((error as FetchError).status === 401) {
                 setSession(null);
-                router.refresh();
+                if (!window.location.pathname.endsWith("/auth/delete-account"))
+                  router.refresh();
               }
 
               throw error;
