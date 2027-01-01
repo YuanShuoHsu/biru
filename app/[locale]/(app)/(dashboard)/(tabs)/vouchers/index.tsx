@@ -11,11 +11,10 @@ import FormCard, {
 import LineVerificationButton from "@/components/LineVerificationButton";
 import VoucherReminderChip from "@/components/VoucherReminderChip";
 
-import { ORDER_MODE } from "@/constants/orderMode";
-
 import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useCouponValue } from "@/hooks/useCouponValue";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useOrderEntryPath } from "@/hooks/useOrderEntryPath";
 
 import { useRouter } from "@/i18n/navigation";
 
@@ -70,6 +69,8 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
   const couponValue = useCouponValue();
 
   const formatMoney = useFormatMoney();
+
+  const getOrderEntryPath = useOrderEntryPath();
 
   const router = useRouter();
 
@@ -221,11 +222,9 @@ const Coupons = ({ claimableCoupons, coupons }: CouponsProps) => {
                             </Button>
                           ) : (
                             <Button
-                              href={
-                                item.applicableOrganizationSlugs?.length === 1
-                                  ? `/order/${ORDER_MODE.Pickup}/${item.applicableOrganizationSlugs[0]}`
-                                  : `/order/${ORDER_MODE.Pickup}`
-                              }
+                              href={getOrderEntryPath(
+                                item.applicableOrganizationSlugs,
+                              )}
                               size="small"
                               variant="outlined"
                             >

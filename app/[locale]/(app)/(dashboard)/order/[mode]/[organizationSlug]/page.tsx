@@ -8,6 +8,7 @@ import { ActionStack, ButtonStack, StyledStack } from "./styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import JsonLd from "@/components/JsonLd";
+import OrderEntryRecorder from "@/components/OrderEntryRecorder";
 import OrderMenuContent from "@/components/OrderMenuContent";
 import OrderPartySizePrompt from "@/components/OrderPartySizePrompt";
 import OrderPartySizeTextField from "@/components/OrderPartySizeTextField";
@@ -151,6 +152,7 @@ const OrderModeOrganizationSlugPage = async ({
   if (mode !== ORDER_MODE.DineIn)
     return (
       <>
+        <OrderEntryRecorder />
         {mode === ORDER_MODE.Pickup && (
           <JsonLd data={buildCafeOrCoffeeShop(organization, locale)} />
         )}
@@ -176,6 +178,7 @@ const OrderModeOrganizationSlugPage = async ({
   if (!partySize) {
     return (
       <>
+        <OrderEntryRecorder />
         <WaitlistTableSeat organizationSlug={organization.slug} />
         <ReservationTableNotice organizationSlug={organization.slug} />
         <ActionStack direction="row">
@@ -197,6 +200,7 @@ const OrderModeOrganizationSlugPage = async ({
 
   return (
     <>
+      <OrderEntryRecorder />
       <ReservationTableNotice organizationSlug={organization.slug} />
       <StyledStack direction="row">
         <OrderTableNumberChip tableNumber={tableNumber} />

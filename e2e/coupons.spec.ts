@@ -134,11 +134,16 @@ test.describe("as a member", () => {
       }),
       page.getByText(auth.coupons.claim.success.replace("{code}", code)),
     );
-    await expect(
-      couponCard(page, code).getByRole("link", { name: auth.coupons.use }),
-    ).toBeVisible();
+    const useLink = couponCard(page, code).getByRole("link", {
+      name: auth.coupons.use,
+    });
+    await expect(useLink).toBeVisible();
 
     await startCounterCheckout(page);
+    await page.goto(COUPONS_PATH);
+    await expect(useLink).toHaveAttribute("href", COUNTER_PATH);
+
+    await page.goto(`${COUNTER_PATH}/checkout`);
     await fillCashCheckout(page);
     await pickFromWallet(page, code);
     await placeOrder(page, COUNTER_PATH);
