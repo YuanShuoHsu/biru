@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 import appBar from "../messages/zh-TW/appBar.json";
 import company from "../messages/zh-TW/company.json";
 import home from "../messages/zh-TW/home.json";
+import order from "../messages/zh-TW/order.json";
+
+import { MENU_PATH, clickUntilVisible } from "./fixtures";
 
 test("keeps the brand in place while the navigation menu opens and scrolls", async ({
   page,
@@ -71,5 +74,19 @@ test("closes the navigation menu only from its buttons, links and backdrop", asy
   await companyButton.click();
   await drawer.getByRole("link", { name: company.about.label }).click();
   await expect(page).toHaveURL(/\/company\/about$/);
+  await expect(drawer).toBeHidden();
+});
+
+test("closes the cart drawer from its close button", async ({ page }) => {
+  await page.goto(MENU_PATH);
+
+  const drawer = page.getByRole("dialog").filter({
+    has: page.getByRole("heading", { name: order.cart.title }),
+  });
+  await clickUntilVisible(
+    page.getByRole("button", { name: appBar.cart, exact: true }),
+    drawer,
+  );
+  await drawer.getByRole("button", { name: appBar.closeCart }).click();
   await expect(drawer).toBeHidden();
 });
