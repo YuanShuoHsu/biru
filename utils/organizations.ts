@@ -22,7 +22,7 @@ export const getOrganization = cache(
 
 export const getOrganizations = async () => {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("storefront");
 
   return fetcher<OrganizationResponse[]>("/api/organizations");
 };
@@ -42,7 +42,7 @@ export const getOrganizationTeam = async (
   slug: OrganizationResponse["slug"],
 ) => {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("storefront");
 
   return fetcher<OrganizationTeamMember[]>(`/api/organizations/${slug}/team`);
 };

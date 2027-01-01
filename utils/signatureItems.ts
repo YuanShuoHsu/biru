@@ -23,7 +23,7 @@ export const getSignatureItems = async (
   locale: Locale,
 ): Promise<SignatureItem[]> => {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("storefront");
 
   const menu = await fetcher<OrderMenu | null>(
     `/api/organizations/${organizationId}/order-menu?lang=${locale}`,

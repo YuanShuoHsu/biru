@@ -8,7 +8,7 @@ import type { Banner } from "@/types/banners";
 
 export const getBanners = async (locale: Locale) => {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("storefront");
 
   return fetcher<Banner[]>(`/api/banners/active?lang=${locale}`);
 };

@@ -94,6 +94,11 @@ const CONTENT_SECURITY_POLICY_HEADERS =
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // https://nextjs.org/docs/app/api-reference/functions/cacheLife#custom-cache-profiles
+  cacheLife: {
+    // 不設 expire：過期後第一位訪客要等頁面重新產生，後端沒回應時會變成錯誤頁
+    storefront: { revalidate: 60 },
+  },
   experimental: {
     agentUpgrade: "security",
   },

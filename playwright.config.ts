@@ -56,5 +56,14 @@ export default defineConfig({
       url: "http://localhost:3003",
       reuseExistingServer: !process.env.CI,
     },
+    ...(process.env.CI
+      ? [
+          {
+            command:
+              "node --import ./e2e/sleeping-api.mts node_modules/next/dist/bin/next start -p 3004",
+            url: "http://localhost:3004/manifest.webmanifest",
+          },
+        ]
+      : []),
   ],
 });
