@@ -115,7 +115,8 @@
       "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "TWQR": "Mobile payment (Taiwan Pay / TWQR)",
+      "TWQR": "TWQR Mobile Payment",
+      "TWQRApps": "Pay with apps such as Taiwan Pay, O'Pay and icash Pay",
       "UberEats": "Uber Eats",
       "unavailableReason": {
         "cardUnavailableOnTablet": "Not available on the store tablet",

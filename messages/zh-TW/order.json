@@ -115,7 +115,8 @@
       "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口支付",
-      "TWQR": "行動支付（台灣 Pay／TWQR）",
+      "TWQR": "TWQR 行動支付",
+      "TWQRApps": "可用台灣 Pay、歐付寶、icash Pay 等 App",
       "UberEats": "Uber Eats",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店內平板無法使用",
