@@ -83,7 +83,7 @@
   "table": {
     "checkIn": {
       "confirm": "這桌是 <bold>{name}</bold> {time} 的訂位，共 {count} 位。確認入座嗎？",
-      "decline": "我不是這組客人",
+      "decline": "我不是這組顧客",
       "guest": "會員",
       "reopen": "這張桌 {time} 有訂位。如果是您的訂位，請確認入座；如果不是，請洽店員換一張桌。",
       "submit": "確認入座",

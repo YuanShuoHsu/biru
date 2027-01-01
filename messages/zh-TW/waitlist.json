@@ -2,8 +2,8 @@
   "label": "現場候位",
   "title": "{organizationName} 現場候位",
   "board": {
-    "label": "叫號看板",
-    "title": "{organizationName} 叫號看板",
+    "label": "候位看板",
+    "title": "{organizationName} 候位看板",
     "disabledWithQueue": "已停止取號，已取號的顧客請留意叫號。",
     "specialDay": {
       "closed": "本日公休",
