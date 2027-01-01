@@ -152,6 +152,12 @@ const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
+        // https://github.com/mui/material-ui/issues/46891
+        notchedOutline: {
+          "& > legend": {
+            visibility: "visible",
+          },
+        },
         root: ({ theme }) => ({
           backgroundColor: theme.vars.palette.background.paper,
         }),
@@ -159,6 +165,12 @@ const theme = createTheme({
     },
     MuiPickersOutlinedInput: {
       styleOverrides: {
+        // https://github.com/mui/material-ui/issues/46891
+        notchedOutline: {
+          "& > legend": {
+            visibility: "visible",
+          },
+        },
         root: ({ theme }) => ({
           backgroundColor: theme.vars.palette.background.paper,
         }),
