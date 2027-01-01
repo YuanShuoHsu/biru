@@ -345,29 +345,49 @@ test("asks for the required choices and drops the ones that no longer apply", as
     await expect(cart).toContainText(choice);
 });
 
-test("picks the recommended choices so the item can be added right away", async ({
-  page,
-}) => {
+test("marks the recommended choices without picking them", async ({ page }) => {
   const { servingTemperatureLevels, sweetnessLevels } = menuItem;
+  const fields = {
+    recommendedServingTemperatureLevel: "LessIce",
+    recommendedSweetnessLevel: "NoSugar",
+    servingTemperatures: ["Hot", "Iced"],
+    sweetness: "Adjustable",
+  };
+  const offer = { price: "100" };
+  const addOn = await createMenuItem(admin, { fields, offer });
   const { name } = await createMenuItem(admin, {
-    fields: {
-      recommendedServingTemperatureLevel: "LessIce",
-      recommendedSweetnessLevel: "NoSugar",
-      servingTemperatures: ["Hot", "Iced"],
-      sweetness: "Adjustable",
-    },
-    offer: { price: "100" },
+    addOns: [{ catalogItemId: addOn.catalogItemId, price: "50" }],
+    fields,
+    offer,
   });
   await openCounterMenu(page);
 
   const itemDialog = await openMenuItem(page, name);
-  for (const choice of [
+  await itemDialog
+    .getByRole("checkbox", { name: new RegExp(`^${addOn.name}`) })
+    .check();
+  const recommended = [
     servingTemperatureLevels.LessIce,
     sweetnessLevels.NoSugar,
-  ])
-    await expect(
-      itemDialog.getByRole("radio", { name: new RegExp(`^${choice}`) }),
-    ).toBeChecked();
+  ].map((choice) =>
+    itemDialog.getByRole("radio", {
+      name: new RegExp(`^${choice}.*${menuItem.recommended}`),
+    }),
+  );
+  for (const choice of recommended) await expect(choice).toHaveCount(2);
+  await expect(itemDialog.getByRole("radio", { checked: true })).toHaveCount(0);
+
+  await itemDialog
+    .getByRole("button", { name: dialogMessages.addToCart })
+    .click();
+  await expect(
+    itemDialog.getByText(validation.sweetnessLevel.notSelected),
+  ).toHaveCount(2);
+
+  for (const choice of recommended) {
+    await choice.first().check();
+    await choice.last().check();
+  }
   await addToCart(page, name);
 });
 
