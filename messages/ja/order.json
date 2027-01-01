@@ -112,7 +112,8 @@
       "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "街口Pay",
-      "TWQR": "モバイル決済（台湾 Pay／TWQR）",
+      "TWQR": "TWQR モバイル決済",
+      "TWQRApps": "台湾 Pay、O'Pay、icash Pay で支払えます",
       "UberEats": "Uber Eats",
       "unavailableReason": {
         "cardUnavailableOnTablet": "店内タブレットではご利用いただけません",
