@@ -26,7 +26,8 @@ import PrepaidTickets from "./PrepaidTickets";
 import TabletMember from "./TabletMember";
 
 import BottomBar from "@/components/BottomBar";
-import AmountButton from "@/components/BottomBar/AmountButton";
+import BackButton from "@/components/BottomBar/BackButton";
+import NextButton from "@/components/BottomBar/NextButton";
 import CartAccordion from "@/components/CartAccordion";
 import ContactFields from "@/components/ContactFields";
 import CouponAutocomplete from "@/components/CouponAutocomplete";
@@ -64,7 +65,7 @@ import { useSharedCartCheckoutLock } from "@/hooks/useSharedCartCheckoutLock";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { CreditCard, Payments, ShoppingCart } from "@mui/icons-material";
+import { CreditCard, Payments } from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -1039,20 +1040,20 @@ const OrderModeOrganizationSlugCheckout = ({
           </Alert>
         )}
         <BottomBar>
-          <AmountButton
+          <BackButton
+            disabled={isSubmitting || isRedirecting}
+            onClick={() => router.push(`${orderPath}/cart${query}`)}
+          >
+            {tOrder("checkout.back")}
+          </BackButton>
+          {/* 不能因 pickupUnavailableReason 而 disable：now 只在送出被擋時推進，擋住送出等於讓過期的區間再也回不來 */}
+          <NextButton
             amount={
               joinedSharedCart
                 ? formatMoney(Number(amountDue), joinedSharedCart.priceCurrency)
                 : formatAmount(amountDue)
             }
-            caption={tOrder("checkout.back")}
-            disabled={isSubmitting || isRedirecting}
             isAmountCurrent={!!joinedSharedCart || isQuoted}
-            onClick={() => router.push(`${orderPath}/cart${query}`)}
-            startIcon={<ShoppingCart />}
-          />
-          {/* 不能因 pickupUnavailableReason 而 disable：now 只在送出被擋時推進，擋住送出等於讓過期的區間再也回不來 */}
-          <Button
             disabled={
               (joinedSharedCart
                 ? !isSharedCartCheckoutHolder ||
@@ -1064,12 +1065,10 @@ const OrderModeOrganizationSlugCheckout = ({
             }
             loading={isSubmitting || isRedirecting}
             onClick={tablet ? undefined : enableAlerts}
-            size="large"
             type="submit"
-            variant="contained"
           >
             {tOrder("checkout.placeOrder")}
-          </Button>
+          </NextButton>
         </BottomBar>
       </FormBox>
     </FormProvider>

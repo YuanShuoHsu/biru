@@ -95,7 +95,7 @@ test("keeps the total, the way back and the next step in view", async ({
   }).toPass();
 
   const back = bar.getByRole("button", { name: checkout.back });
-  await expect(back).toContainText(`$${LATTE_WITH_OAT_MILK_TOTAL}`);
+  await expect(placeOrderButton).toContainText(`$${LATTE_WITH_OAT_MILK_TOTAL}`);
   await back.click();
   await page.waitForURL(`${COUNTER_PATH}/cart`);
 

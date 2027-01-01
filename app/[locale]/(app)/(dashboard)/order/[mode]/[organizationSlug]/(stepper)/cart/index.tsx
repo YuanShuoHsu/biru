@@ -5,7 +5,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
 import BottomBar from "@/components/BottomBar";
-import AmountButton from "@/components/BottomBar/AmountButton";
+import BackButton from "@/components/BottomBar/BackButton";
+import NextButton from "@/components/BottomBar/NextButton";
 import CartAccordion from "@/components/CartAccordion";
 import SharedCartActions from "@/components/SharedCartActions";
 import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
@@ -17,9 +18,6 @@ import { useGoToCheckout } from "@/hooks/useGoToCheckout";
 import { useOrderPath } from "@/hooks/useOrderPath";
 
 import { useRouter } from "@/i18n/navigation";
-
-import { MenuBook } from "@mui/icons-material";
-import { Button } from "@mui/material";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
@@ -48,13 +46,6 @@ const OrderModeOrganizationSlugCart = () => {
 
   const tOrder = useTranslations("order");
 
-  const backButtonProps = {
-    loading: isBackPending,
-    onClick: () =>
-      startBackTransition(() => router.push(`${orderPath}${query}`)),
-    startIcon: <MenuBook />,
-  };
-
   return (
     <>
       <UnpaidOrderAlert organizationSlug={organizationSlug} />
@@ -67,35 +58,25 @@ const OrderModeOrganizationSlugCart = () => {
       ) : (
         <CartAccordion coupon={null} defaultExpanded />
       )}
-      {joinedSharedCart || !isCartEmpty ? (
-        <BottomBar>
-          <AmountButton
-            amount={amount}
-            caption={tOrder("cart.back")}
-            isAmountCurrent={isAmountCurrent}
-            {...backButtonProps}
-          />
-          <Button
-            disabled={!canCheckout}
-            loading={isPending}
-            onClick={() => goToCheckout()}
-            size="large"
-            variant="contained"
-          >
-            {tOrder("cart.next")}
-          </Button>
-        </BottomBar>
-      ) : (
-        <Button
-          fullWidth
-          loadingPosition="start"
-          size="large"
-          variant="outlined"
-          {...backButtonProps}
+      <BottomBar showsNavigation={!joinedSharedCart && isCartEmpty}>
+        <BackButton
+          loading={isBackPending}
+          onClick={() =>
+            startBackTransition(() => router.push(`${orderPath}${query}`))
+          }
         >
           {tOrder("cart.back")}
-        </Button>
-      )}
+        </BackButton>
+        <NextButton
+          amount={amount}
+          isAmountCurrent={isAmountCurrent}
+          disabled={!canCheckout}
+          loading={isPending}
+          onClick={() => goToCheckout()}
+        >
+          {tOrder("cart.next")}
+        </NextButton>
+      </BottomBar>
     </>
   );
 };

@@ -8,7 +8,8 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { usePrepaidPurchaseFormSchema } from "./definitions";
 
 import BottomBar from "@/components/BottomBar";
-import AmountButton from "@/components/BottomBar/AmountButton";
+import BackButton from "@/components/BottomBar/BackButton";
+import NextButton from "@/components/BottomBar/NextButton";
 import CartLine from "@/components/CartLine";
 import CartTotal from "@/components/CartTotal";
 import ContactFields from "@/components/ContactFields";
@@ -34,9 +35,7 @@ import { useSession } from "@/hooks/useSession";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { CardGiftcard } from "@mui/icons-material";
 import {
-  Button,
   Card,
   Container,
   Divider,
@@ -367,22 +366,20 @@ const PrepaidPurchase = ({
             <SubmissionBusyAlert deadline={busyDeadline} />
           )}
           <BottomBar>
-            <AmountButton
-              amount={amount}
-              caption={tPrepaid("purchase.back")}
+            <BackButton
               disabled={isBusy}
               onClick={() => router.push("/prepaid")}
-              startIcon={<CardGiftcard />}
-            />
-            <Button
+            >
+              {tPrepaid("purchase.back")}
+            </BackButton>
+            <NextButton
+              amount={amount}
               disabled={!!pausedUntil}
               loading={isBusy}
-              size="large"
               type="submit"
-              variant="contained"
             >
               {tPrepaid("purchase.submit")}
-            </Button>
+            </NextButton>
           </BottomBar>
         </FormBox>
       </FormProvider>
