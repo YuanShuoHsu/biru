@@ -22,6 +22,7 @@ import {
   placeCashOrder,
   scanOrderQr,
 } from "./fixtures";
+import { createStore } from "./stores";
 
 const reorderFromMyOrders = async (page: Page, orderNo: string) => {
   await page.goto("/zh-TW/auth/orders");
@@ -66,6 +67,49 @@ test("asks to scan again at the counter without the QR code", async ({
   await expect(
     page.getByRole("heading", { name: order.qrInvalid.title }),
   ).toBeVisible();
+});
+
+test("takes Meow-thru orders only while the store has it turned on", async ({
+  page,
+  playwright,
+}) => {
+  const store = await createStore(playwright, {
+    openingHours: "Mo-Su 00:00-00:00",
+  });
+  const setDriveThru = (driveThruEnabled: boolean) =>
+    store.send("patch", `/organizations/${store.slug}/drive-thru`, {
+      driveThruEnabled,
+    });
+  const path = `/zh-TW/order/drive-thru/${store.slug}`;
+  const invalid = page.getByRole("heading", { name: order.qrInvalid.title });
+
+  await setDriveThru(true);
+  const { token } = (await (
+    await store.request.get(
+      `${API_URL}/api/organizations/${store.slug}/order-modes/driveThru/token`,
+    )
+  ).json()) as { token: string };
+  const scan = () =>
+    page.goto(
+      `/order/drive-thru/${store.slug}?${new URLSearchParams({ modeToken: token })}`,
+    );
+
+  await scan();
+  await page.waitForURL(path);
+  await expect(
+    page.getByText(store.name, { exact: true }).visible().first(),
+  ).toBeVisible();
+  await expect(invalid).toHaveCount(0);
+
+  await setDriveThru(false);
+  for (const url of [path, `${path}/cart`, `${path}/checkout`]) {
+    await page.goto(url);
+    await expect(invalid).toBeVisible();
+  }
+  await scan();
+  await expect(invalid).toBeVisible();
+
+  await store.remove();
 });
 
 test.describe("as a member", () => {

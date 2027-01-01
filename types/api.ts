@@ -4574,6 +4574,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/organizations/{organizationSlug}/drive-thru": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** 設定門市有沒有貓速通 */
+    patch: operations["OrganizationDriveThruController_update"];
+    trace?: never;
+  };
   "/api/organizations/{organizationSlug}/ecpay/attention": {
     parameters: {
       query?: never;
@@ -5804,7 +5821,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** 產生櫃台／得來速 QR code 的點餐方式簽章 */
+    /** 產生櫃台／貓速通 QR code 的點餐方式簽章 */
     get: operations["OrderModesController_findToken"];
     put?: never;
     post?: never;
@@ -5874,7 +5891,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 更換店內 QR code 金鑰：已印出的桌號／櫃台／得來速點餐與門市現場候位 QR code 立即失效 */
+    /** 更換店內 QR code 金鑰：已印出的桌號／櫃台／貓速通點餐與門市現場候位 QR code 立即失效 */
     post: operations["OrderQrController_rotateSecret"];
     delete?: never;
     options?: never;
@@ -6237,6 +6254,23 @@ export interface paths {
     put?: never;
     /** 退款（省略 items 為整單全額退）；非信用卡付款方式僅登錄，需另至綠界後台或直接退現 */
     post: operations["EcpayOrderRefundController_refund"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{organizationSlug}/orders/{orderId}/refunds/{refundId}/invoice/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 重新處理退款的發票：綠界已有相同金額的折讓就補記單號，沒有就開立折讓（只限系統已停止自動重試的退款） */
+    post: operations["EcpayOrderRefundController_retryInvoice"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7822,7 +7856,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 發起共享點餐單（內用、櫃檯、得來速須先掃店內 QR code） */
+    /** 發起共享點餐單（內用、櫃檯、貓速通須先掃店內 QR code） */
     post: operations["SharedCartsController_create"];
     delete?: never;
     options?: never;
@@ -10910,6 +10944,8 @@ export interface components {
       healthCheckExpiresOn: string | null;
       /** @description 沒有合格紀錄，或去年與今年都沒有檢查為 invalid，已離職為 null */
       healthCheckStatus: components["schemas"]["FoodHygieneStatus"] | null;
+      /** Format: date-time */
+      hiredAt: string;
       /** @description 新進訓練未滿 3 小時，或上一年度未滿且目前年度還沒補滿為 invalid，已離職為 null */
       hygieneTrainingStatus: components["schemas"]["FoodHygieneStatus"] | null;
       id: string;
@@ -10917,6 +10953,8 @@ export interface components {
       pensionApplicable: boolean;
       regularLeaveWeekday?: number | null;
       status: components["schemas"]["AttendanceEmployeeStatus"];
+      /** Format: date-time */
+      terminatedAt?: string | null;
     };
     /** @enum {string} */
     AttendanceEmploymentType: "fullTime" | "partTime";
@@ -17268,7 +17306,7 @@ export interface components {
       validFrom?: string | null;
       /** Format: date-time */
       validThrough?: string | null;
-      /** @description 新客優惠，會員要先用 LINE 驗證才能領取；註冊禮驗證後會自動發放，不用再領取 */
+      /** @description 會員要先用 LINE 驗證才能領取；註冊禮與生日券驗證後會自動發放，不用再領取 */
       verificationRequired: boolean;
     };
     MyCouponResponseDto: {
@@ -17367,6 +17405,8 @@ export interface components {
       currency: string;
       /** @description 目前使用者有刪除權限；有訂單、出勤或薪資紀錄時依法須保存，不可刪除 */
       deletable: boolean;
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -17707,6 +17747,7 @@ export interface components {
       | "cashUnavailableForMode"
       | "cashUnavailableForStore"
       | "onlinePaymentUnavailableForStore"
+      | "driveThruUnavailable"
       | "eligibleQuantityExceeded"
       | "embeddedPaymentAlreadyRequested"
       | "embeddedPaymentUnavailable"
@@ -18344,7 +18385,7 @@ export interface components {
      */
     OrderMode: "counter" | "dineIn" | "driveThru" | "pickup";
     OrderModeTokenResponseDto: {
-      /** @description 印在櫃台／得來速 QR code 的簽章；不會過期，更換門市 QR secret 後失效 */
+      /** @description 印在櫃台／貓速通 QR code 的簽章；不會過期，更換門市 QR secret 後失效 */
       token: string;
     };
     OrderPaymentNotificationDto: {
@@ -18543,6 +18584,11 @@ export interface components {
       invoiceAction: components["schemas"]["RefundInvoiceAction"] | null;
       /** @description 發票處理失敗的原因 */
       invoiceError: string | null;
+      /**
+       * Format: date-time
+       * @description 系統下次自動重新處理發票的時間；null 代表不會再自動處理，有 invoiceError 時要由店員按重試
+       */
+      invoiceRetryAt: string | null;
       /** @description 此次退款的品項與數量 */
       items: components["schemas"]["RefundItemSnapshotDto"][] | null;
       /** @description 經手人帳號已刪除（姓名與 email 因此為 null） */
@@ -18820,6 +18866,8 @@ export interface components {
        * @example TWD
        */
       currency: string;
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -18910,6 +18958,8 @@ export interface components {
        * @example TWD
        */
       currency: string;
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
       extendedAddress?: string | null;
       /** @description 顧客送出訂單回饋後看到的 Google 評論連結；null 代表不顯示 */
       googleReviewUrl: string | null;
@@ -20395,7 +20445,7 @@ export interface components {
       validFrom?: string | null;
       /** Format: date-time */
       validThrough?: string | null;
-      /** @description 新客優惠，會員要先用 LINE 驗證才能領取；註冊禮驗證後會自動發放，不用再領取 */
+      /** @description 會員要先用 LINE 驗證才能領取；註冊禮與生日券驗證後會自動發放，不用再領取 */
       verificationRequired: boolean;
     };
     PublicPointSettingResponseDto: {
@@ -23860,6 +23910,10 @@ export interface components {
     };
     UpdateOperatingTypeDto: {
       operatingType: components["schemas"]["OrganizationOperatingType"];
+    };
+    UpdateOrganizationDriveThruDto: {
+      /** @description 門市有貓速通；false 時不接受貓速通訂單 */
+      driveThruEnabled: boolean;
     };
     UpdateOrganizationMenuSettingsDto: {
       /** @description 門市可自建獨家品項、分類與客製選項 */
@@ -35627,6 +35681,38 @@ export interface operations {
       };
     };
   };
+  OrganizationDriveThruController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateOrganizationDriveThruDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationResponseDto"];
+        };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   EcpayAttentionController_findAll: {
     parameters: {
       query?: never;
@@ -38714,7 +38800,7 @@ export interface operations {
     parameters: {
       query: {
         mode: components["schemas"]["QrOrderMode"];
-        /** @description 櫃台／得來速 QR code 的點餐方式簽章 */
+        /** @description 櫃台／貓速通 QR code 的點餐方式簽章 */
         modeToken?: string;
         /** @description 內用必填 */
         tableNumber?: number;
@@ -39596,6 +39682,43 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["OrderRefundDto"];
         };
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  EcpayOrderRefundController_retryInvoice: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orderId: string;
+        organizationSlug: string;
+        refundId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderRefundDto"];
+        };
+      };
+      /** @description 這筆退款的發票已處理完，或系統會自動重試 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Internal server error */
       500: {
@@ -50041,6 +50164,7 @@ export const orderErrorCodeValues: ReadonlyArray<
   "cashUnavailableForMode",
   "cashUnavailableForStore",
   "onlinePaymentUnavailableForStore",
+  "driveThruUnavailable",
   "eligibleQuantityExceeded",
   "embeddedPaymentAlreadyRequested",
   "embeddedPaymentUnavailable",
