@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
-import { useSWRConfig } from "swr";
 
-import { UNSEEN_VOUCHERS_KEY } from "@/hooks/useUnseenVouchers";
+import { useRefreshUnseenVouchers } from "@/hooks/useUnseenVouchers";
 
 import type { ViewVouchersDto } from "@/types/vouchers";
 
 import { fetcher } from "@/utils/fetcher";
 
 const ViewedMarker = ({ viewedAt }: ViewVouchersDto) => {
-  const { mutate } = useSWRConfig();
+  const refreshUnseenVouchers = useRefreshUnseenVouchers();
 
   useEffect(() => {
     fetcher("/api/users/me/vouchers/viewed", {
@@ -18,9 +17,9 @@ const ViewedMarker = ({ viewedAt }: ViewVouchersDto) => {
       headers: { "Content-Type": "application/json" },
       method: "POST",
     })
-      .then(() => mutate(UNSEEN_VOUCHERS_KEY))
+      .then(refreshUnseenVouchers)
       .catch(() => {});
-  }, [mutate, viewedAt]);
+  }, [refreshUnseenVouchers, viewedAt]);
 
   return null;
 };

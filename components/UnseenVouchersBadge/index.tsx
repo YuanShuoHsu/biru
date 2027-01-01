@@ -24,7 +24,7 @@ const StyledBadge = styled(Badge)({
     transform: "translateY(-50%)",
 
     [`&.${badgeClasses.invisible}`]: {
-      transform: "scale(0) translateY(-50%)",
+      visibility: "hidden",
     },
   },
 });
@@ -68,7 +68,7 @@ const UnseenCounts = ({ children, className }: UnseenVouchersBadgeProps) => {
   return (
     <StyledBadge
       badgeContent={
-        isVisible && (
+        isVisible ? (
           <>
             {expiringSoonCount > 0 && (
               <CountSpan
@@ -91,7 +91,7 @@ const UnseenCounts = ({ children, className }: UnseenVouchersBadgeProps) => {
               </CountSpan>
             )}
           </>
-        )
+        ) : null
       }
       className={className}
     >
