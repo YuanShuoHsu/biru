@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 
 import appBar from "../messages/zh-TW/appBar.json";
 import auth from "../messages/zh-TW/auth.json";
@@ -84,6 +84,35 @@ test("slides away while scrolling down, like the app bar", async ({ page }) => {
   await page.mouse.wheel(0, -200);
   await expect(bottomNavigation(page)).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("banner")).toBeInViewport();
+});
+
+test("keeps the bottom buttons above the home indicator", async ({
+  browserName,
+  page,
+}) => {
+  test.skip(browserName !== "chromium", "只有 CDP 能模擬安全區域");
+
+  const homeIndicatorHeight = 34;
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setSafeAreaInsetsOverride", {
+    insets: { bottom: homeIndicatorHeight },
+  });
+  const limit = page.viewportSize()!.height - homeIndicatorHeight + 1;
+  const bottomOf = async (locator: Locator) => {
+    const { height, y } = (await locator.boundingBox())!;
+
+    return y + height;
+  };
+
+  await page.goto("/zh-TW");
+  await expect
+    .poll(() => bottomOf(bottomLink(page, home.label)))
+    .toBeLessThanOrEqual(limit);
+
+  await addLatteWithOatMilk(page);
+  await expect
+    .poll(() => bottomOf(page.locator("[data-bottom-bar]")))
+    .toBeLessThanOrEqual(limit);
 });
 
 test("is only for phone widths", async ({ page }) => {

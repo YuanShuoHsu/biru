@@ -44,6 +44,7 @@ const StyledPaper = styled(Paper, {
   position: "sticky",
   bottom: trigger ? `calc(-1 * ${HEIGHT})` : 0,
   zIndex: theme.zIndex.appBar,
+  marginBottom: "calc(-1 * env(safe-area-inset-bottom))",
   paddingBottom: "env(safe-area-inset-bottom)",
   transition: theme.transitions.create("bottom"),
 
@@ -128,7 +129,9 @@ const BottomNavigationBar = () => {
         styles={(theme) => ({
           [theme.breakpoints.down("sm")]: {
             ":root:not(:has([data-bottom-bar], [data-checkout]))": {
-              [BOTTOM_NAVIGATION_HEIGHT]: trigger ? "0px" : HEIGHT,
+              [BOTTOM_NAVIGATION_HEIGHT]: trigger
+                ? "env(safe-area-inset-bottom)"
+                : HEIGHT,
             },
           },
         })}

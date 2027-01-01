@@ -10,7 +10,7 @@ const StyledSnackbar = styled(Snackbar)<SnackbarProps>(({ theme }) => ({
   "&&": {
     // fixed 會蓋住頁尾；sticky 佔版面，捲到底時和內容的間距才會一致
     position: "sticky",
-    bottom: `calc(var(${BOTTOM_NAVIGATION_HEIGHT}, 0px) + ${theme.spacing(2)})`,
+    bottom: `calc(var(${BOTTOM_NAVIGATION_HEIGHT}, env(safe-area-inset-bottom)) + ${theme.spacing(2)})`,
     left: "auto",
     right: "auto",
     // 提示會一直留著，不能蓋住對話框底部的按鈕
@@ -33,7 +33,7 @@ const StyledSnackbar = styled(Snackbar)<SnackbarProps>(({ theme }) => ({
   // 購物車列在內容的最後面，提示改成浮在它上方，版面由購物車列預留
   "body:has([data-bottom-bar]) &&": {
     position: "fixed",
-    bottom: theme.spacing(11.5),
+    bottom: `calc(env(safe-area-inset-bottom) + ${theme.spacing(11.5)})`,
     left: 0,
     right: 0,
     marginBottom: 0,

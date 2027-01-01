@@ -33,7 +33,7 @@ import { getSharedCartQuantity } from "@/utils/sharedCarts";
 
 const StyledContainer = styled(Container)(({ theme }) => ({
   position: "sticky",
-  bottom: theme.spacing(2),
+  bottom: `calc(env(safe-area-inset-bottom) + ${theme.spacing(2)})`,
   pointerEvents: "none",
   zIndex: theme.zIndex.appBar - 1,
 

@@ -28,6 +28,8 @@ import { styled } from "@mui/material/styles";
 import { useTablet } from "@/providers/tablet-provider";
 
 const StyledAppBar = styled(AppBar)({
+  paddingLeft: "env(safe-area-inset-left)",
+  paddingRight: "env(safe-area-inset-right)",
   backgroundImage: "none",
 });
 

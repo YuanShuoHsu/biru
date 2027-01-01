@@ -37,6 +37,8 @@ const StyledAppBar = styled(AppBar, {
   shouldForwardProp: (prop) => prop !== "trigger",
 })<{ trigger: boolean }>(({ theme, trigger }) => ({
   top: trigger ? -APP_BAR_TOOLBAR_HEIGHT : 0,
+  paddingLeft: "env(safe-area-inset-left)",
+  paddingRight: "env(safe-area-inset-right)",
   backgroundImage: "none",
   transition: theme.transitions.create("top"),
 

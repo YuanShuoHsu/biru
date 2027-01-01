@@ -18,7 +18,7 @@ import { useDrawerStore } from "@/providers/drawer-store-provider";
 import { useToggleDrawer } from "@/utils/drawer";
 
 const StyledBox = styled(Box)({
-  width: 250,
+  width: "calc(250px + env(safe-area-inset-left))",
   height: "100%",
   display: "flex",
   flexDirection: "column",
@@ -30,6 +30,7 @@ const peek = keyframes({
 
 const StyledAppBar = styled(AppBar)({
   backgroundImage: "none",
+  paddingLeft: "env(safe-area-inset-left)",
 }) as typeof AppBar;
 
 const StyledToolbar = styled(Toolbar, {
@@ -55,6 +56,8 @@ const ScrollBox = styled(Box)({
   minHeight: 0,
   flex: 1,
   overflowY: "auto",
+  paddingBottom: "env(safe-area-inset-bottom)",
+  paddingLeft: "env(safe-area-inset-left)",
 });
 
 const TemporaryDrawer = () => {

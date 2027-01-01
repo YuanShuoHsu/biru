@@ -18,6 +18,7 @@ const StyledBox = styled(Box)(({ theme }) => ({
   flex: 1,
   display: "flex",
   flexDirection: "column",
+  paddingBottom: "env(safe-area-inset-bottom)",
   backgroundColor: theme.vars.palette.background.default,
 }));
 
@@ -25,6 +26,8 @@ const StyledContainer = styled(Container)({
   flex: 1,
   display: "flex",
   flexDirection: "column",
+  paddingLeft: "env(safe-area-inset-left)",
+  paddingRight: "env(safe-area-inset-right)",
 });
 
 import { useAuthStore } from "@/providers/auth-store-provider";

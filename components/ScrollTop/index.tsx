@@ -11,16 +11,16 @@ import { styled } from "@mui/material/styles";
 
 const StyledBox = styled(Box)(({ theme }) => ({
   position: "fixed",
-  bottom: theme.spacing(12.5),
-  right: theme.spacing(2),
+  bottom: `calc(env(safe-area-inset-bottom) + ${theme.spacing(12.5)})`,
+  right: `calc(env(safe-area-inset-right) + ${theme.spacing(2)})`,
   zIndex: theme.zIndex.appBar - 1,
 
   "body:has([data-bottom-hint]):not(:has([data-bottom-notice])) &": {
-    bottom: `calc(var(${BOTTOM_NAVIGATION_HEIGHT}, 0px) + var(${HINT_HEIGHT}) + ${theme.spacing(4)})`,
+    bottom: `calc(var(${BOTTOM_NAVIGATION_HEIGHT}, env(safe-area-inset-bottom)) + var(${HINT_HEIGHT}) + ${theme.spacing(4)})`,
   },
 
   "body:has([data-bottom-hint]):has([data-bottom-bar]) &": {
-    bottom: `calc(var(${HINT_HEIGHT}) + ${theme.spacing(13.5)})`,
+    bottom: `calc(env(safe-area-inset-bottom) + var(${HINT_HEIGHT}) + ${theme.spacing(13.5)})`,
   },
 }));
 

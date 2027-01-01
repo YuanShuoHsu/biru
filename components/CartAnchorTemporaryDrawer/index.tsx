@@ -39,6 +39,8 @@ import { useToggleDrawer } from "@/utils/drawer";
 import { getSharedCartQuantity } from "@/utils/sharedCarts";
 
 const DrawerBox = styled(Box)({
+  boxSizing: "content-box",
+  paddingRight: "env(safe-area-inset-right)",
   width: 250,
 });
 
@@ -67,6 +69,7 @@ const StickyFooter = styled(Box)(({ theme }) => ({
   ...stickyBaseStyles(theme),
   bottom: 0,
   padding: theme.spacing(2),
+  paddingBottom: `calc(env(safe-area-inset-bottom) + ${theme.spacing(2)})`,
   borderTop: `1px solid ${theme.vars.palette.divider}`,
   display: "flex",
   flexDirection: "column",

@@ -1,7 +1,7 @@
 // https://nextjs.org/docs/app/guides/internationalization
 // https://mui.com/material-ui/customization/css-theme-variables/configuration/#next-js-app-router
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import {
@@ -32,6 +32,10 @@ import { getSiteMeta } from "@/utils/siteMeta";
 // blocking routes until it adopts streaming.
 // https://nextjs.org/docs/messages/blocking-prerender-dynamic
 export const instant = false;
+
+// 沒有 cover 時，iPhone 主畫面 App 的 env(safe-area-inset-bottom) 是 0，底部按鈕會和橫條重疊
+// https://webkit.org/blog/7929/designing-websites-for-iphone-x/
+export const viewport: Viewport = { viewportFit: "cover" };
 
 // https://nextjs.org/docs/app/api-reference/components/font#preloading
 const notoSansTC = Noto_Sans_TC({
