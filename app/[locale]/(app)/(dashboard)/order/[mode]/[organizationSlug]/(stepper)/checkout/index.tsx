@@ -660,10 +660,9 @@ const OrderModeOrganizationSlugCheckout = ({
           },
           discountCode: appliedCoupon?.code,
           expectedTotal: amountDue,
-          invoice: toOrderInvoice(
-            invoice,
-            (!isFree && invoice.type) || "personal",
-          ),
+          invoice: isFree
+            ? { type: "personal" }
+            : toOrderInvoice(invoice, invoice.type || "personal"),
           ...(joinedSharedCart ? { sharedCart: true } : { items: orderItems }),
           memberGrantId: memberGrant?.id,
           mode: API_ORDER_MODE[mode],
