@@ -2,9 +2,11 @@ import { type Page, expect, test } from "@playwright/test";
 
 import auth from "../messages/zh-TW/auth.json";
 import order from "../messages/zh-TW/order.json";
+import validation from "../messages/zh-TW/validation.json";
 
 import { mockEmbeddedPayment } from "./embeddedPayment";
 import {
+  CUSTOMER_STATE,
   LATTE_WITH_OAT_MILK_TOTAL,
   MENU_PATH,
   addLatteWithOatMilk,
@@ -88,6 +90,33 @@ test("goes back to checkout with the same cart to change the payment method", as
   await expect(
     page.getByRole("heading", { name: complete.cancelled.title }),
   ).toBeVisible();
+});
+
+test.describe("as a member", () => {
+  test.use({ storageState: CUSTOMER_STATE });
+
+  test("asks for the payment method again instead of reusing the last one", async ({
+    page,
+  }) => {
+    await placeUnpaidOrder(page);
+    await addLatteWithOatMilk(page);
+    await page.goto(`${MENU_PATH}/checkout`);
+    await fillCustomer(page);
+
+    const payment = page.getByRole("radiogroup", {
+      name: order.checkout.paymentMethod,
+    });
+    await expect(payment.getByRole("radio", { checked: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: order.checkout.placeOrder }).click();
+    await expect(
+      page.getByText(validation.payment.notSelected, { exact: true }),
+    ).toBeInViewport();
+    await expect(
+      payment.getByRole("radio", { disabled: false }).first(),
+    ).toBeFocused();
+    await expect(page).toHaveURL(`${MENU_PATH}/checkout`);
+  });
 });
 
 test("cancels an order that is not paid yet", async ({ page }) => {
