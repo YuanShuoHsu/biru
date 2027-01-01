@@ -20,14 +20,8 @@ import {
   openMenuItem,
 } from "./menuItems";
 
-const {
-  labels,
-  priceFrom,
-  servingTemperatureLevels,
-  servingTemperatureLabels,
-  sweetness,
-  sweetnessLevels,
-} = order.menuItem;
+const { labels, priceFrom, servingTemperatureLevels, sweetnessLevels } =
+  order.menuItem;
 const { allergenFilter } = order.mode.storeSlug.tableNumber;
 
 let admin: Admin;
@@ -156,9 +150,12 @@ test("lists each choice of a set on its own line", async ({ page }) => {
   const dessertLine = `E2E drinks${common.colon}${dessert.name}`;
   const drinkLines = [
     `E2E iced drinks${common.colon}${drink.name}`,
-    `${servingTemperatureLabels.Iced}${common.colon}${servingTemperatureLevels.LessIce}`,
-    `${sweetness.label}${common.colon}${sweetnessLevels.HalfSugar}`,
-    `E2E options${common.colon}${["Boba", "Pudding"].join(common.delimiter)}`,
+    [
+      servingTemperatureLevels.LessIce,
+      sweetnessLevels.HalfSugar,
+      "Boba",
+      "Pudding",
+    ].join(common.delimiter),
   ].join("\n");
   const expectLines = async () => {
     const body = page.locator("body");
