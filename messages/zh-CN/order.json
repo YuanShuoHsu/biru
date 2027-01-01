@@ -65,11 +65,11 @@
         "label": "国码",
         "placeholder": "请选择您的国码"
       },
-      "eitherContactAccepted": "电话和电子邮箱填一个即可",
+      "eitherContactAccepted": "电话和电子邮件填一个即可",
       "email": {
-        "label": "电子邮箱",
-        "memberPoints": "会员填自己的邮箱，付款后会累积猫罐头",
-        "placeholder": "请输入您的电子邮箱"
+        "label": "电子邮件",
+        "memberPoints": "会员填自己的电子邮件，付款后会累积猫罐头",
+        "placeholder": "请输入您的电子邮件"
       },
       "name": {
         "label": "姓名",
@@ -278,7 +278,7 @@
       "refunding": "已收到您付的 {amount}，正在退回",
       "refunded": "您付的 {amount} 已退回",
       "hint": {
-        "refunding": "无需另外申请。订单有留邮箱时，退回完成后会发邮件通知您。",
+        "refunding": "无需另外申请。订单有留电子邮件时，退回完成后会发邮件通知您。",
         "refunded": "到账时间依发卡银行或支付平台的处理而定。"
       },
       "reason": {
