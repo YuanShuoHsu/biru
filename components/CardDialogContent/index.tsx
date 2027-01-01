@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Swiper as SwiperClass } from "swiper";
 
@@ -737,7 +737,8 @@ const CardDialogContent = ({
     closeDialog();
   });
 
-  const formRef = useFocusFirstError(control);
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstError(control, formRef);
 
   const formatPriceAdjustment = (adjustment: number) =>
     adjustment === 0

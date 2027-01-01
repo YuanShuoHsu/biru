@@ -1,9 +1,11 @@
 import { type Page, expect, test } from "@playwright/test";
 
 import common from "../messages/zh-TW/common.json";
+import dialog from "../messages/zh-TW/dialog.json";
 import order from "../messages/zh-TW/order.json";
 import validation from "../messages/zh-TW/validation.json";
 
+import { registerMember } from "./accounts";
 import {
   API_URL,
   COUNTER_PATH,
@@ -66,6 +68,7 @@ test("tells the customer what is missing or malformed before ordering", async ({
     validation.name.required,
     validation.telephone.invalid,
     validation.email.invalid,
+    validation.invoiceType.notSelected,
     validation.payment.notSelected,
   ])
     await expect(page.getByText(message, { exact: true })).toBeVisible();
@@ -147,10 +150,68 @@ test("says that an invoice needs only a phone number or an email", async ({
   const hint = page.getByText(checkout.customer.eitherContactAccepted, {
     exact: true,
   });
-  await expect(
-    page.getByRole("radio", { name: invoice.personal }),
-  ).toBeChecked();
   await expect(hint).toBeVisible();
+});
+
+test("asks for the invoice type and method instead of choosing them", async ({
+  page,
+}) => {
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  const types = page.getByRole("radiogroup", { name: invoice.title });
+  const carrierType = page.getByRole("combobox", {
+    name: invoice.carrierType.label,
+  });
+  const placeOrderButton = page.getByRole("button", {
+    name: checkout.placeOrder,
+  });
+  await expect(types.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(carrierType).toBeHidden();
+
+  await placeOrderButton.click();
+  await expect(
+    page.getByText(validation.invoiceType.notSelected, { exact: true }),
+  ).toBeInViewport();
+  await expect(types.getByRole("radio").first()).toBeFocused();
+
+  await types.getByRole("radio", { name: invoice.personal }).check();
+  await expect(carrierType).toContainText(invoice.carrierType.placeholder);
+  await placeOrderButton.click();
+  await expect(
+    page.getByText(validation.carrierType.notSelected, { exact: true }),
+  ).toBeInViewport();
+  await expect(carrierType).toBeFocused();
+
+  await pickCarrier(page, invoice.none);
+  await payCash(page);
+  await expect(infoRow(page, invoice.carrierType.label)).toContainText(
+    invoice.none,
+  );
+});
+
+test("fills in the member's last barcode only after they choose it", async ({
+  page,
+}) => {
+  await answerBarcodeCheck(page, true);
+  await registerMember(page);
+  await startCounterCheckout(page);
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.mobile);
+  const carrierNum = page.getByRole("textbox", { name: invoice.carrierNum });
+  await carrierNum.fill("/ABC1234");
+  await payCash(page);
+
+  await startCounterCheckout(page);
+  await expect(
+    page
+      .getByRole("radiogroup", { name: invoice.title })
+      .getByRole("radio", { checked: true }),
+  ).toHaveCount(0);
+
+  await pickCarrier(page, invoice.certificate);
+  await expect(carrierNum).toHaveValue("");
+  await pickCarrier(page, invoice.mobile);
+  await expect(carrierNum).toHaveValue("/ABC1234");
 });
 
 test("keeps a mobile barcode that exists on the order's invoice", async ({
@@ -284,4 +345,48 @@ test("copies the order number", async ({ browserName, context, page }) => {
     .click();
 
   await expect(page.getByText(complete.copied)).toBeVisible();
+});
+
+test("doesn't carry the last order's choices over to the next order", async ({
+  page,
+}) => {
+  const remark = page
+    .getByRole("textbox", {
+      name: new RegExp(`^${checkout.customer.remark.label}`),
+    })
+    .visible();
+  await startCounterCheckout(page);
+  await fillCashCheckout(page);
+  await remark.fill("不要花生");
+  await placeOrder(page, COUNTER_PATH);
+  // 不重新載入頁面，Next.js 才會留著上一張訂單的結帳頁
+  await page.getByRole("button", { name: cart.back }).click();
+  await page.waitForURL(COUNTER_PATH);
+  const itemDialog = page.getByRole("dialog", { name: "Latte" });
+  await clickUntilVisible(
+    page
+      .getByRole("button", { name: /^Latte/ })
+      .visible()
+      .last(),
+    itemDialog,
+  );
+  await itemDialog.getByRole("radio", { name: /^Oat milk/ }).check();
+  await itemDialog.getByRole("button", { name: dialog.addToCart }).click();
+  await page.getByRole("link", { name: cart.view }).visible().last().click();
+  await page.waitForURL(`${COUNTER_PATH}/cart`);
+  await page.getByRole("button", { name: cart.next }).click();
+  await page.waitForURL(`${COUNTER_PATH}/checkout`);
+
+  await expect(
+    page.getByRole("radio", { name: invoice.personal }).visible(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("radio", { checked: true }).visible(),
+  ).toHaveCount(0);
+  await expect(remark).toHaveValue("");
+
+  await page.getByRole("button", { name: checkout.placeOrder }).click();
+  await expect(
+    page.getByText(validation.invoiceType.notSelected, { exact: true }),
+  ).toBeInViewport();
 });

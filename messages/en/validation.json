@@ -25,7 +25,7 @@
     }
   },
   "carrierType": {
-    "notSelected": "Please select your carrier type."
+    "notSelected": "Please select your invoice method."
   },
   "confirmNewPassword": {
     "mismatch": "Passwords do not match.",

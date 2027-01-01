@@ -107,7 +107,9 @@ export const useCustomerInvoiceSchema = ({
         message: tValidation("invoiceType.notSelected"),
         path: ["invoice", "type"],
       });
-    } else if (!data.customer.email && !data.customer.telephone) {
+    }
+
+    if (!data.customer.email && !data.customer.telephone) {
       for (const field of ["email", "telephone"] as const) {
         ctx.addIssue({
           code: "custom",
@@ -245,14 +247,14 @@ export const getCustomerInvoiceDefaults = (
       telephone: telephone ?? "",
     },
     invoice: {
-      carrierType: "none",
       carrierNum: "",
       customerAddr: "",
       customerIdentifier: "",
       customerName: "",
       donateCode: "",
-      type: "personal",
       ...lastInvoice,
+      carrierType: "",
+      type: null,
     },
   };
 };

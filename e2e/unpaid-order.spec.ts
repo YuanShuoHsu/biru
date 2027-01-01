@@ -70,7 +70,16 @@ test("shows what is due and offers to pay again from the menu", async ({
 test("goes back to checkout with the same cart to change the payment method", async ({
   page,
 }) => {
-  await placeUnpaidOrder(page);
+  await mockEmbeddedPayment(page);
+  await addLatteWithOatMilk(page);
+  await fillCheckout(page);
+  const remark = page
+    .getByRole("textbox", {
+      name: new RegExp(`^${order.checkout.customer.remark.label}`),
+    })
+    .visible();
+  await remark.fill("不要花生");
+  await placeOrder(page, MENU_PATH);
   const orderUrl = page.url();
 
   const dialog = page.getByRole("dialog", { name: changePayment.label });
@@ -85,6 +94,7 @@ test("goes back to checkout with the same cart to change the payment method", as
       name: new RegExp(`\\$${LATTE_WITH_OAT_MILK_TOTAL}$`),
     }),
   ).toBeVisible();
+  await expect(remark).toHaveValue("不要花生");
 
   await page.goto(orderUrl);
   await expect(
@@ -102,6 +112,8 @@ test.describe("as a member", () => {
     await addLatteWithOatMilk(page);
     await page.goto(`${MENU_PATH}/checkout`);
     await fillCustomer(page);
+    await pickTomorrow(page);
+    await pickCarrier(page, order.checkout.invoice.none);
 
     const payment = page.getByRole("radiogroup", {
       name: order.checkout.paymentMethod,

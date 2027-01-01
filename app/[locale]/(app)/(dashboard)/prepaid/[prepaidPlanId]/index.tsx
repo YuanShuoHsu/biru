@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { usePrepaidPurchaseFormSchema } from "./definitions";
@@ -108,6 +108,7 @@ const PrepaidPurchase = ({
 }: PrepaidPurchaseProps) => {
   const session = useSession();
 
+  const [hasOrdered, setHasOrdered] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     crypto.randomUUID(),
   );
@@ -160,8 +161,24 @@ const PrepaidPurchase = ({
     formState: { isSubmitting },
     handleSubmit,
     setError,
+    setValue,
   } = form;
-  const formRef = useFocusFirstError(control);
+
+  // https://nextjs.org/docs/app/guides/preserving-ui-state
+  useLayoutEffect(() => {
+    if (!hasOrdered) return;
+
+    return () => {
+      setHasOrdered(false);
+      setIdempotencyKey(crypto.randomUUID());
+      setIsRedirecting(false);
+      setValue("invoice.carrierType", "");
+      setValue("invoice.type", null);
+    };
+  }, [hasOrdered, setValue]);
+
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  useFocusFirstError(control, fieldsRef);
 
   const [email, telephone] = useWatch({
     control,
@@ -213,6 +230,7 @@ const PrepaidPurchase = ({
         order.orderStatus !== "OrderPaymentDue" ||
         order.paymentIntegration === "embedded"
       ) {
+        setHasOrdered(true);
         router.replace(
           order.orderStatus === "OrderPaymentDue"
             ? `${completePath}&pay=1`
@@ -245,8 +263,10 @@ const PrepaidPurchase = ({
 
       const { info, status } = error as FetchError;
 
-      if (completePath) router.replace(completePath);
-      else if (info?.code === "planChanged") router.refresh();
+      if (completePath) {
+        setHasOrdered(true);
+        router.replace(completePath);
+      } else if (info?.code === "planChanged") router.refresh();
       else if (status === 409) setIdempotencyKey(crypto.randomUUID());
     }
   });
@@ -275,7 +295,7 @@ const PrepaidPurchase = ({
       <OrderStepper isPaymentDue prepaidPlanId={plan.id} />
       {pausedUntil && <PrepaidPausedAlert pausedUntil={pausedUntil} />}
       <FormProvider {...form}>
-        <FormBox onSubmit={onSubmit} ref={formRef}>
+        <FormBox onSubmit={onSubmit}>
           <Card inert={isBusy} variant="outlined">
             <CustomizedAccordions
               defaultExpanded
@@ -347,7 +367,7 @@ const PrepaidPurchase = ({
               </BulletList>
             </StyledCardContent>
           </Card>
-          <Card inert={isBusy} variant="outlined">
+          <Card inert={isBusy} ref={fieldsRef} variant="outlined">
             <StyledCardContent>
               <StyledTypography color="textSecondary" variant="subtitle2">
                 {tOrder("checkout.title")}
@@ -358,7 +378,7 @@ const PrepaidPurchase = ({
                 telephoneRequired={!email}
               />
               <Divider flexItem />
-              <InvoiceFields />
+              <InvoiceFields lastInvoice={lastInvoice} />
               <Divider flexItem />
               <Typography color="textSecondary" variant="body2">
                 {tPrepaid("purchase.credit")}

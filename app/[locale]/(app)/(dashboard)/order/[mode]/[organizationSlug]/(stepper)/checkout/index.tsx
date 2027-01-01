@@ -12,6 +12,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
@@ -265,10 +266,11 @@ const OrderModeOrganizationSlugCheckout = ({
   const tOrder = useTranslations("order");
   const tValidation = useTranslations("validation");
 
+  const lastInvoice = tablet ? undefined : checkoutDefaults?.invoice;
   const customerInvoiceDefaults = getCustomerInvoiceDefaults(
     session?.user,
     locale,
-    tablet ? undefined : checkoutDefaults?.invoice,
+    lastInvoice,
   );
 
   const form = useForm<CustomerPaymentFormValues>({
@@ -298,20 +300,31 @@ const OrderModeOrganizationSlugCheckout = ({
     setError,
     setValue,
   } = form;
-  const formRef = useFocusFirstError(control);
 
-  const [chosenCoupon, email, telephone, invoiceType, payment, pickupTime] =
-    useWatch({
-      control,
-      name: [
-        "coupon",
-        "customer.email",
-        "customer.telephone",
-        "invoice.type",
-        "payment",
-        "pickupTime",
-      ],
-    });
+  // https://nextjs.org/docs/app/guides/preserving-ui-state
+  useLayoutEffect(() => {
+    if (!isRedirecting) return;
+
+    return () => {
+      setValue("invoice.carrierType", "");
+      setValue("invoice.type", null);
+      setValue("payment", null);
+    };
+  }, [isRedirecting, setValue]);
+
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  useFocusFirstError(control, fieldsRef);
+
+  const [chosenCoupon, email, telephone, payment, pickupTime] = useWatch({
+    control,
+    name: [
+      "coupon",
+      "customer.email",
+      "customer.telephone",
+      "payment",
+      "pickupTime",
+    ],
+  });
 
   const [isCouponChosen, setIsCouponChosen] = useState(false);
 
@@ -497,9 +510,7 @@ const OrderModeOrganizationSlugCheckout = ({
     { onError: () => {} },
   );
 
-  const isContactRequired = isFree || !!invoiceType;
-  const isEmailRequired = isContactRequired && !telephone;
-  const isTelephoneRequired = isPickup || (isContactRequired && !email);
+  const isTelephoneRequired = isPickup || !email;
 
   const { mutate } = useSWRConfig();
 
@@ -702,6 +713,7 @@ const OrderModeOrganizationSlugCheckout = ({
       setIsRedirecting(true);
 
       if (isPlaced) {
+        setValue("customer.remark", "");
         router.replace(completePath);
 
         return;
@@ -834,7 +846,7 @@ const OrderModeOrganizationSlugCheckout = ({
 
   return (
     <FormProvider {...form}>
-      <FormBox onSubmit={onSubmit} ref={formRef}>
+      <FormBox onSubmit={onSubmit}>
         <Card inert={isSubmitting || isRedirecting} variant="outlined">
           {joinedSharedCart ? (
             <StyledCardContent>
@@ -926,14 +938,14 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
           </StyledCardContent>
         </Card>
-        <Card variant="outlined">
+        <Card ref={fieldsRef} variant="outlined">
           <StyledCardContent>
             <StyledTypography color="textSecondary" variant="subtitle2">
               {tOrder("checkout.title")}
             </StyledTypography>
             <ContactFields
-              eitherContactAccepted={isContactRequired && !isPickup}
-              emailRequired={isEmailRequired}
+              eitherContactAccepted={!isPickup}
+              emailRequired={!telephone}
               hideName={isDineIn}
               telephoneRequired={isTelephoneRequired}
             />
@@ -990,7 +1002,7 @@ const OrderModeOrganizationSlugCheckout = ({
             {!isFree && (
               <>
                 <Divider flexItem />
-                <InvoiceFields />
+                <InvoiceFields lastInvoice={lastInvoice} />
                 <Divider flexItem />
                 <ListRadioGroup
                   error={!!errors.payment}

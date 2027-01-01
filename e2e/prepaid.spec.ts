@@ -182,6 +182,64 @@ test.describe("as a member", () => {
     await page.waitForURL(({ pathname }) => pathname === "/zh-TW/order/pickup");
   });
 
+  test("starts a new purchase after the last one instead of reusing it", async ({
+    page,
+  }) => {
+    const buy = async () => {
+      await page.getByRole("link", { name: BUY_PLAN }).visible().click();
+      const type = page
+        .getByRole("radio", { name: checkout.invoice.personal })
+        .visible();
+      await expect(type).toBeVisible();
+      await expect(type).not.toBeChecked();
+      await pickCarrier(page, checkout.invoice.none);
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (response) =>
+            response.request().method() === "POST" &&
+            response.url().endsWith("/orders"),
+        ),
+        page.getByRole("button", { name: prepaid.purchase.submit }).click(),
+      ]);
+      await page.waitForURL(({ pathname }) => pathname === COMPLETE_PATH);
+
+      return ((await response.json()) as { id: string }).id;
+    };
+    await page.goto(PLANS_PATH);
+    const firstId = await buy();
+    // 不重新載入頁面，Next.js 才會留著上一次的購買頁
+    await page.getByRole("button", { name: appBar.openNavigation }).click();
+    await page
+      .getByRole("link", { name: prepaid.label, exact: true })
+      .visible()
+      .click();
+    await page.waitForURL(({ pathname }) => pathname === PLANS_PATH);
+
+    expect(await buy()).not.toBe(firstId);
+  });
+
+  test("goes to the missing invoice type even when no more sets can be added", async ({
+    page,
+  }) => {
+    await page.goto(PLANS_PATH);
+    const planPath = await page
+      .getByRole("link", { name: BUY_PLAN })
+      .getAttribute("href");
+    await page.goto(`${planPath}?sets=9999`);
+    await expect(
+      page.getByRole("button", { name: common.increase }),
+    ).toBeDisabled();
+    const type = page.getByRole("radio", { name: checkout.invoice.personal });
+    await expect(async () => {
+      await page.getByRole("button", { name: prepaid.purchase.submit }).click();
+      await expect(type).toBeFocused({ timeout: 1_000 });
+    }).toPass();
+
+    await expect(
+      page.getByText(validation.invoiceType.notSelected, { exact: true }),
+    ).toBeInViewport();
+  });
+
   test("asks to check the plan again when it changed after the page opened", async ({
     page,
   }) => {
