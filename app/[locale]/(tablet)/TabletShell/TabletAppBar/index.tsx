@@ -53,7 +53,7 @@ const TabletAppBar = () => {
 
   return (
     <Slide appear={false} direction="down" in={!trigger}>
-      <StyledAppBar position="fixed">
+      <StyledAppBar position="sticky">
         <StyledToolbar>
           <Typography noWrap variant="h6">
             {tablet?.tablet.organizationName}
