@@ -17,7 +17,7 @@ import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 import { useOrderEntryPath } from "@/hooks/useOrderEntryPath";
 import { useRoutes } from "@/hooks/useRoutes";
 
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 
 import { Home } from "@mui/icons-material";
 import {
@@ -33,7 +33,6 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-const ORDERS_PATHNAME = "/auth/orders";
 const VOUCHERS_PATHNAME = "/vouchers";
 const VOUCHER_PATHNAMES = ["/prepaid", "/rewards", VOUCHERS_PATHNAME];
 const PICKUP_PATHNAME = `/order/${ORDER_MODE.Pickup}`;
@@ -135,7 +134,7 @@ const BottomNavigationBar = () => {
       to: getOrderEntryPath(),
     },
     navItem(VOUCHERS_PATHNAME),
-    navItem(ORDERS_PATHNAME),
+    navItem("/auth/orders"),
   ];
 
   return (
@@ -158,7 +157,7 @@ const BottomNavigationBar = () => {
         {items.map(({ icon: Icon, label, path, to }) => (
           <StyledBottomNavigationAction
             aria-current={path === pathname ? "page" : undefined}
-            component={path === ORDERS_PATHNAME ? MemberLink : Link}
+            component={MemberLink}
             href={to ?? "/"}
             icon={
               Icon &&
