@@ -25,6 +25,9 @@ import {
 import PrepaidTickets from "./PrepaidTickets";
 import TabletMember from "./TabletMember";
 
+import BottomBar from "@/components/BottomBar";
+import BackButton from "@/components/BottomBar/BackButton";
+import NextButton from "@/components/BottomBar/NextButton";
 import CartAccordion from "@/components/CartAccordion";
 import ContactFields from "@/components/ContactFields";
 import CouponAutocomplete from "@/components/CouponAutocomplete";
@@ -48,6 +51,7 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMyReferral } from "@/hooks/useMyReferral";
 import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
 import { useOrderPath } from "@/hooks/useOrderPath";
@@ -61,18 +65,12 @@ import { useSharedCartCheckoutLock } from "@/hooks/useSharedCartCheckoutLock";
 
 import { useRouter } from "@/i18n/navigation";
 
-import {
-  CreditCard,
-  Payments,
-  ShoppingCart,
-  TaskAlt,
-} from "@mui/icons-material";
+import { CreditCard, Payments } from "@mui/icons-material";
 import {
   Alert,
   Button,
   Card,
   Divider,
-  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -140,10 +138,6 @@ const PICKUP_DEFAULT_REFRESH_MS = 60_000;
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
   fontWeight: "bold",
-});
-
-const StyledStack = styled(Stack)({
-  justifyContent: "space-between",
 });
 
 const PaymentImage = ({ method }: { method: CreateOrderPayment }) => (
@@ -262,6 +256,8 @@ const OrderModeOrganizationSlugCheckout = ({
   const tableNumber = searchParams.get("tableNumber");
   const isDineIn = mode === ORDER_MODE.DineIn;
 
+  const formatMoney = useFormatMoney();
+
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tDialog = useTranslations("dialog");
@@ -330,7 +326,7 @@ const OrderModeOrganizationSlugCheckout = ({
   // 在手機上核准的會員已經選好優惠券，不把錢包攤在店裡的螢幕上
   const isApprovedOnPhone = !!confirmedMember?.isApprovedOnPhone;
 
-  const { isQuoted, revalidateQuote, total } = useCartQuote(
+  const { formatAmount, isQuoted, revalidateQuote, total } = useCartQuote(
     memberGrant?.id,
     pickupTime || undefined,
   );
@@ -1049,17 +1045,21 @@ const OrderModeOrganizationSlugCheckout = ({
             {tOrder("checkout.coupon.unresolved", { code: couponCode })}
           </Alert>
         )}
-        <StyledStack direction="row">
-          <Button
+        <BottomBar>
+          <BackButton
             disabled={isSubmitting || isRedirecting}
             onClick={() => router.push(`${orderPath}/cart${query}`)}
-            startIcon={<ShoppingCart />}
-            variant="outlined"
           >
             {tOrder("checkout.back")}
-          </Button>
+          </BackButton>
           {/* 不能因 pickupUnavailableReason 而 disable：now 只在送出被擋時推進，擋住送出等於讓過期的區間再也回不來 */}
-          <Button
+          <NextButton
+            amount={
+              joinedSharedCart
+                ? formatMoney(Number(amountDue), joinedSharedCart.priceCurrency)
+                : formatAmount(amountDue)
+            }
+            isAmountCurrent={!!joinedSharedCart || isQuoted}
             disabled={
               (joinedSharedCart
                 ? !isSharedCartCheckoutHolder ||
@@ -1069,16 +1069,13 @@ const OrderModeOrganizationSlugCheckout = ({
                   (!isOrderUnconfirmed && (hasInvalidItems || !isQuoted))) ||
               isCouponUnresolved
             }
-            endIcon={<TaskAlt />}
             loading={isSubmitting || isRedirecting}
-            loadingPosition="end"
             onClick={tablet ? undefined : enableAlerts}
             type="submit"
-            variant="contained"
           >
             {tOrder("checkout.placeOrder")}
-          </Button>
-        </StyledStack>
+          </NextButton>
+        </BottomBar>
       </FormBox>
     </FormProvider>
   );

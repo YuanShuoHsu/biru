@@ -485,7 +485,7 @@ test("only one person checks out at a time", async ({
         response.request().method() === "DELETE" &&
         response.url().endsWith("/checkout"),
     ),
-    host.goBack(),
+    host.getByRole("button", { name: order.checkout.back }).click(),
   ]);
   expect(released.ok()).toBe(true);
   await expect(locked).toBeHidden();

@@ -432,6 +432,9 @@ test("edits and removes an item in the cart", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: order.cart.next }),
   ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: order.cart.back }),
+  ).toBeEnabled();
 });
 
 test("follows the store's new price and removal in the cart", async ({

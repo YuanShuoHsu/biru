@@ -7,6 +7,7 @@ import validation from "../messages/zh-TW/validation.json";
 import {
   API_URL,
   COUNTER_PATH,
+  LATTE_WITH_OAT_MILK_TOTAL,
   STORE,
   clickUntilVisible,
   fillCashCheckout,
@@ -17,7 +18,7 @@ import {
   startCounterCheckout,
 } from "./fixtures";
 
-const { complete, checkout } = order;
+const { cart, complete, checkout } = order;
 const { invoice, payment } = checkout;
 
 const isOrderRequest = (url: string, method: string) =>
@@ -69,6 +70,40 @@ test("tells the customer what is missing or malformed before ordering", async ({
   ])
     await expect(page.getByText(message, { exact: true })).toBeVisible();
   expect(requests).toEqual([]);
+});
+
+test("keeps the total, the way back and the next step in view", async ({
+  page,
+}) => {
+  await startCounterCheckout(page);
+  const bar = page.locator("[data-bottom-bar]");
+  const placeOrderButton = bar.getByRole("button", {
+    name: checkout.placeOrder,
+  });
+  await fillCustomer(page);
+  await pickCarrier(page, invoice.none);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(placeOrderButton).toBeInViewport({ ratio: 1 });
+
+  await placeOrderButton.click();
+  const message = page.getByText(validation.payment.notSelected);
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await expect(async () => {
+    const messageBox = await message.boundingBox();
+    const barBox = await bar.boundingBox();
+    expect(messageBox!.y + messageBox!.height).toBeLessThanOrEqual(barBox!.y);
+  }).toPass();
+
+  const back = bar.getByRole("button", { name: checkout.back });
+  await expect(placeOrderButton).toContainText(`$${LATTE_WITH_OAT_MILK_TOTAL}`);
+  await back.click();
+  await page.waitForURL(`${COUNTER_PATH}/cart`);
+
+  await expect(bar.getByRole("button", { name: cart.next })).toBeInViewport({
+    ratio: 1,
+  });
+  await bar.getByRole("button", { name: cart.back }).click();
+  await page.waitForURL(COUNTER_PATH);
 });
 
 test("says that an invoice needs only a phone number or an email", async ({

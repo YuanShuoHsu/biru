@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { type APIResponse, expect, test as base } from "@playwright/test";
 
+import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 
 import {
@@ -157,14 +158,15 @@ test("agrees to sign the meal roster, withdraws, then orders the free staff drin
   const agree = page.getByRole("button", { name: cart.staffMeal.agree });
   const withdraw = page.getByRole("button", { name: cart.staffMeal.withdraw });
   const freeDrink = page.getByText(FREE_DRINK).visible();
+  const discountedTotal = page.getByRole("button", {
+    name: new RegExp(`^${common.total}.*\\D85$`),
+  });
 
   await test.step("the drink is only 15% off until the employee agrees", async () => {
     await expect(
       page.getByText(cart.staffMeal.mealSignatureRequired).visible(),
     ).toBeVisible();
-    await expect(
-      page.getByText("$85", { exact: true }).visible(),
-    ).toBeVisible();
+    await expect(discountedTotal).toBeVisible();
 
     await clickUntilVisible(agree, withdraw);
     await expect(freeDrink.first()).toBeVisible();
@@ -173,9 +175,7 @@ test("agrees to sign the meal roster, withdraws, then orders the free staff drin
     ).toBeVisible();
 
     await clickUntilVisible(withdraw, agree);
-    await expect(
-      page.getByText("$85", { exact: true }).visible(),
-    ).toBeVisible();
+    await expect(discountedTotal).toBeVisible();
     await clickUntilVisible(agree, withdraw);
   });
 
