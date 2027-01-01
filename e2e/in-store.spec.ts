@@ -248,6 +248,55 @@ test("places one order when another tab changes the cart while its response is l
   ).toHaveValue("2");
 });
 
+const loseOrderResponses = async (page: Page) => {
+  const orderIds: string[] = [];
+  let hasLostResponses = false;
+  await page.route("**/api/organizations/*/orders", async (route) => {
+    if (hasLostResponses) return route.continue();
+
+    const response = await route.fetch();
+    const { id } = (await response.json()) as { id: string };
+    orderIds.push(id);
+
+    return route.abort();
+  });
+
+  return {
+    orderIds,
+    stopLosing: () => {
+      hasLostResponses = true;
+    },
+  };
+};
+
+const addOneMoreInAnotherTab = async (
+  page: Page,
+  cartUrl: string,
+  quantity = 2,
+) => {
+  const otherTab = await page.context().newPage();
+  await otherTab.goto(cartUrl);
+  await otherTab.getByRole("button", { name: common.increase }).click();
+  await expect(
+    page.getByRole("region", {
+      name: new RegExp(
+        `^${common.total}.*${Number(LATTE_WITH_OAT_MILK_TOTAL) * quantity}$`,
+      ),
+    }),
+  ).toBeVisible();
+  await otherTab.close();
+};
+
+const openPlacedOrder = async (page: Page) => {
+  await page
+    .getByRole("dialog", { name: order.checkout.alreadyPlaced.title })
+    .getByRole("button", { name: auth.orders.detail })
+    .click();
+  await page.waitForURL(
+    ({ pathname }) => pathname === `${DINE_IN_PATH}/complete`,
+  );
+};
+
 for (const [change, edit] of [
   [
     "details",
@@ -258,61 +307,104 @@ for (const [change, edit] of [
         })
         .fill("Less ice"),
   ],
+  ["cart", addOneMoreInAnotherTab],
   [
-    "cart",
+    "cart and reloading the page",
     async (page: Page, cartUrl: string) => {
-      const otherTab = await page.context().newPage();
-      await otherTab.goto(cartUrl);
-      await otherTab.getByRole("button", { name: common.increase }).click();
-      await expect(
-        page.getByRole("region", {
-          name: new RegExp(
-            `^${common.total}.*${Number(LATTE_WITH_OAT_MILK_TOTAL) * 2}$`,
-          ),
-        }),
-      ).toBeVisible();
+      await page.reload();
+      await addOneMoreInAnotherTab(page, cartUrl);
+      await fillCashCheckout(page);
     },
   ],
 ] as const)
   test(`opens the order placed earlier instead of placing another after changing the ${change}`, async ({
     page,
   }) => {
-    const { alreadyPlaced, placeOrder } = order.checkout;
     const { search } = await enterDineIn(page, "dineIn");
     await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
-
-    const orderIds: string[] = [];
-    let hasLostResponses = false;
-    await page.route("**/api/organizations/*/orders", async (route) => {
-      if (hasLostResponses) return route.continue();
-
-      const response = await route.fetch();
-      const { id } = (await response.json()) as { id: string };
-      orderIds.push(id);
-
-      return route.abort();
-    });
+    const { orderIds, stopLosing } = await loseOrderResponses(page);
 
     await page.goto(`${DINE_IN_PATH}/checkout${search}`);
     await fillCashCheckout(page);
-    const submit = page.getByRole("button", { name: placeOrder });
+    const submit = page.getByRole("button", {
+      name: order.checkout.placeOrder,
+    });
     await submit.click();
     await expect.poll(() => orderIds.length, { timeout: 15_000 }).toBe(3);
     await expect(submit).toBeEnabled();
-    hasLostResponses = true;
+    stopLosing();
 
     await edit(page, `${DINE_IN_PATH}/cart${search}`);
     await submit.click();
-    await page
-      .getByRole("dialog", { name: alreadyPlaced.title })
-      .getByRole("button", { name: auth.orders.detail })
-      .click();
-
-    await page.waitForURL(
-      ({ pathname }) => pathname === `${DINE_IN_PATH}/complete`,
-    );
+    await openPlacedOrder(page);
     expect(new Set([...orderIds, orderIdOf(page)]).size).toBe(1);
   });
+
+test("opens the order placed earlier when the page was reloaded while waiting for it", async ({
+  page,
+}) => {
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+
+  const orderIds: string[] = [];
+  await page.route(
+    "**/api/organizations/*/orders",
+    async (route) => {
+      const response = await route.fetch();
+      const { id } = (await response.json()) as { id: string };
+      orderIds.push(id);
+    },
+    { times: 1 },
+  );
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  const submit = page.getByRole("button", { name: order.checkout.placeOrder });
+  await submit.click();
+  await expect.poll(() => orderIds.length).toBe(1);
+  await page.reload();
+
+  await addOneMoreInAnotherTab(page, `${DINE_IN_PATH}/cart${search}`);
+  await fillCashCheckout(page);
+  await submit.click();
+  await openPlacedOrder(page);
+  expect(orderIdOf(page)).toBe(orderIds[0]);
+});
+
+test("opens the order placed earlier after failing to send a changed cart", async ({
+  page,
+}) => {
+  const { search } = await enterDineIn(page, "dineIn");
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+  const { orderIds, stopLosing } = await loseOrderResponses(page);
+
+  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
+  await fillCashCheckout(page);
+  const submit = page.getByRole("button", { name: order.checkout.placeOrder });
+  await submit.click();
+  await expect.poll(() => orderIds.length, { timeout: 15_000 }).toBe(3);
+  await expect(submit).toBeEnabled();
+
+  let unsentCount = 0;
+  await page.route(
+    "**/api/organizations/*/orders",
+    (route) => {
+      unsentCount += 1;
+      return route.abort();
+    },
+    { times: 3 },
+  );
+  await addOneMoreInAnotherTab(page, `${DINE_IN_PATH}/cart${search}`);
+  await submit.click();
+  await expect.poll(() => unsentCount, { timeout: 15_000 }).toBe(3);
+  await expect(submit).toBeEnabled();
+  stopLosing();
+
+  await addOneMoreInAnotherTab(page, `${DINE_IN_PATH}/cart${search}`, 3);
+  await submit.click();
+  await openPlacedOrder(page);
+  expect(new Set([...orderIds, orderIdOf(page)]).size).toBe(1);
+});
 
 test("keeps resending one order while the server is busy", async ({ page }) => {
   const { busy, placeOrder } = order.checkout;
