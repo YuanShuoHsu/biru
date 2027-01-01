@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import FormCard, {
   StyledCardContent,
   StyledCardHeader,
-  StyledListItem,
+  StyledStackedListItem,
 } from "@/components/FormCard";
 
 import { query } from "@/constants/query";
@@ -146,7 +146,7 @@ const Rewards = ({ coupons, points, validDays }: RewardsProps) => {
       />
       <StyledCardContent>
         <List disablePadding>
-          <StyledListItem
+          <StyledStackedListItem
             disablePadding
             secondaryAction={
               points ? (
@@ -184,7 +184,7 @@ const Rewards = ({ coupons, points, validDays }: RewardsProps) => {
                 secondary: { variant: "caption" },
               }}
             />
-          </StyledListItem>
+          </StyledStackedListItem>
         </List>
         {points?.expiringSoon.map((expiring) => (
           <Typography
