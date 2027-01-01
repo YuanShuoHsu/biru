@@ -18,6 +18,7 @@ const StyledSnackbar = styled(Snackbar)<SnackbarProps>(({ theme }) => ({
     margin: theme.spacing(0, 2, 2),
     alignSelf: "center",
     transform: "none",
+    transition: theme.transitions.create("bottom"),
 
     [theme.breakpoints.down("sm")]: {
       alignSelf: "stretch",
