@@ -7,6 +7,7 @@ import {
   test,
 } from "@playwright/test";
 
+import appBar from "../messages/zh-TW/appBar.json";
 import order from "../messages/zh-TW/order.json";
 
 import { ECPAY_STAGE_URL, mockEmbeddedPayment } from "./embeddedPayment";
@@ -423,6 +424,9 @@ test("opens the unpaid order when the browser restores the checkout on going bac
   await expect(
     page.getByRole("heading", { name: paymentDueTitle }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: appBar.bottomNavigation }),
+  ).toBeHidden();
 });
 
 for (const { choosePayment, method } of [
@@ -443,6 +447,9 @@ for (const { choosePayment, method } of [
 
     await expect(
       page.getByRole("heading", { name: order.complete.success.title }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: appBar.bottomNavigation }),
     ).toBeVisible();
   });
 

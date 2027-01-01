@@ -2,8 +2,8 @@
   "label": "现场排队",
   "title": "{organizationName} 现场排队",
   "board": {
-    "label": "叫号看板",
-    "title": "{organizationName} 叫号看板",
+    "label": "排队看板",
+    "title": "{organizationName} 排队看板",
     "disabledWithQueue": "已停止取号，已取号的顾客请留意叫号。",
     "specialDay": {
       "closed": "本日休息",
@@ -35,7 +35,7 @@
       "value": "{count} 位"
     },
     "notice": "门店可能会致电确认，允许浏览器通知或留下电子邮件，叫号时就会收到通知。",
-    "noticeOnTablet": "门店可能会致电确认。留下电子邮件，叫号时就会收到邮件；也请留意叫号看板与店员叫号。",
+    "noticeOnTablet": "门店可能会致电确认。留下电子邮件，叫号时就会收到邮件；也请留意排队看板与店员叫号。",
     "noticeWithoutPush": "门店可能会致电确认。这个浏览器目前收不到叫号通知，请留下电子邮件，或保持号码牌页面开启。",
     "submit": "立即取号"
   },

@@ -13,7 +13,7 @@ import { getSiteMeta } from "@/utils/siteMeta";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
-  cacheLife("hours");
+  cacheLife({ revalidate: 3600 });
 
   const { isBlockedHost, siteUrl } = getSiteMeta();
 

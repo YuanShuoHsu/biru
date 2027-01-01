@@ -30,17 +30,26 @@ test("asks a guest to sign in before the member barcode", async ({ page }) => {
       pathname === "/zh-TW/auth/sign-in" &&
       searchParams.get("redirectTo") === "/auth/member-barcode",
   );
-  await expect(bottomNavigation(page)).toHaveCount(0);
+  await expect(bottomNavigation(page)).toBeVisible();
 });
 
 test("gives way to the cart while ordering", async ({ page }) => {
   await page.goto("/zh-TW");
   await bottomLink(page, order.label).click();
   await page.waitForURL(`**${MENU_PATH}`);
-  await expect(bottomNavigation(page)).toHaveCount(0);
+  await expect(bottomNavigation(page)).toBeVisible();
+
+  await page.goto(`${MENU_PATH}/cart`);
+  await expect(bottomNavigation(page)).toBeVisible();
 
   await addLatteWithOatMilk(page);
   await expect(page.locator("[data-bottom-bar]")).toBeVisible();
+  await expect(bottomNavigation(page)).toBeHidden();
+
+  await page.goto(`${MENU_PATH}/cart`);
+  await expect(bottomNavigation(page)).toBeHidden();
+
+  await page.goto(`${MENU_PATH}/checkout`);
   await expect(bottomNavigation(page)).toHaveCount(0);
 });
 

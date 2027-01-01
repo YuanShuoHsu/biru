@@ -487,7 +487,7 @@ const OrderModeOrganizationSlugComplete = ({
   };
 
   const statusCard = (
-    <Card variant="outlined">
+    <Card data-checkout={isPaymentDue ? "" : undefined} variant="outlined">
       <StyledCardContent>
         <StatusIcon
           color={

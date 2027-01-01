@@ -19,6 +19,7 @@ import { MenuBook, ShoppingCartCheckout } from "@mui/icons-material";
 import { Button, Stack } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import { useCartStore } from "@/providers/cart-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 
 import type { RouteParams } from "@/types/routeParams";
@@ -28,6 +29,7 @@ const StyledStack = styled(Stack)({
 });
 
 const OrderModeOrganizationSlugCart = () => {
+  const isCartEmpty = useCartStore((state) => state.isCartEmpty);
   const joinedSharedCart = useJoinedSharedCart();
 
   const { organizationSlug } = useParams<RouteParams<"organizationSlug">>();
@@ -59,7 +61,10 @@ const OrderModeOrganizationSlugCart = () => {
       ) : (
         <CartAccordion coupon={null} defaultExpanded />
       )}
-      <StyledStack direction="row">
+      <StyledStack
+        data-checkout={joinedSharedCart || !isCartEmpty ? "" : undefined}
+        direction="row"
+      >
         <Button
           loading={isBackPending}
           loadingPosition="start"

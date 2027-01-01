@@ -8,7 +8,7 @@ import type { StorePhoto } from "@/types/storePhotos";
 
 export const getStorePhotos = async (locale: Locale) => {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("storefront");
 
   return fetcher<StorePhoto[]>(`/api/store-photos/active?lang=${locale}`);
 };

@@ -14,6 +14,7 @@ import { query } from "@/constants/query";
 
 import { useCouponLimits } from "@/hooks/useCouponLimits";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useRefreshUnseenVouchers } from "@/hooks/useUnseenVouchers";
 
 import { useRouter } from "@/i18n/navigation";
 
@@ -78,6 +79,8 @@ const Rewards = ({ coupons, points, validDays }: RewardsProps) => {
 
   const formatMoney = useFormatMoney();
 
+  const refreshUnseenVouchers = useRefreshUnseenVouchers();
+
   const router = useRouter();
 
   const tAuth = useTranslations("auth");
@@ -103,6 +106,8 @@ const Rewards = ({ coupons, points, validDays }: RewardsProps) => {
       enqueueSnackbar(tAuth("points.redeem.success", { code: coupon.code }), {
         variant: "success",
       });
+
+      refreshUnseenVouchers();
     } catch (error) {
       enqueueSnackbar(getErrorMessage(error), { variant: "error" });
     } finally {

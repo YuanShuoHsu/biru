@@ -24,12 +24,7 @@ import { useWakeLock } from "@/hooks/useWakeLock";
 
 import { usePathname } from "@/i18n/navigation";
 
-import {
-  CircularProgress,
-  Container,
-  CssBaseline,
-  Toolbar,
-} from "@mui/material";
+import { CircularProgress, Container, CssBaseline } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { TabletProvider } from "@/providers/tablet-provider";
@@ -99,7 +94,6 @@ const TabletShell = ({ children }: TabletShellProps) => {
       {tablet ? (
         <TabletProvider value={{ restart: restartTablet, setIsPaying, tablet }}>
           <TabletAppBar />
-          <Toolbar />
           <StyledContainer disableGutters>
             <DashboardStack>{children}</DashboardStack>
           </StyledContainer>
