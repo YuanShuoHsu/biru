@@ -135,7 +135,7 @@
       "ownCupCoupon": "有 {count} 杯的自带杯优惠这张单折不到，会改成优惠券存进您的账号。"
     },
     "tabletMember": {
-      "approvalHint": "用手机扫描二维码，登录会员后选择优惠券或用积分兑换，再核准。二维码 5 分钟内有效。",
+      "approvalHint": "用手机扫描二维码，登录会员后选择优惠券或用猫罐头兑换，再核准。二维码 5 分钟内有效。",
       "approvalQrCode": "手机核准二维码",
       "approveOnPhone": "用手机核准",
       "camera": "相机画面",
