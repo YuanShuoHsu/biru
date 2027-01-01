@@ -316,8 +316,14 @@ test("copies the order number", async ({ browserName, context, page }) => {
 test("doesn't carry the last order's choices over to the next order", async ({
   page,
 }) => {
+  const remark = page
+    .getByRole("textbox", {
+      name: new RegExp(`^${checkout.customer.remark.label}`),
+    })
+    .visible();
   await startCounterCheckout(page);
   await fillCashCheckout(page);
+  await remark.fill("不要花生");
   await placeOrder(page, COUNTER_PATH);
   // 不重新載入頁面，Next.js 才會留著上一張訂單的結帳頁
   await page.getByRole("button", { name: cart.back }).click();
@@ -343,6 +349,7 @@ test("doesn't carry the last order's choices over to the next order", async ({
   await expect(
     page.getByRole("radio", { checked: true }).visible(),
   ).toHaveCount(0);
+  await expect(remark).toHaveValue("");
 
   await page.getByRole("button", { name: checkout.placeOrder }).click();
   await expect(

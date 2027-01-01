@@ -305,7 +305,6 @@ const OrderModeOrganizationSlugCheckout = ({
     if (!isRedirecting) return;
 
     return () => {
-      setValue("customer.remark", "");
       setValue("invoice.carrierType", "");
       setValue("invoice.type", null);
       setValue("payment", null);
@@ -713,6 +712,7 @@ const OrderModeOrganizationSlugCheckout = ({
       setIsRedirecting(true);
 
       if (isPlaced) {
+        setValue("customer.remark", "");
         router.replace(completePath);
 
         return;
