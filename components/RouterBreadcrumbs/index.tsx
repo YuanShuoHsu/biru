@@ -53,17 +53,11 @@ const ITEMS_BEFORE_COLLAPSE = 1;
 const ITEMS_AFTER_COLLAPSE = 2;
 const MAX_ITEMS = ITEMS_BEFORE_COLLAPSE + ITEMS_AFTER_COLLAPSE + 1;
 
-interface RouterBreadcrumbsProps {
-  onlyOrganizationSlug?: string;
-}
-
-const RouterBreadcrumbs = ({
-  onlyOrganizationSlug,
-}: RouterBreadcrumbsProps) => {
+const RouterBreadcrumbs = () => {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const open = Boolean(anchorEl);
 
-  const segments = useRouteSegments(onlyOrganizationSlug);
+  const segments = useRouteSegments();
 
   const tAppBar = useTranslations("appBar");
 

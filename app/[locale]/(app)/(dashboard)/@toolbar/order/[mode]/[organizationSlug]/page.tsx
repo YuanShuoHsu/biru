@@ -10,6 +10,7 @@ import { settle } from "@/utils/fetcher";
 import {
   getOpenOrganizations,
   isOnlyStoreUnopened,
+  withCurrentOrganization,
 } from "@/utils/organizations";
 
 interface ToolbarOrderModeOrganizationSlugPageProps {
@@ -21,8 +22,14 @@ const ToolbarOrderModeOrganizationSlugPage = async ({
 }: ToolbarOrderModeOrganizationSlugPageProps) => {
   const { mode, organizationSlug } = await params;
 
-  const { data: organizations, error } = await settle(getOpenOrganizations());
+  const { data: openOrganizations, error } = await settle(
+    getOpenOrganizations(),
+  );
   if (error) return <ErrorAlert />;
+  const organizations = await withCurrentOrganization(
+    openOrganizations,
+    organizationSlug,
+  );
   // 店內點餐模式不能換門市，只看目前這間
   const selectableOrganizations =
     mode === ORDER_MODE.Pickup

@@ -18,10 +18,6 @@ export const generateMetadata = async ({
   return { title: tOrder("board.label") };
 };
 
-const OrderBoardPage = async ({ params }: OrderBoardPageProps) => {
-  const { locale } = await params;
-
-  return <OrganizationEntry locale={locale} pathname="/order-board" />;
-};
+const OrderBoardPage = () => <OrganizationEntry />;
 
 export default OrderBoardPage;

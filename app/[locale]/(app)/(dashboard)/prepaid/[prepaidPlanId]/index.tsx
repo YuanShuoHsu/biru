@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { enqueueSnackbar } from "notistack";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { usePrepaidPurchaseFormSchema } from "./definitions";
@@ -158,7 +158,7 @@ const PrepaidPurchase = ({
   });
   const {
     control,
-    formState: { isSubmitting, submitCount },
+    formState: { isSubmitting },
     handleSubmit,
     setError,
     setValue,
@@ -177,7 +177,8 @@ const PrepaidPurchase = ({
     };
   }, [hasOrdered, setValue]);
 
-  const fieldsRef = useFocusFirstError<HTMLDivElement>(submitCount);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  useFocusFirstError(control, fieldsRef);
 
   const [email, telephone] = useWatch({
     control,

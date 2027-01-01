@@ -2,7 +2,10 @@ import ErrorAlert from "@/components/ErrorAlert";
 import OrderOrganizationTextField from "@/components/OrderOrganizationTextField";
 
 import { settle } from "@/utils/fetcher";
-import { getOrganizations } from "@/utils/organizations";
+import {
+  getOrganizations,
+  withCurrentOrganization,
+} from "@/utils/organizations";
 
 interface ToolbarOrderModeOrganizationSlugCartPageProps {
   params: Promise<{ mode: string; organizationSlug: string }>;
@@ -19,7 +22,10 @@ const ToolbarOrderModeOrganizationSlugCartPage = async ({
   return (
     <OrderOrganizationTextField
       mode={mode}
-      organizations={organizations}
+      organizations={await withCurrentOrganization(
+        organizations,
+        organizationSlug,
+      )}
       organizationSlug={organizationSlug}
       readOnly
     />
