@@ -10,6 +10,7 @@ import SharedCartLeftoverList from "@/components/SharedCartLeftoverList";
 import SharedCartList from "@/components/SharedCartList";
 
 import {
+  Close,
   MenuBook,
   ShoppingCart,
   ShoppingCartCheckout,
@@ -19,6 +20,7 @@ import {
   Box,
   Button,
   Drawer,
+  IconButton,
   Stack,
   Toolbar,
   Typography,
@@ -51,9 +53,12 @@ const StyledAppBar = styled(AppBar)({
 }) as typeof AppBar;
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
-  justifyContent: "space-between",
   gap: theme.spacing(1),
 }));
+
+const TitleTypography = styled(Typography)({
+  flexGrow: 1,
+});
 
 const StickyFooter = styled(Box)(({ theme }) => ({
   position: "sticky",
@@ -115,6 +120,7 @@ const CartAnchorTemporaryDrawer = () => {
   orderSearchParams.delete("accessToken");
   const query = orderSearchParams.size ? `?${orderSearchParams}` : "";
 
+  const tAppBar = useTranslations("appBar");
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
 
@@ -132,7 +138,7 @@ const CartAnchorTemporaryDrawer = () => {
     <DrawerBox role="presentation">
       <StyledAppBar component="div" position="sticky">
         <StyledToolbar>
-          <Typography variant="h6">{tOrder("cart.title")}</Typography>
+          <TitleTypography variant="h6">{tOrder("cart.title")}</TitleTypography>
           {joinedSharedCart?.code && (
             <Typography variant="body2">
               {tOrder("sharedCart.code.current", {
@@ -140,6 +146,14 @@ const CartAnchorTemporaryDrawer = () => {
               })}
             </Typography>
           )}
+          <IconButton
+            aria-label={tAppBar("closeCart")}
+            color="inherit"
+            edge="end"
+            onClick={handleClose}
+          >
+            <Close />
+          </IconButton>
         </StyledToolbar>
       </StyledAppBar>
       {joinedSharedCart ? (
