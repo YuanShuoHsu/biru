@@ -115,7 +115,8 @@
       "Foodpanda": "foodpanda",
       "iPASS": "iPASS MONEY",
       "Jkopay": "JKO Pay",
-      "TWQR": "모바일 결제(타이완 페이/TWQR)",
+      "TWQR": "TWQR 모바일 결제",
+      "TWQRApps": "타이완 페이, O'Pay, icash Pay 등의 앱으로 결제 가능",
       "UberEats": "Uber Eats",
       "unavailableReason": {
         "cardUnavailableOnTablet": "매장 태블릿에서는 이용할 수 없습니다",

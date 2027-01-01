@@ -607,6 +607,7 @@ const OrderModeOrganizationSlugCheckout = ({
       icon: <PaymentImage method="TWQR" />,
       id: "TWQR",
       label: tOrder("checkout.payment.TWQR"),
+      secondary: tOrder("checkout.payment.TWQRApps"),
     },
     {
       icon: <PaymentImage method="WeiXin" />,
@@ -1006,21 +1007,24 @@ const OrderModeOrganizationSlugCheckout = ({
                       shouldValidate: isSubmitted,
                     })
                   }
-                  options={paymentOptions.map(({ icon, id, label }) => {
-                    const unavailableReason = unavailableReasons.get(id);
+                  options={paymentOptions.map(
+                    ({ icon, id, label, secondary }) => {
+                      const unavailableReason = unavailableReasons.get(id);
 
-                    return {
-                      disabled: !!unavailableReason,
-                      disabledReason: unavailableReason
-                        ? tOrder(
-                            `checkout.payment.unavailableReason.${unavailableReason}`,
-                          )
-                        : undefined,
-                      icon,
-                      label,
-                      value: id,
-                    };
-                  })}
+                      return {
+                        disabled: !!unavailableReason,
+                        disabledReason: unavailableReason
+                          ? tOrder(
+                              `checkout.payment.unavailableReason.${unavailableReason}`,
+                            )
+                          : undefined,
+                        icon,
+                        label,
+                        secondary,
+                        value: id,
+                      };
+                    },
+                  )}
                   value={payment || ""}
                 />
               </>
