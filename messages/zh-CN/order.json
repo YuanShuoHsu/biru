@@ -128,7 +128,7 @@
     },
     "paymentMethod": "付款方式",
     "pickupTime": {
-      "earliest": "已填入目前最早可取餐的时间，可以自行更改",
+      "earliest": "最早可取 {time}",
       "label": "取餐时间"
     },
     "placeOrder": "下单",

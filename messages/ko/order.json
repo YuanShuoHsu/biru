@@ -128,7 +128,7 @@
     },
     "paymentMethod": "결제 방법",
     "pickupTime": {
-      "earliest": "현재 가장 빠른 픽업 시간으로 설정했습니다. 변경할 수 있습니다",
+      "earliest": "가장 빠른 시간 {time}",
       "label": "픽업 시간"
     },
     "placeOrder": "주문하기",

@@ -128,7 +128,7 @@
     },
     "paymentMethod": "お支払い方法",
     "pickupTime": {
-      "earliest": "現在受け取れる最も早い時間を入れています。変更できます",
+      "earliest": "最短 {time}",
       "label": "受け取り時間"
     },
     "placeOrder": "注文する",

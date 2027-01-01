@@ -3,7 +3,7 @@
 import dayjs, { type Dayjs } from "dayjs";
 import timezonePlugin from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
@@ -67,7 +67,7 @@ import { useSharedCartCheckoutLock } from "@/hooks/useSharedCartCheckoutLock";
 
 import { useRouter } from "@/i18n/navigation";
 
-import { CreditCard, Payments } from "@mui/icons-material";
+import { CreditCard, Payments, Schedule } from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -135,11 +135,15 @@ dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
 
 const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
-const PICKUP_DEFAULT_REFRESH_MS = 60_000;
+const PICKUP_EARLIEST_REFRESH_MS = 60_000;
 
 const StyledTypography = styled(Typography)({
   alignSelf: "flex-start",
   fontWeight: "bold",
+});
+
+const EarliestButton = styled(Button)({
+  alignSelf: "flex-start",
 });
 
 const PaymentImage = ({ method }: { method: CreateOrderPayment }) => (
@@ -258,6 +262,7 @@ const OrderModeOrganizationSlugCheckout = ({
   const tableNumber = searchParams.get("tableNumber");
   const isDineIn = mode === ORDER_MODE.DineIn;
 
+  const format = useFormatter();
   const formatMoney = useFormatMoney();
 
   const tAuth = useTranslations("auth");
@@ -301,6 +306,17 @@ const OrderModeOrganizationSlugCheckout = ({
     setValue,
   } = form;
 
+  // 選時間時不能把字串轉回來的日期交給欄位，打到一半的年份會被改掉
+  const [chosenPickupTime, setChosenPickupTime] = useState<Dayjs | null>(null);
+  const handlePickupTimeChange = (value: Dayjs | null) => {
+    setChosenPickupTime(value);
+    setValue(
+      "pickupTime",
+      value?.isValid() ? value.second(0).millisecond(0).toISOString() : "",
+      { shouldValidate: isSubmitted },
+    );
+  };
+
   // https://nextjs.org/docs/app/guides/preserving-ui-state
   useLayoutEffect(() => {
     if (!isRedirecting) return;
@@ -309,6 +325,8 @@ const OrderModeOrganizationSlugCheckout = ({
       setValue("invoice.carrierType", "");
       setValue("invoice.type", null);
       setValue("payment", null);
+      setValue("pickupTime", "");
+      setChosenPickupTime(null);
     };
   }, [isRedirecting, setValue]);
 
@@ -433,39 +451,22 @@ const OrderModeOrganizationSlugCheckout = ({
     [cartAvailableHours, isPickupTimeAllowed, pickupWindow],
   );
 
-  // 選時間時不能把字串轉回來的日期交給欄位，打到一半的年份會被改掉
-  const [chosenPickupTime, setChosenPickupTime] = useState<Dayjs | null>();
-  const isPickupTimeDefault = isPickup && chosenPickupTime === undefined;
-
-  // 客人還沒選時先帶最早可取餐的時間，過期了再往後移
-  useEffect(() => {
-    if (
-      !isPickupTimeDefault ||
-      (pickupTime && isPickupTimeAllowed(dayjs(pickupTime).tz(STORE_TIMEZONE)))
-    )
-      return;
-
-    const earliest = getEarliestPickupTime(pickupWindow, cartAvailableHours);
-    setValue("pickupTime", earliest?.toISOString() ?? "");
-  }, [
-    cartAvailableHours,
-    isPickupTimeAllowed,
-    isPickupTimeDefault,
-    pickupTime,
-    pickupWindow,
-    setValue,
-  ]);
+  const earliestPickupTime = useMemo(
+    () =>
+      isPickup ? getEarliestPickupTime(pickupWindow, cartAvailableHours) : null,
+    [cartAvailableHours, isPickup, pickupWindow],
+  );
 
   useEffect(() => {
-    if (!isPickupTimeDefault) return;
+    if (!isPickup || pickupTime) return;
 
     const timer = setInterval(
       () => setNow(dayjs().tz(STORE_TIMEZONE)),
-      PICKUP_DEFAULT_REFRESH_MS,
+      PICKUP_EARLIEST_REFRESH_MS,
     );
 
     return () => clearInterval(timer);
-  }, [isPickupTimeDefault]);
+  }, [isPickup, pickupTime]);
 
   const router = useRouter();
 
@@ -958,18 +959,7 @@ const OrderModeOrganizationSlugCheckout = ({
                   maxDateTime={pickupWindow.to}
                   minDateTime={pickupWindow.from}
                   minutesStep={PICKUP_MINUTES_STEP}
-                  onChange={(value) => {
-                    setChosenPickupTime(value);
-                    setValue(
-                      "pickupTime",
-                      value?.isValid()
-                        ? value.second(0).millisecond(0).toISOString()
-                        : "",
-                      {
-                        shouldValidate: isSubmitted,
-                      },
-                    );
-                  }}
+                  onChange={handlePickupTimeChange}
                   onOpen={handleRefreshNow}
                   shouldDisableDate={handleDisableDate}
                   shouldDisableTime={handleDisableTime}
@@ -981,22 +971,30 @@ const OrderModeOrganizationSlugCheckout = ({
                       fullWidth: true,
                       helperText: pickupUnavailableReason
                         ? tValidation(`pickupTime.${pickupUnavailableReason}`)
-                        : errors.pickupTime?.message ||
-                          (isPickupTimeDefault &&
-                            tOrder("checkout.pickupTime.earliest")),
+                        : errors.pickupTime?.message,
                       required: true,
                     },
                   }}
                   timeSteps={{ minutes: PICKUP_MINUTES_STEP }}
                   timezone={STORE_TIMEZONE}
-                  value={
-                    chosenPickupTime !== undefined
-                      ? chosenPickupTime
-                      : pickupTime
-                        ? dayjs(pickupTime).tz(STORE_TIMEZONE)
-                        : null
-                  }
+                  value={chosenPickupTime}
                 />
+                {earliestPickupTime && (
+                  <EarliestButton
+                    onClick={() => handlePickupTimeChange(earliestPickupTime)}
+                    size="small"
+                    startIcon={<Schedule />}
+                    variant="outlined"
+                  >
+                    {tOrder("checkout.pickupTime.earliest", {
+                      time: format.dateTime(
+                        earliestPickupTime.toDate(),
+                        "dateTime",
+                        { timeZone: STORE_TIMEZONE },
+                      ),
+                    })}
+                  </EarliestButton>
+                )}
               </>
             )}
             {!isFree && (
