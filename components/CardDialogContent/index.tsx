@@ -1139,9 +1139,7 @@ const CardDialogContent = ({
               )}
             {sweetness !== "NotApplicable" && (
               <>
-                {servingTemperatures.length > 0 && (
-                  <Divider flexItem variant="inset" />
-                )}
+                {servingTemperatures.length > 0 && <Divider flexItem />}
                 {renderSweetnessGroup(
                   sweetness,
                   fixedSweetnessLevel || null,
@@ -1154,9 +1152,7 @@ const CardDialogContent = ({
             )}
             {modifierGroups.map((group, index) => (
               <Fragment key={group.id}>
-                {(index > 0 || hasBuiltInChoices) && (
-                  <Divider flexItem variant="inset" />
-                )}
+                {(index > 0 || hasBuiltInChoices) && <Divider flexItem />}
                 {renderModifierGroup(
                   group,
                   item,
@@ -1346,9 +1342,7 @@ const CardDialogContent = ({
         )}
       {sweetness !== "NotApplicable" && (
         <>
-          {servingTemperatures.length > 0 && (
-            <Divider flexItem variant="inset" />
-          )}
+          {servingTemperatures.length > 0 && <Divider flexItem />}
           {renderSweetnessGroup(
             sweetness,
             fixedSweetnessLevel || null,
@@ -1361,9 +1355,7 @@ const CardDialogContent = ({
       )}
       {modifierGroups.map((group, index) => (
         <Fragment key={group.id}>
-          {(index > 0 || hasBuiltInChoices) && (
-            <Divider flexItem variant="inset" />
-          )}
+          {(index > 0 || hasBuiltInChoices) && <Divider flexItem />}
           {renderModifierGroup(
             group,
             menuItem,
@@ -1377,7 +1369,7 @@ const CardDialogContent = ({
       {comboGroups.map((group, index) => (
         <Fragment key={group.id}>
           {(index > 0 || hasBuiltInChoices || modifierGroups.length > 0) && (
-            <Divider flexItem variant="inset" />
+            <Divider flexItem />
           )}
           {renderComboGroup(group)}
         </Fragment>
@@ -1385,7 +1377,7 @@ const CardDialogContent = ({
       {(hasBuiltInChoices ||
         modifierGroups.length > 0 ||
         comboGroups.length > 0) &&
-        addOnOptions.length > 0 && <Divider flexItem variant="inset" />}
+        addOnOptions.length > 0 && <Divider flexItem />}
       {addOnOptions.length > 0 && (
         <ListCheckboxGroup
           error={!!errors.choices?.[ADD_ON_OPTION_ID]}
