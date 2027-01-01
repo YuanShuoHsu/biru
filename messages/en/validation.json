@@ -95,6 +95,9 @@
   "passkeyName": {
     "required": "Passkey name is required."
   },
+  "prepaidSets": {
+    "notSelected": "Please choose at least one set."
+  },
   "remark": {
     "maxLength": "Notes must not exceed 160 characters."
   },

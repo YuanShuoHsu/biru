@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/routing";
 
 import { settle } from "@/utils/fetcher";
 import { getOpenOrganizations } from "@/utils/organizations";
-import { getPrepaidPlans } from "@/utils/prepaidPlans";
+import { getPrepaidPausedUntil, getPrepaidPlans } from "@/utils/prepaidPlans";
 
 interface PrepaidPageProps {
   params: Promise<{ locale: Locale }>;
@@ -26,10 +26,12 @@ export const generateMetadata = async ({
 };
 
 const PrepaidPage = async () => {
-  const [{ data: organizations }, { data: plans, error }] = await Promise.all([
-    settle(getOpenOrganizations()),
-    settle(getPrepaidPlans()),
-  ]);
+  const [{ data: organizations }, { data: plans, error }, pausedUntil] =
+    await Promise.all([
+      settle(getOpenOrganizations()),
+      settle(getPrepaidPlans()),
+      getPrepaidPausedUntil(),
+    ]);
   if (organizations?.every(({ comingSoon }) => comingSoon))
     return (
       <StoreOpeningNotice
@@ -38,7 +40,7 @@ const PrepaidPage = async () => {
     );
   if (error) return <ErrorAlert />;
 
-  return <Prepaid plans={plans.data} />;
+  return <Prepaid pausedUntil={pausedUntil} plans={plans.data} />;
 };
 
 export default PrepaidPage;

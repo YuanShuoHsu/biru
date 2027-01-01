@@ -14,7 +14,7 @@ import type { Locale } from "@/i18n/routing";
 import { getCheckoutDefaults } from "@/utils/checkoutDefaults";
 import { settle } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
-import { getPrepaidPlans } from "@/utils/prepaidPlans";
+import { getPrepaidPausedUntil, getPrepaidPlans } from "@/utils/prepaidPlans";
 import { getSession } from "@/utils/session";
 
 interface PrepaidPurchasePageProps {
@@ -61,12 +61,16 @@ const PrepaidPurchasePage = async ({
   const plan = plans.data.find(({ id }) => id === prepaidPlanId);
   if (!plan || !plans.sellerSlug) return notFound();
 
-  const checkoutDefaults = await getCheckoutDefaults();
+  const [checkoutDefaults, pausedUntil] = await Promise.all([
+    getCheckoutDefaults(),
+    getPrepaidPausedUntil(),
+  ]);
 
   return (
     <PrepaidPurchase
       initialSetQuantity={Math.min(setQuantity, plan.maxSetQuantity)}
       lastInvoice={checkoutDefaults?.invoice}
+      pausedUntil={pausedUntil}
       plan={plan}
       sellerSlug={plans.sellerSlug}
     />

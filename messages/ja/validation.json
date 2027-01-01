@@ -95,6 +95,9 @@
   "passkeyName": {
     "required": "パスキー名は必須です。"
   },
+  "prepaidSets": {
+    "notSelected": "セットを1つ以上選択してください。"
+  },
   "remark": {
     "maxLength": "備考は160文字以内で入力してください。"
   },
