@@ -128,7 +128,7 @@
     },
     "paymentMethod": "Payment method",
     "pickupTime": {
-      "earliest": "Set to the earliest pickup time available. You can change it.",
+      "earliest": "Earliest: {time}",
       "label": "Pickup time"
     },
     "placeOrder": "Place order",

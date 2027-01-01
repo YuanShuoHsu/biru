@@ -149,12 +149,7 @@ const fillCheckout = async (page: Page) => {
     .getByRole("group", { name: checkout.pickupTime.label })
     .getByRole("spinbutton")
     .first();
-  // 先等預設的最早時間帶進來再整個清掉，才不會邊打邊被改
-  await expect(year).toHaveText(/^\d{4}$/);
   await year.click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.press("Delete");
-  await page.keyboard.press("ArrowLeft");
   await page.keyboard.type(pickupTimeDigits());
   await page.getByRole("radio", { name: checkout.invoice.personal }).check();
   await page

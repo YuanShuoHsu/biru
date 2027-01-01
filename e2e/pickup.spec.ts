@@ -7,6 +7,7 @@ import common from "../messages/zh-TW/common.json";
 import home from "../messages/zh-TW/home.json";
 import order from "../messages/zh-TW/order.json";
 
+import validation from "../messages/zh-TW/validation.json";
 import type { OrderMenu } from "../types/menus";
 
 import {
@@ -98,16 +99,25 @@ test("shows the checkout form without placing the order", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: order.checkout.placeOrder }),
   ).toBeVisible();
-  // 不用選就帶最早可取餐的時間，付款方式不預先選，不能用的現金也留在第一個
+  // 取餐時間和付款方式都不預先選，不能用的現金也留在第一個
+  const pickupTime = page.getByRole("group", {
+    name: order.checkout.pickupTime.label,
+  });
+  const year = pickupTime.getByRole("spinbutton").first();
+  await expect(year).toHaveText("YYYY");
+  await page.getByRole("button", { name: order.checkout.placeOrder }).click();
   await expect(
-    page
-      .getByRole("group", { name: order.checkout.pickupTime.label })
-      .getByRole("spinbutton")
-      .first(),
-  ).toHaveText(/^\d{4}$/);
-  await expect(
-    page.getByText(order.checkout.pickupTime.earliest),
+    page.getByText(validation.pickupTime.notSelected, { exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: new RegExp(`^${order.checkout.pickupTime.earliest.split("{")[0]}`),
+    })
+    .click();
+  await expect(year).toHaveText(/^\d{4}$/);
+  await expect(
+    page.getByText(validation.pickupTime.notSelected, { exact: true }),
+  ).toBeHidden();
   await expect(
     page
       .getByRole("radiogroup", { name: order.checkout.paymentMethod })
