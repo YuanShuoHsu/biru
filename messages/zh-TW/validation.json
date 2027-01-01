@@ -124,7 +124,7 @@
     "minDateTime": "請選擇 {minutes} 分鐘後的取餐時間。",
     "minutesStep": "請以 {minutes} 分鐘為間隔選擇取餐時間。",
     "notSelected": "請選擇您的取餐時間。",
-    "storeUnavailable": "本店近期沒有可預約的取餐時間，請稍後再試或聯繫店家。"
+    "storeUnavailable": "本店近期沒有可預約的取餐時間，請稍後再試或聯繫門市。"
   },
   "referralCode": {
     "invalid": "推薦碼不正確",
