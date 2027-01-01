@@ -87,7 +87,7 @@ const PasskeyItem = ({
       ),
       formId: renamePasskeyFormId,
       open: true,
-      title: tAuth("settings.passkeys.rename.label"),
+      title: tAuth("settings.passkeys.rename.title"),
     });
 
   const handleDeleteConfirm = async () => {
@@ -125,7 +125,7 @@ const PasskeyItem = ({
       ),
       onConfirm: handleDeleteConfirm,
       open: true,
-      title: tAuth("settings.passkeys.delete.label"),
+      title: tAuth("settings.passkeys.delete.title"),
     });
 
   return (
