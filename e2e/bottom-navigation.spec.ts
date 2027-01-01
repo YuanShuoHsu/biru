@@ -18,18 +18,18 @@ const bottomNavigation = (page: Page) =>
 const bottomLink = (page: Page, name: string) =>
   bottomNavigation(page).getByRole("link", { name });
 
-test("asks a guest to sign in before the member barcode", async ({ page }) => {
+test("asks a guest to sign in before the order history", async ({ page }) => {
   await page.goto("/zh-TW");
   await expect(bottomLink(page, home.label)).toHaveAttribute(
     "aria-current",
     "page",
   );
 
-  await bottomLink(page, auth.memberBarcode.label).click();
+  await bottomLink(page, auth.orders.label).click();
   await page.waitForURL(
     ({ pathname, searchParams }) =>
       pathname === "/zh-TW/auth/sign-in" &&
-      searchParams.get("redirectTo") === "/auth/member-barcode",
+      !!searchParams.get("redirectTo")?.startsWith("/auth/orders"),
   );
   await expect(bottomNavigation(page)).toBeVisible();
 });
@@ -97,15 +97,15 @@ test("is only for phone widths", async ({ page }) => {
 test.describe("as a member", () => {
   test.use({ storageState: CUSTOMER_STATE });
 
-  test("switches between the vouchers and the member barcode", async ({
+  test("switches between the vouchers and the order history", async ({
     page,
   }) => {
     await page.goto("/zh-TW");
     await bottomLink(page, auth.vouchers.label).click();
     await page.waitForURL("**/zh-TW/vouchers");
-    await bottomLink(page, auth.memberBarcode.label).click();
-    await page.waitForURL("**/zh-TW/auth/member-barcode");
-    await expect(bottomLink(page, auth.memberBarcode.label)).toHaveAttribute(
+    await bottomLink(page, auth.orders.label).click();
+    await page.waitForURL("**/zh-TW/auth/orders?*");
+    await expect(bottomLink(page, auth.orders.label)).toHaveAttribute(
       "aria-current",
       "page",
     );

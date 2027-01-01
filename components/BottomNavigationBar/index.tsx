@@ -128,7 +128,7 @@ const BottomNavigationBar = () => {
     { icon: Home, label: tHome("label"), path: "/", to: "/" },
     { ...navItem(PICKUP_PATHNAME), label: tOrder("label") },
     navItem(VOUCHERS_PATHNAME),
-    navItem("/auth/member-barcode"),
+    navItem("/auth/orders"),
   ];
 
   return (
