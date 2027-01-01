@@ -7,7 +7,7 @@ import NumberSpinner from "@/components/NumberSpinner";
 
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote from "@/hooks/useCartQuote";
-import { useChoiceNames } from "@/hooks/useChoiceNames";
+import { useChoiceLines } from "@/hooks/useChoiceLines";
 
 import { Alert, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -37,7 +37,7 @@ const PrepaidTickets = ({ hasCoupon }: PrepaidTicketsProps) => {
   const { setPrepaidQuantity } = useCartStore((state) => state);
   const { menu } = useMenuStore((state) => state);
 
-  const getItemChoiceNames = useChoiceNames();
+  const getItemChoiceLines = useChoiceLines();
 
   const tCommon = useTranslations("common");
   const tOrder = useTranslations("order");
@@ -56,7 +56,9 @@ const PrepaidTickets = ({ hasCoupon }: PrepaidTicketsProps) => {
       </Stack>
       {isPrepaidFailed && <ErrorAlert onRetry={refreshPrepaidTickets} />}
       {prepaidOptions.map(({ item, max, quantity }) => {
-        const choiceNames = getItemChoiceNames(item);
+        const choiceNames = getItemChoiceLines(item)
+          .flatMap(({ details, text }) => [text, ...details])
+          .join(tCommon("delimiter"));
         const name = findItemById(menu, item.menuItemId)?.name ?? "";
 
         return (

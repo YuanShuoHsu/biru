@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import ChoiceLines from "@/components/ChoiceLines";
 import CustomizedAccordions from "@/components/CustomizedAccordions";
 import FormCard, {
   StyledCardContent,
@@ -20,8 +21,8 @@ import { STATUS_COLORS } from "@/constants/orders";
 import { getPageSizeOptions } from "@/constants/pagination";
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
+import { useOrderItemChoiceLines } from "@/hooks/useChoiceLines";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
-import { useOrderItemName } from "@/hooks/useOrderItemName";
 import { useOrderModeLabel } from "@/hooks/useOrderModeLabel";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -106,7 +107,7 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
 
   const { setDialog } = useDialogStore((state) => state);
 
-  const getOrderItemName = useOrderItemName();
+  const getOrderItemChoiceLines = useOrderItemChoiceLines();
 
   const getOrderModeLabel = useOrderModeLabel();
 
@@ -267,8 +268,11 @@ const Orders = ({ orders: data, page, pageSize }: OrdersProps) => {
                   <ItemRowStack direction="row" key={item.id}>
                     <Stack>
                       <Typography variant="body2">
-                        {getOrderItemName(item)} {tCommon("multiply")}{" "}
+                        {item.menuItemName} {tCommon("multiply")}{" "}
                         {item.orderQuantity}
+                      </Typography>
+                      <Typography color="textSecondary" variant="caption">
+                        <ChoiceLines lines={getOrderItemChoiceLines(item)} />
                       </Typography>
                       {item.prepaidUnitPrice && (
                         <Typography color="textSecondary" variant="caption">

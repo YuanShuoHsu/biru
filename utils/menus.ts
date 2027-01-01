@@ -1128,19 +1128,22 @@ export const getLimitingAddOnsCap = (
   );
 };
 
-interface ChoiceNameOptions {
-  addOnLabel?: string;
+export interface ChoiceLine {
+  details: string[];
+  text: string;
+}
+
+interface ChoiceLineOptions {
+  addOnLabel: string;
   colon: string;
   delimiter: string;
   getServingTemperatureLevelLabel: (level: ServingTemperatureLevel) => string;
   getServingTemperatureLevelName: (level: ServingTemperatureLevel) => string;
   getSweetnessLevelName: (level: SweetnessLevel) => string;
-  parenthesisOpen: string;
-  parenthesisClose: string;
   sweetnessLabel: string;
 }
 
-export const getChoiceNames = (
+export const getChoiceLines = (
   menu: OrderMenu | null,
   {
     addOns,
@@ -1156,13 +1159,11 @@ export const getChoiceNames = (
     getServingTemperatureLevelLabel,
     getServingTemperatureLevelName,
     getSweetnessLevelName,
-    parenthesisOpen,
-    parenthesisClose,
     sweetnessLabel,
-  }: ChoiceNameOptions,
-): string => {
+  }: ChoiceLineOptions,
+): ChoiceLine[] => {
   const item = findItemById(menu, menuItemId);
-  if (!item) return "";
+  if (!item) return [];
 
   const getSelectionParts = (
     modifierGroups: OrderMenuModifierGroup[],
@@ -1196,28 +1197,21 @@ export const getChoiceNames = (
     }),
   ];
 
-  const getOptionPart = (label: string, selected: CartAddOn[]): string[] => {
-    const names = selected
-      .map((addOn) => {
-        const optionItem = findOptionItem(item, addOn);
-        if (!optionItem) return "";
+  const getOptionLines = (label: string, selected: CartAddOn[]): ChoiceLine[] =>
+    selected.flatMap((addOn) => {
+      const optionItem = findOptionItem(item, addOn);
+      if (!optionItem) return [];
 
-        const modifierParts = getSelectionParts(
+      return {
+        details: getSelectionParts(
           optionItem.modifierGroups,
           addOn.modifiers,
           addOn.servingTemperatureLevel,
           getDisplaySweetnessLevel(optionItem, addOn.sweetnessLevel),
-        ).join(delimiter);
-
-        return modifierParts
-          ? `${optionItem.name}${parenthesisOpen}${modifierParts}${parenthesisClose}`
-          : optionItem.name;
-      })
-      .filter(Boolean)
-      .join(delimiter);
-
-    return names ? [`${label}${colon}${names}`] : [];
-  };
+        ),
+        text: `${label}${colon}${optionItem.name}`,
+      };
+    });
 
   return [
     ...getSelectionParts(
@@ -1225,18 +1219,18 @@ export const getChoiceNames = (
       modifiers,
       servingTemperatureLevel,
       getDisplaySweetnessLevel(item, sweetnessLevel),
-    ),
+    ).map((text) => ({ details: [], text })),
     ...item.comboGroups.flatMap(({ displayName, id }) =>
-      getOptionPart(
+      getOptionLines(
         displayName,
         addOns.filter(({ comboGroupId }) => comboGroupId === id),
       ),
     ),
-    ...getOptionPart(
-      addOnLabel ?? "",
+    ...getOptionLines(
+      addOnLabel,
       addOns.filter(({ comboGroupId }) => !comboGroupId),
     ),
-  ].join(delimiter);
+  ];
 };
 
 const combineVegetarianCategories = (

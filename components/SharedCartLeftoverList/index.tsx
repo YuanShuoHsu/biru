@@ -4,7 +4,9 @@ import { useTranslations } from "next-intl";
 import { useSnackbar } from "notistack";
 import { Fragment, useTransition } from "react";
 
-import { useChoiceNames } from "@/hooks/useChoiceNames";
+import ChoiceLines from "@/components/ChoiceLines";
+
+import { useChoiceLines } from "@/hooks/useChoiceLines";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { Delete, Replay } from "@mui/icons-material";
@@ -51,7 +53,7 @@ const SharedCartLeftoverList = () => {
   const joinedSharedCart = useJoinedSharedCart();
   const { carryOverFailed } = useSharedCartContext();
 
-  const getItemChoiceNames = useChoiceNames();
+  const getItemChoiceLines = useChoiceLines();
   const { sendAction } = useSharedCartAction();
 
   const { enqueueSnackbar } = useSnackbar();
@@ -99,7 +101,7 @@ const SharedCartLeftoverList = () => {
                 <StyledListItem>
                   <StyledListItemText
                     primary={`${getItemName(item)} ${tCommon("multiply")} ${item.quantity}`}
-                    secondary={getItemChoiceNames(item)}
+                    secondary={<ChoiceLines lines={getItemChoiceLines(item)} />}
                   />
                   <ActionsStack direction="row">
                     <IconButton

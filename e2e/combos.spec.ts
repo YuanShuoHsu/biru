@@ -1,11 +1,18 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import common from "../messages/zh-TW/common.json";
 import order from "../messages/zh-TW/order.json";
 
-import { COUNTER_PATH, clickUntilVisible, scanOrderQr } from "./fixtures";
+import {
+  COUNTER_PATH,
+  clickUntilVisible,
+  placeCashOrder,
+  scanOrderQr,
+} from "./fixtures";
 import {
   type Admin,
   addIngredient,
+  addToCart,
   createMenuItem,
   localized,
   menuCard,
@@ -13,7 +20,14 @@ import {
   openMenuItem,
 } from "./menuItems";
 
-const { labels, priceFrom } = order.menuItem;
+const {
+  labels,
+  priceFrom,
+  servingTemperatureLevels,
+  servingTemperatureLabels,
+  sweetness,
+  sweetnessLevels,
+} = order.menuItem;
 const { allergenFilter } = order.mode.storeSlug.tableNumber;
 
 let admin: Admin;
@@ -106,4 +120,59 @@ test("hides a set only when a group has nothing left without the allergen", asyn
     allergenFilter.askStaff,
   );
   await expect(menuCard(page, milkOnly.name)).toBeHidden();
+});
+
+test("lists each choice of a set on its own line", async ({ page }) => {
+  const dessert = await createMenuItem(admin, { offer: { price: "90" } });
+  const drink = await createMenuItem(admin, {
+    fields: { servingTemperatures: ["Iced"], sweetness: "Adjustable" },
+    modifiers: [{ displayName: "Boba" }, { displayName: "Pudding" }],
+    offer: { price: "90" },
+  });
+  const combo = await createCombo([dessert]);
+  await admin.send(
+    "post",
+    `/catalog-items/${combo.catalogItemId}/combo-groups`,
+    {
+      choices: [{ catalogItemId: drink.catalogItemId }],
+      displayName: localized("E2E iced drinks"),
+      includedPrice: "90",
+    },
+  );
+  await openCounterMenu(page);
+
+  const comboDialog = await openMenuItem(page, combo.name);
+  for (const name of [
+    new RegExp(`^${dessert.name}`),
+    new RegExp(`^${drink.name}`),
+    servingTemperatureLevels.LessIce,
+    sweetnessLevels.HalfSugar,
+  ])
+    await comboDialog.getByRole("radio", { name }).check();
+  for (const name of [/^Boba/, /^Pudding/])
+    await comboDialog.getByRole("checkbox", { name }).check();
+  await addToCart(page, combo.name);
+
+  const dessertLine = `E2E drinks${common.colon}${dessert.name}`;
+  const drinkLines = [
+    `E2E iced drinks${common.colon}${drink.name}`,
+    `${servingTemperatureLabels.Iced}${common.colon}${servingTemperatureLevels.LessIce}`,
+    `${sweetness.label}${common.colon}${sweetnessLevels.HalfSugar}`,
+    `E2E options${common.colon}${["Boba", "Pudding"].join(common.delimiter)}`,
+  ].join("\n");
+  const expectLines = async () => {
+    const body = page.locator("body");
+    await expect(body).toContainText(new RegExp(`${dessertLine}$`, "m"), {
+      useInnerText: true,
+    });
+    await expect(body).toContainText(new RegExp(`^${drinkLines}$`, "m"), {
+      useInnerText: true,
+    });
+  };
+
+  await page.goto(`${COUNTER_PATH}/cart`);
+  await expectLines();
+
+  await placeCashOrder(page, COUNTER_PATH);
+  await expectLines();
 });
