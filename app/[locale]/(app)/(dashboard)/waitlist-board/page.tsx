@@ -18,10 +18,6 @@ export const generateMetadata = async ({
   return { title: tWaitlist("board.label") };
 };
 
-const WaitlistBoardPage = async ({ params }: WaitlistBoardPageProps) => {
-  const { locale } = await params;
-
-  return <OrganizationEntry locale={locale} pathname="/waitlist-board" />;
-};
+const WaitlistBoardPage = () => <OrganizationEntry />;
 
 export default WaitlistBoardPage;
