@@ -81,6 +81,7 @@ import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import type { TimeView } from "@mui/x-date-pickers/models";
 
 import { useCartStore } from "@/providers/cart-store-provider";
+import { useDialogStore } from "@/providers/dialog-store-provider";
 import { useMenuStore } from "@/providers/menu-store-provider";
 import { useJoinedSharedCart } from "@/providers/shared-cart-provider";
 import { useTablet } from "@/providers/tablet-provider";
@@ -179,10 +180,13 @@ const OrderModeOrganizationSlugCheckout = ({
     checkoutKey,
     clearPlacedCart,
     isCartEmpty,
+    lastOrderId,
+    lastOrderPath,
     renewCheckoutKey,
     setPlacedOrder,
   } = useCartStore((state) => state);
 
+  const { setDialog } = useDialogStore((state) => state);
   const { menu } = useMenuStore((state) => state);
 
   const hasInvalidItems = useCartHasInvalidItems();
@@ -254,7 +258,9 @@ const OrderModeOrganizationSlugCheckout = ({
   const tableNumber = searchParams.get("tableNumber");
   const isDineIn = mode === ORDER_MODE.DineIn;
 
+  const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
+  const tDialog = useTranslations("dialog");
   const tOrder = useTranslations("order");
   const tValidation = useTranslations("validation");
 
@@ -737,12 +743,26 @@ const OrderModeOrganizationSlugCheckout = ({
         return;
       }
 
-      enqueueSnackbar(
-        !completePath && isServerBusy(error as FetchError)
-          ? tOrder("checkout.busy.failed")
-          : getErrorMessage(error),
-        { variant: "error" },
-      );
+      if (
+        info?.code === "unpaidLimitedOrder" &&
+        info.orderId === lastOrderId &&
+        lastOrderPath
+      )
+        setDialog({
+          cancelText: tDialog("close"),
+          confirmText: tAuth("orders.detail"),
+          contentText: info.message,
+          onConfirm: async () => router.push(lastOrderPath),
+          open: true,
+          title: tOrder("unpaidOrder.title"),
+        });
+      else
+        enqueueSnackbar(
+          !completePath && isServerBusy(error as FetchError)
+            ? tOrder("checkout.busy.failed")
+            : getErrorMessage(error),
+          { variant: "error" },
+        );
       handleRefreshNow();
       refreshPurchasedToday();
       if (isMemberGrantError(error)) handleMemberGrantChange(null);
