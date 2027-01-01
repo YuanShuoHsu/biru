@@ -242,7 +242,7 @@
       "status": "Status",
       "title": "Transaction details",
       "tradeNo": "ECPay trade number",
-      "unpaid": "Awaiting payment"
+      "unpaid": "Payment due"
     },
     "invoice": {
       "copied": "Invoice number copied",
