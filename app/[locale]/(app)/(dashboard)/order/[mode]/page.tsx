@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
+import OrderEntryRecorder from "@/components/OrderEntryRecorder";
 import OrganizationEntry from "@/components/OrganizationEntry";
 
 import { ORDER_MODE } from "@/constants/orderMode";
@@ -36,7 +37,12 @@ const OrderModePage = async ({ params }: OrderModePageProps) => {
 
   if (mode !== ORDER_MODE.Pickup) return notFound();
 
-  return <OrganizationEntry locale={locale} pathname={`/order/${mode}`} />;
+  return (
+    <>
+      <OrderEntryRecorder />
+      <OrganizationEntry locale={locale} pathname={`/order/${mode}`} />
+    </>
+  );
 };
 
 export default OrderModePage;

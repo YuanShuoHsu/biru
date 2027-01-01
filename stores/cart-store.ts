@@ -41,6 +41,7 @@ interface CartState {
   checkoutKeys: Record<string, string>;
   lastOrderId: string | null;
   lastOrderPath: string | null;
+  orderEntry: { openedAt: number; path: string } | null;
   prepaidQuantities: Record<string, number>;
   sharedCartQuantity: number | null;
 }
@@ -66,6 +67,7 @@ interface CartActions {
   ) => void;
   clearLastOrder: () => void;
   setHasInvalidItems: (hasInvalidItems: boolean) => void;
+  setOrderEntry: (path: string) => void;
   setPlacedOrder: (
     orderId: string,
     orderPath: string,
@@ -103,6 +105,7 @@ const defaultInitState: CartState = {
   checkoutKeys: {},
   lastOrderId: null,
   lastOrderPath: null,
+  orderEntry: null,
   prepaidQuantities: {},
   sharedCartQuantity: null,
 };
@@ -221,6 +224,8 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
           },
           clearLastOrder: () => set({ lastOrderId: null, lastOrderPath: null }),
           setHasInvalidItems: (hasInvalidItems) => set({ hasInvalidItems }),
+          setOrderEntry: (path) =>
+            set({ orderEntry: { openedAt: Date.now(), path } }),
           // 完成頁會清空 lastOrderId 對應的購物車，送單後改過的購物車要留著
           setPlacedOrder: (orderId, orderPath, orderKey) =>
             set(({ checkoutKeys }) =>
@@ -272,11 +277,18 @@ export const createCartStore = (initState: CartState = defaultInitState) => {
       {
         name: "biru-cart",
         storage: createJSONStorage(() => localStorage),
-        partialize: ({ carts, checkoutKeys, lastOrderId, lastOrderPath }) => ({
+        partialize: ({
           carts,
           checkoutKeys,
           lastOrderId,
           lastOrderPath,
+          orderEntry,
+        }) => ({
+          carts,
+          checkoutKeys,
+          lastOrderId,
+          lastOrderPath,
+          orderEntry,
         }),
         version: 9,
         migrate: () => ({ carts: {} }),
