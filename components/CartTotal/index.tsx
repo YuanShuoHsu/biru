@@ -5,6 +5,7 @@ import { styled } from "@mui/material/styles";
 
 const LabelTypography = styled(Typography)<TypographyProps>({
   flex: 1,
+  whiteSpace: "nowrap",
 });
 
 const StyledStack = styled(Stack)(({ theme }) => ({

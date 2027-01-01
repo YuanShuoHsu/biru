@@ -153,6 +153,12 @@ test("picks the pickup store from the same field the menu shows", async ({
   await expect(field).toContainText(store.name);
   await expect(field).toContainText(home.stores.open);
 
+  await page
+    .getByLabel(appBar.breadcrumb)
+    .getByRole("link", { name: order.mode.pickup.label })
+    .click();
+  await page.waitForURL("/zh-TW/order/pickup");
+
   await store.remove();
 });
 
