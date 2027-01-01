@@ -10,6 +10,7 @@ import {
   MENU_PATH,
   addLatteWithOatMilk,
   scanOrderQr,
+  scrollBy,
 } from "./fixtures";
 
 const bottomNavigation = (page: Page) =>
@@ -76,12 +77,12 @@ test("slides away while scrolling down, like the app bar", async ({ page }) => {
   await expect(bottomNavigation(page)).toBeInViewport();
 
   await expect(async () => {
-    await page.mouse.wheel(0, 400);
+    await scrollBy(page, 400);
     await expect(bottomNavigation(page)).not.toBeInViewport({ timeout: 1_000 });
   }).toPass();
   await expect(page.getByRole("banner")).not.toBeInViewport();
 
-  await page.mouse.wheel(0, -200);
+  await scrollBy(page, -200);
   await expect(bottomNavigation(page)).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("banner")).toBeInViewport();
 });

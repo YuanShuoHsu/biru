@@ -267,3 +267,12 @@ export const skipPaymentCheck = (page: Page) =>
         .replace(/&?unpaidOnly=true/, ""),
     }),
   );
+
+// Mobile Safari 沒有滾輪；等畫面更新完再捲下一次，不然連續兩次會合成一次
+// https://playwright.dev/docs/api/class-mouse#mouse-wheel
+export const scrollBy = (page: Page, top: number) =>
+  page.evaluate(async (top) => {
+    window.scrollBy({ top, behavior: "instant" });
+    for (let frame = 0; frame < 2; frame += 1)
+      await new Promise(requestAnimationFrame);
+  }, top);
