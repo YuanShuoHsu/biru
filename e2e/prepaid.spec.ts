@@ -21,6 +21,8 @@ import {
   placeOrder,
   startCounterCheckout,
 } from "./fixtures";
+import { localized, newAdmin } from "./menuItems";
+import { addMenuItem } from "./stores";
 
 const { checkout, complete } = order;
 const PLANS_PATH = "/zh-TW/prepaid";
@@ -271,6 +273,51 @@ test.describe("as a member", () => {
     await page.unroute(purchasesUrl);
     await submit.click();
     await page.waitForURL(({ pathname }) => pathname === COMPLETE_PATH);
+  });
+
+  test("stops selling a plan once the brand discontinues its item", async ({
+    page,
+    playwright,
+  }) => {
+    const { dispose, request, send } = await newAdmin(playwright);
+    const { catalogItemId, name } = await addMenuItem(
+      { send, slug: STORE.slug },
+      "100",
+    );
+    const { id } = await send<{ id: string }>("post", "/prepaid-plans", {
+      catalogItemId,
+      giftQuantity: 1,
+      isActive: true,
+      name: localized(name),
+      paidQuantity: 5,
+      unitPrice: 100,
+    });
+    const plan = page.getByRole("link", { name: new RegExp(name) });
+    await page.goto(PLANS_PATH);
+    await plan.click();
+    await pickCarrier(page, checkout.invoice.none);
+
+    await send("patch", `/catalog/items/${catalogItemId}`, {
+      discontinued: true,
+    });
+    const [rejected] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          response.url() === `${API_URL}/api/prepaid-plans/${id}/orders`,
+      ),
+      page.getByRole("button", { name: prepaid.purchase.submit }).click(),
+    ]);
+    const { code, message } = await rejected.json();
+    expect(code).toBe("unavailable");
+    await expect(page.getByText(message)).toBeVisible();
+
+    await page.goto(PLANS_PATH);
+    await expect(page.getByRole("link", { name: BUY_PLAN })).toBeVisible();
+    await expect(plan).toHaveCount(0);
+
+    await request.delete(`${API_URL}/api/prepaid-plans/${id}`);
+    await dispose();
   });
 
   test("marks the menu items that vouchers can be used on", async ({
