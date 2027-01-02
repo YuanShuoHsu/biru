@@ -8,8 +8,10 @@ import MemberLink from "@/components/MemberLink";
 import UnseenVouchersBadge from "@/components/UnseenVouchersBadge";
 
 import {
+  BOTTOM_BAR_SELECTOR,
   BOTTOM_NAVIGATION_ACTIONS_HEIGHT,
   BOTTOM_NAVIGATION_HEIGHT,
+  CHECKOUT_SELECTOR,
 } from "@/constants/bottomNavigation";
 import { ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
@@ -56,7 +58,7 @@ const StyledPaper = styled(Paper, {
     display: "none",
   },
 
-  "body:has([data-bottom-bar], [data-checkout]) &": {
+  [`body:has(${BOTTOM_BAR_SELECTOR}, ${CHECKOUT_SELECTOR}) &`]: {
     display: "none",
   },
 }));
@@ -142,7 +144,7 @@ const BottomNavigationBar = () => {
       <GlobalStyles
         styles={(theme) => ({
           [theme.breakpoints.down("sm")]: {
-            ":root:not(:has([data-bottom-bar], [data-checkout]))": {
+            [`:root:not(:has(${BOTTOM_BAR_SELECTOR}, ${CHECKOUT_SELECTOR}))`]: {
               [BOTTOM_NAVIGATION_HEIGHT]: trigger ? "0px" : HEIGHT,
             },
           },
