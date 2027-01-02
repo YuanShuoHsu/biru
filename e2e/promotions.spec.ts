@@ -18,6 +18,7 @@ import {
   menuCard,
   newAdmin,
   openMenuItem,
+  todayAndTomorrow,
 } from "./menuItems";
 
 const { checkout, menuItem } = order;
@@ -55,6 +56,30 @@ test("shows the promotion price and charges it", async ({ page }) => {
   await expect(
     page.getByText("$80", { exact: true }).visible().first(),
   ).toBeVisible();
+});
+
+test("changes the price on its own when the off-peak hours end", async ({
+  page,
+}) => {
+  const { name, promotionName } = await createPromotedItem(admin, {
+    availableHours: todayAndTomorrow(),
+  });
+  // 快轉會讓 socket 重連並重抓菜單，不擋掉就測不出畫面有沒有隨時間更新
+  await page.route("**/socket.io/**", (route) => route.abort());
+  await page.clock.install();
+  await scanOrderQr(page, "counter");
+  await page.waitForURL(COUNTER_PATH);
+
+  const card = menuCard(page, name);
+  const promotion = card.getByText(promotionName, { exact: true });
+  await expect(card.getByText("$80", { exact: true })).toBeVisible();
+  await expect(promotion).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  await page.clock.fastForward(3 * 24 * 60 * 60 * 1000);
+  await expect(card.getByText("$80", { exact: true })).toBeHidden();
+  await expect(promotion).toBeHidden();
+  await expect(card.getByText("$100", { exact: true })).toBeVisible();
 });
 
 test("asks to confirm when the total changed before ordering", async ({
