@@ -21,9 +21,11 @@ import {
   newOwner,
   orderIdOf,
   placeCashOrder,
+  placeOrder,
   scanOrderQr,
 } from "./fixtures";
-import { createStore } from "./stores";
+import { addToCart, openMenuItem } from "./menuItems";
+import { addMenuItem, createStore, openCounter } from "./stores";
 
 const reorderFromMyOrders = async (page: Page, orderNo: string) => {
   await page.goto("/zh-TW/auth/orders");
@@ -110,6 +112,43 @@ test("takes Meow-thru orders only while the store has it turned on", async ({
   await scan();
   await expect(invalid).toBeVisible();
 
+  await store.remove();
+});
+
+test("only takes cash at a store that isn't set up for online payment", async ({
+  page,
+  playwright,
+}) => {
+  // 新門市還沒設定直營或加盟，綠界收不了款
+  const store = await createStore(playwright, {
+    openingHours: "Mo-Su 00:00-00:00",
+  });
+  const { name } = await addMenuItem(store, "100");
+  const counterPath = await openCounter(page, store);
+  await openMenuItem(page, name);
+  await addToCart(page, name);
+  await page.goto(`${counterPath}/checkout`);
+
+  const { payment } = order.checkout;
+  await expect(page.getByRole("radio", { name: payment.Cash })).toBeEnabled();
+  const credit = page.getByRole("radio", { name: payment.Credit });
+  await expect(credit).toBeDisabled();
+  await expect(credit).toHaveAccessibleName(
+    new RegExp(payment.unavailableReason.onlinePaymentUnavailableForStore),
+  );
+
+  await fillCashCheckout(page);
+  const { id } = await placeOrder(page, counterPath, store.slug);
+  await expect(
+    page.getByRole("heading", { name: order.complete.cashDue.title }),
+  ).toBeVisible();
+
+  // 還有沒完成的訂單，門市不能停業
+  await store.send(
+    "patch",
+    `/organizations/${store.slug}/orders/transitions/OrderCancelled`,
+    { orderIds: [id] },
+  );
   await store.remove();
 });
 
