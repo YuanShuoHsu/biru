@@ -28,7 +28,13 @@ const StyledSwiper = styled(Swiper)(({ theme }) => ({
     "&::after": {},
   },
 
+  // 圓點列佔滿整個寬度，會擋住下面的按鈕和 3D 模型
+  ".swiper-pagination": {
+    pointerEvents: "none",
+  },
+
   ".swiper-pagination-bullet": {
+    pointerEvents: "auto",
     transition: theme.transitions.create([
       "width",
       "background-color",
