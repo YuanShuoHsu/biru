@@ -514,7 +514,10 @@ test.describe("as a member", () => {
         .click(),
     ]);
 
-    expect(request.postDataJSON()).toEqual({ setNumbers: [2] });
+    expect(request.postDataJSON()).toEqual({
+      buyerConsented: true,
+      setNumbers: [2],
+    });
     await expect(
       page.getByText(
         refund.success.replace("{name}", PLAN_NAME).replace("{amount}", "$120"),
