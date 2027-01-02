@@ -96,6 +96,12 @@
       },
       "certificate": "自然人憑證",
       "company": "公司發票",
+      "confirmCompany": {
+        "back": "返回修改",
+        "confirm": "資料正確，繼續",
+        "description": "我們無法自動核對這個統一編號的登記資料，請確認以下內容正確。發票會照這些資料開立。",
+        "title": "核對公司發票資料"
+      },
       "customerAddr": "公司地址",
       "customerIdentifier": {
         "hint": "國外公司等沒有台灣統一編號時，請選擇「{personal}」。",
