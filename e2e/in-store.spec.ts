@@ -477,22 +477,22 @@ test("keeps resending one order while the server is busy", async ({ page }) => {
   expect(new Set(idempotencyKeys).size).toBe(1);
 });
 
-test("shows the current preparation time at checkout", async ({ page }) => {
-  const estimatedMinutes = 25;
-  await page.route("**/orders/prep-estimate", (route) =>
-    route.fulfill({ json: { estimatedMinutes } }),
-  );
+test("shows the preparation time in the same place from the menu to checkout", async ({
+  page,
+}) => {
   const { search } = await enterDineIn(page, "dineIn");
-  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+  const estimate = page
+    .getByText(
+      new RegExp(`^${order.prepEstimate.label.replace("{minutes}", "\\d+")}$`),
+    )
+    .visible();
+  await expect(estimate).toBeInViewport();
 
-  await page.goto(`${DINE_IN_PATH}/checkout${search}`);
-  await expect(
-    page
-      .getByText(
-        order.prepEstimate.label.replace("{minutes}", String(estimatedMinutes)),
-      )
-      .visible(),
-  ).toBeVisible();
+  await addLatteWithOatMilk(page, `${DINE_IN_PATH}${search}`);
+  for (const step of ["cart", "checkout"]) {
+    await page.goto(`${DINE_IN_PATH}/${step}${search}`);
+    await expect(estimate).toBeInViewport();
+  }
 });
 
 test("pays cash at a dine-in table as a guest", async ({ page }) => {

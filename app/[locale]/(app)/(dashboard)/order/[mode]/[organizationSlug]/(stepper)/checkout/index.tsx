@@ -36,7 +36,6 @@ import FormBox from "@/components/FormBox";
 import { StyledCardContent } from "@/components/FormCard";
 import InvoiceFields from "@/components/InvoiceFields";
 import ListRadioGroup from "@/components/ListRadioGroup";
-import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import ReferralCodeButton from "@/components/ReferralCodeButton";
 import SharedCartList from "@/components/SharedCartList";
 import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
@@ -1042,12 +1041,6 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
           </StyledCardContent>
         </Card>
-        {!isPickup && (
-          <OrderPrepEstimateChip
-            initialEstimate={null}
-            organizationSlug={organization.slug}
-          />
-        )}
         {isSubmitting && busyDeadline && (
           <SubmissionBusyAlert deadline={busyDeadline} />
         )}

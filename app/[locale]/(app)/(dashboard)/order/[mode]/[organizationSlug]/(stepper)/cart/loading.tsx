@@ -1,7 +1,10 @@
 "use client";
 
+import { ActionStack } from "../../styled";
+
 import BottomBarSkeleton from "@/components/BottomBarSkeleton";
 import CardSkeletons from "@/components/CardSkeletons";
+import ChipSkeleton from "@/components/ChipSkeleton";
 
 import { useCartStore } from "@/providers/cart-store-provider";
 
@@ -14,6 +17,9 @@ const OrderModeOrganizationSlugCartLoading = () => {
 
   return (
     <>
+      <ActionStack direction="row">
+        <ChipSkeleton variant="rounded" />
+      </ActionStack>
       <CardSkeletons
         heights={[
           SHARED_CART_BUTTON_HEIGHT,

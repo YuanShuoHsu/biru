@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { ActionStack, ButtonStack, StyledStack } from "./styled";
 
 import CardSkeletons from "@/components/CardSkeletons";
+import ChipSkeleton from "@/components/ChipSkeleton";
 
 import { ORDER_MODE } from "@/constants/orderMode";
 import { ViewGridSizes } from "@/constants/view";
@@ -19,12 +20,6 @@ import type { RouteParams } from "@/types/routeParams";
 const ITEM_COUNT = 6;
 const PARTY_SIZE_PROMPT_HEIGHT = 256;
 const MENU_CARD_HEIGHT = 141;
-
-const ChipSkeleton = styled(Skeleton)(({ theme }) => ({
-  width: theme.spacing(21),
-  height: theme.spacing(4),
-  borderRadius: theme.spacing(2),
-}));
 
 const TableNumberSkeleton = styled(Skeleton)(({ theme }) => ({
   width: theme.spacing(8.75),

@@ -3,16 +3,21 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import OrderModeOrganizationSlugCart from ".";
+import { ActionStack } from "../../styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import OrderQrInvalidCard from "@/components/OrderQrInvalidCard";
+import OrderStoreStatus from "@/components/OrderStoreStatus";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
+
+import { ORDER_MODE } from "@/constants/orderMode";
 
 import type { Locale } from "@/i18n/routing";
 
 import { settle } from "@/utils/fetcher";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
+import { getPrepEstimate } from "@/utils/prepEstimate";
 import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 interface OrderModeOrganizationSlugCartPageProps {
@@ -63,7 +68,18 @@ const OrderModeOrganizationSlugCartPage = async ({
   if (!canOrder)
     return <OrderQrInvalidCard organizationSlug={organization.slug} />;
 
-  return <OrderModeOrganizationSlugCart />;
+  return (
+    <>
+      <ActionStack direction="row">
+        <OrderStoreStatus
+          initialEstimate={await getPrepEstimate(organization.slug)}
+          isPickup={mode === ORDER_MODE.Pickup}
+          organization={organization}
+        />
+      </ActionStack>
+      <OrderModeOrganizationSlugCart />
+    </>
+  );
 };
 
 export default OrderModeOrganizationSlugCartPage;

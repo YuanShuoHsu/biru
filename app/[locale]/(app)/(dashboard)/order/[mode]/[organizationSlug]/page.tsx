@@ -31,7 +31,7 @@ import { FEATURED_LIMIT } from "@/constants/tab";
 import type { Locale } from "@/i18n/routing";
 
 import type { OrderMode } from "@/types/orderMode";
-import type { FrequentItem, PrepEstimate } from "@/types/orders";
+import type { FrequentItem } from "@/types/orders";
 import type { Organization } from "@/types/organizations";
 
 import { clientIpHeaders } from "@/utils/clientIp";
@@ -40,6 +40,7 @@ import { buildCafeOrCoffeeShop } from "@/utils/jsonLd";
 import { buildMetadata } from "@/utils/metadata";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
+import { getPrepEstimate } from "@/utils/prepEstimate";
 import { getSession } from "@/utils/session";
 import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
@@ -131,10 +132,7 @@ const OrderModeOrganizationSlugPage = async ({
   const [{ data: canOrder, error: accessError }, prepEstimate, frequentItems] =
     await Promise.all([
       settle(hasOrderAccess(organization.slug, mode, tableNumber)),
-      fetcher<PrepEstimate>(
-        `/api/organizations/${organization.slug}/orders/prep-estimate`,
-        { headers: await clientIpHeaders() },
-      ).catch(() => null),
+      getPrepEstimate(organization.slug),
       getFrequentItems(organization.slug, mode),
     ]);
   if (accessError) return <ErrorAlert />;

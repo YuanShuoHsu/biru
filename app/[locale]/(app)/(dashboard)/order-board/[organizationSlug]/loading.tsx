@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 
+import ChipSkeleton from "@/components/ChipSkeleton";
+
 import { useFullscreen } from "@/hooks/useFullscreen";
 
 import { Grid, Skeleton } from "@mui/material";
@@ -15,12 +17,6 @@ import {
   StyledContainerGrid,
   StyledHeaderStack,
 } from "./styled";
-
-const ChipSkeleton = styled(Skeleton)(({ theme }) => ({
-  width: theme.spacing(21),
-  height: theme.spacing(4),
-  borderRadius: theme.spacing(2),
-}));
 
 const ButtonSkeleton = styled(Skeleton)(({ theme }) => ({
   width: theme.spacing(14),
