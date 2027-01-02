@@ -412,8 +412,14 @@
     "media": {
       "modelLabel": "{label}，3D 模型",
       "mute": "静音",
-      "pause": "暂停视频",
-      "play": "播放视频",
+      "pause": {
+        "model": "暂停转动 3D 模型",
+        "video": "暂停视频"
+      },
+      "play": {
+        "model": "转动 3D 模型",
+        "video": "播放视频"
+      },
       "position": "{name}（第 {position} 个，共 {total} 个）",
       "unmute": "打开声音",
       "videoLabel": "{label}，视频",

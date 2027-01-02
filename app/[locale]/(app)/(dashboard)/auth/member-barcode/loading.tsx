@@ -1,7 +1,7 @@
-import { Skeleton } from "@mui/material";
+import CardSkeletons from "@/components/CardSkeletons";
 
 const AuthMemberBarcodeLoading = () => (
-  <Skeleton aria-busy height={480} variant="rounded" />
+  <CardSkeletons heights={[{ xs: 539, sm: 519 }]} />
 );
 
 export default AuthMemberBarcodeLoading;

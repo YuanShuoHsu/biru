@@ -2,6 +2,7 @@ import { type ReactNode, type SyntheticEvent, useState } from "react";
 import { useSwiper } from "swiper/react";
 
 import MediaCover from "./MediaCover";
+import { useHoldCarousel } from "./useHoldCarousel";
 
 import VideoPlayer from "@/components/VideoPlayer";
 
@@ -34,12 +35,16 @@ const VideoMedia = ({
 }: VideoMediaProps) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const { inView, ref } = useInView();
   const swiper = useSwiper();
 
+  useHoldCarousel(paced && paused && inView);
+
   // 看過的影片留著同一個 <video>，輪播再轉回來時不重新下載
   if (inView && !loaded) setLoaded(true);
+  if (!inView && paused) setPaused(false);
 
   // https://swiperjs.com/swiper-api#autoplay
   const matchAutoplay = ({
@@ -65,12 +70,12 @@ const VideoMedia = ({
       {loaded && !failed && (
         <VideoPlayer
           alt={alt}
-          compact
           decorative={decorative}
           fromStart={paced}
           isActive={inView}
           onError={() => setFailed(true)}
           onLoadedMetadata={paced ? matchAutoplay : undefined}
+          onToggle={setPaused}
           url={url}
         />
       )}

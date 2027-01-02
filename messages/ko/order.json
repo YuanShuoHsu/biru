@@ -412,8 +412,14 @@
     "media": {
       "modelLabel": "{label}, 3D 모델",
       "mute": "음소거",
-      "pause": "동영상 일시정지",
-      "play": "동영상 재생",
+      "pause": {
+        "model": "3D 모델 회전 멈추기",
+        "video": "동영상 일시정지"
+      },
+      "play": {
+        "model": "3D 모델 회전하기",
+        "video": "동영상 재생"
+      },
       "position": "{name} ({total}개 중 {position}번째)",
       "unmute": "소리 켜기",
       "videoLabel": "{label}, 동영상",
