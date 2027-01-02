@@ -17,7 +17,7 @@ import {
 } from "@/constants/appBar";
 
 import type { LinkProps } from "@mui/material/Link";
-import { createTheme } from "@mui/material/styles";
+import { createTheme, type Theme } from "@mui/material/styles";
 import type {} from "@mui/material/themeCssVarsAugmentation";
 import type {} from "@mui/x-date-pickers/AdapterDayjs";
 import type {} from "@mui/x-date-pickers/themeAugmentation";
@@ -30,6 +30,12 @@ const notchedOutlineSafariFix = {
     visibility: "visible",
   },
 } as const;
+
+// 輸入的地方用往下一層的底色；暗色的彈窗、側欄比卡片淺，往下一層是卡片
+const raisedInputBackground = ({ theme }: { theme: Theme }) =>
+  theme.applyStyles("dark", {
+    "--Input-background": theme.vars.palette.background.paper,
+  });
 
 const theme = createTheme({
   colorSchemes: {
@@ -140,6 +146,16 @@ const theme = createTheme({
         ampm: false,
       },
     },
+    MuiDialog: {
+      styleOverrides: {
+        paper: raisedInputBackground,
+      },
+    },
+    MuiDrawer: {
+      styleOverrides: {
+        paper: raisedInputBackground,
+      },
+    },
     MuiLink: {
       defaultProps: {
         component: LinkBehavior,
@@ -163,7 +179,7 @@ const theme = createTheme({
       styleOverrides: {
         notchedOutline: notchedOutlineSafariFix,
         root: ({ theme }) => ({
-          backgroundColor: theme.vars.palette.background.paper,
+          backgroundColor: `var(--Input-background, ${theme.vars.palette.background.default})`,
         }),
       },
     },
@@ -171,7 +187,7 @@ const theme = createTheme({
       styleOverrides: {
         notchedOutline: notchedOutlineSafariFix,
         root: ({ theme }) => ({
-          backgroundColor: theme.vars.palette.background.paper,
+          backgroundColor: `var(--Input-background, ${theme.vars.palette.background.default})`,
         }),
       },
     },
@@ -180,6 +196,21 @@ const theme = createTheme({
         root: ({ theme }) => ({
           borderBottom: `1px solid ${theme.vars.palette.divider}`,
         }),
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: ({ theme }) => {
+          const backgroundColor = `var(--Input-background, ${theme.vars.palette.background.default})`;
+
+          return {
+            "form &": { backgroundColor },
+
+            "@media (hover: none)": {
+              "form &:hover:not(.Mui-selected)": { backgroundColor },
+            },
+          };
+        },
       },
     },
   },

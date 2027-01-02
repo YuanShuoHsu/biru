@@ -28,6 +28,10 @@ const StyledFormControl = styled(FormControl)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
 
+const OptionsPaper = styled(Paper)(({ theme }) => ({
+  backgroundColor: `var(--Input-background, ${theme.vars.palette.background.default})`,
+}));
+
 const StyledFormControlLabel = styled(FormControlLabel)(({ theme }) => ({
   margin: 0,
   padding: theme.spacing(1, 2),
@@ -147,7 +151,7 @@ const ListCheckboxGroup = ({
           ))}
         </CompactOptionsStack>
       ) : (
-        <Paper variant="outlined">
+        <OptionsPaper variant="outlined">
           <FormGroup {...groupProps}>
             {options.map(
               (
@@ -196,7 +200,7 @@ const ListCheckboxGroup = ({
               ),
             )}
           </FormGroup>
-        </Paper>
+        </OptionsPaper>
       )}
       {helperText && (
         <FormHelperText id={helperTextId}>{helperText}</FormHelperText>
