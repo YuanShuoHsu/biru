@@ -425,7 +425,7 @@ test("offers a new member's first-purchase coupon on a store tablet", async ({
   await expect(approvalPage.getByRole("radio", { name: code })).toBeChecked();
   await approvalPage.close();
   // 剛開過另一個分頁，iPhone 的鍵盤焦點不一定還在視窗裡，按 Esc 可能關不掉
-  await page.getByRole("button", { name: dialog.close }).click();
+  await page.getByRole("button", { name: dialog.close }).last().click();
 
   await scanMemberBarcode(page, phone.request, "E*E");
   await expect(couponField(page)).toHaveValue(code);
