@@ -136,7 +136,10 @@ const RefundForm = ({ onSettled, purchase }: RefundFormProps) => {
               MyPrepaidRefund,
               CreateMyPrepaidRefundDto
             >()(refundsPath, {
-              arg: setNumbers.length ? { setNumbers } : {},
+              arg: {
+                buyerConsented: true,
+                ...(setNumbers.length && { setNumbers }),
+              },
             });
 
             enqueueSnackbar(

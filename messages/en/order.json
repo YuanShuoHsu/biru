@@ -107,6 +107,7 @@
       "mobile": "Mobile barcode",
       "none": "Paper invoice",
       "personal": "Personal invoice",
+      "refundConsent": "By tapping “{action}”, you agree that if this order is cancelled or refunded, we void the invoice or issue a sales allowance on your behalf.",
       "title": "Invoice type",
       "individual": "ECPay carrier"
     },
@@ -161,7 +162,7 @@
     "cancel": {
       "contentText": {
         "free": "Cancel this order? The coupons and prepaid vouchers you used will be returned. This can't be undone, so you'll need to place a new order if you change your mind.",
-        "refund": "Cancel this order? The full {amount} will be refunded to the card you paid with. When it shows on your account depends on your card issuer. You can cancel up to 3 paid orders yourself within 30 days. This can't be undone, so you'll need to place a new order if you change your mind.",
+        "refund": "Cancel this order? The full {amount} will be refunded to the card you paid with. When it shows on your account depends on your card issuer. You can cancel up to 3 paid orders yourself within 30 days. This can't be undone, so you'll need to place a new order if you change your mind. By cancelling, you agree that we void the invoice for this order or issue a sales allowance on your behalf.",
         "unpaid": "Cancel this order? It has not been paid, so you will not be charged, and any coupon you used will be returned. This cannot be undone. If you would still like to order, please place a new one."
       },
       "keep": "Keep order",

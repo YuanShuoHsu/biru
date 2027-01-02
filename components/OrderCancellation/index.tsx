@@ -74,8 +74,12 @@ const OrderCancellation = ({
 
   const handleConfirm = async () => {
     try {
+      const query = new URLSearchParams({
+        ...(accessToken && { accessToken }),
+        ...(!isUnpaid && !!total && { buyerConsented: "true" }),
+      }).toString();
       const receipt = await fetcher<OrderReceiptResponse>(
-        `/api/organizations/${organizationSlug}/orders/${order.id}/cancellation${accessToken ? `?${new URLSearchParams({ accessToken })}` : ""}`,
+        `/api/organizations/${organizationSlug}/orders/${order.id}/cancellation${query && `?${query}`}`,
         { method: "POST" },
       );
 

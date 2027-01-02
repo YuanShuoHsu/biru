@@ -6148,7 +6148,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** 作廢發票並重新開立（統編或抬頭開錯但不需退款時），回傳新的發票；訂單已取消或已全額退款時只作廢，回傳作廢的那張 */
+    /** 作廢發票並重新開立（發票類型或買受人資料開錯但不需退款時），回傳新的發票；訂單已取消或已全額退款時只作廢，回傳作廢的那張 */
     post: operations["EcpayOrderInvoiceController_void"];
     delete?: never;
     options?: never;
@@ -14207,6 +14207,8 @@ export interface components {
       offer?: components["schemas"]["CreateListingOfferDto"];
     };
     CreateMyPrepaidRefundDto: {
+      /** @description 買受人已同意作廢發票或開立折讓，會記下時間；訂單有還沒作廢的發票時必須為 true */
+      buyerConsented?: boolean;
       /** @description 要退哪幾組；省略時退這筆購買的每一組 */
       setNumbers?: number[];
     };
@@ -14240,6 +14242,8 @@ export interface components {
       /** @description 顧客確認時看到的應付金額；與目前算出的不同就拒絕下單（orderTotalChanged）。同一把 Idempotency-Key 重送時可以不同 */
       expectedTotal?: string;
       invoice: components["schemas"]["CreateOrderInvoiceDto"];
+      /** @description 結帳頁已告知並取得同意：訂單取消或退款時由店家作廢發票或開立折讓；會記下時間，供系統退款時使用 */
+      invoiceConsented?: boolean;
       /** @description 未帶 sharedCart 時必填；帶 sharedCart 時不可帶 */
       items?: components["schemas"]["CreateOrderItemDto"][];
       /** @description 點餐平板核銷會員條碼取得的授權：以該會員的身分下單，只能用一次。只能在取得它的平板使用，items 與 mode 須與核銷時相同 */
@@ -14318,6 +14322,8 @@ export interface components {
       sweetnessLevel?: components["schemas"]["SweetnessLevel"] | null;
     };
     CreateOrderRefundDto: {
+      /** @description 買受人已同意作廢發票或開立折讓，會記下時間；訂單有還沒作廢的發票時必須為 true */
+      buyerConsented?: boolean;
       /** @description 退款品項與數量；省略代表整單全額退款。金額由後端依原單價計算，不接受自訂金額，否則湊不出合法的發票折讓明細 */
       items?: components["schemas"]["RefundItemInputDto"][];
       /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
@@ -14502,6 +14508,8 @@ export interface components {
       unitPrice?: string;
     };
     CreatePrepaidRefundDto: {
+      /** @description 買受人已同意作廢發票或開立折讓，會記下時間；訂單有還沒作廢的發票時必須為 true */
+      buyerConsented?: boolean;
       /** @description 退款說明，會作為發票作廢／折讓原因送至綠界；原因分類為 other 時必填 */
       reason?: string;
       /** @description 退款原因分類，用於統計出錯比例 */
@@ -17913,6 +17921,11 @@ export interface components {
       type: components["schemas"]["InvoiceType"];
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * @description 已開立的發票不能作廢的原因；只有後台的訂單會帶
+       * @enum {string|null}
+       */
+      voidBlocker?: "allowanceIssued" | "pastVoidablePeriod" | null;
     };
     OrderInvoicePrintDto: {
       /**
@@ -18639,6 +18652,11 @@ export interface components {
       id: string;
       /** @description null：發票尚未處理；none：無發票需處理；voided：發票已作廢；allowance：已開立折讓；failed：錢已退但發票處理失敗 */
       invoiceAction: components["schemas"]["RefundInvoiceAction"] | null;
+      /**
+       * Format: date-time
+       * @description 買受人同意作廢發票或開立折讓的時間：店員退款與顧客自行退款為當下，系統退款為下單時；未記錄時為 null
+       */
+      invoiceConsentedAt: string | null;
       /** @description 發票處理失敗的原因 */
       invoiceError: string | null;
       /**
@@ -20200,6 +20218,8 @@ export interface components {
       manualAmount: number;
       /** @description 會退掉的券數；綠界發行不出券、改為退刷整筆款項時為 0，只看 amount */
       quantity: number;
+      /** @description 這筆購買有發票要作廢或開立折讓，退款前要先取得買受人同意 */
+      requiresBuyerConsent: boolean;
       /** @description 被還沒取餐的訂單保留、這次退不掉的券數 */
       reservedQuantity: number;
       /** @description 這筆購買的每一組，不受 setNumbers 影響；還沒發券時為空 */
@@ -20936,6 +20956,25 @@ export interface components {
      * @enum {string}
      */
     RefundStatus: "pending" | "refunded" | "settling" | "settled";
+    ReissueInvoiceDto: {
+      /** @description 個人發票帶載具時必填：手機條碼為 / 加 7 碼，自然人憑證為 2 碼大寫英文加 14 碼數字 */
+      carrierNum?: string;
+      /**
+       * @description 僅個人發票使用；未帶則開紙本
+       * @enum {string}
+       */
+      carrierType?: "mobile" | "certificate";
+      /** @description 公司發票必填 */
+      customerAddr?: string;
+      /** @description 公司發票必填，8 碼數字且須通過統一編號檢查碼 */
+      customerIdentifier?: string;
+      /** @description 公司發票必填 */
+      customerName?: string;
+      /** @description 捐贈發票必填，3 至 7 碼數字 */
+      donateCode?: string;
+      /** @enum {string} */
+      type: "personal" | "company" | "donate";
+    };
     RejoinWaitlistDto: {
       /** @description 這支手機持有的號碼牌，或在平板上點選的號碼牌；已登入會員自己取的號碼牌不必帶也會報到 */
       ticketIds: string[];
@@ -24658,6 +24697,11 @@ export interface components {
       viewedAt: string;
     };
     VoidedInvoiceDto: {
+      /**
+       * Format: date-time
+       * @description 買受人同意作廢的時間；未記錄時為 null
+       */
+      consentedAt: string | null;
       /** @description 發票 ID */
       id: string;
       /**
@@ -24682,10 +24726,13 @@ export interface components {
       voidedAt: string | null;
     };
     VoidInvoiceDto: {
-      /** @description 重新開立時要更正的統一編號（須通過檢查碼）；省略則沿用作廢那張的買受人資訊 */
-      customerIdentifier?: string;
-      /** @description 重新開立時要更正的買受人抬頭 */
-      customerName?: string;
+      /**
+       * @description 買受人已同意作廢（與重新開立）；必須為 true，並記下時間
+       * @enum {boolean}
+       */
+      buyerConsented: true;
+      /** @description 重新開立時改用的發票類型與買受人資料；省略則沿用作廢那張的。訂單已取消或已全額退款時不會重新開立，帶了也不使用 */
+      invoice?: components["schemas"]["ReissueInvoiceDto"];
       /** @description 作廢原因 */
       reason: string;
     };
@@ -39174,6 +39221,8 @@ export interface operations {
     parameters: {
       query?: {
         accessToken?: string;
+        /** @description 顧客已同意由店家作廢發票或開立折讓，已付款的訂單取消時會記下時間 */
+        buyerConsented?: boolean;
         /** @description 只取消還沒付款的訂單：已付款或已結束的訂單不動、直接回傳，查不到付款結果時回 503（paymentResultUnknown）、不取消 */
         unpaidOnly?: boolean;
       };
@@ -50402,6 +50451,9 @@ export const orderFlowStatusValues: ReadonlyArray<
   "OrderPickupAvailable",
   "OrderDelivered",
 ];
+export const orderInvoiceDtoVoidBlockerValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["OrderInvoiceDto"]["voidBlocker"]
+> = ["allowanceIssued", "pastVoidablePeriod"];
 export const orderMenuItemResponseDtoSuitableForDietValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["OrderMenuItemResponseDto"]["suitableForDiet"]
 > = [
@@ -50941,6 +50993,12 @@ export const refundReasonCodeValues: ReadonlyArray<
 export const refundStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RefundStatus"]
 > = ["pending", "refunded", "settling", "settled"];
+export const reissueInvoiceDtoCarrierTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReissueInvoiceDto"]["carrierType"]
+> = ["mobile", "certificate"];
+export const reissueInvoiceDtoTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ReissueInvoiceDto"]["type"]
+> = ["personal", "company", "donate"];
 export const reservationErrorResponseDtoCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ReservationErrorResponseDto"]["code"]
 > = [

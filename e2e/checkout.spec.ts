@@ -285,7 +285,18 @@ test("orders with a company invoice", async ({ page }) => {
   await expect(
     page.getByRole("textbox", { name: invoice.customerName }),
   ).toHaveValue(company.name);
-  await payCash(page);
+  await expect(
+    page.getByText(
+      invoice.refundConsent.replace("{action}", checkout.placeOrder),
+    ),
+  ).toBeVisible();
+  const [request] = await Promise.all([
+    page.waitForRequest((request) =>
+      isOrderRequest(request.url(), request.method()),
+    ),
+    payCash(page),
+  ]);
+  expect(request.postDataJSON()).toMatchObject({ invoiceConsented: true });
 
   await expect(infoRow(page, invoice.title)).toContainText(invoice.company);
   await expect(infoRow(page, invoice.customerIdentifier)).toContainText(
