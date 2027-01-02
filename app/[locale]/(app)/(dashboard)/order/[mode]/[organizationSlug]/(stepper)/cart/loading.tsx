@@ -1,30 +1,28 @@
 "use client";
 
-import { Skeleton, Stack } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import BottomBarSkeleton from "@/components/BottomBarSkeleton";
+import CardSkeletons from "@/components/CardSkeletons";
 
-const ActionsStack = styled(Stack)({
-  justifyContent: "space-between",
-});
+import { useCartStore } from "@/providers/cart-store-provider";
 
-const ButtonSkeleton = styled(Skeleton)(({ theme }) => ({
-  width: theme.spacing(17),
-  height: theme.spacing(4.5),
-}));
+import { getCartSkeletonHeight } from "@/utils/cartSkeleton";
 
-const AccordionSkeleton = styled(Skeleton)(({ theme }) => ({
-  height: theme.spacing(16),
-}));
+const SHARED_CART_BUTTON_HEIGHT = 42;
 
-const OrderModeOrganizationSlugCartLoading = () => (
-  <>
-    <ButtonSkeleton aria-busy variant="rounded" />
-    <AccordionSkeleton variant="rounded" />
-    <ActionsStack direction="row">
-      <ButtonSkeleton variant="rounded" />
-      <ButtonSkeleton variant="rounded" />
-    </ActionsStack>
-  </>
-);
+const OrderModeOrganizationSlugCartLoading = () => {
+  const { cartItemsList, isCartEmpty } = useCartStore((state) => state);
+
+  return (
+    <>
+      <CardSkeletons
+        heights={[
+          SHARED_CART_BUTTON_HEIGHT,
+          getCartSkeletonHeight(cartItemsList.length),
+        ]}
+      />
+      <BottomBarSkeleton showsNavigation={isCartEmpty} />
+    </>
+  );
+};
 
 export default OrderModeOrganizationSlugCartLoading;

@@ -11,8 +11,8 @@ import {
   clickUntilVisible,
   fillCustomer,
 } from "./fixtures";
-import { addToCart, localized, openMenuItem } from "./menuItems";
-import { type StoreFixture, createStore } from "./stores";
+import { addToCart, openMenuItem } from "./menuItems";
+import { type StoreFixture, addMenuItem, createStore } from "./stores";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -53,20 +53,8 @@ const test = base.extend<{ store: StaffStore }>({
       }),
     );
 
-    const itemName = `E2E ${randomUUID().slice(0, 8)}`;
-    const { id: sectionId } = await store.send<{ id: string }>(
-      "post",
-      "/catalog/sections",
-      { name: localized(`${itemName} section`), staffBenefit: "drink" },
-    );
-    const { id: catalogItemId } = await store.send<{ id: string }>(
-      "post",
-      `/catalog/sections/${sectionId}/items`,
-      { name: localized(itemName) },
-    );
-    await store.send("post", `/organizations/${slug}/menu-items`, {
-      catalogItemId,
-      offer: { price: "100" },
+    const { name: itemName } = await addMenuItem(store, "100", {
+      staffBenefit: "drink",
     });
 
     await jsonOf(

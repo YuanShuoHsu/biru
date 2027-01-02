@@ -59,6 +59,7 @@ const SlideMedia = ({
       alt={alt}
       decorative={decorative}
       href={href}
+      paced={paced}
       preview={preview}
       url={mediaUrl}
     />

@@ -7,7 +7,6 @@ import type { ModelView } from ".";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 
-import { useMediaQuery } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import {
   Clone,
@@ -27,10 +26,8 @@ const StageBox = styled("div")({
 });
 
 const Model = ({
-  autoRotate,
-  view: { element, onReady, url },
+  view: { autoRotate = false, element, onReady, url },
 }: {
-  autoRotate: boolean;
   view: ModelView;
 }) => {
   const isReady = useRef(false);
@@ -97,11 +94,9 @@ const LoadFailure = ({ onError }: Pick<ModelView, "onError">) => {
 };
 
 const ModelScene = ({
-  autoRotate,
   environment,
   view,
 }: {
-  autoRotate: boolean;
   environment: Scene["environment"];
   view: ModelView;
 }) => {
@@ -115,7 +110,7 @@ const ModelScene = ({
   return createPortal(
     <ErrorBoundary fallback={<LoadFailure onError={view.onError} />}>
       <Suspense fallback={null}>
-        <Model autoRotate={autoRotate} view={view} />
+        <Model view={view} />
       </Suspense>
     </ErrorBoundary>,
     scene,
@@ -123,11 +118,9 @@ const ModelScene = ({
 };
 
 const Stage = ({
-  autoRotate,
   onContextLost,
   views,
 }: {
-  autoRotate: boolean;
   onContextLost: () => void;
   views: ModelView[];
 }) => {
@@ -152,12 +145,7 @@ const Stage = ({
   }, 1);
 
   return views.map((view) => (
-    <ModelScene
-      autoRotate={autoRotate}
-      environment={environment}
-      key={view.id}
-      view={view}
-    />
+    <ModelScene environment={environment} key={view.id} view={view} />
   ));
 };
 
@@ -167,12 +155,6 @@ interface ModelCanvasProps {
 }
 
 const ModelCanvas = ({ onContextLost, views }: ModelCanvasProps) => {
-  // https://mui.com/material-ui/react-use-media-query/#client-side-only-rendering
-  const prefersReducedMotion = useMediaQuery(
-    "(prefers-reduced-motion: reduce)",
-    { noSsr: true },
-  );
-
   return (
     <ErrorBoundary fallback={null}>
       <StageBox aria-hidden>
@@ -180,11 +162,7 @@ const ModelCanvas = ({ onContextLost, views }: ModelCanvasProps) => {
           frameloop={views.length ? "always" : "never"}
           style={{ visibility: views.length ? "visible" : "hidden" }}
         >
-          <Stage
-            autoRotate={!prefersReducedMotion}
-            onContextLost={onContextLost}
-            views={views}
-          />
+          <Stage onContextLost={onContextLost} views={views} />
         </Canvas>
       </StageBox>
     </ErrorBoundary>

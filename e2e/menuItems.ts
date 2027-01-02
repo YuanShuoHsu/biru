@@ -19,6 +19,20 @@ export const CATALOG_PATH = `/organizations/${STORE.slug}/catalog`;
 export const localized = (text: string) =>
   Object.fromEntries(LANGUAGES.map((language) => [language, text]));
 
+// 從今天開始的整整兩天，快轉三天就會在時段外
+export const todayAndTomorrow = () => {
+  const days = [0, 1].map((offset) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Taipei",
+      weekday: "short",
+    })
+      .format(Date.now() + offset * 24 * 60 * 60 * 1000)
+      .slice(0, 2),
+  );
+
+  return `${days.join(",")} 00:00-00:00`;
+};
+
 export interface Modifier {
   displayName: string;
   // 用同群組選項的名稱指定，要列在被指定的選項之後

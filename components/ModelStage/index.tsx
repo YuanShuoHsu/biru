@@ -12,6 +12,7 @@ import {
 const ModelCanvas = dynamic(() => import("./ModelCanvas"), { ssr: false });
 
 export interface ModelView {
+  autoRotate?: boolean;
   element: HTMLElement;
   id: string;
   onError: () => void;
@@ -21,6 +22,7 @@ export interface ModelView {
 
 const ModelStageContext = createContext<{
   failed: boolean;
+  rotate: (id: string, autoRotate: boolean) => void;
   show: (view: ModelView) => () => void;
 } | null>(null);
 
@@ -37,18 +39,29 @@ const ModelStage = ({ children }: { children: ReactNode }) => {
   const [opened, setOpened] = useState(false);
   const [views, setViews] = useState<ModelView[]>([]);
 
+  const rotate = useCallback(
+    (id: string, autoRotate: boolean) =>
+      setViews((views) =>
+        views.map((view) => (view.id === id ? { ...view, autoRotate } : view)),
+      ),
+    [],
+  );
+
   const show = useCallback((view: ModelView) => {
     setOpened(true);
     setViews((views) => [...views, view]);
 
-    return () => setViews((views) => views.filter((item) => item !== view));
+    return () => setViews((views) => views.filter(({ id }) => id !== view.id));
   }, []);
 
   // 離開的頁面會留著狀態，只清掉 effect；<Canvas> 的 WebGL 這時已經釋放，回來要重開
   // https://nextjs.org/docs/app/guides/preserving-ui-state
   useEffect(() => () => setOpened(false), []);
 
-  const stage = useMemo(() => ({ failed, show }), [failed, show]);
+  const stage = useMemo(
+    () => ({ failed, rotate, show }),
+    [failed, rotate, show],
+  );
 
   return (
     <ModelStageContext value={stage}>

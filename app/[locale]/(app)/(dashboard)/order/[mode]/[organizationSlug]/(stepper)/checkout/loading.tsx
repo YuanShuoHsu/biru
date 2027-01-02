@@ -1,21 +1,28 @@
 "use client";
 
-import { Skeleton } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import BottomBarSkeleton from "@/components/BottomBarSkeleton";
+import CardSkeletons from "@/components/CardSkeletons";
 
-const SummarySkeleton = styled(Skeleton)(({ theme }) => ({
-  height: theme.spacing(35),
-}));
+import { useCartStore } from "@/providers/cart-store-provider";
 
-const FormSkeleton = styled(Skeleton)(({ theme }) => ({
-  height: theme.spacing(75),
-}));
+import { getCartSkeletonHeight } from "@/utils/cartSkeleton";
 
-const OrderModeOrganizationSlugCheckoutLoading = () => (
-  <>
-    <SummarySkeleton aria-busy variant="rounded" />
-    <FormSkeleton variant="rounded" />
-  </>
-);
+const NOTE_AND_COUPON_HEIGHT = 171;
+
+const OrderModeOrganizationSlugCheckoutLoading = () => {
+  const cartItemsList = useCartStore((state) => state.cartItemsList);
+
+  return (
+    <>
+      <CardSkeletons
+        heights={[
+          getCartSkeletonHeight(cartItemsList.length, NOTE_AND_COUPON_HEIGHT),
+          { xs: 1184, sm: 1112 },
+        ]}
+      />
+      <BottomBarSkeleton />
+    </>
+  );
+};
 
 export default OrderModeOrganizationSlugCheckoutLoading;

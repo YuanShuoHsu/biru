@@ -403,8 +403,14 @@
     "media": {
       "modelLabel": "{label}、3D モデル",
       "mute": "ミュート",
-      "pause": "動画を一時停止",
-      "play": "動画を再生",
+      "pause": {
+        "model": "3D モデルの回転を停止",
+        "video": "動画を一時停止"
+      },
+      "play": {
+        "model": "3D モデルを回転",
+        "video": "動画を再生"
+      },
       "position": "{name}（{total} 件中 {position} 件目）",
       "unmute": "音声をオンにする",
       "videoLabel": "{label}、動画",
