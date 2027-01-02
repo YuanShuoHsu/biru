@@ -672,6 +672,7 @@ test("removes an item that sold out after it was added", async ({
   await page.goto(`${MENU_PATH}/cart`);
 
   const row = page.getByRole("listitem").filter({ hasText: name });
+  await expect(row.getByText(common.soldOut, { exact: true })).toBeVisible();
   await row.getByRole("button", { name: common.delete }).click();
   await expect(row).toBeHidden();
 
