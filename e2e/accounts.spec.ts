@@ -349,8 +349,9 @@ test("deletes the account from the emailed link", async ({ page }) => {
   // 帶著 redirectTo 的登入頁是 proxy 導向的，表示沒等倒數就離開結果畫面
   expect(visited.filter((url) => url.includes("/auth/sign-in?"))).toEqual([]);
 
+  // 已經在登入頁，再開一次會和還沒跳完的換頁互相打斷
   await signOut(page);
-  await expectRejected(page, await signIn(page, account));
+  await expectRejected(page, await submitSignIn(page, account));
 });
 
 test("joins the store from the emailed invitation", async ({
