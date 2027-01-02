@@ -95,7 +95,10 @@
       "certificate": "Natural person certificate",
       "company": "Company invoice",
       "customerAddr": "Company address",
-      "customerIdentifier": "Business ID number",
+      "customerIdentifier": {
+        "hint": "No Taiwan business ID number, such as an overseas company? Choose \"{personal}\".",
+        "label": "Business ID number"
+      },
       "customerName": "Company name",
       "donate": "Donate invoice",
       "donateCode": {
