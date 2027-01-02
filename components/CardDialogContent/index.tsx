@@ -84,6 +84,8 @@ import {
   getItemKey,
   getItemModifiers,
   getLatestItems,
+  getListedModifierGroups,
+  getListedModifiers,
   getMenuItemAllergenStatus,
   getMenuItemOptions,
   getModifiersCap,
@@ -104,7 +106,6 @@ import {
   getServingTemperatureLevels,
   getTopSoldItems,
   hasUnsatisfiableModifierGroup,
-  isModifierOnItem,
   isStockLeftShown,
   type MenuItemOption,
   mergeLimits,
@@ -841,17 +842,6 @@ const CardDialogContent = ({
       />
     );
 
-  const getServingTemperatureOnlyLabel = (
-    modifierServingTemperatures: ServingTemperature[] | null,
-  ) =>
-    tOrder("menuItem.servingTemperatureOnly", {
-      temperature: (modifierServingTemperatures ?? [])
-        .map((temperature) =>
-          tOrder(`menuItem.servingTemperatures.${temperature}`),
-        )
-        .join(tCommon("delimiter")),
-    });
-
   const getModifierRuleLabel = (
     modifier: OrderMenuModifier,
     ruleItem: OrderMenuItem | MenuItemOption["item"],
@@ -875,20 +865,16 @@ const CardDialogContent = ({
         .map(({ displayName }) => displayName)
         .join(tCommon("delimiter"));
 
-    return !allowsServingTemperatureLevel(modifier, servingTemperatureLevel)
-      ? getServingTemperatureOnlyLabel(modifier.servingTemperatures)
-      : !isModifierOnItem(modifier, ruleItem, servingTemperatureLevel)
-        ? tOrder("menuItem.modifierNotOnItem")
-        : missing.length > 0
-          ? tOrder("menuItem.modifierRequires", {
-              count: missing.length,
-              names: joinNames(missing),
-            })
-          : conflicting.length > 0
-            ? tOrder("menuItem.modifierExcludes", {
-                names: joinNames(conflicting),
-              })
-            : "";
+    return missing.length > 0
+      ? tOrder("menuItem.modifierRequires", {
+          count: missing.length,
+          names: joinNames(missing),
+        })
+      : conflicting.length > 0
+        ? tOrder("menuItem.modifierExcludes", {
+            names: joinNames(conflicting),
+          })
+        : "";
   };
 
   const getModifierLimitLabel = (
@@ -961,7 +947,6 @@ const CardDialogContent = ({
       displayName,
       minSelectionCount,
       maxSelectionCount,
-      modifiers,
     } = group;
     const selected = selections[groupId] || [];
     const helperText = error?.message || getGroupHint(group);
@@ -978,7 +963,11 @@ const CardDialogContent = ({
       ) >= 1;
     const selectedIds = getSelectedModifierIds(ruleItem, selections);
 
-    const options = modifiers.map((modifier) => {
+    const options = getListedModifiers(
+      group,
+      ruleItem,
+      servingTemperatureLevel,
+    ).map((modifier) => {
       const {
         availability,
         availableModes,
@@ -1135,7 +1124,10 @@ const CardDialogContent = ({
                 )}
               </>
             )}
-            {modifierGroups.map((group, index) => (
+            {getListedModifierGroups(
+              item,
+              addOnServingTemperatureLevels[key] || null,
+            ).map((group, index) => (
               <Fragment key={group.id}>
                 {(index > 0 || hasBuiltInChoices) && <Divider flexItem />}
                 {renderModifierGroup(
@@ -1215,6 +1207,11 @@ const CardDialogContent = ({
       />
     );
   };
+
+  const listedModifierGroups = getListedModifierGroups(
+    menuItem,
+    servingTemperatureLevel,
+  );
 
   const itemLabels = getSelectedLabels(menuItem, choices);
   const allergenNotice =
@@ -1338,7 +1335,7 @@ const CardDialogContent = ({
           )}
         </>
       )}
-      {modifierGroups.map((group, index) => (
+      {listedModifierGroups.map((group, index) => (
         <Fragment key={group.id}>
           {(index > 0 || hasBuiltInChoices) && <Divider flexItem />}
           {renderModifierGroup(
@@ -1353,14 +1350,14 @@ const CardDialogContent = ({
       ))}
       {comboGroups.map((group, index) => (
         <Fragment key={group.id}>
-          {(index > 0 || hasBuiltInChoices || modifierGroups.length > 0) && (
-            <Divider flexItem />
-          )}
+          {(index > 0 ||
+            hasBuiltInChoices ||
+            listedModifierGroups.length > 0) && <Divider flexItem />}
           {renderComboGroup(group)}
         </Fragment>
       ))}
       {(hasBuiltInChoices ||
-        modifierGroups.length > 0 ||
+        listedModifierGroups.length > 0 ||
         comboGroups.length > 0) &&
         addOnOptions.length > 0 && <Divider flexItem />}
       {addOnOptions.length > 0 && (
