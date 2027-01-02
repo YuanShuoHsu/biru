@@ -3,7 +3,7 @@ import { getLocale } from "next-intl/server";
 import { cache } from "react";
 
 import { clientIpHeaders } from "./clientIp";
-import { fetcher, settle } from "./fetcher";
+import { type FetchError, fetcher, settle } from "./fetcher";
 import { canPlaceTrialOrder } from "./trialOrders";
 
 import { redirect } from "@/i18n/navigation";
@@ -53,13 +53,22 @@ export const isOnlyStoreUnopened = async (
   organizations[0].comingSoon &&
   !(await canPlaceTrialOrder(organizations[0].slug));
 
+// 門市清單有快取，剛移除的門市還會留在裡面；正式環境的快取錯誤不會帶狀態碼，在這裡就先分出來
 export const getOrganizationTeam = async (
   slug: OrganizationResponse["slug"],
 ) => {
   "use cache";
   cacheLife("storefront");
 
-  return fetcher<OrganizationTeamMember[]>(`/api/organizations/${slug}/team`);
+  try {
+    return await fetcher<OrganizationTeamMember[]>(
+      `/api/organizations/${slug}/team`,
+    );
+  } catch (error) {
+    if ((error as FetchError).status === 404) return null;
+
+    throw error;
+  }
 };
 
 // 印在桌上與門口的 QR 不會重印，店家改 slug 後舊網址要轉到現行網址並保留桌號等參數
