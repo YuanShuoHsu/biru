@@ -184,6 +184,40 @@ test.describe("as a member", () => {
     await page.waitForURL(({ pathname }) => pathname === "/zh-TW/order/pickup");
   });
 
+  test("asks to check a company that the lookup cannot find", async ({
+    page,
+  }) => {
+    const { invoice } = checkout;
+    await page.route("**/api/gcis/12345675", (route) =>
+      route.fulfill({
+        json: { message: "請手動填寫名稱與地址" },
+        status: 404,
+      }),
+    );
+    await page.goto(PLANS_PATH);
+    await page.getByRole("link", { name: BUY_PLAN }).visible().click();
+    const identifier = page.getByRole("textbox", {
+      name: invoice.customerIdentifier.label,
+    });
+    await clickUntilVisible(
+      page.getByRole("radio", { name: invoice.company }),
+      identifier,
+    );
+    await identifier.fill("12345675");
+    const name = page.getByRole("textbox", { name: invoice.customerName });
+    await expect(name).toBeEditable();
+    await name.fill("範例咖啡有限公司");
+    await page
+      .getByRole("textbox", { name: invoice.customerAddr })
+      .fill("桃園市大園區中正東路一段1號");
+    await page.getByRole("button", { name: prepaid.purchase.submit }).click();
+    await page
+      .getByRole("dialog", { name: invoice.confirmCompany.title })
+      .getByRole("button", { name: invoice.confirmCompany.confirm })
+      .click();
+    await page.waitForURL(({ pathname }) => pathname === COMPLETE_PATH);
+  });
+
   test("starts a new purchase after the last one instead of reusing it", async ({
     page,
   }) => {

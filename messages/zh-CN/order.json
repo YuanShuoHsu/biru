@@ -96,6 +96,12 @@
       },
       "certificate": "自然人凭证",
       "company": "公司发票",
+      "confirmCompany": {
+        "back": "返回修改",
+        "confirm": "资料正确，继续",
+        "description": "我们无法自动核对这个统一编号的登记资料，请确认以下内容正确。发票会按这些资料开立。",
+        "title": "核对公司发票资料"
+      },
       "customerAddr": "公司地址",
       "customerIdentifier": {
         "hint": "国外公司等没有台湾统一编号时，请选择“{personal}”。",

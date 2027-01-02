@@ -28,6 +28,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useBusyRetry } from "@/hooks/useBusyRetry";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useConfirmCompanyInvoice } from "@/hooks/useConfirmCompanyInvoice";
 import { useFocusFirstError } from "@/hooks/useFocusFirstError";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { usePrepaidSetLabel } from "@/hooks/usePrepaidSetLabel";
@@ -145,6 +146,8 @@ const PrepaidPurchase = ({
 
   const checkMobileCarrier = useCheckMobileCarrier(sellerSlug);
 
+  const confirmCompanyInvoice = useConfirmCompanyInvoice();
+
   const prepaidPurchaseFormSchema = usePrepaidPurchaseFormSchema();
 
   const form = useForm<CustomerInvoiceFormValues>({
@@ -195,6 +198,8 @@ const PrepaidPurchase = ({
 
       return;
     }
+
+    if (!(await confirmCompanyInvoice(invoice))) return;
 
     const invoiceDto = toOrderInvoice(invoice, invoice.type);
     let completePath: string | null = null;
