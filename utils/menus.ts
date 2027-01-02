@@ -192,6 +192,24 @@ export const isModifierOnItem = (
   );
 };
 
+export const getListedModifiers = (
+  { modifiers }: OrderMenuModifierGroup,
+  item: ModifierRuleItem,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): OrderMenuModifier[] =>
+  modifiers.filter((modifier) =>
+    isModifierOnItem(modifier, item, servingTemperatureLevel),
+  );
+
+export const getListedModifierGroups = (
+  item: ModifierRuleItem,
+  servingTemperatureLevel: ServingTemperatureLevel | null,
+): OrderMenuModifierGroup[] =>
+  item.modifierGroups.filter(
+    (group) =>
+      getListedModifiers(group, item, servingTemperatureLevel).length > 0,
+  );
+
 export const getMissingRequiredModifiers = (
   { requiresModifierIds }: OrderMenuModifier,
   item: ModifierRuleItem,
