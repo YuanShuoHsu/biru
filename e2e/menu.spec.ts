@@ -462,7 +462,8 @@ test("follows the store's new price and removal in the cart", async ({
   });
   const discontinued = page
     .getByRole("listitem")
-    .filter({ hasText: common.discontinued });
+    .filter({ hasText: common.discontinued })
+    .filter({ hasText: name });
   await expect(discontinued).toBeVisible();
   await expect(
     page.getByRole("button", { name: order.cart.next }),
