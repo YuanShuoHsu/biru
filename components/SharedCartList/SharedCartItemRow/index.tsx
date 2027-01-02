@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import CartLine from "@/components/CartLine";
 import ChoiceLines from "@/components/ChoiceLines";
 import NumberSpinner from "@/components/NumberSpinner";
-import SoldOutOverlay from "@/components/SoldOutOverlay";
 
 import { MAX_QUANTITY } from "@/constants/cart";
 
@@ -13,8 +12,7 @@ import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { Delete } from "@mui/icons-material";
-import { Box } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { Button } from "@mui/material";
 
 import { useMenuStore } from "@/providers/menu-store-provider";
 
@@ -22,20 +20,6 @@ import type { SharedCartItem } from "@/types/sharedCarts";
 
 import { findItemById } from "@/utils/menus";
 import { toCartItem } from "@/utils/sharedCarts";
-
-const DeleteBox = styled(Box)(({ theme }) => ({
-  position: "absolute",
-  top: theme.spacing(1),
-  right: theme.spacing(1),
-  width: theme.spacing(4),
-  height: theme.spacing(4),
-  backgroundColor: `rgba(${theme.vars.palette.background.paperChannel} / 0.8)`,
-  border: `1px solid ${theme.vars.palette.error.main}`,
-  borderRadius: "50%",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-}));
 
 interface SharedCartItemRowProps {
   compact?: boolean;
@@ -68,6 +52,8 @@ const SharedCartItemRow = ({
   const itemName = menuItem?.name || "";
   const imageUrl = menuItem?.imageUrl ?? null;
 
+  const isUnavailable = amount === null;
+
   const value = draft === undefined ? quantity : draft;
 
   const handleValueCommitted = (committed: number | null) => {
@@ -90,8 +76,6 @@ const SharedCartItemRow = ({
   };
 
   const handleDelete = () => {
-    if (isPending || locked) return;
-
     startTransition(async () => {
       await runAction("DELETE", `items/${id}`);
     });
@@ -102,44 +86,50 @@ const SharedCartItemRow = ({
       amount={amount !== null && formatMoney(Number(amount), priceCurrency)}
       imageUrl={imageUrl}
       name={itemName}
-      overlay={
-        <SoldOutOverlay
-          active={amount === null}
-          message={
-            unavailable?.message ??
-            tCommon(menuItem ? "unavailable" : "discontinued")
-          }
-          onClick={handleDelete}
-          square
-        >
-          <DeleteBox>
-            <Delete fontSize="small" />
-          </DeleteBox>
-        </SoldOutOverlay>
-      }
       secondary={<ChoiceLines lines={getItemChoiceLines(cartItem)} />}
       stacked={compact}
+      unavailableLabel={
+        isUnavailable
+          ? (unavailable?.message ??
+            tCommon(menuItem ? "unavailable" : "discontinued"))
+          : undefined
+      }
     >
-      <NumberSpinner
-        {...(value !== null &&
-          value <= 1 && {
-            slotProps: {
-              decrement: {
-                "aria-label": tCommon("delete"),
-                children: <Delete fontSize="small" />,
+      {isUnavailable ? (
+        <Button
+          color="error"
+          disabled={locked}
+          fullWidth
+          loading={isPending}
+          loadingPosition="start"
+          onClick={handleDelete}
+          startIcon={<Delete fontSize="small" />}
+          variant="outlined"
+        >
+          {tCommon("delete")}
+        </Button>
+      ) : (
+        <NumberSpinner
+          {...(value !== null &&
+            value <= 1 && {
+              slotProps: {
+                decrement: {
+                  "aria-label": tCommon("delete"),
+                  children: <Delete fontSize="small" />,
+                },
               },
-            },
-          })}
-        disabled={isPending || locked}
-        format={{ maximumFractionDigits: 0 }}
-        fullWidth
-        max={MAX_QUANTITY}
-        min={0}
-        onValueChange={setDraft}
-        onValueCommitted={handleValueCommitted}
-        size="small"
-        value={value}
-      />
+            })}
+          disabled={isPending || locked}
+          format={{ maximumFractionDigits: 0 }}
+          fullWidth
+          max={MAX_QUANTITY}
+          min={0}
+          onValueChange={setDraft}
+          onValueCommitted={handleValueCommitted}
+          size="small"
+          value={value}
+        />
+      )}
     </CartLine>
   );
 };

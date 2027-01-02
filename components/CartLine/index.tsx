@@ -1,5 +1,7 @@
 import Image from "next/image";
 
+import UnavailableImageBar from "@/components/UnavailableImageBar";
+
 import { RestaurantMenu } from "@mui/icons-material";
 import {
   Box,
@@ -40,20 +42,29 @@ const InfoStack = styled(Stack)(({ theme }) => ({
 const StyledListItemAvatar = styled(ListItemAvatar)({
   margin: 0,
   flex: 1,
-  aspectRatio: "16/9",
+  display: "flex",
   minWidth: 0,
 });
 
 const ImageBox = styled(Box)(({ theme }) => ({
   position: "relative",
   width: "100%",
-  height: "100%",
   backgroundColor: theme.vars.palette.action.hover,
   borderRadius: theme.shape.borderRadius,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  placeItems: "center",
   overflow: "hidden",
+
+  "&::before": {
+    content: '""',
+    width: "100%",
+    aspectRatio: "16/9",
+  },
+
+  "&::before, & > *": {
+    gridArea: "1 / 1",
+  },
 }));
 
 const StyledRestaurantMenu = styled(RestaurantMenu)(({ theme }) => ({
@@ -89,9 +100,9 @@ interface CartLineProps {
   imageUrl: string | null;
   name: string;
   onClick?: () => void;
-  overlay?: React.ReactNode;
   secondary: React.ReactNode;
   stacked?: boolean;
+  unavailableLabel?: string;
 }
 
 const CartLine = ({
@@ -101,16 +112,18 @@ const CartLine = ({
   imageUrl,
   name,
   onClick,
-  overlay,
   secondary,
   stacked = false,
+  unavailableLabel,
 }: CartLineProps) => (
   <StyledListItem disablePadding onClick={onClick}>
-    {overlay}
     <ContentStack>
       <InfoStack direction="row">
         <StyledListItemAvatar>
           <ImageBox>
+            {unavailableLabel && (
+              <UnavailableImageBar title={unavailableLabel} />
+            )}
             {imageUrl ? (
               <Image
                 alt={name}
@@ -125,13 +138,19 @@ const CartLine = ({
             )}
           </ImageBox>
         </StyledListItemAvatar>
-        <StyledListItemText primary={name} secondary={secondary} />
+        <StyledListItemText
+          primary={name}
+          secondary={secondary}
+          slotProps={{
+            primary: { color: unavailableLabel ? "textSecondary" : undefined },
+          }}
+        />
       </InfoStack>
       <ControlsStack direction={stacked ? "column" : "row"} stacked={stacked}>
         <StyledTypography color={amountColor} component="span" variant="body2">
           {amount}
         </StyledTypography>
-        {children}
+        <Box>{children}</Box>
       </ControlsStack>
     </ContentStack>
   </StyledListItem>
