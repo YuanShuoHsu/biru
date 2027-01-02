@@ -67,8 +67,16 @@ test("comes back after leaving the menu with something in the cart", async ({
   await page.getByRole("banner").getByRole("link").first().click();
   await page.waitForURL("**/zh-TW");
   await expect(bottomNavigation(page)).toBeInViewport({ ratio: 1 });
+  const orderLink = bottomLink(page, order.label);
+  await expect(orderLink).toHaveAccessibleName(
+    `${order.label} ${order.cart.quantity.replace("{count}", "1")}`,
+  );
+  await expect(orderLink.getByText("1", { exact: true })).toBeVisible();
 
-  await bottomLink(page, order.label).click();
+  await page.goto("/zh-TW");
+  await expect(orderLink.getByText("1", { exact: true })).toBeVisible();
+
+  await orderLink.click();
   await page.waitForURL(`**${MENU_PATH}`);
   await expect(page.locator("[data-bottom-bar]").visible()).toBeVisible();
   await expect(bottomNavigation(page)).toBeHidden();

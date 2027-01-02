@@ -4,6 +4,7 @@
 
 import { useTranslations } from "next-intl";
 
+import CartBadge from "@/components/CartBadge";
 import MemberLink from "@/components/MemberLink";
 import UnseenVouchersBadge from "@/components/UnseenVouchersBadge";
 
@@ -16,7 +17,10 @@ import {
 import { ORDER_MODE } from "@/constants/orderMode";
 import { SCROLL_TRIGGER_THRESHOLD } from "@/constants/scroll";
 
-import { useOrderEntryPath } from "@/hooks/useOrderEntryPath";
+import {
+  useOrderEntryPath,
+  useOrderEntryQuantity,
+} from "@/hooks/useOrderEntryPath";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { usePathname } from "@/i18n/navigation";
@@ -102,6 +106,23 @@ const StyledBottomNavigationAction = styled(BottomNavigationAction)(
   }),
 ) as typeof BottomNavigationAction;
 
+const StyledCartBadge = styled(CartBadge)(({ theme }) => ({
+  [`& .${badgeClasses.badge}`]: {
+    right: "auto",
+    boxSizing: "content-box",
+    minWidth: 10,
+    height: 18,
+    padding: theme.spacing(0, 0.5),
+    borderRadius: 11,
+    border: `2px solid ${theme.vars.palette.background.paper}`,
+    transform: "translateY(-50%)",
+
+    [`&.${badgeClasses.invisible}`]: {
+      visibility: "hidden",
+    },
+  },
+}));
+
 const BottomNavigationBar = () => {
   const pathname = usePathname();
 
@@ -111,6 +132,7 @@ const BottomNavigationBar = () => {
 
   const navItem = useRoutes();
   const getOrderEntryPath = useOrderEntryPath();
+  const orderEntryQuantity = useOrderEntryQuantity();
 
   const tAppBar = useTranslations("appBar");
   const tHome = useTranslations("home");
@@ -158,6 +180,11 @@ const BottomNavigationBar = () => {
       >
         {items.map(({ icon: Icon, label, path, to }) => (
           <StyledBottomNavigationAction
+            aria-label={
+              path === PICKUP_PATHNAME && orderEntryQuantity > 0
+                ? `${label} ${tOrder("cart.quantity", { count: orderEntryQuantity })}`
+                : undefined
+            }
             aria-current={path === pathname ? "page" : undefined}
             component={MemberLink}
             href={to ?? "/"}
@@ -167,6 +194,13 @@ const BottomNavigationBar = () => {
                 <UnseenVouchersBadge>
                   <Icon />
                 </UnseenVouchersBadge>
+              ) : path === PICKUP_PATHNAME ? (
+                <StyledCartBadge
+                  badgeContent={orderEntryQuantity}
+                  needsAdjustment={false}
+                >
+                  <Icon />
+                </StyledCartBadge>
               ) : (
                 <Icon />
               ))
