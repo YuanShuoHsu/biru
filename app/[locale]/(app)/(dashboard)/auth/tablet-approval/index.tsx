@@ -6,6 +6,8 @@ import useSWR from "swr";
 import useSWRImmutable from "swr/immutable";
 import useSWRMutation from "swr/mutation";
 
+import AuthTabletApprovalLoading from "./loading";
+
 import ErrorAlert from "@/components/ErrorAlert";
 import FormCard, {
   StyledCardActions,
@@ -20,14 +22,7 @@ import { useCouponValue } from "@/hooks/useCouponValue";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useNewCustomerOffer } from "@/hooks/useNewCustomerOffer";
 
-import {
-  Alert,
-  Button,
-  CircularProgress,
-  Divider,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Alert, Button, Divider, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import type {
@@ -54,10 +49,6 @@ const RowStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
   justifyContent: "space-between",
 }));
-
-const StyledCircularProgress = styled(CircularProgress)({
-  alignSelf: "center",
-});
 
 interface TabletApprovalProps {
   token: string;
@@ -158,8 +149,7 @@ const TabletApproval = ({ token }: TabletApprovalProps) => {
     );
   }
 
-  if (!approval)
-    return <StyledCircularProgress aria-label={tCommon("loading")} />;
+  if (!approval) return <AuthTabletApprovalLoading />;
 
   const { currency, lines, organizationName, tabletName, total } = approval;
 

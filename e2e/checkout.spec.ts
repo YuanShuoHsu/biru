@@ -280,7 +280,7 @@ test("orders with a company invoice", async ({ page }) => {
   await fillCustomer(page);
   await page.getByRole("radio", { name: invoice.company }).check();
   await page
-    .getByRole("textbox", { name: invoice.customerIdentifier })
+    .getByRole("textbox", { name: invoice.customerIdentifier.label })
     .fill("12345675");
   await expect(
     page.getByRole("textbox", { name: invoice.customerName }),
@@ -299,7 +299,7 @@ test("orders with a company invoice", async ({ page }) => {
   expect(request.postDataJSON()).toMatchObject({ invoiceConsented: true });
 
   await expect(infoRow(page, invoice.title)).toContainText(invoice.company);
-  await expect(infoRow(page, invoice.customerIdentifier)).toContainText(
+  await expect(infoRow(page, invoice.customerIdentifier.label)).toContainText(
     "12345675",
   );
   await expect(infoRow(page, invoice.customerName)).toContainText(company.name);

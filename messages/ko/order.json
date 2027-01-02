@@ -97,7 +97,10 @@
       "certificate": "자연인 인증서",
       "company": "사업자 영수증",
       "customerAddr": "회사 주소",
-      "customerIdentifier": "사업자 번호",
+      "customerIdentifier": {
+        "hint": "해외 회사 등 대만 사업자 번호가 없는 경우 ‘{personal}’을 선택해 주세요.",
+        "label": "사업자 번호"
+      },
       "customerName": "회사명",
       "donate": "기부 영수증",
       "donateCode": {
@@ -404,8 +407,14 @@
     "media": {
       "modelLabel": "{label}, 3D 모델",
       "mute": "음소거",
-      "pause": "동영상 일시정지",
-      "play": "동영상 재생",
+      "pause": {
+        "model": "3D 모델 회전 멈추기",
+        "video": "동영상 일시정지"
+      },
+      "play": {
+        "model": "3D 모델 회전하기",
+        "video": "동영상 재생"
+      },
       "position": "{name} ({total}개 중 {position}번째)",
       "unmute": "소리 켜기",
       "videoLabel": "{label}, 동영상",

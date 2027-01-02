@@ -182,8 +182,77 @@ test("turns the 3D banner on drag and opens its link only on a click", async ({
   await expect(model).toHaveClass(/swiper-slide-active/);
   await expect(page).toHaveURL(HOME_PATH);
 
-  await link.click();
+  // 減少動態效果時模型停著，正中央是播放鈕
+  await link.click({ position: { x: width / 4, y: height / 4 } });
   await expect(page).toHaveURL(/\/order/);
+});
+
+test("turns the 3D banner instead of scrolling the page when swiped up or down", async ({
+  page,
+}) => {
+  const { model, preview } = await openSlides(page, HOME_PATH);
+
+  await showSlide(page, "model");
+  await expect(preview).toHaveCSS("opacity", "0", { timeout: 30_000 });
+
+  await expect(model.getByRole("link", { name: ALTS.model })).toHaveCSS(
+    "touch-action",
+    "none",
+  );
+});
+
+test("keeps the banner on a paused video or 3D model until it plays again", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const slides = await openSlides(page, HOME_PATH);
+  const carousel = page.locator(".swiper");
+  const stateOf = () =>
+    carousel.evaluate((element) => {
+      const { swiper } = element as HTMLElement & {
+        swiper: { animating: boolean; autoplay: { running: boolean } };
+      };
+
+      return {
+        animating: swiper.animating,
+        running: swiper.autoplay.running,
+      };
+    });
+  const expectRunning = (running: boolean) =>
+    expect.poll(stateOf).toMatchObject({ running });
+  const buttonOf = (type: "model" | "video", action: "pause" | "play") =>
+    slides[type].getByRole("button", {
+      exact: true,
+      name: media[action][type],
+    });
+  // 播放中的按鈕只給鍵盤用
+  const pause = (type: "model" | "video") =>
+    buttonOf(type, "pause").press("Enter");
+  // 3D 的按鈕讓拖曳穿過去，由底下的連結判斷有沒有點到它
+  const play = (type: "model" | "video") =>
+    buttonOf(type, "play").click({ force: true });
+  // 換張途中點擊，Playwright 會把輪播捲到兩張中間
+  const settle = async (type: "model" | "video") => {
+    await showSlide(page, type);
+    await expect.poll(stateOf).toMatchObject({ animating: false });
+  };
+
+  // 滑鼠停在橫幅上時不會自動換張，才來得及按
+  await carousel.hover();
+  for (const type of ["video", "model"] as const) {
+    await settle(type);
+    await pause(type);
+    await expectRunning(false);
+    await play(type);
+    await expectRunning(true);
+  }
+  await expect(page).toHaveURL(HOME_PATH);
+
+  await settle("model");
+  await pause("model");
+  await expectRunning(false);
+  await showSlide(page, "video");
+  await expectRunning(true);
 });
 
 test("waits for a tap before playing a banner video when motion is reduced", async ({
@@ -194,8 +263,10 @@ test("waits for a tap before playing a banner video when motion is reduced", asy
 
   await showSlide(page, "video");
   await expect(video).toHaveJSProperty("paused", true);
-  await slide.getByRole("button", { name: media.play }).click();
-  await expect(slide.getByRole("button", { name: media.pause })).toBeVisible();
+  await slide.getByRole("button", { name: media.play.video }).click();
+  await expect(
+    slide.getByRole("button", { name: media.pause.video }),
+  ).toBeVisible();
 });
 
 test("downloads a 3D banner only after a tap when saving data", async ({

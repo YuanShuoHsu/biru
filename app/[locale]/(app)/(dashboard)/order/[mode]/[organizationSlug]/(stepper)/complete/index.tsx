@@ -942,7 +942,7 @@ const OrderModeOrganizationSlugComplete = ({
                 )}
                 {invoice.customerIdentifier && (
                   <InfoRow
-                    label={tOrder("checkout.invoice.customerIdentifier")}
+                    label={tOrder("checkout.invoice.customerIdentifier.label")}
                     value={invoice.customerIdentifier}
                   />
                 )}

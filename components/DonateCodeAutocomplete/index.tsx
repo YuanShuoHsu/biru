@@ -49,9 +49,11 @@ const InputBox = styled(Box)({
   position: "relative",
 });
 
-const HintTypography = styled(Typography)(({ theme }) => ({
+const HintTypography = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== "small",
+})<{ small: boolean }>(({ small, theme }) => ({
   position: "absolute",
-  top: theme.spacing(2),
+  top: theme.spacing(small ? 1 : 2),
   left: theme.spacing(1.75),
   width: "calc(100% - 75px)",
   opacity: 0.5,
@@ -198,7 +200,9 @@ const DonateCodeAutocomplete = ({
       )}
       renderInput={(params) => (
         <InputBox>
-          <HintTypography>{hint.current}</HintTypography>
+          <HintTypography small={textFieldProps.size === "small"}>
+            {hint.current}
+          </HintTypography>
           <TextField
             {...params}
             {...textFieldProps}

@@ -97,7 +97,10 @@
       "certificate": "Natural person certificate",
       "company": "Company invoice",
       "customerAddr": "Company address",
-      "customerIdentifier": "Business ID number",
+      "customerIdentifier": {
+        "hint": "No Taiwan business ID number, such as an overseas company? Choose \"{personal}\".",
+        "label": "Business ID number"
+      },
       "customerName": "Company name",
       "donate": "Donate invoice",
       "donateCode": {
@@ -404,8 +407,14 @@
     "media": {
       "modelLabel": "{label}, 3D model",
       "mute": "Mute",
-      "pause": "Pause video",
-      "play": "Play video",
+      "pause": {
+        "model": "Stop rotating the 3D model",
+        "video": "Pause video"
+      },
+      "play": {
+        "model": "Rotate the 3D model",
+        "video": "Play video"
+      },
       "position": "{name} ({position} of {total})",
       "unmute": "Turn on sound",
       "videoLabel": "{label}, video",
