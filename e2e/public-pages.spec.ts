@@ -104,7 +104,7 @@ test("shows a store's hours, phone and closures on the home page and takes order
     await expect(page).toHaveURL(menuPath, { timeout: 5_000 });
   }).toPass();
 
-  // 這頁的清單也有快取，其他測試剛刪掉門市時還會暫時顯示錯誤
+  // 這頁的清單也有快取
   await expect(async () => {
     await page.goto("/zh-TW/company/about");
     expect(await page.content()).toContain(store.slug);
@@ -126,6 +126,29 @@ test("shows a store's hours, phone and closures on the home page and takes order
   await expect(field).toContainText(stores.closed);
 
   await store.remove();
+});
+
+test("keeps the about page when a store was just removed", async ({
+  page,
+  playwright,
+}) => {
+  // 門市清單快取一分鐘，等這間收進清單後再移除
+  test.slow();
+
+  const store = await createStore(playwright, { openingHours: ALWAYS_OPEN });
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get("/ko")).text()).includes(store.slug),
+      { intervals: [5_000], timeout: 120_000 },
+    )
+    .toBe(true);
+  await store.remove();
+
+  // 第一次可能還是移除前的頁面，同時在背景重新產生
+  await page.request.get("/ko/company/about");
+  await page.goto("/ko/company/about");
+  await expect(page.getByRole("heading").first()).toBeVisible();
 });
 
 test("shows a store that just opened on its own pages right away", async ({
