@@ -192,6 +192,14 @@
       "subtitle": "交易未完成，请重新结账。若持续发生，请联系店员协助。",
       "title": "付款失败"
     },
+    "freeScheduled": {
+      "subtitle": "门店会配合取餐时间制作",
+      "title": "订单已成立"
+    },
+    "freeSuccess": {
+      "subtitle": "餐点准备中",
+      "title": "订单已成立"
+    },
     "pickupLocation": "取餐地点",
     "pickupNumber": "取餐号码",
     "review": {

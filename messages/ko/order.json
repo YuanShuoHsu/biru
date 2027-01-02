@@ -192,6 +192,14 @@
       "subtitle": "결제가 완료되지 않았습니다. 다시 시도하시거나 직원에게 문의해 주세요.",
       "title": "결제 실패"
     },
+    "freeScheduled": {
+      "subtitle": "픽업 시간에 맞춰 조리합니다",
+      "title": "주문이 접수되었습니다"
+    },
+    "freeSuccess": {
+      "subtitle": "주문하신 메뉴를 준비하고 있습니다",
+      "title": "주문이 접수되었습니다"
+    },
     "pickupLocation": "픽업 장소",
     "pickupNumber": "픽업 번호",
     "review": {

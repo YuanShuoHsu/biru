@@ -142,7 +142,7 @@ test("treats a guest to a free order with a one-use voucher", async ({
   await expect(payment).toBeHidden();
   const { id } = await placeOrder(page, counterPath, store.slug);
   await expect(
-    page.getByRole("heading", { name: complete.success.title }),
+    page.getByRole("heading", { name: complete.freeSuccess.title }),
   ).toBeVisible();
   await expect(page.getByText("-$240").visible().first()).toBeVisible();
   await expect(infoRow(page, complete.transaction.amount)).toContainText("$0");

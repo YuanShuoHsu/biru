@@ -192,6 +192,14 @@
       "subtitle": "決済が完了しませんでした。もう一度お試しいただくか、スタッフにお声がけください。",
       "title": "決済に失敗しました"
     },
+    "freeScheduled": {
+      "subtitle": "受け取り時間に合わせて調理します",
+      "title": "ご注文を承りました"
+    },
+    "freeSuccess": {
+      "subtitle": "お料理を準備しています",
+      "title": "ご注文を承りました"
+    },
     "pickupLocation": "受け取り場所",
     "pickupNumber": "受け取り番号",
     "review": {
