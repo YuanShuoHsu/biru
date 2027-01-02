@@ -192,6 +192,14 @@
       "subtitle": "The transaction was not completed. Please try again, or ask our staff for assistance.",
       "title": "Payment failed"
     },
+    "freeScheduled": {
+      "subtitle": "We'll prepare it in time for your pickup",
+      "title": "Order placed"
+    },
+    "freeSuccess": {
+      "subtitle": "We're preparing your order",
+      "title": "Order placed"
+    },
     "pickupLocation": "Pickup location",
     "pickupNumber": "Pickup number",
     "review": {

@@ -317,6 +317,7 @@ const OrderModeOrganizationSlugComplete = ({
   const discount = Number(order?.discount || 0);
   const refundedAmount = Number(order?.refundedAmount || 0);
   const totalAmount = Number(order?.total || 0);
+  const isFree = totalAmount === 0;
 
   const invoice = order?.invoice;
   const isPrepaidPurchase = !!order?.prepaidPlanId;
@@ -388,9 +389,13 @@ const OrderModeOrganizationSlugComplete = ({
         ? "returned"
         : order?.orderStatus === "OrderCancelled"
           ? "cancelled"
-          : status === "success" && isScheduled
-            ? "scheduled"
-            : status;
+          : status === "success" && isFree
+            ? isScheduled
+              ? "freeScheduled"
+              : "freeSuccess"
+            : status === "success" && isScheduled
+              ? "scheduled"
+              : status;
 
   const canChangePayment =
     isPaymentDue &&
@@ -786,21 +791,23 @@ const OrderModeOrganizationSlugComplete = ({
               <BoldTypography color="textSecondary" variant="subtitle2">
                 {tOrder("complete.transaction.title")}
               </BoldTypography>
-              <InfoRow
-                label={tOrder("complete.transaction.status")}
-                value={
-                  <Chip
-                    color={isPaid ? "success" : "warning"}
-                    label={tOrder(
-                      isPaid
-                        ? "complete.transaction.paid"
-                        : "complete.transaction.unpaid",
-                    )}
-                    size="small"
-                    variant="outlined"
-                  />
-                }
-              />
+              {!isFree && (
+                <InfoRow
+                  label={tOrder("complete.transaction.status")}
+                  value={
+                    <Chip
+                      color={isPaid ? "success" : "warning"}
+                      label={tOrder(
+                        isPaid
+                          ? "complete.transaction.paid"
+                          : "complete.transaction.unpaid",
+                      )}
+                      size="small"
+                      variant="outlined"
+                    />
+                  }
+                />
+              )}
               <InfoRow
                 action={
                   <IconButton
@@ -846,13 +853,13 @@ const OrderModeOrganizationSlugComplete = ({
                   value={order.tradeNo}
                 />
               )}
-              {totalAmount > 0 && (
+              {!isFree && (
                 <InfoRow
                   label={tOrder("complete.transaction.paymentMethod")}
                   value={`${tOrder(`checkout.payment.${order.paymentMethod}`)}${order.paymentMethodId ? ` •••• ${order.paymentMethodId}` : ""}`}
                 />
               )}
-              {order.paymentDate && (
+              {!isFree && order.paymentDate && (
                 <InfoRow
                   label={tOrder("complete.transaction.paymentDate")}
                   value={format.dateTime(new Date(order.paymentDate), "short", {

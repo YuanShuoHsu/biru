@@ -22,7 +22,7 @@ import {
   placeOrder,
 } from "./fixtures";
 
-const { cancel, cancelling, refunded, scheduled } = order.complete;
+const { cancel, cancelling, freeScheduled, refunded } = order.complete;
 
 // 綠界退刷沒有測試環境，用全額折抵的訂單走完整個取消流程
 const reserveFreeOrder = async (
@@ -58,9 +58,9 @@ const reserveFreeOrder = async (
   ]);
   const { orderNo } = await placeOrder(page, MENU_PATH);
   await expect(
-    page.getByRole("heading", { name: scheduled.title }),
+    page.getByRole("heading", { name: freeScheduled.title }),
   ).toBeVisible();
-  await expect(page.getByText(scheduled.subtitle)).toBeVisible();
+  await expect(page.getByText(freeScheduled.subtitle)).toBeVisible();
 
   return orderNo;
 };

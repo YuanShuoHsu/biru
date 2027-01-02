@@ -119,10 +119,15 @@ test("completes an order that a coupon makes free, without an invoice", async ({
   await placeOrder(page, COUNTER_PATH);
 
   await expect(
-    page.getByRole("heading", { name: complete.success.title }),
+    page.getByRole("heading", { name: complete.freeSuccess.title }),
   ).toBeVisible();
   await expect(infoRow(page, complete.transaction.amount)).toContainText("$0");
   await expect(page.getByText(complete.invoice.title).visible()).toBeHidden();
+  for (const label of [
+    complete.transaction.status,
+    complete.transaction.paymentDate,
+  ])
+    await expect(page.getByText(label, { exact: true })).toBeHidden();
 });
 
 test("completes a free order even if the barcode was left empty before the coupon", async ({
@@ -140,7 +145,7 @@ test("completes a free order even if the barcode was left empty before the coupo
   await placeOrder(page, COUNTER_PATH);
 
   await expect(
-    page.getByRole("heading", { name: complete.success.title }),
+    page.getByRole("heading", { name: complete.freeSuccess.title }),
   ).toBeVisible();
 });
 
