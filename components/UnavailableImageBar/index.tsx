@@ -6,7 +6,7 @@ const UnavailableImageBar = styled(ImageListItemBar)(({ theme }) => ({
   position: "relative",
   width: "100%",
   alignSelf: "flex-end",
-  backgroundColor: "rgba(0, 0, 0, 0.72)",
+  backgroundColor: theme.vars.palette.error.main,
   zIndex: 1,
 
   [`& .${imageListItemBarClasses.titleWrap}`]: {
@@ -15,6 +15,7 @@ const UnavailableImageBar = styled(ImageListItemBar)(({ theme }) => ({
 
   [`& .${imageListItemBarClasses.title}`]: {
     ...theme.typography.caption,
+    color: theme.vars.palette.error.contrastText,
     fontWeight: "bold",
     textAlign: "center",
     whiteSpace: "pre-line",
