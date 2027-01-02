@@ -13,7 +13,7 @@ import Carousel from "@/components/Carousel";
 
 import { PlayCircle, RestaurantMenu, ViewInAr } from "@mui/icons-material";
 import { Box, ButtonBase } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { type Theme, styled } from "@mui/material/styles";
 
 import type { GalleryMedia } from "@/utils/menus";
 
@@ -38,11 +38,15 @@ const CarouselBox = styled(Box)(({ theme }) => ({
 }));
 
 // 和首頁橫幅同色：彈窗的底色不同，要先鋪頁面的底色再疊上去
+const getMediaBackground = ({ vars: { palette } }: Theme) => ({
+  backgroundColor: palette.background.default,
+  backgroundImage: `linear-gradient(${palette.action.hover}, ${palette.action.hover})`,
+});
+
 const SlideBox = styled(Box)(({ theme }) => ({
+  ...getMediaBackground(theme),
   position: "relative",
   width: "100%",
-  backgroundColor: theme.vars.palette.background.default,
-  backgroundImage: `linear-gradient(${theme.vars.palette.action.hover}, ${theme.vars.palette.action.hover})`,
   aspectRatio: "16/9",
   overflow: "hidden",
 }));
@@ -57,10 +61,10 @@ const ThumbsSwiper = styled(Swiper)(({ theme }) => ({
 }));
 
 const ThumbButton = styled(ButtonBase)(({ theme }) => ({
+  ...getMediaBackground(theme),
   position: "relative",
   display: "block",
   width: "100%",
-  backgroundColor: theme.vars.palette.action.hover,
   borderRadius: theme.shape.borderRadius,
   aspectRatio: "16/9",
   overflow: "hidden",
