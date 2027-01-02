@@ -18,15 +18,9 @@ import {
   placeOrder,
   startCounterCheckout,
 } from "./fixtures";
-import {
-  type Admin,
-  addToCart,
-  localized,
-  newAdmin,
-  openMenuItem,
-} from "./menuItems";
+import { type Admin, addToCart, newAdmin, openMenuItem } from "./menuItems";
 import { createPartner } from "./partners";
-import { createStore } from "./stores";
+import { addMenuItem, createStore, openCounter } from "./stores";
 
 const { checkout, complete } = order;
 let admin: Admin;
@@ -128,35 +122,13 @@ test("treats a guest to a free order with a one-use voucher", async ({
     },
   });
   expect(registered.ok(), await registered.text()).toBe(true);
-  const itemName = `E2E ${crypto.randomUUID().slice(0, 8)}`;
-  const { id: sectionId } = await store.send<{ id: string }>(
-    "post",
-    "/catalog/sections",
-    { name: localized(`${itemName} section`) },
-  );
-  const { id: catalogItemId } = await store.send<{ id: string }>(
-    "post",
-    `/catalog/sections/${sectionId}/items`,
-    { name: localized(itemName) },
-  );
-  await store.send("post", `/organizations/${store.slug}/menu-items`, {
-    catalogItemId,
-    offer: { price: "240" },
-  });
+  const { name: itemName } = await addMenuItem(store, "240");
 
   await registerMember(page);
   const counterPath = `/zh-TW/order/counter/${store.slug}`;
-  const counterToken = await store.request.get(
-    `${storeUrl}/order-modes/counter/token`,
-  );
-  const { token } = (await counterToken.json()) as { token: string };
   const payment = page.getByRole("radio", { name: checkout.payment.Cash });
   const startCheckout = async () => {
-    // 櫃檯 QR code 印的網址
-    await page.goto(
-      `/order/counter/${store.slug}?${new URLSearchParams({ modeToken: token })}`,
-    );
-    await page.waitForURL(({ pathname }) => pathname === counterPath);
+    await openCounter(page, store);
     await openMenuItem(page, itemName);
     await addToCart(page, itemName);
     await page.goto(`${counterPath}/checkout`);
