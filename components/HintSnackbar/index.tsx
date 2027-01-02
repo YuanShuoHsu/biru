@@ -1,6 +1,9 @@
 "use client";
 
-import { BOTTOM_NAVIGATION_HEIGHT } from "@/constants/bottomNavigation";
+import {
+  BOTTOM_BAR_SELECTOR,
+  BOTTOM_NAVIGATION_HEIGHT,
+} from "@/constants/bottomNavigation";
 import { HINT_HEIGHT } from "@/constants/hint";
 
 import { Snackbar, type SnackbarProps } from "@mui/material";
@@ -31,7 +34,7 @@ const StyledSnackbar = styled(Snackbar)<SnackbarProps>(({ theme }) => ({
   },
 
   // 購物車列在內容的最後面，提示改成浮在它上方，版面由購物車列預留
-  "body:has([data-bottom-bar]) &&": {
+  [`body:has(${BOTTOM_BAR_SELECTOR}) &&`]: {
     position: "fixed",
     bottom: theme.spacing(11.5),
     left: 0,

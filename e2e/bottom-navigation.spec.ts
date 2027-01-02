@@ -58,6 +58,22 @@ test("gives way to the cart while ordering", async ({ page }) => {
   await expect(bottomNavigation(page)).toHaveCount(0);
 });
 
+test("comes back after leaving the menu with something in the cart", async ({
+  page,
+}) => {
+  await addLatteWithOatMilk(page);
+  await expect(bottomNavigation(page)).toBeHidden();
+
+  await page.getByRole("banner").getByRole("link").first().click();
+  await page.waitForURL("**/zh-TW");
+  await expect(bottomNavigation(page)).toBeInViewport({ ratio: 1 });
+
+  await bottomLink(page, order.label).click();
+  await page.waitForURL(`**${MENU_PATH}`);
+  await expect(page.locator("[data-bottom-bar]").visible()).toBeVisible();
+  await expect(bottomNavigation(page)).toBeHidden();
+});
+
 for (const mode of ["counter", "dineIn", "driveThru"] as const)
   test(`goes back to the ${mode} page a guest scanned until they switch to pickup`, async ({
     page,
