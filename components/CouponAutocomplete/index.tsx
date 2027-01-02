@@ -114,6 +114,7 @@ const MAX_LIMIT_NAMES = 3;
 
 interface CouponAutocompleteProps
   extends Omit<TextFieldProps, "onBlur" | "onChange"> {
+  discount?: string;
   loading: boolean;
   memberGrantId?: string;
   onBlur?: React.FocusEventHandler;
@@ -122,6 +123,7 @@ interface CouponAutocompleteProps
 
 const CouponAutocomplete = ({
   disabled,
+  discount,
   loading,
   memberGrantId,
   name,
@@ -283,9 +285,9 @@ const CouponAutocomplete = ({
                         !textFieldProps.error &&
                         couponCode && (
                           <StyledStack direction="row">
-                            {value && (
+                            {discount && (
                               <Typography color="primary" variant="subtitle2">
-                                {couponValue(value)}
+                                -{formatMoney(Number(discount), menu?.currency)}
                               </Typography>
                             )}
                             <CheckCircle color="success" fontSize="small" />

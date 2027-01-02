@@ -85,6 +85,7 @@ test("takes a typed coupon off the total until it is used up", async ({
   await startCounterCheckout(page);
   await fillCashCheckout(page);
   await typeCoupon(page, code);
+  await expect(page.getByText(`-$${DISCOUNT}`).visible()).toBeVisible();
   await expect(
     page.getByRole("button", { name: checkout.placeOrder }),
   ).toContainText(`$${LATTE_WITH_OAT_MILK_TOTAL - DISCOUNT}`);
@@ -112,6 +113,9 @@ test("completes an order that a coupon makes free, without an invoice", async ({
   await startCounterCheckout(page);
   await fillCashCheckout(page);
   await typeCoupon(page, code);
+  await expect(
+    page.getByText(`-$${LATTE_WITH_OAT_MILK_TOTAL}`).visible(),
+  ).toBeVisible();
   await placeOrder(page, COUNTER_PATH);
 
   await expect(
