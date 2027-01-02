@@ -328,7 +328,7 @@ test("asks for the required choices and drops the ones that no longer apply", as
   await expect(
     page.getByText(menuItem.modifiersDeselected.replace("{names}", "Boba")),
   ).toBeVisible();
-  await expect(boba).not.toBeChecked();
+  await expect(boba).toHaveCount(0);
   await expect(pudding).toBeChecked();
 
   await itemDialog
@@ -460,13 +460,44 @@ test("follows the store's new price and removal in the cart", async ({
   await admin.send("patch", `/offers/${offerId}/availability`, {
     availability: "Discontinued",
   });
-  const discontinued = page.getByRole("button", { name: common.discontinued });
+  const discontinued = page
+    .getByRole("listitem")
+    .filter({ hasText: common.discontinued });
   await expect(discontinued).toBeVisible();
   await expect(
     page.getByRole("button", { name: order.cart.next }),
   ).toBeDisabled();
-  await discontinued.click();
+  await discontinued.getByRole("button", { name: common.delete }).click();
   await expect(page.getByText(common.empty).visible().first()).toBeVisible();
+});
+
+test("lowers a cart item to what is left in stock", async ({ page }) => {
+  const { name, offerId } = await createMenuItem(admin, {
+    offer: { price: "100", dailyLimit: 5 },
+  });
+  await openCounterMenu(page);
+  const itemDialog = await openMenuItem(page, name);
+  const increase = itemDialog.getByRole("button", { name: common.increase });
+  await increase.click();
+  await increase.click();
+  await addToCart(page, name);
+  await admin.send("patch", `/offers/${offerId}`, { dailyLimit: 2 });
+  await page.goto(`${COUNTER_PATH}/cart`);
+
+  const cart = page.getByRole("listitem").filter({ hasText: name });
+  await expect(
+    cart.getByText(
+      order.cart.quantityExceedsStock
+        .replace("{label} ", "")
+        .replace("{stock}", "2"),
+    ),
+  ).toBeVisible();
+  await cart
+    .getByRole("button", {
+      name: order.cart.reduceQuantity.replace("{quantity}", "2"),
+    })
+    .click();
+  await expect(cartWithSubtotal(page, 200)).toBeVisible();
 });
 
 test("finds an item by keyword", async ({ page }) => {

@@ -26,7 +26,9 @@
     "expectedPoints": "Earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "hasInvalidItems": "Some items are unavailable or exceed the quantity limit. Please adjust your cart.",
     "next": "Checkout",
+    "quantity": "{count, plural, one {# item} other {# items}} in your cart",
     "quantityExceedsStock": "{label} {stock} left",
+    "reduceQuantity": "Change to {quantity}",
     "signInForPoints": "Sign in to earn {points, plural, one {# Cat Treat} other {# Cat Treats}}",
     "staffDiscount": "15% staff discount: {amount} off",
     "staffDiscountReplaced": "The free staff allowance and the 15% staff discount do not apply when you use a promo code",
@@ -413,7 +415,6 @@
     },
     "memberPrice": "Member price {price}",
     "modifierExcludes": "Can't be chosen with {names}",
-    "modifierNotOnItem": "Not available for this item",
     "modifierRequires": "{count, plural, one {Choose {names} first} other {Choose one of {names} first}}",
     "modifiersDeselected": "Removed options not available at this temperature: {names}",
     "modifiersDeselectedByRules": "The conditions for {names} no longer hold, so they were removed",
@@ -441,7 +442,6 @@
       "RegularIce": "Regular ice",
       "Warm": "Warm"
     },
-    "servingTemperatureOnly": "{temperature} only",
     "servingTemperatures": {
       "Hot": "Hot",
       "Iced": "Iced",

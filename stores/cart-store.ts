@@ -84,17 +84,15 @@ interface CartActions {
 
 export type CartStore = CartState & CartActions;
 
-const deriveCartState = (cartItemsMap: CartItemsMap) => {
-  const cartItemsList = Object.values(cartItemsMap);
+export const getCartQuantity = (cartItemsMap: CartItemsMap) =>
+  Object.values(cartItemsMap).reduce((sum, { quantity }) => sum + quantity, 0);
 
-  const cartTotalQuantity = cartItemsList.reduce(
-    (sum, { quantity }) => sum + quantity,
-    0,
-  );
+const deriveCartState = (cartItemsMap: CartItemsMap) => {
+  const cartTotalQuantity = getCartQuantity(cartItemsMap);
 
   return {
     cartItemsMap,
-    cartItemsList,
+    cartItemsList: Object.values(cartItemsMap),
     cartTotalQuantity,
     isCartEmpty: cartTotalQuantity === 0,
   };

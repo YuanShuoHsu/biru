@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import CardDialogContent from "@/components/CardDialogContent";
 import CartBadge from "@/components/CartBadge";
 import MenuItemIcons from "@/components/MenuItemIcons";
-import SoldOutOverlay from "@/components/SoldOutOverlay";
+import UnavailableImageBar from "@/components/UnavailableImageBar";
 
 import { API_ORDER_MODE } from "@/constants/orderMode";
 import { ViewDirections, ViewImageSizes } from "@/constants/view";
@@ -86,16 +86,12 @@ const QuantityBadge = styled(CartBadge)(({ theme }) => ({
 }));
 
 const StyledCardActionArea = styled(CardActionArea, {
-  shouldForwardProp: (prop) => prop !== "inStock" && prop !== "viewDirection",
-})<{ inStock: boolean; viewDirection: ViewDirection }>(
-  ({ inStock, viewDirection }) => ({
-    height: "100%",
-    display: "flex",
-    flexDirection: viewDirection,
-    pointerEvents: inStock ? "auto" : "none",
-    cursor: inStock ? "pointer" : "default",
-  }),
-);
+  shouldForwardProp: (prop) => prop !== "viewDirection",
+})<{ viewDirection: ViewDirection }>(({ viewDirection }) => ({
+  height: "100%",
+  display: "flex",
+  flexDirection: viewDirection,
+}));
 
 const ImageBox = styled(Box, {
   shouldForwardProp: (prop) => prop !== "viewDirection",
@@ -300,8 +296,6 @@ const ActionAreaCard = ({
   };
 
   const handleDialogClick = () => {
-    if (isItemOutOfStock) return;
-
     setDialog({
       cancelText: tDialog("close"),
       confirmText: tDialog("addToCart"),
@@ -323,19 +317,18 @@ const ActionAreaCard = ({
 
   return (
     <StyledCard variant="outlined">
-      <SoldOutOverlay active={!!soldOutLabel} message={soldOutLabel} />
       <QuantityBadge
         badgeContent={cartItemQuantity}
         needsAdjustment={needsAdjustment}
       />
       <StyledCardActionArea
-        disableRipple={isItemOutOfStock}
-        inStock={!isItemOutOfStock}
+        disabled={isItemOutOfStock}
         onClick={handleDialogClick}
         title={needsAdjustment ? tOrder("cart.hasInvalidItems") : undefined}
         viewDirection={viewDirection}
       >
         <ImageBox viewDirection={viewDirection}>
+          {soldOutLabel && <UnavailableImageBar title={soldOutLabel} />}
           {imageUrl ? (
             <Image
               alt={name}
@@ -352,7 +345,12 @@ const ActionAreaCard = ({
         </ImageBox>
         <StyledCardContent>
           <TitleBox>
-            <NameTypography variant="subtitle1">{name}</NameTypography>
+            <NameTypography
+              color={isItemOutOfStock ? "textSecondary" : undefined}
+              variant="subtitle1"
+            >
+              {name}
+            </NameTypography>
             <MenuItemIcons
               isLatest={isLatest}
               isTopSold={isTopSold}
@@ -384,14 +382,23 @@ const ActionAreaCard = ({
             <PriceStack direction="row">
               <Stack>
                 <OriginalPriceTypography
-                  color={promoInfo ? "textDisabled" : "primary"}
+                  color={
+                    promoInfo
+                      ? "textDisabled"
+                      : isItemOutOfStock
+                        ? "textSecondary"
+                        : "primary"
+                  }
                   isPromo={!!promoInfo}
                   variant={promoInfo ? "caption" : "subtitle2"}
                 >
                   {getPriceLabel(price)}
                 </OriginalPriceTypography>
                 {promoInfo && (
-                  <WrapTypography color="error" variant="subtitle2">
+                  <WrapTypography
+                    color={isItemOutOfStock ? "textSecondary" : "error"}
+                    variant="subtitle2"
+                  >
                     {getPriceLabel(promoInfo.price)}
                   </WrapTypography>
                 )}
