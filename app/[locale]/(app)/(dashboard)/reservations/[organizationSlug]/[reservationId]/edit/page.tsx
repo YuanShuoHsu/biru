@@ -8,6 +8,8 @@ import ReservationForm from "@/components/ReservationForm";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
+import { Container } from "@mui/material";
+
 import type { ReservationDatesResponse } from "@/types/reservations";
 
 import { clientIpHeaders } from "@/utils/clientIp";
@@ -66,11 +68,13 @@ const ReservationEditPage = async ({ params }: ReservationEditPageProps) => {
     });
 
   return (
-    <ReservationForm
-      dates={dates}
-      organization={organization}
-      reservation={reservation}
-    />
+    <Container disableGutters maxWidth="sm">
+      <ReservationForm
+        dates={dates}
+        organization={organization}
+        reservation={reservation}
+      />
+    </Container>
   );
 };
 

@@ -1,7 +1,7 @@
-import CardSkeletons from "@/components/CardSkeletons";
+import CenteredCardSkeletons from "@/components/CenteredCardSkeletons";
 
 const ReservationEditLoading = () => (
-  <CardSkeletons heights={[{ xs: 1352, sm: 808 }]} />
+  <CenteredCardSkeletons heights={[{ xs: 1352, sm: 1034 }]} />
 );
 
 export default ReservationEditLoading;
