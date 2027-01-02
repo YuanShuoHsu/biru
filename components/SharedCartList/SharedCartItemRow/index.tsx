@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import CartLine from "@/components/CartLine";
@@ -6,9 +7,11 @@ import ChoiceLines from "@/components/ChoiceLines";
 import NumberSpinner from "@/components/NumberSpinner";
 
 import { MAX_QUANTITY } from "@/constants/cart";
+import { API_ORDER_MODE } from "@/constants/orderMode";
 
 import { useChoiceLines } from "@/hooks/useChoiceLines";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { useOutsideAvailableHours } from "@/hooks/useOutsideAvailableHours";
 import { useSharedCartAction } from "@/hooks/useSharedCartAction";
 
 import { Delete } from "@mui/icons-material";
@@ -16,9 +19,10 @@ import { Button } from "@mui/material";
 
 import { useMenuStore } from "@/providers/menu-store-provider";
 
+import type { RouteParams } from "@/types/routeParams";
 import type { SharedCartItem } from "@/types/sharedCarts";
 
-import { findItemById } from "@/utils/menus";
+import { findItemById, getItemStock } from "@/utils/menus";
 import { toCartItem } from "@/utils/sharedCarts";
 
 interface SharedCartItemRowProps {
@@ -36,16 +40,21 @@ const SharedCartItemRow = ({
 }: SharedCartItemRowProps) => {
   const { amount, id, menuItemId, menuItemName, quantity, unavailable } = item;
 
+  const { mode } = useParams<RouteParams<"mode">>();
+  const apiMode = API_ORDER_MODE[mode];
+
   const { menu } = useMenuStore((state) => state);
 
   const formatMoney = useFormatMoney();
   const getItemChoiceLines = useChoiceLines();
+  const isOutsideAvailableHours = useOutsideAvailableHours();
   const { runAction } = useSharedCartAction();
 
   const [draft, setDraft] = useState<number | null>();
   const [isPending, startTransition] = useTransition();
 
   const tCommon = useTranslations("common");
+  const tOrder = useTranslations("order");
 
   const cartItem = toCartItem(item);
   const menuItem = findItemById(menu, menuItemId);
@@ -53,6 +62,18 @@ const SharedCartItemRow = ({
   const imageUrl = menuItem?.imageUrl ?? null;
 
   const isUnavailable = amount === null;
+
+  const getUnavailableLabel = () => {
+    if (!menuItem) return tCommon("discontinued");
+    if (!menuItem.availableModes.includes(apiMode))
+      return tOrder(`mode.${apiMode}.unavailable`);
+    if (isOutsideAvailableHours(menuItem.offers[0]?.availableHours))
+      return tOrder("menuItem.outsideAvailableHours");
+    if (getItemStock(menu, menuItemId, apiMode) === 0)
+      return tCommon("soldOut");
+
+    return unavailable?.message ?? tCommon("unavailable");
+  };
 
   const value = draft === undefined ? quantity : draft;
 
@@ -88,12 +109,7 @@ const SharedCartItemRow = ({
       name={itemName}
       secondary={<ChoiceLines lines={getItemChoiceLines(cartItem)} />}
       stacked={compact}
-      unavailableLabel={
-        isUnavailable
-          ? (unavailable?.message ??
-            tCommon(menuItem ? "unavailable" : "discontinued"))
-          : undefined
-      }
+      unavailableLabel={isUnavailable ? getUnavailableLabel() : undefined}
     >
       {isUnavailable ? (
         <Button
