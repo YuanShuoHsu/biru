@@ -98,6 +98,10 @@ for (const mode of ["counter", "dineIn", "driveThru"] as const)
     await page.waitForURL(
       (url) => url.pathname === pathname && url.search === search,
     );
+    // 網址比內容早換好，等菜單出現再換頁，不然兩次換頁會互相打斷
+    await expect(
+      page.getByRole("button", { name: /^Latte/ }).last(),
+    ).toBeVisible();
 
     await page.goto(MENU_PATH);
     await expect(orderLink).toHaveAttribute("href", MENU_PATH);

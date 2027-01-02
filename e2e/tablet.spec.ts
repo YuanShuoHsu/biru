@@ -499,13 +499,15 @@ test("hands a payment on ECPay's page to the guest's phone and returns home once
   await expect(homeTitle(page)).toBeVisible({ timeout: 15_000 });
   const menuPath = `${TABLET_PATH}/order/counter/${STORE.slug}`;
   await addLatteWithOatMilk(page, menuPath);
+  // 假時鐘清不掉安裝前就開始的計時器，要在開頁之前裝
+  // https://playwright.dev/docs/clock#consistent-time-and-timers
+  await page.clock.install();
   await page.goto(`${menuPath}/checkout`);
 
   const { invoice, payment, placeOrder } = order.checkout;
   await fillCustomer(page);
   await pickCarrier(page, invoice.none);
   await page.getByRole("radio", { name: payment.Jkopay }).check();
-  await page.clock.install();
   await page.getByRole("button", { name: placeOrder }).click();
   const { phonePayment } = tablet.complete;
   const qrCode = page.getByRole("img", { name: phonePayment.qrCode });
