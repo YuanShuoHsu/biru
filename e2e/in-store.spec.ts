@@ -119,7 +119,7 @@ test("only takes cash at a store that isn't set up for online payment", async ({
   page,
   playwright,
 }) => {
-  // 新門市還沒設定直營或加盟，綠界收不了款
+  // 新門市還沒設定直營或加盟，綠界收不了款；也沒有現金機台，由店員收現金
   const store = await createStore(playwright, {
     openingHours: "Mo-Su 00:00-00:00",
   });
@@ -140,7 +140,7 @@ test("only takes cash at a store that isn't set up for online payment", async ({
   await fillCashCheckout(page);
   const { id } = await placeOrder(page, counterPath, store.slug);
   await expect(
-    page.getByRole("heading", { name: order.complete.cashDue.title }),
+    page.getByRole("heading", { name: order.complete.staffCashDue.title }),
   ).toBeVisible();
 
   // 還有沒完成的訂單，門市不能停業
