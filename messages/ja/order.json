@@ -410,7 +410,6 @@
     },
     "memberPrice": "会員価格 {price}",
     "modifierExcludes": "{names}と一緒には選べません",
-    "modifierNotOnItem": "この商品では選べません",
     "modifierRequires": "{count, plural, =1 {先に{names}を選んでください} other {先に{names}のいずれかを選んでください}}",
     "modifiersDeselected": "この温度では選べないため、{names}の選択を解除しました",
     "modifiersDeselectedByRules": "条件を満たさなくなったため、{names}の選択を解除しました",
@@ -438,7 +437,6 @@
       "RegularIce": "氷普通",
       "Warm": "ぬるめ"
     },
-    "servingTemperatureOnly": "{temperature}のみ",
     "servingTemperatures": {
       "Hot": "ホット",
       "Iced": "アイス",

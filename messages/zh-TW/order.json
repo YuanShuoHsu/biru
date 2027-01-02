@@ -410,7 +410,6 @@
     },
     "memberPrice": "會員價 {price}",
     "modifierExcludes": "不能和{names}一起選",
-    "modifierNotOnItem": "此品項不提供",
     "modifierRequires": "{count, plural, =1 {需先選擇{names}} other {需先選擇其中一項：{names}}}",
     "modifiersDeselected": "{names}不適用所選的冰量／溫度，已取消選取",
     "modifiersDeselectedByRules": "{names}的搭配條件已不成立，已取消選取",
@@ -438,7 +437,6 @@
       "RegularIce": "正常冰",
       "Warm": "溫"
     },
-    "servingTemperatureOnly": "僅限{temperature}飲",
     "servingTemperatures": {
       "Hot": "熱",
       "Iced": "冰",
