@@ -110,7 +110,6 @@
       "mobile": "Mobile barcode",
       "none": "Paper invoice",
       "personal": "Personal invoice",
-      "refundConsent": "By tapping “{action}”, you agree that if this order is cancelled or refunded, we void the invoice or issue a sales allowance on your behalf.",
       "title": "Invoice type",
       "individual": "ECPay carrier"
     },

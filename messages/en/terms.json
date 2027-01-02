@@ -1,7 +1,7 @@
 {
   "contact": "If you have questions about these Terms, please email contact@birucoffee.com or contact us at our stores.",
   "intro": "These Terms of Service (“Terms”) govern your use of Biru Coffee’s website, mobile interfaces, and related services (collectively, the “Service”). By creating an account, signing in, placing an order, or otherwise using the Service, you agree to be bound by these Terms.",
-  "lastUpdated": "Last updated: 2027/01/01",
+  "lastUpdated": "Last updated: 2027/01/02",
   "sections": {
     "acceptableUse": {
       "heading": "11. Acceptable use",
@@ -99,7 +99,7 @@
         "confirmation": "We may confirm orders through the Service or at the store. We may cancel or decline an order due to out-of-stock items, technical issues, or suspected risk/fraud.",
         "orderingModes": "The Service may support in-store takeout, online pickup, dine-in, or other ordering modes depending on store availability and what is displayed in the checkout flow.",
         "pricing": "Prices, items, options, taxes, and service fees (if any) are shown at checkout and may change from time to time.",
-        "refund": "Refunds: food and drinks are perishable, so under Article 2 of Taiwan’s Regulations Governing Reasonable Exceptions to the Right of Rescission in Distance Sales, the seven-day right of rescission in Article 19 of the Consumer Protection Act does not apply. If there is a problem with your food, please contact the store. Where refunds are permitted by law or store policy, we will process them to the original payment method or another reasonable method.",
+        "refund": "Refunds: food and drinks are perishable, so under Article 2 of Taiwan’s Regulations Governing Reasonable Exceptions to the Right of Rescission in Distance Sales, the seven-day right of rescission in Article 19 of the Consumer Protection Act does not apply. If there is a problem with your food, please contact the store. Where refunds are permitted by law or store policy, we will process them to the original payment method or another reasonable method. If your order is cancelled or refunded, you agree that we void the invoice or issue a sales allowance on your behalf.",
         "thirdPartyPayment": "Payments may be processed by third-party payment providers. We do not store or process full card numbers or similar sensitive payment data."
       }
     },

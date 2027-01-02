@@ -678,7 +678,6 @@ const OrderModeOrganizationSlugCheckout = ({
           invoice: isFree
             ? { type: "personal" }
             : toOrderInvoice(invoice, invoice.type || "personal"),
-          invoiceConsented: !isFree || undefined,
           ...(joinedSharedCart ? { sharedCart: true } : { items: orderItems }),
           memberGrantId: memberGrant?.id,
           mode: API_ORDER_MODE[mode],
@@ -1034,11 +1033,6 @@ const OrderModeOrganizationSlugCheckout = ({
                   )}
                   value={payment || ""}
                 />
-                <Typography color="textSecondary" variant="body2">
-                  {tOrder("checkout.invoice.refundConsent", {
-                    action: tOrder("checkout.placeOrder"),
-                  })}
-                </Typography>
               </>
             )}
           </StyledCardContent>

@@ -110,7 +110,6 @@
       "mobile": "手机条码",
       "none": "纸本发票",
       "personal": "个人发票",
-      "refundConsent": "点击“{action}”表示您同意：这张订单取消或退款时，由我们替您作废发票，或开具折让单。",
       "title": "发票类型",
       "individual": "绿界载具"
     },

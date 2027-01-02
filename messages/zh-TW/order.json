@@ -110,7 +110,6 @@
       "mobile": "手機條碼",
       "none": "紙本發票",
       "personal": "個人發票",
-      "refundConsent": "按「{action}」表示您同意：這張訂單取消或退款時，由我們替您作廢發票，或開立折讓單。",
       "title": "發票類型",
       "individual": "綠界載具"
     },
