@@ -6,11 +6,11 @@ import { useState } from "react";
 import useSWR from "swr";
 
 import { StyledCardContent } from "@/components/FormCard";
+import SectionLabel from "@/components/SectionLabel";
 
 import { useTabletTicketDetails } from "@/hooks/useTabletTicketDetails";
 
 import { Button, Card, DialogContentText, Typography } from "@mui/material";
-import { styled } from "@mui/material/styles";
 
 import { useDialogStore } from "@/providers/dialog-store-provider";
 
@@ -25,10 +25,6 @@ import type {
 import { fetcher } from "@/utils/fetcher";
 
 const POLL_INTERVAL_MS = 15_000;
-
-const BoldTypography = styled(Typography)({
-  fontWeight: "bold",
-});
 
 interface TabletRejoinProps {
   defaultOpen?: boolean;
@@ -110,9 +106,9 @@ const TabletRejoin = ({
   return (
     <Card variant="outlined">
       <StyledCardContent>
-        <BoldTypography color="textSecondary" variant="subtitle2">
+        <SectionLabel variant="subtitle2">
           {tTablet("rejoin.label")}
-        </BoldTypography>
+        </SectionLabel>
         <Typography color="textSecondary" variant="body2">
           {tTablet("rejoin.description")}
         </Typography>

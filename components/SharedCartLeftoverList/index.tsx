@@ -90,7 +90,7 @@ const SharedCartLeftoverList = () => {
           <List
             disablePadding
             subheader={
-              <ListSubheader disableSticky>
+              <ListSubheader color="primary" disableSticky>
                 {tOrder("sharedCart.carryOver.leftover")}
               </ListSubheader>
             }

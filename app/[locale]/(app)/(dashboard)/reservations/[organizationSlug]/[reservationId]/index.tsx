@@ -7,6 +7,7 @@ import useSWR from "swr";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
+import SectionLabel from "@/components/SectionLabel";
 import StatTile from "@/components/StatTile";
 
 import { RESERVATION_STATUS_COLORS } from "@/constants/reservations";
@@ -277,9 +278,9 @@ const Reservation = ({
       </Card>
       <Card variant="outlined">
         <StyledCardContent>
-          <BoldTypography color="textSecondary" variant="subtitle2">
+          <SectionLabel variant="subtitle2">
             {tReservations("store")}
-          </BoldTypography>
+          </SectionLabel>
           <LocationDetails
             organization={organization}
             showMap={false}

@@ -19,6 +19,7 @@ import LocationDetails from "@/components/LocationDetails";
 import OrderCancellation from "@/components/OrderCancellation";
 import OrderStepper from "@/components/OrderStepper";
 import ReturnedPayments from "@/components/ReturnedPayments";
+import SectionLabel from "@/components/SectionLabel";
 import ServiceCallCard from "@/components/ServiceCallCard";
 
 import { ORDER_MODE } from "@/constants/orderMode";
@@ -666,9 +667,9 @@ const OrderModeOrganizationSlugComplete = ({
           {showPickupInfo && (
             <Card variant="outlined">
               <StyledCardContent>
-                <BoldTypography color="textSecondary" variant="subtitle2">
+                <SectionLabel variant="subtitle2">
                   {tOrder("complete.pickupLocation")}
-                </BoldTypography>
+                </SectionLabel>
                 <StyledTextField
                   label={tOrder("organizationSlug.label")}
                   size="small"
@@ -684,9 +685,9 @@ const OrderModeOrganizationSlugComplete = ({
           )}
           <Card variant="outlined">
             <StyledCardContent>
-              <BoldTypography color="textSecondary" variant="subtitle2">
+              <SectionLabel variant="subtitle2">
                 {tOrder("complete.summary.title")}
-              </BoldTypography>
+              </SectionLabel>
               {order.items.map((item) => (
                 <SummaryRowStack direction="row" key={item.id}>
                   <Stack>
@@ -783,9 +784,9 @@ const OrderModeOrganizationSlugComplete = ({
           )}
           <Card variant="outlined">
             <StyledCardContent>
-              <BoldTypography color="textSecondary" variant="subtitle2">
+              <SectionLabel variant="subtitle2">
                 {tOrder("complete.transaction.title")}
-              </BoldTypography>
+              </SectionLabel>
               <InfoRow
                 label={tOrder("complete.transaction.status")}
                 value={
@@ -881,9 +882,9 @@ const OrderModeOrganizationSlugComplete = ({
           {invoice && (
             <Card variant="outlined">
               <StyledCardContent>
-                <BoldTypography color="textSecondary" variant="subtitle2">
+                <SectionLabel variant="subtitle2">
                   {tOrder("complete.invoice.title")}
-                </BoldTypography>
+                </SectionLabel>
                 <InfoRow
                   label={tOrder("complete.invoice.status.label")}
                   value={

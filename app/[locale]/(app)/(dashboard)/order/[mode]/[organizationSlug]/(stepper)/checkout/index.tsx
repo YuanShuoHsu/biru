@@ -38,6 +38,7 @@ import InvoiceFields from "@/components/InvoiceFields";
 import ListRadioGroup from "@/components/ListRadioGroup";
 import OrderPrepEstimateChip from "@/components/OrderPrepEstimateChip";
 import ReferralCodeButton from "@/components/ReferralCodeButton";
+import SectionLabel from "@/components/SectionLabel";
 import SharedCartList from "@/components/SharedCartList";
 import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
@@ -137,9 +138,8 @@ dayjs.extend(timezonePlugin);
 const ORDER_RETRY_DELAYS_MS = [1_000, 3_000];
 const PICKUP_EARLIEST_REFRESH_MS = 60_000;
 
-const StyledTypography = styled(Typography)({
+const StyledSectionLabel = styled(SectionLabel)({
   alignSelf: "flex-start",
-  fontWeight: "bold",
 });
 
 const EarliestButton = styled(Button)({
@@ -942,9 +942,9 @@ const OrderModeOrganizationSlugCheckout = ({
         </Card>
         <Card ref={fieldsRef} variant="outlined">
           <StyledCardContent>
-            <StyledTypography color="textSecondary" variant="subtitle2">
+            <StyledSectionLabel variant="subtitle2">
               {tOrder("checkout.title")}
-            </StyledTypography>
+            </StyledSectionLabel>
             <ContactFields
               eitherContactAccepted={!isPickup}
               emailRequired={!telephone}

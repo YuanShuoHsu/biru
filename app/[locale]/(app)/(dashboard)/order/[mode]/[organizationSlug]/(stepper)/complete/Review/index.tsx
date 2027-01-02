@@ -14,6 +14,7 @@ import {
 
 import ChoiceLines from "@/components/ChoiceLines";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
+import SectionLabel from "@/components/SectionLabel";
 
 import { STORE_TIMEZONE } from "@/constants/timezone";
 
@@ -202,13 +203,9 @@ const Review = ({
     <FormCard onSubmit={handleSubmit(handleFormSubmit)} variant="outlined">
       <StyledCardContent>
         <Stack>
-          <BoldTypography
-            color="textSecondary"
-            id={titleId}
-            variant="subtitle2"
-          >
+          <SectionLabel id={titleId} variant="subtitle2">
             {tOrder("complete.review.title")}
-          </BoldTypography>
+          </SectionLabel>
           <Typography color="textSecondary" variant="caption">
             {isLocked
               ? tOrder("complete.review.locked")

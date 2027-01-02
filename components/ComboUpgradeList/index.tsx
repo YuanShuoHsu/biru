@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
+import SectionLabel from "@/components/SectionLabel";
+
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 
 import { ChevronRight } from "@mui/icons-material";
@@ -22,10 +24,6 @@ import type { ComboUpgrade } from "@/utils/menus";
 const LabelStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
-
-const LabelTypography = styled(Typography)({
-  fontWeight: "bold",
-});
 
 const NameListItemText = styled(ListItemText)({
   overflowWrap: "anywhere",
@@ -63,9 +61,9 @@ const ComboUpgradeList = ({ onSelect, upgrades }: ComboUpgradeListProps) => {
 
   return (
     <LabelStack>
-      <LabelTypography color="textSecondary" id={labelId} variant="subtitle2">
+      <SectionLabel id={labelId} variant="subtitle2">
         {tOrder("menuItem.comboUpgrade.label")}
-      </LabelTypography>
+      </SectionLabel>
       <Paper variant="outlined">
         <List aria-labelledby={labelId} disablePadding>
           {upgrades.map((upgrade, index) => (
