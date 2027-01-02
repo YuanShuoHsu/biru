@@ -27,6 +27,7 @@ import {
   menuCard,
   newAdmin,
   openMenuItem,
+  todayAndTomorrow,
 } from "./menuItems";
 
 const { menuItem } = order;
@@ -254,16 +255,8 @@ test("shows the drink labels of each cup size", async ({ page }) => {
 test("stops selling an item when its serving hours end while the menu is open", async ({
   page,
 }) => {
-  const days = [0, 1].map((offset) =>
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Taipei",
-      weekday: "short",
-    })
-      .format(Date.now() + offset * 24 * 60 * 60 * 1000)
-      .slice(0, 2),
-  );
   const { name } = await createMenuItem(admin, {
-    offer: { price: "100", availableHours: `${days.join(",")} 00:00-00:00` },
+    offer: { price: "100", availableHours: todayAndTomorrow() },
   });
   // 快轉會讓 socket 重連並重抓菜單，不擋掉就測不出畫面有沒有隨時間更新
   await page.route("**/socket.io/**", (route) => route.abort());
@@ -462,7 +455,8 @@ test("follows the store's new price and removal in the cart", async ({
   });
   const discontinued = page
     .getByRole("listitem")
-    .filter({ hasText: common.discontinued });
+    .filter({ hasText: common.discontinued })
+    .filter({ hasText: name });
   await expect(discontinued).toBeVisible();
   await expect(
     page.getByRole("button", { name: order.cart.next }),

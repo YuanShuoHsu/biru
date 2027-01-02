@@ -34,7 +34,7 @@ const SharedCartItemRow = ({
   locked,
   priceCurrency,
 }: SharedCartItemRowProps) => {
-  const { amount, id, menuItemId, quantity, unavailable } = item;
+  const { amount, id, menuItemId, menuItemName, quantity, unavailable } = item;
 
   const { menu } = useMenuStore((state) => state);
 
@@ -49,7 +49,7 @@ const SharedCartItemRow = ({
 
   const cartItem = toCartItem(item);
   const menuItem = findItemById(menu, menuItemId);
-  const itemName = menuItem?.name || "";
+  const itemName = menuItem?.name || menuItemName || "";
   const imageUrl = menuItem?.imageUrl ?? null;
 
   const isUnavailable = amount === null;

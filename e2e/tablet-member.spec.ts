@@ -35,6 +35,7 @@ import { readQrCode } from "./qrCodes";
 import { TABLETS_URL, TABLET_PATH, homeTitle, pairTablet } from "./tablets";
 
 const DISCOUNT = 20;
+const POINTS_COST = 1_000;
 const { checkout } = order;
 const { tabletMember } = checkout;
 const { tabletApproval } = auth;
@@ -139,6 +140,30 @@ const giveMemberCoupon = async (customer = member, coupon: object = {}) => {
   return code;
 };
 
+const giveMemberPoints = async (phone: Page) => {
+  // 門市只能替在本店消費過的會員補點，先付一張訂單
+  await scanOrderQr(phone, "counter");
+  await phone.waitForURL(COUNTER_PATH);
+  await addLatteWithOatMilk(phone, COUNTER_PATH);
+  await phone.goto(`${COUNTER_PATH}/checkout`);
+  await fillCashCheckout(phone);
+  const { id: orderId } = await placeOrder(phone, COUNTER_PATH);
+  const storeUrl = `${API_URL}/api/organizations/${STORE.slug}`;
+  const paid = await owner.patch(
+    `${storeUrl}/orders/transitions/OrderProcessing`,
+    { data: { orderIds: [orderId] } },
+  );
+  expect(paid.ok(), await paid.text()).toBe(true);
+  const given = await owner.post(`${storeUrl}/point-transactions/adjustments`, {
+    data: {
+      email: process.env.E2E_CUSTOMER_EMAIL,
+      note: "E2E",
+      points: POINTS_COST,
+    },
+  });
+  expect(given.ok(), await given.text()).toBe(true);
+};
+
 const openTabletCheckout = async (
   page: Page,
   name: string,
@@ -199,6 +224,21 @@ const openPhoneApproval = async (page: Page) => {
   );
 
   return `${pathname}${search}`;
+};
+
+const redeemPoints = async (page: Page, code: string) => {
+  const { redeem } = auth.points;
+  const confirmation = page.getByRole("dialog", { name: redeem.label });
+  await clickUntilVisible(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: code })
+      .getByRole("button", { name: redeem.label }),
+    confirmation,
+  );
+  await confirmation
+    .getByRole("button", { exact: true, name: dialog.confirm })
+    .click();
 };
 
 const couponField = (page: Page) =>
@@ -294,47 +334,18 @@ test("redeems points for a coupon while approving on the member's phone", async 
   test.slow();
 
   const phone = await browser.newPage({ storageState: CUSTOMER_STATE });
-  // 門市只能替在本店消費過的會員補點，先付一張訂單
-  await scanOrderQr(phone, "counter");
-  await phone.waitForURL(COUNTER_PATH);
-  await addLatteWithOatMilk(phone, COUNTER_PATH);
-  await phone.goto(`${COUNTER_PATH}/checkout`);
-  await fillCashCheckout(phone);
-  const { id: orderId } = await placeOrder(phone, COUNTER_PATH);
-  const storeUrl = `${API_URL}/api/organizations/${STORE.slug}`;
-  const paid = await owner.patch(
-    `${storeUrl}/orders/transitions/OrderProcessing`,
-    { data: { orderIds: [orderId] } },
-  );
-  expect(paid.ok(), await paid.text()).toBe(true);
-  const pointsCost = 1_000;
-  const given = await owner.post(`${storeUrl}/point-transactions/adjustments`, {
-    data: {
-      email: process.env.E2E_CUSTOMER_EMAIL,
-      note: "E2E",
-      points: pointsCost,
-    },
+  await giveMemberPoints(phone);
+  const { code } = await createMemberCoupon({
+    isClaimable: false,
+    pointsCost: POINTS_COST,
   });
-  expect(given.ok(), await given.text()).toBe(true);
-  const { code } = await createMemberCoupon({ isClaimable: false, pointsCost });
 
   const tabletId = await openTabletCheckout(
     page,
     `E2E redeem ${testInfo.project.name}`,
   );
   await phone.goto(await openPhoneApproval(page));
-  const { redeem } = auth.points;
-  const confirmation = phone.getByRole("dialog", { name: redeem.label });
-  await clickUntilVisible(
-    phone
-      .getByRole("listitem")
-      .filter({ hasText: code })
-      .getByRole("button", { name: redeem.label }),
-    confirmation,
-  );
-  await confirmation
-    .getByRole("button", { exact: true, name: dialog.confirm })
-    .click();
+  await redeemPoints(phone, code);
   await expect(phone.getByRole("radio", { name: code })).toBeChecked();
   await phone
     .getByRole("button", { exact: true, name: tabletApproval.approve })
@@ -345,6 +356,46 @@ test("redeems points for a coupon while approving on the member's phone", async 
   await expectMemberConfirmed(page);
   await expect(couponField(page)).toHaveValue(code);
   await placeMemberOrder(page, code);
+
+  await owner.delete(`${TABLETS_URL}/${tabletId}`);
+});
+
+test("redeems points for a coupon on the store tablet after scanning the barcode", async ({
+  browser,
+  page,
+}, testInfo) => {
+  test.slow();
+
+  const phone = await browser.newPage({ storageState: CUSTOMER_STATE });
+  await giveMemberPoints(phone);
+  await phone.close();
+  const { code } = await createMemberCoupon({
+    isClaimable: false,
+    pointsCost: POINTS_COST,
+  });
+  await installCamera(page);
+  const tabletId = await openTabletCheckout(
+    page,
+    `E2E points ${testInfo.project.name}`,
+  );
+  await scanMemberBarcode(page);
+
+  await redeemPoints(page, code);
+  await expect(
+    page.getByText(auth.points.redeem.success.replace("{code}", code)),
+  ).toBeVisible();
+  await expect(couponField(page)).toHaveValue(code);
+  await placeMemberOrder(page, code);
+
+  const points = await member.get(`${API_URL}/api/users/me/points?limit=100`);
+  const { transactions } = (await points.json()) as { transactions: object[] };
+  expect(transactions).toContainEqual(
+    expect.objectContaining({
+      couponCode: code,
+      points: -POINTS_COST,
+      type: "redeem",
+    }),
+  );
 
   await owner.delete(`${TABLETS_URL}/${tabletId}`);
 });

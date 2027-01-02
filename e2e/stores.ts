@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 
 import {
   type APIRequestContext,
+  type Page,
   type PlaywrightWorkerArgs,
   expect,
 } from "@playwright/test";
 
 import { postAuth } from "./accounts";
 import { API_URL } from "./fixtures";
-import { newAdmin } from "./menuItems";
+import { localized, newAdmin } from "./menuItems";
 
 const diningTablesUrl = (slug: string) =>
   `${API_URL}/api/organizations/${slug}/dining-tables`;
@@ -98,3 +99,46 @@ export const createStore = async (
 };
 
 export type StoreFixture = Awaited<ReturnType<typeof createStore>>;
+
+// 在門市上架一個自己的品牌品項
+export const addMenuItem = async (
+  { send, slug }: Pick<StoreFixture, "send" | "slug">,
+  price: string,
+  section: object = {},
+) => {
+  const name = `E2E ${randomUUID().slice(0, 8)}`;
+  const { id: sectionId } = await send<{ id: string }>(
+    "post",
+    "/catalog/sections",
+    { ...section, name: localized(`${name} section`) },
+  );
+  const { id: catalogItemId } = await send<{ id: string }>(
+    "post",
+    `/catalog/sections/${sectionId}/items`,
+    { name: localized(name) },
+  );
+  await send("post", `/organizations/${slug}/menu-items`, {
+    catalogItemId,
+    offer: { price },
+  });
+
+  return { catalogItemId, name };
+};
+
+// 開櫃檯 QR code 印的網址
+export const openCounter = async (
+  page: Page,
+  { request, slug }: StoreFixture,
+) => {
+  const response = await request.get(
+    `${API_URL}/api/organizations/${slug}/order-modes/counter/token`,
+  );
+  const { token } = (await response.json()) as { token: string };
+  const counterPath = `/zh-TW/order/counter/${slug}`;
+  await page.goto(
+    `/order/counter/${slug}?${new URLSearchParams({ modeToken: token })}`,
+  );
+  await page.waitForURL(({ pathname }) => pathname === counterPath);
+
+  return counterPath;
+};
