@@ -76,10 +76,10 @@ const CartItemRow = ({
   const tOrder = useTranslations("order");
 
   const menuItem = findItemById(menu, menuItemId);
-  const itemName = menuItem?.name || "";
   const offer = menuItem?.offers[0];
   const imageUrl = menuItem?.imageUrl ?? null;
   const price = getItemPrice(item);
+  const itemName = menuItem?.name || price?.menuItemName || "";
 
   const {
     addCartItem,
