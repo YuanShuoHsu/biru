@@ -1,7 +1,7 @@
-import { Skeleton } from "@mui/material";
+import CardSkeletons from "@/components/CardSkeletons";
 
 const PrepaidRewardsLoading = () => (
-  <Skeleton aria-busy height={170} variant="rounded" />
+  <CardSkeletons heights={[{ xs: 220, sm: 180 }]} />
 );
 
 export default PrepaidRewardsLoading;

@@ -1,7 +1,7 @@
-import { Skeleton } from "@mui/material";
+import CardSkeletons from "@/components/CardSkeletons";
 
 const AuthReferralLoading = () => (
-  <Skeleton aria-busy height={480} variant="rounded" />
+  <CardSkeletons heights={[{ xs: 775, sm: 735 }]} />
 );
 
 export default AuthReferralLoading;

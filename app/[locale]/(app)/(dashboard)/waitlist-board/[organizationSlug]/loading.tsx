@@ -13,7 +13,7 @@ const GroupsSkeleton = styled(Skeleton)(({ theme }) => ({
 
   [theme.breakpoints.up("md")]: {
     flex: 1,
-    minHeight: theme.spacing(70),
+    minHeight: theme.spacing(82.5),
   },
 }));
 
