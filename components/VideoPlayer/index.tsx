@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 
-import MediaControls, { ControlButton } from "@/components/MediaControls";
+import PlayControl, { ControlButton } from "@/components/PlayControl";
 
 import { VolumeOff, VolumeUp } from "@mui/icons-material";
 import { useMediaQuery } from "@mui/material";
@@ -36,6 +36,13 @@ const StyledVideo = styled("video")({
   height: "100%",
   objectFit: "contain",
 });
+
+const SoundButton = styled(ControlButton)(({ theme }) => ({
+  position: "absolute",
+  right: theme.spacing(1),
+  bottom: theme.spacing(1),
+  zIndex: 2,
+}));
 
 // 沒有標準的屬性可以判斷影片有沒有聲音，三種瀏覽器各有自己的
 // https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/audioTracks
@@ -103,7 +110,6 @@ const VideoPlayer = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [paused, setPaused] = useState(true);
   const [withSound, setWithSound] = useState(false);
 
   const { muted, setMuted } = useViewStore((state) => state);
@@ -115,6 +121,7 @@ const VideoPlayer = ({
   );
   const [saveData] = useState(isSavingData);
   const autoPlay = !prefersReducedMotion && !saveData;
+  const [stopped, setStopped] = useState(!autoPlay);
 
   const tOrder = useTranslations("order");
 
@@ -125,16 +132,19 @@ const VideoPlayer = ({
     try {
       await video.play();
     } catch (error) {
-      // 瀏覽器不准有聲音的影片自己播放時，改成靜音再播
-      if (
-        video.muted ||
-        !(error instanceof DOMException && error.name === "NotAllowedError")
-      )
+      if (!(error instanceof DOMException && error.name === "NotAllowedError"))
         return;
+
+      if (video.muted) {
+        setStopped(true);
+        return;
+      }
+
+      // 瀏覽器不准有聲音的影片自己播放時，改成靜音再播
 
       setMuted(true);
       video.muted = true;
-      await video.play().catch(() => {});
+      await video.play().catch(() => setStopped(true));
     }
   };
 
@@ -142,6 +152,7 @@ const VideoPlayer = ({
   // https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay
   const start = useEffectEvent((video: HTMLVideoElement) => {
     if (fromStart) video.currentTime = 0;
+    setStopped(!autoPlay);
     if (autoPlay) void play();
   });
 
@@ -157,9 +168,10 @@ const VideoPlayer = ({
   useEffect(() => drawBackdrop(videoRef.current!, canvasRef.current!), []);
 
   const toggle = () => {
-    if (paused) void play();
+    if (stopped) void play();
     else videoRef.current?.pause();
-    onToggle?.(!paused);
+    setStopped(!stopped);
+    onToggle?.(!stopped);
   };
 
   return (
@@ -177,8 +189,10 @@ const VideoPlayer = ({
         onClick={toggle}
         onError={onError}
         onLoadedMetadata={onLoadedMetadata}
-        onPause={() => setPaused(true)}
-        onPlay={() => setPaused(false)}
+        onPause={() => {
+          if (isActive) setStopped(true);
+        }}
+        onPlay={() => setStopped(false)}
         onTimeUpdate={({ currentTarget }) =>
           setWithSound(hasSound(currentTarget))
         }
@@ -187,23 +201,23 @@ const VideoPlayer = ({
         ref={videoRef}
         src={url}
       />
-      <MediaControls
+      <PlayControl
         decorative={decorative}
         onToggle={toggle}
-        playing={!paused}
+        playing={!stopped}
         type="video"
-      >
-        {withSound && !decorative && (
-          <ControlButton
-            aria-label={tOrder(
-              muted ? "menuItem.media.unmute" : "menuItem.media.mute",
-            )}
-            onClick={() => setMuted(!muted)}
-          >
-            {muted ? <VolumeOff /> : <VolumeUp />}
-          </ControlButton>
-        )}
-      </MediaControls>
+      />
+      {withSound && !decorative && (
+        <SoundButton
+          aria-label={tOrder(
+            muted ? "menuItem.media.unmute" : "menuItem.media.mute",
+          )}
+          onClick={() => setMuted(!muted)}
+          size="small"
+        >
+          {muted ? <VolumeOff /> : <VolumeUp />}
+        </SoundButton>
+      )}
     </>
   );
 };

@@ -112,7 +112,7 @@ test("plays only the video on screen and keeps the sound on for the next one", a
   await expect.poll(currentTime).toBeGreaterThan(0);
   expect(await isMuted()).toBe(false);
 
-  await button(media.pause.video).click();
+  await video.click();
   await expect(button(media.play.video)).toBeVisible();
 
   await previous.click();
@@ -229,6 +229,31 @@ test("downloads a 3D model only after a tap when saving data", async ({
   await button(media.viewModel).click();
   await expect(itemDialog.locator("canvas")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => downloads.length).toBeGreaterThan(0);
+});
+
+test("stops turning a 3D model on a tap but not on a drag", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { button, itemDialog, next } = await openItem(page, ["model"]);
+
+  await next.click();
+  const canvas = itemDialog.locator("canvas");
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
+  await expect(button(media.pause.model)).toBeVisible();
+
+  const { height, width, x, y } = (await canvas.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width / 4, y + height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(button(media.pause.model)).toBeVisible();
+
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await expect(button(media.play.model)).toBeVisible();
+
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await expect(button(media.pause.model)).toBeVisible();
 });
 
 test("leaves the 3D model out when the browser can't draw it", async ({

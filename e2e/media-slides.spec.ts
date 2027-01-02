@@ -182,7 +182,8 @@ test("turns the 3D banner on drag and opens its link only on a click", async ({
   await expect(model).toHaveClass(/swiper-slide-active/);
   await expect(page).toHaveURL(HOME_PATH);
 
-  await link.click();
+  // 減少動態效果時模型停著，正中央是播放鈕
+  await link.click({ position: { x: width / 4, y: height / 4 } });
   await expect(page).toHaveURL(/\/order/);
 });
 
@@ -219,10 +220,17 @@ test("keeps the banner on a paused video or 3D model until it plays again", asyn
     });
   const expectRunning = (running: boolean) =>
     expect.poll(stateOf).toMatchObject({ running });
-  const press = (type: "model" | "video", action: "pause" | "play") =>
-    slides[type]
-      .getByRole("button", { exact: true, name: media[action][type] })
-      .click();
+  const buttonOf = (type: "model" | "video", action: "pause" | "play") =>
+    slides[type].getByRole("button", {
+      exact: true,
+      name: media[action][type],
+    });
+  // 播放中的按鈕只給鍵盤用
+  const pause = (type: "model" | "video") =>
+    buttonOf(type, "pause").press("Enter");
+  // 3D 的按鈕讓拖曳穿過去，由底下的連結判斷有沒有點到它
+  const play = (type: "model" | "video") =>
+    buttonOf(type, "play").click({ force: true });
   // 換張途中點擊，Playwright 會把輪播捲到兩張中間
   const settle = async (type: "model" | "video") => {
     await showSlide(page, type);
@@ -233,14 +241,15 @@ test("keeps the banner on a paused video or 3D model until it plays again", asyn
   await carousel.hover();
   for (const type of ["video", "model"] as const) {
     await settle(type);
-    await press(type, "pause");
+    await pause(type);
     await expectRunning(false);
-    await press(type, "play");
+    await play(type);
     await expectRunning(true);
   }
+  await expect(page).toHaveURL(HOME_PATH);
 
   await settle("model");
-  await press("model", "pause");
+  await pause("model");
   await expectRunning(false);
   await showSlide(page, "video");
   await expectRunning(true);

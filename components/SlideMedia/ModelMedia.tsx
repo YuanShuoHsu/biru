@@ -12,11 +12,12 @@ import {
 import MediaCover from "./MediaCover";
 import { useHoldCarousel } from "./useHoldCarousel";
 
-import MediaControls from "@/components/MediaControls";
 import { useModelStage } from "@/components/ModelStage";
+import PlayControl from "@/components/PlayControl";
 
 import { styled } from "@mui/material/styles";
 
+import { useDragGuard } from "@/hooks/useDragGuard";
 import { useInView } from "@/hooks/useInView";
 import { useModelRotation } from "@/hooks/useModelRotation";
 
@@ -24,7 +25,16 @@ import { canUseWebgl } from "@/utils/media/canUseWebgl";
 import { isSavingData } from "@/utils/media/isSavingData";
 
 const AUTOPLAY_RESUME_DELAY = 1500;
-const MAX_CLICK_DISTANCE = 5;
+
+const isInside = (
+  rect: DOMRect | undefined,
+  { clientX, clientY }: MouseEvent,
+) =>
+  !!rect &&
+  clientX >= rect.left &&
+  clientX <= rect.right &&
+  clientY >= rect.top &&
+  clientY <= rect.bottom;
 
 const MediaBox = styled("div")({
   position: "absolute",
@@ -65,7 +75,7 @@ const ModelMedia = ({
   url,
 }: ModelMediaProps) => {
   const coverRef = useRef<HTMLAnchorElement & HTMLDivElement>(null);
-  const pressedAtRef = useRef({ x: 0, y: 0 });
+  const playRef = useRef<HTMLButtonElement>(null);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const [broken, setBroken] = useState(false);
@@ -74,6 +84,7 @@ const ModelMedia = ({
   const [touched, setTouched] = useState(false);
 
   const id = useId();
+  const { isDrag, press } = useDragGuard();
   const { inView, ref } = useInView();
   const { failed, rotate, show } = useModelStage();
   const [rotating, setRotating] = useModelRotation();
@@ -109,14 +120,10 @@ const ModelMedia = ({
 
   useEffect(() => () => clearTimeout(resumeTimerRef.current), []);
 
-  const handlePointerDown = ({
-    clientX,
-    clientY,
-    pointerType,
-  }: PointerEvent) => {
-    pressedAtRef.current = { x: clientX, y: clientY };
+  const handlePointerDown = (event: PointerEvent) => {
+    press(event);
     // 滑鼠移上來時 Swiper 已經暫停了
-    if (pointerType === "mouse" || !isReady) return;
+    if (event.pointerType === "mouse" || !isReady) return;
 
     clearTimeout(resumeTimerRef.current);
     setTouched(true);
@@ -130,18 +137,28 @@ const ModelMedia = ({
     );
   };
 
+  const toggle = () => setRotating(!rotating);
+
   const handleClick = (event: MouseEvent) => {
-    const { x, y } = pressedAtRef.current;
-    if (
-      event.detail &&
-      Math.hypot(event.clientX - x, event.clientY - y) > MAX_CLICK_DISTANCE
-    )
+    if (isDrag(event)) {
       event.preventDefault();
+      return;
+    }
+
+    const isOnPlayButton =
+      !!event.detail &&
+      !rotating &&
+      isInside(playRef.current?.getBoundingClientRect(), event);
+    if (!shown || (href && !isOnPlayButton)) return;
+
+    event.preventDefault();
+    toggle();
   };
 
   const coverProps = {
     // https://swiperjs.com/swiper-api#param-noSwiping
     className: isReady ? "swiper-no-swiping" : undefined,
+    onClick: handleClick,
     onPointerCancel: handlePointerEnd,
     onPointerDown: handlePointerDown,
     onPointerUp: handlePointerEnd,
@@ -152,21 +169,18 @@ const ModelMedia = ({
     <MediaBox ref={ref}>
       <PreviewBox hidden={isReady && !failed}>{preview}</PreviewBox>
       {href ? (
-        <MediaCover
-          {...coverProps}
-          href={href}
-          label={alt}
-          onClick={handleClick}
-        />
+        <MediaCover {...coverProps} href={href} label={alt} />
       ) : (
         <DragBox {...coverProps} />
       )}
       {available && (
-        <MediaControls
+        <PlayControl
           decorative={decorative}
           label={shown ? undefined : tOrder("menuItem.media.viewModel")}
-          onToggle={() => (shown ? setRotating(!rotating) : setRequested(true))}
+          onToggle={() => (shown ? toggle() : setRequested(true))}
+          passThrough={shown}
           playing={shown && rotating}
+          ref={playRef}
           type="model"
         />
       )}
