@@ -96,6 +96,12 @@
       },
       "certificate": "Natural person certificate",
       "company": "Company invoice",
+      "confirmCompany": {
+        "back": "Back to edit",
+        "confirm": "Correct, continue",
+        "description": "We couldn't check this business ID number against the company registry. Make sure the details below are correct. The invoice will be issued with them.",
+        "title": "Check the company invoice details"
+      },
       "customerAddr": "Company address",
       "customerIdentifier": "Business ID number",
       "customerName": "Company name",

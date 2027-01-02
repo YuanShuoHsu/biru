@@ -96,6 +96,12 @@
       },
       "certificate": "自然人証明書",
       "company": "法人インボイス",
+      "confirmCompany": {
+        "back": "戻って修正",
+        "confirm": "確認して続ける",
+        "description": "この統一番号の登記情報を自動で確認できませんでした。以下の内容が正しいかご確認ください。インボイスはこの内容で発行されます。",
+        "title": "法人インボイスの内容を確認"
+      },
       "customerAddr": "会社住所",
       "customerIdentifier": "統一番号",
       "customerName": "会社名",

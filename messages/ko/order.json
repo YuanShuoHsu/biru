@@ -96,6 +96,12 @@
       },
       "certificate": "자연인 인증서",
       "company": "사업자 영수증",
+      "confirmCompany": {
+        "back": "돌아가서 수정",
+        "confirm": "확인하고 계속",
+        "description": "이 사업자 번호의 등록 정보를 자동으로 확인할 수 없습니다. 아래 내용이 맞는지 확인해 주세요. 영수증은 이 내용으로 발행됩니다.",
+        "title": "사업자 영수증 정보 확인"
+      },
       "customerAddr": "회사 주소",
       "customerIdentifier": "사업자 번호",
       "customerName": "회사명",
