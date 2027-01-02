@@ -224,10 +224,18 @@ const InvoiceFields = ({ lastInvoice }: InvoiceFieldsProps) => {
             }
             fullWidth
             helperText={
-              errors.invoice?.customerIdentifier?.message ||
-              businessInfoErrorMessage
+              [
+                errors.invoice?.customerIdentifier?.message ||
+                  businessInfoErrorMessage,
+                (!customerIdentifier || isBusinessInfoNotFound) &&
+                  tOrder("checkout.invoice.customerIdentifier.hint", {
+                    personal: tOrder("checkout.invoice.personal"),
+                  }),
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
             }
-            label={tOrder("checkout.invoice.customerIdentifier")}
+            label={tOrder("checkout.invoice.customerIdentifier.label")}
             required
             slotProps={{
               input: {

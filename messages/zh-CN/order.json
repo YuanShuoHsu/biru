@@ -103,7 +103,10 @@
         "title": "核对公司发票资料"
       },
       "customerAddr": "公司地址",
-      "customerIdentifier": "统一编号",
+      "customerIdentifier": {
+        "hint": "国外公司等没有台湾统一编号时，请选择“{personal}”。",
+        "label": "统一编号"
+      },
       "customerName": "公司名称",
       "donate": "捐赠发票",
       "donateCode": {

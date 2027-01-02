@@ -32,7 +32,7 @@ test("shows progress until the company lookup fills in the invoice", async ({
   await page.goto(`${MENU_PATH}/checkout`);
 
   const identifier = page.getByRole("textbox", {
-    name: invoice.customerIdentifier,
+    name: invoice.customerIdentifier.label,
   });
   await expect(async () => {
     await page.getByRole("radio", { name: invoice.company }).check();
@@ -57,8 +57,9 @@ for (const status of [404, 503])
     page,
   }) => {
     const { invoice, payment } = order.checkout;
+    const message = "請手動填寫名稱與地址";
     await page.route(`**/api/gcis/${BUSINESS_NUMBER}`, (route) =>
-      route.fulfill({ json: { message: "請手動填寫名稱與地址" }, status }),
+      route.fulfill({ json: { message }, status }),
     );
     let orders = 0;
     page.on("request", (request) => {
@@ -68,9 +69,19 @@ for (const status of [404, 503])
     await startCounterCheckout(page);
     await fillCustomer(page);
     await page.getByRole("radio", { name: invoice.company }).check();
+    const hint = invoice.customerIdentifier.hint.replace(
+      "{personal}",
+      invoice.personal,
+    );
+    await expect(page.getByText(hint)).toBeVisible();
     await page
-      .getByRole("textbox", { name: invoice.customerIdentifier })
+      .getByRole("textbox", { name: invoice.customerIdentifier.label })
       .fill(BUSINESS_NUMBER);
+    await expect(
+      page.getByText(status === 404 ? `${message} ${hint}` : message, {
+        exact: true,
+      }),
+    ).toBeVisible();
     const name = page.getByRole("textbox", { name: invoice.customerName });
     await expect(name).toBeEditable();
     await name.fill("範例咖啡");
@@ -123,7 +134,7 @@ test("does not ask to check a company found by the lookup", async ({
   await fillCustomer(page);
   await page.getByRole("radio", { name: invoice.company }).check();
   await page
-    .getByRole("textbox", { name: invoice.customerIdentifier })
+    .getByRole("textbox", { name: invoice.customerIdentifier.label })
     .fill(BUSINESS_NUMBER);
   await expect(
     page.getByRole("textbox", { name: invoice.customerName }),

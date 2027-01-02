@@ -103,7 +103,10 @@
         "title": "法人インボイスの内容を確認"
       },
       "customerAddr": "会社住所",
-      "customerIdentifier": "統一番号",
+      "customerIdentifier": {
+        "hint": "海外の会社など、台湾の統一番号がない場合は「{personal}」を選択してください。",
+        "label": "統一番号"
+      },
       "customerName": "会社名",
       "donate": "寄付インボイス",
       "donateCode": {

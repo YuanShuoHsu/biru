@@ -103,7 +103,10 @@
         "title": "Check the company invoice details"
       },
       "customerAddr": "Company address",
-      "customerIdentifier": "Business ID number",
+      "customerIdentifier": {
+        "hint": "No Taiwan business ID number, such as an overseas company? Choose \"{personal}\".",
+        "label": "Business ID number"
+      },
       "customerName": "Company name",
       "donate": "Donate invoice",
       "donateCode": {

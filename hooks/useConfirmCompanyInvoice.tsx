@@ -41,7 +41,7 @@ export const useConfirmCompanyInvoice = () => {
           <FieldsStack>
             {[
               {
-                label: tOrder("checkout.invoice.customerIdentifier"),
+                label: tOrder("checkout.invoice.customerIdentifier.label"),
                 value: customerIdentifier,
               },
               {

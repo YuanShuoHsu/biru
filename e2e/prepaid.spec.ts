@@ -195,7 +195,7 @@ test.describe("as a member", () => {
     await page.goto(PLANS_PATH);
     await page.getByRole("link", { name: BUY_PLAN }).visible().click();
     const identifier = page.getByRole("textbox", {
-      name: invoice.customerIdentifier,
+      name: invoice.customerIdentifier.label,
     });
     await clickUntilVisible(
       page.getByRole("radio", { name: invoice.company }),
