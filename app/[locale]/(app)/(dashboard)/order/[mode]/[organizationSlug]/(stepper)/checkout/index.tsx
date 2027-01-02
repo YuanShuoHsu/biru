@@ -52,6 +52,7 @@ import useCartHasInvalidItems from "@/hooks/useCartHasInvalidItems";
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote, { PROMOTION_REFRESH_MS } from "@/hooks/useCartQuote";
 import { useCheckMobileCarrier } from "@/hooks/useCheckMobileCarrier";
+import { useConfirmCompanyInvoice } from "@/hooks/useConfirmCompanyInvoice";
 import { useFocusFirstError } from "@/hooks/useFocusFirstError";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useMyReferral } from "@/hooks/useMyReferral";
@@ -489,6 +490,8 @@ const OrderModeOrganizationSlugCheckout = ({
 
   const checkMobileCarrier = useCheckMobileCarrier(organizationSlug);
 
+  const confirmCompanyInvoice = useConfirmCompanyInvoice();
+
   const { trigger: triggerOrder } = useSWRMutation(
     `/api/organizations/${String(organizationSlug)}/orders`,
     // 重送要用同一份內容與同一把 key；等待時購物車、共享單或預購券一變，trigger 會改讀新的 key
@@ -652,6 +655,8 @@ const OrderModeOrganizationSlugCheckout = ({
 
       return;
     }
+
+    if (!isFree && !(await confirmCompanyInvoice(invoice))) return;
 
     let completePath: string | null = null;
 
