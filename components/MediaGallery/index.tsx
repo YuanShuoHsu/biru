@@ -37,10 +37,12 @@ const CarouselBox = styled(Box)(({ theme }) => ({
   overflow: "hidden",
 }));
 
+// 和首頁橫幅同色：彈窗的底色不同，要先鋪頁面的底色再疊上去
 const SlideBox = styled(Box)(({ theme }) => ({
   position: "relative",
   width: "100%",
-  backgroundColor: theme.vars.palette.action.hover,
+  backgroundColor: theme.vars.palette.background.default,
+  backgroundImage: `linear-gradient(${theme.vars.palette.action.hover}, ${theme.vars.palette.action.hover})`,
   aspectRatio: "16/9",
   overflow: "hidden",
 }));
