@@ -49,12 +49,12 @@ const AboutPage = async ({ params }: AboutPageProps) => {
   if (teamResults.some(([, result]) => result.error)) return <ErrorAlert />;
 
   const organizationTeams = Object.fromEntries(
-    teamResults.map(([id, { data = [] }]) => [id, data]),
+    teamResults.flatMap(([id, { data }]) => (data ? [[id, data]] : [])),
   );
 
   return (
     <About
-      organizations={organizations}
+      organizations={organizations.filter(({ id }) => organizationTeams[id])}
       organizationTeams={organizationTeams}
       storePhotos={storePhotos}
     />
