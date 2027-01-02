@@ -117,7 +117,7 @@ const SharedCartList = ({
         <List
           disablePadding
           subheader={
-            <ListSubheader disableSticky>
+            <ListSubheader color="primary" disableSticky>
               {tOrder("sharedCart.requests.title")}
             </ListSubheader>
           }

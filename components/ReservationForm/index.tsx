@@ -15,6 +15,7 @@ import {
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
+import SectionLabel from "@/components/SectionLabel";
 import TextMaskCustom from "@/components/TextMaskCustom";
 
 import { query } from "@/constants/query";
@@ -57,10 +58,6 @@ import { getPhoneDefaults, getPhoneFormatting } from "@/utils/countries";
 import { getErrorMessage } from "@/utils/errors";
 import { fetcher } from "@/utils/fetcher";
 import { getHref } from "@/utils/href";
-
-const BoldTypography = styled(Typography)({
-  fontWeight: "bold",
-});
 
 const SlotLabel = styled(FormLabel)(({ theme }) => ({
   marginBottom: theme.spacing(1),
@@ -262,9 +259,9 @@ const ReservationForm = ({
   return (
     <FormCard onSubmit={handleSubmit(handleSubmitReservation)}>
       <StyledCardContent>
-        <BoldTypography color="textSecondary" variant="subtitle2">
+        <SectionLabel variant="subtitle2">
           {tReservations("form.title")}
-        </BoldTypography>
+        </SectionLabel>
         <TextField
           error={!!errors.partySize}
           fullWidth
@@ -372,9 +369,9 @@ const ReservationForm = ({
         )}
         {session ? (
           <>
-            <BoldTypography color="textSecondary" variant="subtitle2">
+            <SectionLabel variant="subtitle2">
               {tReservations("form.contact")}
-            </BoldTypography>
+            </SectionLabel>
             <TextField
               autoComplete="name"
               error={!!errors.name}

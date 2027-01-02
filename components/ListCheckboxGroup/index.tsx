@@ -6,6 +6,7 @@
 import { Fragment, useId, type ChangeEvent } from "react";
 
 import CompactOption, { CompactOptionsStack } from "@/components/CompactOption";
+import SectionFormLabel from "@/components/SectionFormLabel";
 
 import {
   Checkbox,
@@ -15,7 +16,6 @@ import {
   FormControlLabel,
   FormGroup,
   FormHelperText,
-  FormLabel,
   Paper,
   Stack,
   Typography,
@@ -26,11 +26,6 @@ import { styled } from "@mui/material/styles";
 
 const StyledFormControl = styled(FormControl)(({ theme }) => ({
   gap: theme.spacing(2),
-}));
-
-const StyledFormLabel = styled(FormLabel)(({ theme }) => ({
-  ...theme.typography.subtitle2,
-  fontWeight: "bold",
 }));
 
 const StyledFormControlLabel = styled(FormControlLabel)(({ theme }) => ({
@@ -135,9 +130,9 @@ const ListCheckboxGroup = ({
       required={required}
       variant="standard"
     >
-      <StyledFormLabel focused={false} id={labelId}>
+      <SectionFormLabel focused={false} id={labelId}>
         {label}
-      </StyledFormLabel>
+      </SectionFormLabel>
       {compact ? (
         <CompactOptionsStack {...groupProps}>
           {options.map(({ value: optionValue, ...option }) => (
