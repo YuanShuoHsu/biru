@@ -13,6 +13,7 @@ import WaitlistRejoin from "./WaitlistRejoin";
 
 import CountryAutocomplete from "@/components/CountryAutocomplete";
 import FormCard, { StyledCardContent } from "@/components/FormCard";
+import SectionLabel from "@/components/SectionLabel";
 import TextMaskCustom from "@/components/TextMaskCustom";
 import WaitlistGroups from "@/components/WaitlistGroups";
 
@@ -68,10 +69,6 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   maxWidth: theme.breakpoints.values.sm,
   width: "100%",
 }));
-
-const BoldTypography = styled(Typography)({
-  fontWeight: "bold",
-});
 
 interface WaitlistProps {
   hasQrSession: boolean;
@@ -274,9 +271,9 @@ const Waitlist = ({
       {status.enabled && (
         <Card variant="outlined">
           <StyledCardContent>
-            <BoldTypography color="textSecondary" variant="subtitle2">
+            <SectionLabel variant="subtitle2">
               {tWaitlist("groups.title")}
-            </BoldTypography>
+            </SectionLabel>
             <WaitlistGroups groups={status.groups} />
           </StyledCardContent>
         </Card>
@@ -298,9 +295,9 @@ const Waitlist = ({
       {!unavailable && canTakeTicket && (
         <FormCard onSubmit={handleSubmit(handleFormSubmit)}>
           <StyledCardContent>
-            <BoldTypography color="textSecondary" variant="subtitle2">
+            <SectionLabel variant="subtitle2">
               {tWaitlist("form.title")}
-            </BoldTypography>
+            </SectionLabel>
             <TextField
               {...register("partySize")}
               error={!!errors.partySize}

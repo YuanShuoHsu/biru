@@ -10,6 +10,7 @@ import { joinMenuRoom, menuSocket } from "@/app/socket";
 
 import { StyledCardContent } from "@/components/FormCard";
 import LocationDetails from "@/components/LocationDetails";
+import SectionLabel from "@/components/SectionLabel";
 import StatTile from "@/components/StatTile";
 import WaitlistRejoinGuide from "@/components/WaitlistRejoinGuide";
 
@@ -502,9 +503,9 @@ const WaitlistTicket = ({
       </StyledCard>
       <Card variant="outlined">
         <StyledCardContent>
-          <BoldTypography color="textSecondary" variant="subtitle2">
+          <SectionLabel variant="subtitle2">
             {tWaitlist("ticket.store")}
-          </BoldTypography>
+          </SectionLabel>
           <LocationDetails organization={organization} showMap={false} />
         </StyledCardContent>
       </Card>

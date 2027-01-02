@@ -20,6 +20,7 @@ import InvoiceFields from "@/components/InvoiceFields";
 import OrderStepper from "@/components/OrderStepper";
 import PrepaidPausedAlert from "@/components/PrepaidPausedAlert";
 import PrepaidSetSpinner from "@/components/PrepaidSetSpinner";
+import SectionLabel from "@/components/SectionLabel";
 import SubmissionBusyAlert from "@/components/SubmissionBusyAlert";
 
 import { query } from "@/constants/query";
@@ -75,10 +76,6 @@ const StyledContainer = styled(Container)(({ theme }) => ({
   flexDirection: "column",
   gap: theme.spacing(2),
 }));
-
-const StyledTypography = styled(Typography)({
-  fontWeight: "bold",
-});
 
 const BulletList = styled("ul")(({ theme }) => ({
   listStyle: "disc",
@@ -333,9 +330,9 @@ const PrepaidPurchase = ({
             </CustomizedAccordions>
             <Divider />
             <StyledCardContent>
-              <StyledTypography color="textSecondary" variant="subtitle2">
+              <SectionLabel variant="subtitle2">
                 {tPrepaid("purchase.notice.title")}
-              </StyledTypography>
+              </SectionLabel>
               <BulletList>
                 {NOTICES.map((notice) => (
                   <li key={notice}>
@@ -374,9 +371,9 @@ const PrepaidPurchase = ({
           </Card>
           <Card inert={isBusy} ref={fieldsRef} variant="outlined">
             <StyledCardContent>
-              <StyledTypography color="textSecondary" variant="subtitle2">
+              <SectionLabel variant="subtitle2">
                 {tOrder("checkout.title")}
-              </StyledTypography>
+              </SectionLabel>
               <ContactFields
                 eitherContactAccepted
                 emailRequired={!telephone}

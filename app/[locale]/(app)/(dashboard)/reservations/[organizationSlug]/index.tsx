@@ -5,6 +5,7 @@ import { useNow, useTranslations } from "next-intl";
 import { StyledCardContent } from "@/components/FormCard";
 import ReservationForm from "@/components/ReservationForm";
 import type { ReservationChoice } from "@/components/ReservationForm/definitions";
+import SectionLabel from "@/components/SectionLabel";
 
 import {
   MAX_UPCOMING_RESERVATIONS,
@@ -22,7 +23,6 @@ import {
   ListItemButton,
   ListItemText,
   Stack,
-  Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -49,10 +49,6 @@ const StyledStack = styled(Stack)(({ theme }) => ({
   maxWidth: theme.breakpoints.values.sm,
   width: "100%",
 }));
-
-const BoldTypography = styled(Typography)({
-  fontWeight: "bold",
-});
 
 const RuleList = styled("ul")(({ theme }) => ({
   listStyle: "disc",
@@ -100,9 +96,9 @@ const Reservations = ({
       {!!upcoming.length && (
         <Card variant="outlined">
           <StyledCardContent>
-            <BoldTypography color="textSecondary" variant="subtitle2">
+            <SectionLabel variant="subtitle2">
               {tReservations("mine")}
-            </BoldTypography>
+            </SectionLabel>
             <List disablePadding>
               {upcoming.map(
                 ({
@@ -159,9 +155,9 @@ const Reservations = ({
       {open && (
         <Card variant="outlined">
           <StyledCardContent>
-            <BoldTypography color="textSecondary" variant="subtitle2">
+            <SectionLabel variant="subtitle2">
               {tReservations("rules.title")}
-            </BoldTypography>
+            </SectionLabel>
             <RuleList>
               {RULES.map((rule) => (
                 <li key={rule}>{tReservations(`rules.${rule}`)}</li>

@@ -14,6 +14,7 @@ import ResponsiveGrid from "./ResponsiveGrid";
 
 import CartBadge from "@/components/CartBadge";
 import OrderSearch from "@/components/OrderSearch";
+import SectionLabel from "@/components/SectionLabel";
 import ViewToggleButtons from "@/components/ViewToggleButtons";
 
 import {
@@ -136,10 +137,9 @@ const SectionBox = styled(Box)(({ theme }) => ({
   },
 }));
 
-const SectionTypography = styled(Typography)(({ theme }) => ({
+const StyledSectionLabel = styled(SectionLabel)(({ theme }) => ({
   paddingLeft: theme.spacing(1),
-  borderLeft: `${theme.spacing(0.375)} solid ${theme.vars.palette.primary.main}`,
-  fontWeight: "bold",
+  borderLeft: `${theme.spacing(0.375)} solid currentColor`,
 }));
 
 interface OrderMenuContentProps {
@@ -474,9 +474,7 @@ const OrderMenuContent = ({ frequentItems }: OrderMenuContentProps) => {
             };
           }}
         >
-          <SectionTypography color="primary" variant="subtitle1">
-            {name}
-          </SectionTypography>
+          <StyledSectionLabel variant="subtitle1">{name}</StyledSectionLabel>
           {id === FREQUENT || id === TOP_SOLD || id === LATEST ? (
             <FeaturedSlider
               frequentItems={id === FREQUENT ? frequentItemsById : undefined}

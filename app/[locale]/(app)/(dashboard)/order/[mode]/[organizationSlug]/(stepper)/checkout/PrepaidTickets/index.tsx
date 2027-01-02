@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import NumberSpinner from "@/components/NumberSpinner";
+import SectionLabel from "@/components/SectionLabel";
 
 import { useCartOrderItems } from "@/hooks/useCartOrderItems";
 import useCartQuote from "@/hooks/useCartQuote";
@@ -20,10 +21,6 @@ import { findItemById, getItemKey } from "@/utils/menus";
 const StyledStack = styled(Stack)(({ theme }) => ({
   gap: theme.spacing(2),
 }));
-
-const StyledTypography = styled(Typography)({
-  fontWeight: "bold",
-});
 
 interface PrepaidTicketsProps {
   hasCoupon: boolean;
@@ -47,9 +44,9 @@ const PrepaidTickets = ({ hasCoupon }: PrepaidTicketsProps) => {
   return (
     <StyledStack>
       <Stack>
-        <StyledTypography color="textSecondary" variant="subtitle2">
+        <SectionLabel variant="subtitle2">
           {tOrder("checkout.prepaidTickets.label")}
-        </StyledTypography>
+        </SectionLabel>
         <Typography color="textSecondary" variant="caption">
           {tOrder("checkout.prepaidTickets.description")}
         </Typography>
