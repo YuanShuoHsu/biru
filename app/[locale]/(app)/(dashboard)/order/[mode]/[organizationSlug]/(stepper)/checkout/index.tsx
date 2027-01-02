@@ -916,6 +916,7 @@ const OrderModeOrganizationSlugCheckout = ({
             )}
             <CouponAutocomplete
               disabled={!orderItems.length}
+              discount={appliedCoupon?.discount}
               error={isCouponUnresolved && !!couponError}
               helperText={
                 isCouponUnresolved &&
