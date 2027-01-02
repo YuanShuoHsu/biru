@@ -231,9 +231,18 @@ test("keeps the banner on a paused video or 3D model until it plays again", asyn
   // 3D 的按鈕讓拖曳穿過去，由底下的連結判斷有沒有點到它
   const play = (type: "model" | "video") =>
     buttonOf(type, "play").click({ force: true });
-  // 換張途中點擊，Playwright 會把輪播捲到兩張中間
+  // 換張途中點擊，Playwright 會把輪播捲到兩張中間；slideToLoop 到下一格畫面才開始換，要先等這張變成目前的
   const settle = async (type: "model" | "video") => {
+    // 觸控裝置按播放後會開始倒數換張，先停住倒數
+    await carousel.evaluate((element) =>
+      (
+        element as HTMLElement & {
+          swiper: { autoplay: { pause: () => void } };
+        }
+      ).swiper.autoplay.pause(),
+    );
     await showSlide(page, type);
+    await expect(slides[type]).toHaveClass(/swiper-slide-active/);
     await expect.poll(stateOf).toMatchObject({ animating: false });
   };
 
