@@ -312,7 +312,11 @@ test("offers to remove an item the store just took off the menu", async ({
   await expect(
     page.getByRole("button", { name: order.cart.next }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: message }).click();
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: message })
+    .getByRole("button", { name: common.delete })
+    .click();
   await expect(page.getByText(common.empty).visible().first()).toBeVisible();
   await expect(cartButton).not.toHaveAccessibleDescription(
     order.cart.hasInvalidItems,
