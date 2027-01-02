@@ -8,16 +8,17 @@ import {
   useRef,
   useState,
 } from "react";
-import { useSwiper } from "swiper/react";
 
 import MediaCover from "./MediaCover";
+import { useHoldCarousel } from "./useHoldCarousel";
 
+import MediaControls from "@/components/MediaControls";
 import { useModelStage } from "@/components/ModelStage";
-import { PlayButton, PlayIcon } from "@/components/VideoPlayer/PlayButton";
 
 import { styled } from "@mui/material/styles";
 
 import { useInView } from "@/hooks/useInView";
+import { useModelRotation } from "@/hooks/useModelRotation";
 
 import { canUseWebgl } from "@/utils/media/canUseWebgl";
 import { isSavingData } from "@/utils/media/isSavingData";
@@ -28,11 +29,6 @@ const MAX_CLICK_DISTANCE = 5;
 const MediaBox = styled("div")({
   position: "absolute",
   inset: 0,
-
-  // OrbitControls 會寫成 none，手指就不能從模型上捲動頁面
-  ".swiper-no-swiping": {
-    touchAction: "pan-y !important",
-  },
 });
 
 const PreviewBox = styled("div", {
@@ -51,12 +47,11 @@ const DragBox = styled("div")({
   cursor: "grab",
 });
 
-const RequestButton = styled(PlayButton)({ zIndex: 2 });
-
 interface ModelMediaProps {
   alt: string;
   decorative: boolean;
   href?: string | null;
+  paced: boolean;
   preview: ReactNode;
   url: string;
 }
@@ -65,22 +60,23 @@ const ModelMedia = ({
   alt,
   decorative,
   href,
+  paced,
   preview,
   url,
 }: ModelMediaProps) => {
   const coverRef = useRef<HTMLAnchorElement & HTMLDivElement>(null);
   const pressedAtRef = useRef({ x: 0, y: 0 });
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const stoppedRef = useRef(false);
 
   const [broken, setBroken] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [requested, setRequested] = useState(false);
+  const [touched, setTouched] = useState(false);
 
   const id = useId();
   const { inView, ref } = useInView();
-  const { failed, show } = useModelStage();
-  const swiper = useSwiper();
+  const { failed, rotate, show } = useModelStage();
+  const [rotating, setRotating] = useModelRotation();
   const tOrder = useTranslations("order");
 
   const available = inView && !broken && !failed && canUseWebgl();
@@ -101,8 +97,15 @@ const ModelMedia = ({
     return () => {
       hide();
       setIsReady(false);
+      setRotating(null);
     };
-  }, [id, show, shown, url]);
+  }, [id, setRotating, show, shown, url]);
+
+  useHoldCarousel(touched || (paced && shown && !rotating));
+
+  useEffect(() => {
+    if (shown) rotate(id, rotating);
+  }, [id, rotate, rotating, shown]);
 
   useEffect(() => () => clearTimeout(resumeTimerRef.current), []);
 
@@ -116,21 +119,15 @@ const ModelMedia = ({
     if (pointerType === "mouse" || !isReady) return;
 
     clearTimeout(resumeTimerRef.current);
-    if (!swiper.autoplay.running) return;
-
-    // pause() 在換頁動畫結束時會自己恢復，所以用 stop()
-    swiper.autoplay.stop();
-    stoppedRef.current = true;
+    setTouched(true);
   };
 
   const handlePointerEnd = () => {
-    if (!stoppedRef.current) return;
-
     clearTimeout(resumeTimerRef.current);
-    resumeTimerRef.current = setTimeout(() => {
-      stoppedRef.current = false;
-      swiper.autoplay.start();
-    }, AUTOPLAY_RESUME_DELAY);
+    resumeTimerRef.current = setTimeout(
+      () => setTouched(false),
+      AUTOPLAY_RESUME_DELAY,
+    );
   };
 
   const handleClick = (event: MouseEvent) => {
@@ -164,14 +161,14 @@ const ModelMedia = ({
       ) : (
         <DragBox {...coverProps} />
       )}
-      {available && !shown && (
-        <RequestButton
-          aria-label={tOrder("menuItem.media.viewModel")}
-          onClick={() => setRequested(true)}
-          tabIndex={decorative ? -1 : undefined}
-        >
-          <PlayIcon />
-        </RequestButton>
+      {available && (
+        <MediaControls
+          decorative={decorative}
+          label={shown ? undefined : tOrder("menuItem.media.viewModel")}
+          onToggle={() => (shown ? setRotating(!rotating) : setRequested(true))}
+          playing={shown && rotating}
+          type="model"
+        />
       )}
     </MediaBox>
   );

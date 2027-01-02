@@ -7,10 +7,10 @@ import {
   useState,
 } from "react";
 
-import { PlayButton, PlayIcon } from "./PlayButton";
+import MediaControls, { ControlButton } from "@/components/MediaControls";
 
-import { Pause, PlayArrow, VolumeOff, VolumeUp } from "@mui/icons-material";
-import { IconButton, Stack, useMediaQuery } from "@mui/material";
+import { VolumeOff, VolumeUp } from "@mui/icons-material";
+import { useMediaQuery } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import { useViewStore } from "@/providers/view-store-provider";
@@ -36,22 +36,6 @@ const StyledVideo = styled("video")({
   height: "100%",
   objectFit: "contain",
 });
-
-const ControlStack = styled(Stack, {
-  shouldForwardProp: (prop) => prop !== "compact",
-})<{ compact: boolean }>(({ compact, theme }) => ({
-  position: "absolute",
-  right: theme.spacing(1),
-  [compact ? "top" : "bottom"]: theme.spacing(1),
-  zIndex: 2,
-}));
-
-const ControlButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: theme.vars.palette.background.paper,
-  boxShadow: theme.shadows[2],
-
-  "&:hover": { backgroundColor: theme.vars.palette.background.paper },
-}));
 
 // 沒有標準的屬性可以判斷影片有沒有聲音，三種瀏覽器各有自己的
 // https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/audioTracks
@@ -97,23 +81,23 @@ const drawBackdrop = (video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
 
 interface VideoPlayerProps {
   alt: string;
-  compact?: boolean;
   decorative?: boolean;
   fromStart?: boolean;
   isActive?: boolean;
   onError: () => void;
   onLoadedMetadata?: ReactEventHandler<HTMLVideoElement>;
+  onToggle?: (paused: boolean) => void;
   url: string;
 }
 
 const VideoPlayer = ({
   alt,
-  compact = false,
   decorative = false,
   fromStart = false,
   isActive = true,
   onError,
   onLoadedMetadata,
+  onToggle,
   url,
 }: VideoPlayerProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -175,12 +159,8 @@ const VideoPlayer = ({
   const toggle = () => {
     if (paused) void play();
     else videoRef.current?.pause();
+    onToggle?.(!paused);
   };
-
-  const playLabel = tOrder(
-    paused ? "menuItem.media.play" : "menuItem.media.pause",
-  );
-  const tabIndex = decorative ? -1 : undefined;
 
   return (
     <>
@@ -194,6 +174,7 @@ const VideoPlayer = ({
         aria-label={alt}
         loop
         muted={decorative || muted}
+        onClick={toggle}
         onError={onError}
         onLoadedMetadata={onLoadedMetadata}
         onPause={() => setPaused(true)}
@@ -206,42 +187,23 @@ const VideoPlayer = ({
         ref={videoRef}
         src={url}
       />
-      {!compact && (
-        <PlayButton aria-label={playLabel} onClick={toggle}>
-          {paused && <PlayIcon />}
-        </PlayButton>
-      )}
-      <ControlStack compact={compact} direction="row" spacing={1}>
-        {compact && (
-          <ControlButton
-            aria-label={playLabel}
-            onClick={toggle}
-            size="small"
-            tabIndex={tabIndex}
-          >
-            {paused ? (
-              <PlayArrow fontSize="inherit" />
-            ) : (
-              <Pause fontSize="inherit" />
-            )}
-          </ControlButton>
-        )}
+      <MediaControls
+        decorative={decorative}
+        onToggle={toggle}
+        playing={!paused}
+        type="video"
+      >
         {withSound && !decorative && (
           <ControlButton
             aria-label={tOrder(
               muted ? "menuItem.media.unmute" : "menuItem.media.mute",
             )}
             onClick={() => setMuted(!muted)}
-            size="small"
           >
-            {muted ? (
-              <VolumeOff fontSize="inherit" />
-            ) : (
-              <VolumeUp fontSize="inherit" />
-            )}
+            {muted ? <VolumeOff /> : <VolumeUp />}
           </ControlButton>
         )}
-      </ControlStack>
+      </MediaControls>
     </>
   );
 };

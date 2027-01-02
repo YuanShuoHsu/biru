@@ -186,6 +186,66 @@ test("turns the 3D banner on drag and opens its link only on a click", async ({
   await expect(page).toHaveURL(/\/order/);
 });
 
+test("turns the 3D banner instead of scrolling the page when swiped up or down", async ({
+  page,
+}) => {
+  const { model, preview } = await openSlides(page, HOME_PATH);
+
+  await showSlide(page, "model");
+  await expect(preview).toHaveCSS("opacity", "0", { timeout: 30_000 });
+
+  await expect(model.getByRole("link", { name: ALTS.model })).toHaveCSS(
+    "touch-action",
+    "none",
+  );
+});
+
+test("keeps the banner on a paused video or 3D model until it plays again", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const slides = await openSlides(page, HOME_PATH);
+  const carousel = page.locator(".swiper");
+  const stateOf = () =>
+    carousel.evaluate((element) => {
+      const { swiper } = element as HTMLElement & {
+        swiper: { animating: boolean; autoplay: { running: boolean } };
+      };
+
+      return {
+        animating: swiper.animating,
+        running: swiper.autoplay.running,
+      };
+    });
+  const expectRunning = (running: boolean) =>
+    expect.poll(stateOf).toMatchObject({ running });
+  const press = (type: "model" | "video", action: "pause" | "play") =>
+    slides[type]
+      .getByRole("button", { exact: true, name: media[action][type] })
+      .click();
+  // 換張途中點擊，Playwright 會把輪播捲到兩張中間
+  const settle = async (type: "model" | "video") => {
+    await showSlide(page, type);
+    await expect.poll(stateOf).toMatchObject({ animating: false });
+  };
+
+  // 滑鼠停在橫幅上時不會自動換張，才來得及按
+  await carousel.hover();
+  for (const type of ["video", "model"] as const) {
+    await settle(type);
+    await press(type, "pause");
+    await expectRunning(false);
+    await press(type, "play");
+    await expectRunning(true);
+  }
+
+  await settle("model");
+  await press("model", "pause");
+  await expectRunning(false);
+  await showSlide(page, "video");
+  await expectRunning(true);
+});
+
 test("waits for a tap before playing a banner video when motion is reduced", async ({
   page,
 }) => {
@@ -194,8 +254,10 @@ test("waits for a tap before playing a banner video when motion is reduced", asy
 
   await showSlide(page, "video");
   await expect(video).toHaveJSProperty("paused", true);
-  await slide.getByRole("button", { name: media.play }).click();
-  await expect(slide.getByRole("button", { name: media.pause })).toBeVisible();
+  await slide.getByRole("button", { name: media.play.video }).click();
+  await expect(
+    slide.getByRole("button", { name: media.pause.video }),
+  ).toBeVisible();
 });
 
 test("downloads a 3D banner only after a tap when saving data", async ({
