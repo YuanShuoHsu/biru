@@ -27,6 +27,7 @@
     "hasInvalidItems": "部分品項無法供應或超量，請到購物車調整",
     "next": "前往結帳",
     "quantityExceedsStock": "{label} 剩 {stock} 件",
+    "reduceQuantity": "改成 {quantity} 件",
     "signInForPoints": "登入可得 {points} 個貓罐頭",
     "staffDiscount": "員工 85 折，已折 {amount}",
     "staffDiscountReplaced": "使用優惠碼時不套用員工免費額度和 85 折",

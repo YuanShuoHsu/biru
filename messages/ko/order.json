@@ -27,6 +27,7 @@
     "hasInvalidItems": "현재 주문할 수 없거나 주문 가능 수량을 초과한 상품이 있습니다. 장바구니에서 변경해 주세요",
     "next": "결제하기",
     "quantityExceedsStock": "{label} {stock} 개 남음",
+    "reduceQuantity": "{quantity}개로 변경",
     "signInForPoints": "로그인 시 고양이 캔 {points}개 적립",
     "staffDiscount": "직원 15% 할인: {amount} 할인됨",
     "staffDiscountReplaced": "쿠폰 코드를 사용하면 직원 무료 한도와 15% 할인은 적용되지 않습니다",

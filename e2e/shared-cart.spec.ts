@@ -653,6 +653,31 @@ test("brings the personal cart along and retries what could not come", async ({
   await admin.dispose();
 });
 
+test("removes an item that sold out after it was added", async ({
+  page,
+  playwright,
+}) => {
+  const admin = await newAdmin(playwright);
+  const { name, offerId } = await createMenuItem(admin, {
+    offer: { price: "100" },
+  });
+
+  await page.goto(MENU_PATH);
+  await startSharedCart(page);
+  await openMenuItem(page, name);
+  await addToCart(page, name);
+  await admin.send("patch", `/offers/${offerId}/availability`, {
+    availability: "SoldOut",
+  });
+  await page.goto(`${MENU_PATH}/cart`);
+
+  const row = page.getByRole("listitem").filter({ hasText: name });
+  await row.getByRole("button", { name: common.delete }).click();
+  await expect(row).toBeHidden();
+
+  await admin.dispose();
+});
+
 test("changes the nickname and avatar, and shares the link", async ({
   page,
 }) => {
