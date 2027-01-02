@@ -156,7 +156,8 @@ const AddOnAvatar = styled(Avatar, {
 const FooterStack = styled(Stack)(({ theme }) => ({
   position: "sticky",
   zIndex: 2,
-  bottom: theme.spacing(-2),
+  // 多往下 1px：對話框高度不是整數時，瀏覽器取整會在底邊留縫，捲動的內文會露出來
+  bottom: `calc(${theme.spacing(-2)} - 1px)`,
   alignItems: "center",
   gap: theme.spacing(2),
   marginInline: theme.spacing(-2),
