@@ -227,7 +227,7 @@ const InvoiceFields = ({ lastInvoice }: InvoiceFieldsProps) => {
               [
                 errors.invoice?.customerIdentifier?.message ||
                   businessInfoErrorMessage,
-                !customerIdentifier &&
+                (!customerIdentifier || isBusinessInfoNotFound) &&
                   tOrder("checkout.invoice.customerIdentifier.hint", {
                     personal: tOrder("checkout.invoice.personal"),
                   }),

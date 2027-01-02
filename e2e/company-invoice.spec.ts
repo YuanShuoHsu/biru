@@ -74,8 +74,11 @@ for (const status of [404, 503])
       .getByRole("textbox", { name: invoice.customerIdentifier.label })
       .fill(BUSINESS_NUMBER);
 
-    await expect(page.getByText(message, { exact: true })).toBeVisible();
-    await expect(page.getByText(hint)).toBeHidden();
+    await expect(
+      page.getByText(status === 404 ? `${message} ${hint}` : message, {
+        exact: true,
+      }),
+    ).toBeVisible();
     await page
       .getByRole("textbox", { name: invoice.customerName })
       .fill(COMPANY.name);
