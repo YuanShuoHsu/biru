@@ -3,12 +3,14 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import OrderModeOrganizationSlugCheckout from ".";
+import { ActionStack } from "../../styled";
 
 import ErrorAlert from "@/components/ErrorAlert";
 import OrderQrInvalidCard from "@/components/OrderQrInvalidCard";
+import OrderStoreStatus from "@/components/OrderStoreStatus";
 import StoreOpeningNotice from "@/components/StoreOpeningNotice";
 
-import { API_ORDER_MODE } from "@/constants/orderMode";
+import { API_ORDER_MODE, ORDER_MODE } from "@/constants/orderMode";
 
 import type { Locale } from "@/i18n/routing";
 
@@ -19,6 +21,7 @@ import { settle } from "@/utils/fetcher";
 import { hasOrderAccess } from "@/utils/orderQrSession";
 import { getOrganization, redirectToCurrentSlug } from "@/utils/organizations";
 import { getPaymentMethods } from "@/utils/paymentMethods";
+import { getPrepEstimate } from "@/utils/prepEstimate";
 import { canPlaceTrialOrder } from "@/utils/trialOrders";
 
 interface OrderModeOrganizationSlugCheckoutPageProps {
@@ -69,23 +72,37 @@ const OrderModeOrganizationSlugCheckoutPage = async ({
   if (!canOrder)
     return <OrderQrInvalidCard organizationSlug={organization.slug} />;
 
+  const isPickup = mode === ORDER_MODE.Pickup;
+
   const [
     { data: paymentMethods, error: paymentMethodsError },
     checkoutDefaults,
+    prepEstimate,
   ] = await Promise.all([
     settle(
       getPaymentMethods(organization.slug, API_ORDER_MODE[mode as OrderMode]),
     ),
     getCheckoutDefaults(),
+    isPickup ? null : getPrepEstimate(organization.slug),
   ]);
   if (paymentMethodsError) return <ErrorAlert />;
 
   return (
-    <OrderModeOrganizationSlugCheckout
-      checkoutDefaults={checkoutDefaults}
-      organization={organization}
-      paymentMethods={paymentMethods}
-    />
+    <>
+      {!isPickup && (
+        <ActionStack direction="row">
+          <OrderStoreStatus
+            initialEstimate={prepEstimate}
+            organization={organization}
+          />
+        </ActionStack>
+      )}
+      <OrderModeOrganizationSlugCheckout
+        checkoutDefaults={checkoutDefaults}
+        organization={organization}
+        paymentMethods={paymentMethods}
+      />
+    </>
   );
 };
 
