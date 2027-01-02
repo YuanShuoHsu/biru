@@ -410,7 +410,6 @@
     },
     "memberPrice": "회원가 {price}",
     "modifierExcludes": "{names}와(과) 함께 선택할 수 없습니다",
-    "modifierNotOnItem": "이 상품에서는 선택할 수 없습니다",
     "modifierRequires": "{count, plural, =1 {먼저 {names}을(를) 선택하세요} other {먼저 {names} 중 하나를 선택하세요}}",
     "modifiersDeselected": "이 온도에서는 선택할 수 없어 {names} 선택을 해제했습니다",
     "modifiersDeselectedByRules": "조건을 더 이상 충족하지 않아 {names} 선택을 해제했습니다",
@@ -438,7 +437,6 @@
       "RegularIce": "얼음 보통",
       "Warm": "따뜻하게"
     },
-    "servingTemperatureOnly": "{temperature} 전용",
     "servingTemperatures": {
       "Hot": "핫",
       "Iced": "아이스",

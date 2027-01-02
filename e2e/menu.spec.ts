@@ -328,7 +328,7 @@ test("asks for the required choices and drops the ones that no longer apply", as
   await expect(
     page.getByText(menuItem.modifiersDeselected.replace("{names}", "Boba")),
   ).toBeVisible();
-  await expect(boba).not.toBeChecked();
+  await expect(boba).toHaveCount(0);
   await expect(pudding).toBeChecked();
 
   await itemDialog
