@@ -17,11 +17,10 @@ const ModelViewer = dynamic(() => import("@/components/ModelViewer"), {
   ssr: false,
 });
 
-const ViewerBox = styled("div")(({ theme }) => ({
+const ViewerBox = styled("div")({
   position: "absolute",
   inset: 0,
-  backgroundColor: theme.vars.palette.action.hover,
-}));
+});
 
 interface ModelSlideProps {
   alt: string;
