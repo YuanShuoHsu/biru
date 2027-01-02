@@ -29,7 +29,7 @@ const TabsSkeleton = styled(Skeleton)(({ theme }) => ({
 }));
 
 const BoardSkeleton = styled(Skeleton)(({ theme }) => ({
-  height: theme.spacing(28),
+  height: theme.spacing(36),
 }));
 
 const LeaderboardsLoading = () => (

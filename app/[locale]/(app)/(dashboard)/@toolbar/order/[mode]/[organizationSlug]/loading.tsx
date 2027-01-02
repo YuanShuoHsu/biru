@@ -1,1 +1,1 @@
-export { default } from "@/components/OrderOrganizationTextFieldSkeleton";
+export { default } from "../loading";

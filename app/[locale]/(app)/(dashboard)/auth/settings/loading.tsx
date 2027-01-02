@@ -1,11 +1,20 @@
-import { Skeleton } from "@mui/material";
+import CardSkeletons from "@/components/CardSkeletons";
 
 const AuthSettingsLoading = () => (
-  <>
-    <Skeleton aria-busy height={190} variant="rounded" />
-    <Skeleton height={190} variant="rounded" />
-    <Skeleton height={190} variant="rounded" />
-  </>
+  <CardSkeletons
+    heights={[
+      { xs: 248, sm: 170 },
+      { xs: 205, sm: 166 },
+      192,
+      141,
+      { xs: 225, sm: 166 },
+      141,
+      192,
+      { xs: 224, sm: 192 },
+      { xs: 248, sm: 190 },
+      { xs: 225, sm: 166 },
+    ]}
+  />
 );
 
 export default AuthSettingsLoading;

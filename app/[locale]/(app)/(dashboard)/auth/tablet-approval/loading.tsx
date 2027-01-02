@@ -1,7 +1,7 @@
-import { Skeleton } from "@mui/material";
+import CardSkeletons from "@/components/CardSkeletons";
 
 const AuthTabletApprovalLoading = () => (
-  <Skeleton aria-busy height={480} variant="rounded" />
+  <CardSkeletons heights={[{ xs: 378, sm: 334 }]} />
 );
 
 export default AuthTabletApprovalLoading;
